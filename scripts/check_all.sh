@@ -13,6 +13,8 @@ if command -v lean >/dev/null 2>&1; then
     if out=$(lean "$f" 2>&1); then echo "$out"; else echo "$out"; echo "lean failed on $f"; exit 1; fi
     if echo "$out" | grep -q "sorry"; then echo "WARNING: sorry in $f"; exit 1; fi
   done
+  echo "######## axiom audit (only propext, Classical.choice, Quot.sound allowed)"
+  sh scripts/lean_axiom_audit.sh || { echo "axiom audit failed"; exit 1; }
 else
   echo "lean not found; skipping formal checks"
 fi

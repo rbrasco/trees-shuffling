@@ -290,7 +290,7 @@ decreasing_by
 #eval sh (B 1) (B 1)           -- 50
 #eval beta 1 1                 -- 50
 #eval beta 2 1                 -- 50^2 + β(2,0)^2 ; β(2,0) = d(B 2) = 1 + 5^2 = 26 → 2500 + 676 = 3176
-#eval upCounts (node [node [], node []])   -- [5, 1, 2, 2, 4]
+#eval upCounts (node [node [], node []])   -- [5, 4, 2, 2, 1]
 #eval sh (B 1) (St 2)          -- 50 = 25 + 1 + 4 + 4 + 16
 #eval sh (B 2) (St 3)
 #eval sumList ((upCounts (B 2)).map (· ^ 3))
