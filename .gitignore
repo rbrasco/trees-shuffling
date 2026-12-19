@@ -129,3 +129,11 @@ dmypy.json
 .pyre/
 
 .vscode
+# macOS
+.DS_Store
+
+# Claude Code local config
+.claude/
+
+# personal notes and drafts, not part of the project
+notes/email_*.md

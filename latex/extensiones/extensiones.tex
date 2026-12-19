@@ -1,0 +1,516 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
+\usepackage{booktabs}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\usepackage{placeins}
+\makeatletter
+\patchcmd{\l@section}{1.5em}{2.3em}{}{} % sitio para números de sección de dos cifras en el índice
+\makeatother
+\parskip=5pt
+\parindent=15pt
+
+\numberwithin{equation}{section}
+\newtheorem{teo}{Teorema}[section]
+\newtheorem{prop}[teo]{Proposición}
+\newtheorem{corol}[teo]{Corolario}
+\newtheorem{lema}[teo]{Lema}
+\theoremstyle{definition}
+\newtheorem{defi}[teo]{Definición}
+\newtheorem{ex}[teo]{Ejemplo}
+\newtheorem{obs}[teo]{Observación}
+\newtheorem{conj}[teo]{Conjetura}
+\newtheorem{preg}[teo]{Pregunta}
+
+% figura incluida solo si el fichero existe (los ficheros de figs/ se generan aparte)
+\newcommand{\figuraguardada}[1]{\IfFileExists{#1}{\adjustbox{max width=\linewidth}{\input{#1}}}{\fbox{figura pendiente}}}
+% nombre de fichero con puntos de ruptura (paquete url, cargado por hyperref)
+\newcommand{\fichero}[1]{\path{#1}}
+
+\newcommand{\Set}{\mathop{\rm Set}}
+\newcommand{\sh}{\operatorname{sh}}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\up}{{\uparrow}}
+
+\title{El producto tensorial de conjuntos dendroidales:\\ extensiones}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Complemento al trabajo final de grado \emph{El producto tensorial de conjuntos dendroidales} (UB, 2022).
+Se demuestra que el conjunto de shuffles de dos árboles $S$ y $T$ es el retículo distributivo de los ideales de orden de $V(S)\times V(T)^{\op}$, lo que convierte en teoremas las propiedades del ``esqueleto'' observadas en el trabajo.
+A partir de un principio de monotonía se obtienen cotas cerradas para $\sh(S,T)$ que mejoran las de Hoffbeck y Moerdijk en todos los pares calculados, se prueba que ninguna cota expresada en número de vértices, alturas y anchuras puede ser ajustada, y se dan una fórmula cerrada para árbol contra estrella y estimaciones para árboles binarios completos.
+Se estudia la estructura por rangos del retículo: el polinomio de rangos $F_{S,T}(q)=\sum_R q^{h(R)}$ satisface un $q$-análogo de la recursión de los shuffles, compatible con la ley de inversión (el retículo de $T\otimes S$ es el dual del de $S\otimes T$, ya implícita en Hoffbeck--Moerdijk); se muestra que el retículo no es en general ni simétrico ni unimodal por rangos, se cuentan sus cadenas maximales como extensiones lineales y se plantea la propiedad de Sperner.
+Se cuentan los shuffles salvo isomorfismo mediante Burnside, y se introducen los shuffles de $k$ árboles, cuya recursión se demuestra y cuya comparación con los productos iterados exhibe de forma elemental la no asociatividad del producto tensorial.
+La parte combinatoria de los resultados principales (recuentos, cotas, polinomio de rangos, cadenas maximales) está formalizada en Lean~4, y todos los números se reproducen con los guiones del repositorio.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introducción y notación}
+
+Seguimos la notación del trabajo \cite{TFG} y de \cite{HM}. Para un árbol $T\in\Omega$ denotamos por $V(T)$ su conjunto de vértices, ordenado parcialmente con la raíz como mínimo: $v\le v'$ si $v$ está en el camino de $v'$ a la raíz. Escribimos $n_T=|V(T)|$, $h_T$ para la altura (número de vértices del camino más largo de la raíz a una hoja) y $w_T$ para la anchura (número de vértices maximales de $V(T)$, es decir, hojas del árbol tras podar las aristas externas). $L_n$ es el árbol lineal con $n$ vértices y $\eta$ el árbol unidad. $\J(P)$ denota el retículo de ideales de orden (subconjuntos cerrados hacia abajo) de un conjunto parcialmente ordenado $P$, y $\Omega_P(x)$ su polinomio de orden: el número de aplicaciones monótonas $P\to\{1,\dots,x\}$.
+
+$\sh(S,T)$ es el número de shuffles de $S$ y $T$, de modo que $\Omega[S]\otimes\Omega[T]=\bigcup_{i=1}^{\sh(S,T)} m(R_i)$ (Corolario 4.8 de \cite{TFG}). Recordamos la recursión (Proposición 4.4 de \cite{TFG}, Proposición 3.1 de \cite{HM}): $\sh(S,\eta)=\sh(\eta,T)=1$ y, si $S=C_m[S_1,\dots,S_m]$ y $T=C_n[T_1,\dots,T_n]$,
+\begin{equation}\label{eq:rec}
+\sh(S,T)=\prod_{i=1}^m \sh(S_i,T)+\prod_{j=1}^n \sh(S,T_j).
+\end{equation}
+Una consecuencia inmediata de \eqref{eq:rec} es que las aristas externas no influyen: $\sh(S,T)$ solo depende de los conjuntos ordenados $V(S)$ y $V(T)$ (Corolario 4.5 de \cite{HM}; Teorema \texttt{sh\_prune} en Lean). Veremos en la Sección \ref{sec:kfold} que esto deja de ser cierto para tres o más árboles.
+
+\emph{Convenio sobre tocones.} Un vértice sin entradas cuenta aquí como elemento de $V(T)$, y todos los enunciados son sobre los conjuntos ordenados $V(S)$, $V(T)$. La Observación 2.8 de \cite{HM} poda los tocones antes de contar, de modo que para árboles con tocones nuestro $\sh$ cuenta ideales del conjunto ordenado de vértices y no dendrices maximales de $\Omega[S]\otimes\Omega[T]$; para árboles sin tocones ambas cosas coinciden.
+
+\section{El retículo de shuffles}\label{sec:reticulo}
+
+En \cite{TFG} se define el orden parcial sobre los shuffles mediante intercambios (percolaciones) y se dibuja su ``esqueleto'' en ejemplos. El siguiente teorema identifica esa estructura. Coincide con la Proposición 4.1 de \cite{HM}; la demostración que damos es elemental y usa solo las definiciones del trabajo.
+
+\begin{teo}\label{teo:reticulo}
+Sean $S$ y $T$ dos árboles. La aplicación que envía un shuffle $R$ al conjunto
+$$B_R=\{(v,w)\in V(S)\times V(T) : \text{en } R \text{ la copia de } w \text{ está por debajo de la copia de } v\}$$
+es una biyección entre el conjunto de shuffles de $S$ y $T$ y el conjunto de subconjuntos $B\subseteq V(S)\times V(T)$ que son cerrados hacia arriba en la coordenada de $S$ y cerrados hacia abajo en la coordenada de $T$; es decir, los ideales de orden de $V(S)^{\op}\times V(T)$.
+\end{teo}
+
+\begin{proof}
+Sea $R$ un shuffle. Cada camino en $R$ de la raíz $(r_S,r_T)$ a una hoja $(l_S,l_T)$ avanza una coordenada en cada vértice: un vértice blanco $v\otimes x$ avanza la coordenada de $S$ a través de $v$ y un vértice negro $a\otimes w$ avanza la de $T$ a través de $w$. A lo largo de ese camino, cada $v$ de la rama de $l_S$ y cada $w$ de la rama de $l_T$ se cruzan en un orden determinado. Escribimos $w\prec v$ si $w$ se cruza antes.
+
+Este orden no depende de las hojas elegidas. Sean $(l_S,l_T)$ y $(l_S',l_T)$ dos hojas con $l_S,l_S'$ por encima de $v$. Los dos caminos comparten un prefijo y divergen en un vértice de $R$. No pueden divergir en un vértice negro, pues entonces sus coordenadas de $T$ acabarían en hojas distintas de $T$. Divergen, pues, en un vértice blanco $v'\otimes x$ con $v'\ge v$, de modo que $v$ se cruzó en el prefijo común y a la misma altura de $T$ en ambos caminos. El argumento simétrico vale para dos hojas de $T$ por encima de $w$. Así, $R$ define una relación $\prec$ entre todo $v\in V(S)$ y todo $w\in V(T)$.
+
+Sea $B_R=\{(v,w): w\prec v\}$. Si $w\prec v$ y $v'\ge v$, entonces $v'$ se cruza después de $v$ y $w\prec v'$: $B_R$ es cerrado hacia arriba en $S$. Si $w\prec v$ y $w'\le w$, entonces $w'$ se cruza antes de $w$ y $w'\prec v$: $B_R$ es cerrado hacia abajo en $T$.
+
+La aplicación $R\mapsto B_R$ es inyectiva: la rama de $R$ hacia $(l_S,l_T)$ es la intercalación de dos cadenas determinada por las comparaciones dos a dos, y $R$ es la unión de sus ramas pegadas por prefijos comunes.
+
+La sobreyectividad se sigue por recuento. Sea $N(S,T)$ el número de subconjuntos admisibles. Si $(r_S,r_T)\notin B$, por clausura hacia abajo en $T$ ninguna pareja $(r_S,w)$ está en $B$, y $B$ queda determinado por subconjuntos admisibles independientes de $V(S_i)\times V(T)$ para los subárboles $S_i$ sobre $r_S$. Si $(r_S,r_T)\in B$, por clausura hacia arriba en $S$ toda la fila $V(S)\times\{r_T\}$ está en $B$, y $B$ queda determinado por subconjuntos admisibles independientes de $V(S)\times V(T_j)$. Por tanto
+$$N(S,T)=\prod_i N(S_i,T)+\prod_j N(S,T_j),\qquad N(S,\eta)=N(\eta,T)=1,$$
+que es exactamente \eqref{eq:rec}. Luego $N=\sh$ y la inyección es biyección.
+\end{proof}
+
+\begin{corol}\label{cor:reticulo}
+Con el orden $R\le R'$ si y solo si $B_R\subseteq B_{R'}$:
+\begin{enumerate}[{\rm (i)}]
+\item El conjunto de shuffles es el retículo distributivo $\J(V(S)^{\op}\times V(T))$; en particular es un retículo, con mínimo $R_1$ ($B=\emptyset$, copias de $T$ sobre las hojas de $S$) y máximo $R_N$ ($B=V(S)\times V(T)$).
+\item $R'$ cubre a $R$ si y solo si $R'$ se obtiene de $R$ por un solo intercambio, y entonces $B_{R'}=B_R\cup\{(v,w)\}$ donde $w$ es el vértice negro que percola por debajo del blanco $v$.
+\item El retículo es graduado por $|B_R|$, y toda cadena maximal de $R_1$ a $R_N$ tiene longitud $n_S\,n_T$.
+\item Este orden coincide con el orden por intercambios de \cite[\S4.2]{TFG}, de modo que el ``esqueleto'' calculado por la clase \emph{ShuffleLattice} es el diagrama de Hasse de $\J(V(S)^{\op}\times V(T))$.
+\end{enumerate}
+\end{corol}
+
+\begin{proof}
+(i) es la forma de la biyección. Para (ii), un intercambio en $R$ toma una configuración con un vértice blanco $v\otimes y$ cuyas entradas son todas copias de un mismo vértice negro $w$ y la sustituye por $w$ debajo de copias de $v$; en términos de $\prec$ cambia únicamente la comparación de $v$ con $w$, de $v\prec w$ a $w\prec v$, luego añade exactamente la pareja $(v,w)$. Recíprocamente, si $B\cup\{(v,w)\}$ es admisible y $B$ también, entonces en $R$ todas las entradas de la copia de $v$ relevante son copias de $w$ (si no, habría una pareja intermedia que impediría la admisibilidad de ambos), y el intercambio es posible. (iii) y (iv) se siguen de (ii).
+\end{proof}
+
+\begin{obs}
+La verificación computacional de (iv) está en \fichero{scripts/shuffle_poset.py}: para pares de árboles aleatorios, la enumeración directa de ideales de orden produce los mismos árboles y el mismo diagrama de Hasse que el algoritmo de búsqueda en anchura del trabajo. La enumeración directa no necesita el paso de deduplicación de aquél.
+\end{obs}
+
+\section{Conteo: cotas y sus límites}\label{sec:cotas}
+
+\subsection{El número exacto}
+
+\begin{prop}\label{prop:exacto}
+$\sh(S,T)$ es el número de aplicaciones monótonas $V(T)\to\J(V(S))$. En particular, la recursión \eqref{eq:rec} memorizada sobre pares (subárbol de $S$, subárbol de $T$) calcula $\sh(S,T)$ con $O(n_S\,n_T)$ multiplicaciones de enteros, mientras que el resultado crece exponencialmente.
+\end{prop}
+\begin{proof}
+Un ideal $B$ de $V(S)^{\op}\times V(T)$ equivale a la familia $w\mapsto A_w=\{v:(v,w)\notin B\}$, que es un ideal de $V(S)$ para cada $w$ y es monótona en $w$. La afirmación sobre la complejidad es inmediata: hay $(n_S+1)(n_T+1)$ pares de subárboles y cada uno se calcula una vez.
+\end{proof}
+
+El algoritmo $sh$ del trabajo es \eqref{eq:rec} sin memorización; basta añadirla. No se conoce ninguna fórmula cerrada general, y la pregunta sigue abierta \cite[Introducción]{HM}.
+
+\subsection{Monotonía y cotas}
+
+\begin{lema}[Monotonía]\label{lema:mono}
+Sea $D(P)=|\J(P)|$. Si $P'$ es un subconjunto ordenado inducido de $P$, entonces $D(P')\le D(P)$. Si $P''$ tiene los mismos elementos que $P$ y menos comparabilidades, entonces $D(P)\le D(P'')$.
+\end{lema}
+\begin{proof}
+La restricción de ideales de $P$ a $P'$ es sobreyectiva: la clausura hacia abajo en $P$ de un ideal de $P'$ se restringe a él mismo. Para la segunda afirmación, todo ideal de $P$ es ideal de $P''$.
+\end{proof}
+
+Aplicado a $P=V(S)^{\op}\times V(T)$ el lema produce cotas sustituyendo $V(T)$ (o $V(S)$) por conjuntos ordenados más simples.
+
+\begin{teo}\label{teo:cotas}
+Sea $\pi_T$ una partición de $V(T)$ en $w_T$ cadenas (por ejemplo, cada vértice se une a la cadena de su hijo más alto) y análogamente $\pi_S$. Entonces
+\begin{align}
+\sh(S,T)&\ \ge\ \Omega_{V(S)}(n_T+1)\ \ge\ \binom{n_S+n_T}{n_S},\label{eq:lower1}\\
+\sh(S,T)&\ \ge\ d(T)^{w_S},\qquad d(T)=|\J(V(T))|=\sh(T,L_1),\label{eq:lower2}\\
+\sh(S,T)&\ \le\ \prod_{c\in\pi_T}\Omega_{V(S)}(|c|+1)\ \le\ \prod_{c\in\pi_S}\prod_{c'\in\pi_T}\binom{|c|+|c'|}{|c|},\label{eq:upper}
+\end{align}
+y las desigualdades simétricas intercambiando $S$ y $T$; en particular $\sh(S,T)\ge 2^{w_S w_T}$. Las desigualdades que sustituyen $V(T)$ por una cadena (la primera de \eqref{eq:lower1} y la primera de \eqref{eq:upper}) son igualdades cuando $T$ es lineal; las demás no lo son en general: para $S$ la garra y $T=L_1$, $\sh=5$ frente a $\binom{4}{3}=4$, $d(T)^{w_S}=4$ y $6$ en la segunda cota de \eqref{eq:upper}.
+\end{teo}
+\begin{proof}
+\eqref{eq:lower1}: una extensión lineal de $V(T)$ es una cadena con $n_T$ elementos y más comparabilidades, luego $\sh(S,T)\ge\sh(S,L_{n_T})=\Omega_{V(S)}(n_T+1)$ por el Lema \ref{lema:mono} y la Proposición \ref{prop:exacto}; aplicando lo mismo a $S$ se obtiene $\sh(L_{n_S},L_{n_T})$, el coeficiente binomial. \eqref{eq:lower2}: el subconjunto inducido $\max V(S)\times V(T)$ de $V(S)^{\op}\times V(T)$ es la unión disjunta de $w_S$ copias de $V(T)$, con $d(T)^{w_S}$ ideales; y $d(T)\ge 2^{w_T}$ porque los subconjuntos de $\max V(T)$ generan ideales distintos. \eqref{eq:upper}: declarar incomparables las cadenas de $\pi_T$ quita comparabilidades y produce una unión disjunta de cadenas, cuyas aplicaciones monótonas a $\J(V(S))$ se cuentan cadena a cadena; la segunda desigualdad repite el argumento en $S$. Si $T$ es lineal, la extensión lineal, la cadena y la partición coinciden con $V(T)$.
+\end{proof}
+
+\begin{obs}
+La Proposición 3.3 de \cite{HM} da, para árboles reducidos (una hoja por vértice maximal, Corolario 4.5 de \cite{HM}) y con $\alpha$, $\beta$ recorriendo las ramas (caminos de la raíz a un vértice maximal, $|\alpha|$ vértices),
+$$\binom{h_S+h_T}{h_S}\le\sh(S,T)\le\prod_{\alpha,\beta}\binom{|\alpha|-1+|\beta|}{|\beta|}+\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|-1}{|\alpha|}\le\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|}{|\beta|}.$$
+Las cotas \eqref{eq:lower1} y \eqref{eq:upper} son al menos tan buenas en todos los pares que hemos calculado (Tabla \ref{tab:cotas}; no tenemos una demostración general de la comparación con la cota superior intermedia) y coinciden con ellas para árboles lineales: $n\ge h$, y una partición en cadenas usa cada vértice una vez mientras que las ramas se solapan. En el ejemplo del Anexo A del trabajo ($296$ shuffles) se obtiene $146\le 296\le 420$ frente a $10\le 296\le 1552$.
+\end{obs}
+
+La Tabla \ref{tab:cotas} mide las cotas de forma exhaustiva sobre los $85^2$ pares de conjuntos ordenados de vértices (árboles con raíz, hijos no ordenados) con a lo sumo $7$ elementos; \texttt{python3 scripts/shuffle\_count.py -{}-exhaustive} la reproduce.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lr}
+\toprule
+cota & peor cociente con el valor exacto\\
+\midrule
+cota superior por cadenas \eqref{eq:upper}, primera & $8{,}8$\\
+cota superior binomial \eqref{eq:upper}, segunda & $372$\\
+mejor cota inferior (\eqref{eq:lower1} o \eqref{eq:lower2}) & $352$\\
+cota inferior binomial $\binom{n_S+n_T}{n_S}$, sola & $4{,}4\cdot 10^7$\\
+$\max\big(\binom{n_S+n_T}{n_S},2^{w_Sw_T}\big)$ & $2{,}3\cdot 10^4$\\
+cota inferior de \cite{HM} & $2{,}5\cdot 10^{10}$\\
+cota superior intermedia de \cite{HM} & $6{,}8\cdot 10^{18}$\\
+cota superior final de \cite{HM} & $1{,}4\cdot 10^{24}$\\
+\bottomrule
+\end{tabular}
+\caption{Peor cociente entre cada cota y $\sh(S,T)$ sobre todos los pares de árboles con $\le 7$ vértices (\texttt{scripts/shuffle\_count.py}).}\label{tab:cotas}
+\end{table}
+
+\subsection{Ninguna fórmula en estadísticas gruesas puede ser ajustada}
+
+\begin{prop}\label{prop:imposible}
+Existen árboles $S\ne S'$ con $n_S=n_{S'}=7$, $h_S=h_{S'}=4$, $w_S=w_{S'}=4$ tales que $\sh(S',S')/\sh(S,S)>60$. En consecuencia, ninguna función de las seis estadísticas $n_S$, $n_T$, $h_S$, $h_T$, $w_S$, $w_T$ acota $\sh(S,T)$ superior o inferiormente con error relativo menor que $60$, ni siquiera para árboles de $7$ vértices.
+\end{prop}
+\begin{proof}
+Tómese $S$ la cadena de tres vértices coronada por una estrella de cuatro vértices, y $S'$ la raíz con cuatro hijos, tres de ellos vértices maximales y el cuarto una cadena de tres vértices. Entonces $\sh(S,S)=1\,892\,750$ y $\sh(S',S')=113\,776\,542$ (cálculo exhaustivo con \eqref{eq:rec}).
+\end{proof}
+
+\begin{obs}
+Añadiendo a esas seis estadísticas el invariante $d(S)=\sh(S,L_1)$, el número de subárboles que contienen la raíz, la mayor dispersión de $\sh$ entre pares con estadísticas idénticas baja de $60$ a $1{,}3$ en el mismo rango. Formulamos:
+\end{obs}
+\begin{conj}
+Existen constantes $c_1,c_2>0$ y una función explícita $F$ de $n_S$, $n_T$, $w_S$, $w_T$, $d(S)$ y $d(T)$ tales que $c_1F\le\sh(S,T)\le c_2F$ para todos los árboles $S,T$.
+\end{conj}
+
+\section{Estructura por rangos del retículo}\label{sec:rangos}
+
+Por el Corolario \ref{cor:reticulo}, el retículo de shuffles es graduado y cada arista de su diagrama de Hasse es un intercambio. Estudiamos aquí cómo se reparten los shuffles por niveles. Todos los cálculos de esta sección están en \fichero{scripts/shuffle_rank.py}.
+
+\begin{defi}\label{defi:altura}
+La \emph{altura} de un shuffle $R$ es $h(R)=|B_R|$. Por el Corolario \ref{cor:reticulo}(ii)--(iii), $h(R)$ es el número de intercambios (percolaciones) de cualquier cadena de $R_1$ a $R$; así $h(R_1)=0$ y $h(R_N)=n_Sn_T$. El \emph{polinomio de rangos} de $S$ y $T$ es
+$$F_{S,T}(q)=\sum_{R}q^{h(R)}=\sum_{k=0}^{n_Sn_T}c_k\,q^k,$$
+donde $c_k$ es el número de shuffles de altura $k$ (el tamaño del $k$-ésimo nivel). Evidentemente $F_{S,T}(1)=\sh(S,T)$, $c_0=c_{n_Sn_T}=1$, y $F_{S,\eta}=F_{\eta,T}=1$.
+\end{defi}
+
+\begin{prop}[$q$-recursión]\label{prop:qrec}
+Si $S=C_m[S_1,\dots,S_m]$ y $T=C_n[T_1,\dots,T_n]$, entonces
+\begin{equation}\label{eq:qrec}
+F_{S,T}(q)=\prod_{i=1}^m F_{S_i,T}(q)\;+\;q^{\,n_S}\prod_{j=1}^n F_{S,T_j}(q),
+\end{equation}
+con $F_{S,T}=1$ si $S$ o $T$ es $\eta$. En $q=1$ se recupera \eqref{eq:rec}.
+\end{prop}
+\begin{proof}
+Por el Teorema \ref{teo:reticulo} basta contar, según su tamaño, los subconjuntos admisibles $B\subseteq V(S)\times V(T)$ (cerrados hacia arriba en la coordenada de $S$ y hacia abajo en la de $T$). Sea $(r_S,r_T)$ el par de raíces.
+
+Si $(r_S,r_T)\in B$, la clausura hacia arriba en $S$ obliga a que toda la fila $V(S)\times\{r_T\}$, de $n_S$ parejas, esté en $B$. El resto $B'=B\setminus(V(S)\times\{r_T\})$ está contenido en $V(S)\times(V(T)\setminus\{r_T\})=\bigsqcup_j V(S)\times V(T_j)$, y cada intersección $B_j=B'\cap(V(S)\times V(T_j))$ es admisible para $(S,T_j)$, pues las dos condiciones de clausura se restringen a $V(S)\times V(T_j)$. Recíprocamente, dados subconjuntos admisibles $B_j$ para $(S,T_j)$, el conjunto $B=(V(S)\times\{r_T\})\sqcup\bigsqcup_j B_j$ es admisible: es cerrado hacia arriba en $S$ porque cada pieza lo es, y es cerrado hacia abajo en $T$ porque si $(v,w)\in B_j$ y $w'\le w$, o bien $w'\in V(T_j)$ y $(v,w')\in B_j$, o bien $w'=r_T$ y $(v,r_T)$ está en la fila. Como $|B|=n_S+\sum_j|B_j|$, estos subconjuntos contribuyen $q^{n_S}\prod_j F_{S,T_j}(q)$.
+
+Si $(r_S,r_T)\notin B$, la clausura hacia abajo en $T$ impide que ninguna pareja de la columna $\{r_S\}\times V(T)$ esté en $B$. Entonces $B\subseteq\bigsqcup_i V(S_i)\times V(T)$ y, como antes, $B=\bigsqcup_i B_i$ con $B_i$ admisible para $(S_i,T)$; recíprocamente toda unión de ese tipo es admisible, porque si $v\in V(S_i)$ y $v'\ge v$ entonces $v'\in V(S_i)$. Como $|B|=\sum_i|B_i|$, estos subconjuntos contribuyen $\prod_i F_{S_i,T}(q)$. Las dos alternativas son exhaustivas y excluyentes.
+\end{proof}
+
+En términos de shuffles, el primer sumando de \eqref{eq:qrec} cuenta los shuffles cuya raíz es blanca (un vértice de $S$) y el segundo aquellos cuya raíz es negra; $R_1$ está en el primero y $R_N$ en el segundo.
+
+\begin{corol}[Ley de inversión]\label{cor:inversion}
+$F_{T,S}(q)=q^{\,n_Sn_T}\,F_{S,T}(1/q)$. Es decir, la lista de coeficientes de $T\otimes S$ es la de $S\otimes T$ leída al revés, y el retículo de shuffles de $T$ y $S$ es el retículo dual (opuesto) del de $S$ y $T$.
+\end{corol}
+\begin{proof}
+Sea $\sigma:V(S)\times V(T)\to V(T)\times V(S)$ el intercambio de coordenadas. Si $B$ es admisible para $(S,T)$, su complementario $B^c=(V(S)\times V(T))\setminus B$ es cerrado hacia abajo en $S$ y hacia arriba en $T$, de modo que $\sigma(B^c)\subseteq V(T)\times V(S)$ es cerrado hacia arriba en la primera coordenada ($T$) y hacia abajo en la segunda ($S$): es admisible para $(T,S)$. La aplicación $B\mapsto\sigma(B^c)$ es una biyección (su inversa es la misma construcción) e invierte la inclusión, luego es un antiisomorfismo de retículos $\J(V(S)^{\op}\times V(T))\to\J(V(T)^{\op}\times V(S))$. Como $|\sigma(B^c)|=n_Sn_T-|B|$, envía el nivel $k$ al nivel $n_Sn_T-k$.
+\end{proof}
+
+Esto es lo que se observa en \cite[\S4.3]{TFG}: el programa del trabajo produce el shuffle $R_N$ de $(S,T)$ como el $R_1$ de $(T,S)$, y el esqueleto de $T\otimes S$ es el de $S\otimes T$ puesto boca abajo. Dos coeficientes son inmediatos: $c_1=w_S$ (los elementos minimales de $V(S)^{\op}\times V(T)$ son los pares $(v,r_T)$ con $v$ maximal en $S$) y, por inversión, $c_{n_Sn_T-1}=w_T$.
+
+\begin{ex}\label{ex:rangos}
+\begin{enumerate}[{\rm (i)}]
+\item Para el ejemplo de seis shuffles del trabajo ($S$ el árbol blanco con dos vértices y $T$ la corola negra con un vértice sobre una de sus entradas; ambos conjuntos de vértices son cadenas de dos elementos),
+$F_{S,T}=1+q+2q^2+q^3+q^4$.
+\item Para el Ejemplo 4.6 del trabajo (que es el Ejemplo 1.6 de \cite{HM}; $S=L_2$ el árbol blanco con dos vértices, $T=C_2[C_1,C_1]$ la garra negra, $14$ shuffles), \eqref{eq:qrec} da $F_{L_1,C_1}=1+q$, $F_{L_1,T}=1+q(1+q)^2$, $F_{L_2,C_1}=1+q+q^2$ y
+\begin{align*}F_{S,T}&=F_{L_1,T}+q^2F_{L_2,C_1}^2=1+q+2q^2+q^3+q^2(1+q+q^2)^2\\&=1+q+3q^2+3q^3+3q^4+2q^5+q^6 ;\end{align*}
+con los papeles intercambiados, $F_{T,S}=1+2q+3q^2+3q^3+3q^4+q^5+q^6$ es la lista invertida, como manda el Corolario~\ref{cor:inversion}.
+\item Para el ejemplo del Anexo A del trabajo ($296$ shuffles) los dieciséis niveles tienen tamaños
+$$1,\ 2,\ 5,\ 11,\ 18,\ 28,\ 37,\ 43,\ 42,\ 37,\ 29,\ 21,\ 12,\ 7,\ 2,\ 1,$$
+con el nivel mayor ($43$ shuffles) a altura $7$; el diagrama de Hasse tiene $929$ aristas (véase la Figura \ref{fig:poset296}).
+\item Si $S=L_a$ y $T=L_b$ son lineales, $V(S)^{\op}\times V(T)$ es el producto de dos cadenas, cuyos ideales son los diagramas de Young contenidos en un rectángulo $a\times b$; así $F_{L_a,L_b}$ es el coeficiente binomial gaussiano $\binom{a+b}{a}_q$, y \eqref{eq:qrec} es la identidad $q$-Pascal $\binom{a+b}{a}_q=\binom{a+b-1}{a-1}_q+q^a\binom{a+b-1}{a}_q$. Es un polinomio simétrico y unimodal.
+\end{enumerate}
+\end{ex}
+
+El último ejemplo podría sugerir que $F_{S,T}$ es siempre simétrico o unimodal, como ocurre para los productos de cadenas (la unimodalidad del coeficiente gaussiano es de Sylvester, 1878; véanse \cite{Sta80,OHara}) y para muchos retículos distributivos naturales. No es así.
+
+\begin{prop}[No unimodalidad]\label{prop:nounimodal}
+El retículo de shuffles no es, en general, ni simétrico ni unimodal por rangos. Sea $S=L_2$, y sean $T$ y $T'$ los árboles de seis vértices de la Figura \ref{fig:nounimodal}: en $T$ la raíz tiene un único hijo $v$, con dos hijos de los cuales uno no tiene hijos y el otro tiene dos; en $T'$ la raíz tiene un único hijo $v$, con dos hijos que tienen un hijo cada uno. Entonces
+\begin{align*}
+F_{L_2,T}&=1+q+2q^2+3q^3+6q^4+8q^5+9q^6+8q^7+9q^8+8q^9+6q^{10}+3q^{11}+q^{12},\\
+F_{L_2,T'}&=1+q+2q^2+3q^3+6q^4+7q^5+8q^6+7q^7+8q^8+6q^9+5q^{10}+2q^{11}+q^{12},
+\end{align*}
+con $65$ y $57$ shuffles respectivamente y un valle en la altura $7$. Son, junto con sus inversos $(T,L_2)$ y $(T',L_2)$, los ejemplos más pequeños: entre los $85^2$ pares de árboles con a lo sumo $7$ vértices hay exactamente $8$ pares no unimodales, y ninguno con $n_S+n_T<8$.
+\end{prop}
+\begin{proof}
+Es el cálculo con \eqref{eq:qrec}, comprobado además por enumeración directa de los niveles del retículo en \fichero{scripts/shuffle_rank.py}. La afirmación de minimalidad es una búsqueda exhaustiva con el mismo guion. Que $F_{S,T}$ no es simétrico en general ya lo muestra el Ejemplo \ref{ex:rangos}(ii) (o la observación $c_1=w_S\ne w_T=c_{n_Sn_T-1}$).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.7, vert/.style={circle,fill,inner sep=1.7pt}, every path/.style={thick}]
+% S = L_2
+\begin{scope}[xshift=-5cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (a) at (0,1) {};
+\draw (0,-0.7)--(r)--(a)--(0,1.7);
+\node at (0,-1.4) {$S=L_2$};
+\end{scope}
+% T
+\begin{scope}
+\node[vert] (r) at (0,0) {}; \node[vert] (v) at (0,1) {};
+\node[vert] (a) at (-0.8,2) {}; \node[vert] (b) at (0.8,2) {};
+\node[vert] (c) at (0.3,3) {}; \node[vert] (d) at (1.3,3) {};
+\draw (0,-0.7)--(r)--(v)--(a)--(-0.8,2.7); \draw (v)--(b)--(c)--(0.3,3.7); \draw (b)--(d)--(1.3,3.7);
+\node at (0,-1.4) {$T$};
+\end{scope}
+% T'
+\begin{scope}[xshift=5cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (v) at (0,1) {};
+\node[vert] (a) at (-0.8,2) {}; \node[vert] (b) at (0.8,2) {};
+\node[vert] (c) at (-0.8,3) {}; \node[vert] (d) at (0.8,3) {};
+\draw (0,-0.7)--(r)--(v)--(a)--(c)--(-0.8,3.7); \draw (v)--(b)--(d)--(0.8,3.7);
+\node at (0,-1.4) {$T'$};
+\end{scope}
+\end{tikzpicture}
+\caption{Los árboles de la Proposición \ref{prop:nounimodal} (se dibuja una arista externa por cada vértice sin hijos; las aristas externas no afectan al retículo). $w_T=3$, $w_{T'}=2$.}\label{fig:nounimodal}
+\end{figure}
+
+\begin{obs}[Simetría]\label{obs:simetria}
+Entre los mismos $7225$ pares, $F_{S,T}$ es simétrico en exactamente $127$ casos: los $85$ pares con $S=T$ (inmediato del Corolario \ref{cor:inversion}, pues entonces $F_{S,S}(q)=q^{n_S^2}F_{S,S}(1/q)$) y los $42$ pares ordenados de árboles lineales distintos (Ejemplo \ref{ex:rangos}(iv)). La igualdad $c_1=c_{n_Sn_T-1}$ exige $w_S=w_T$. En particular, si uno de los dos árboles es la corola $C$ (un solo vértice), $F_{C,T}$ es la sucesión de tamaños de los ideales de $V(T)$ (por ejemplo $1,1,2,1$ para $T=St_2$), que solo es simétrica cuando $w_T=1$, es decir, cuando $T$ es lineal. No sabemos si $S=T$ o ambos lineales son las únicas posibilidades en general.
+\end{obs}
+
+\begin{prop}[Cadenas maximales]\label{prop:cadenas}
+Las cadenas maximales $R_1\lessdot R^{(1)}\lessdot\dots\lessdot R_N$ del retículo de shuffles, es decir, las sucesiones de $n_Sn_T$ intercambios simples que llevan de $R_1$ a $R_N$, están en biyección con las extensiones lineales del conjunto ordenado $V(S)^{\op}\times V(T)$. Si $S=L_a$ y $T=L_b$ son lineales, su número es el de tableros de Young estándar del rectángulo $a\times b$, dado por la fórmula de los ganchos
+$$e(L_a,L_b)=\frac{(ab)!}{\prod_{i=1}^{a}\prod_{j=1}^{b}(i+j-1)}.$$
+\end{prop}
+\begin{proof}
+Es el hecho general para retículos distributivos $\J(P)$: por el Corolario \ref{cor:reticulo}(ii), una cadena maximal es una sucesión de ideales $\emptyset=B_0\subset B_1\subset\dots\subset B_{N}=P$ en la que cada $B_k$ añade un solo elemento $p_k$ a $B_{k-1}$. Como $B_k$ es un ideal, $p_k$ es minimal en $P\setminus B_{k-1}$, luego $p_1,\dots,p_N$ es una extensión lineal de $P$; recíprocamente, los segmentos iniciales de una extensión lineal son ideales y forman una cadena maximal. Para árboles lineales $P$ es el producto de dos cadenas $[a]\times[b]$, cuyas extensiones lineales son los tableros estándar del rectángulo, y la fórmula de los ganchos de Frame--Robinson--Thrall da su número: el gancho de la casilla $(i,j)$ del rectángulo tiene longitud $(a-i)+(b-j)+1$, que reindexado recorre $i+j-1$.
+\end{proof}
+
+El número $e(S,T)$ de cadenas maximales se calcula por programación dinámica sobre el diagrama de Hasse (el número de caminos de $R_1$ a cada $R$ es la suma de los de los shuffles que $R$ cubre): vale $2$ para el ejemplo de seis shuffles ($=e(L_2,L_2)$, con $4!/(1\cdot2\cdot2\cdot3)=2$), $16$ para el Ejemplo 4.6, $1064$ para $St_2\otimes St_2$ ($50$ shuffles) y $4\,634\,056$ para el ejemplo del Anexo A. A diferencia de $F_{S,T}$, la $q$-recursión no proporciona una recursión directa para $e(S,T)$: una cadena maximal empieza en el primer sumando de \eqref{eq:qrec} (raíz blanca) y termina en el segundo (raíz negra), y los intercambios de la fila $V(S)\times\{r_T\}$ se intercalan con los de los subárboles, de modo que las dos alternativas de la demostración no separan las cadenas.
+
+Por último, en un conjunto ordenado graduado toda anticadena contenida en un nivel tiene a lo sumo $\max_k c_k$ elementos; se dice que el conjunto es \emph{de Sperner} si ninguna anticadena supera ese tamaño. Los productos de cadenas lo son (teorema de de Bruijn--Tengbergen--Kruyswijk), igual que $\J([m]\times[n])$ y los retículos $\J(P\times[m])$ con $P$ minúsculo \cite{Sta80,Pro84}, y el producto de dos conjuntos ordenados de Peck (fuertemente de Sperner, simétricos y unimodales por rangos) vuelve a serlo \cite{Can80,PSS80}; pero los retículos distributivos en general no tienen por qué ser de Sperner (\cite{JKS95} construyen uno que no lo es), y el fallo de la unimodalidad (Proposición \ref{prop:nounimodal}) hace la pregunta menos inocente de lo que parece.
+
+\begin{obs}\label{obs:sperner}
+Para los $160$ pares no ordenados con $n_S+n_T\le 8$ (el orden no afecta, por el Corolario \ref{cor:inversion}) cuyo retículo tiene a lo sumo $1500$ elementos, la anticadena máxima, calculada por el teorema de Dilworth mediante un emparejamiento máximo en el grafo de comparabilidad, tiene exactamente el tamaño del nivel mayor; esto incluye los dos ejemplos no unimodales de la Proposición \ref{prop:nounimodal}.
+\end{obs}
+
+\begin{preg}\label{preg:sperner}
+\textquestiondown{}Es $\J(V(S)^{\op}\times V(T))$ un retículo de Sperner para todo par de árboles $S$, $T$?
+\end{preg}
+
+\paragraph{Relación con la literatura.} La descripción de $\Sh(S,T)$ como retículo distributivo de abiertos de $V(S)\times V(T)^{\vee}$ es la Proposición 4.1 y el Corolario 4.4 de \cite{HM}, y la Observación 2.7 de \cite{HM} señala que la simetría $\Sh(S,T)\cong\Sh(T,S)$ invierte el orden; la graduación por pasos de percolación está implícita en su Observación 4.2; lo nuevo aquí es la $q$-recursión \eqref{eq:qrec}, los contraejemplos a la unimodalidad, las cadenas maximales y la cuestión de Sperner. Los ideales de $P\times[m]$ son las $P$-particiones con partes acotadas por $m$ \cite[Prop.~3.5.1 y Ej.~3.171]{Sta12}, de modo que para $T=L_m$ el polinomio $F_{S,L_m}$ es la función generatriz $U_{V(S),m}(q)$ de Stanley; los conjuntos ordenados para los que esta función es un producto de factores ciclotómicos (\emph{gaussianos}) son, salvo la conjetura recíproca, los minúsculos \cite{Pro84}. Para $S$ una corola, $\J(V(T))$ es el conjunto ordenado de los subárboles que contienen la raíz; Jacobson, Kézdy y Seif \cite{JKS95} dan un árbol de $11$ vértices para el que no es unimodal (sucesión de rangos $1,1,2,3,6,10,11,10,11,10,5,1$, que sí es de Sperner; de él derivan un retículo distributivo que no lo es), el único con a lo sumo $11$ vértices, y Brown \cite{Bro19} caracteriza los árboles de dos escobas con esa propiedad; la Proposición \ref{prop:nounimodal} muestra que con dos vértices blancos el fenómeno aparece ya con $8$ vértices en total. El único producto árbol~$\times$~cadena con fórmulas cerradas en la literatura es $V\times[n]$, con $V$ el conjunto ordenado de tres elementos y dos maximales \cite{KN81,Hop24}. La fórmula de los ganchos para el rectángulo es de Frame, Robinson y Thrall \cite{FRT54}; para bosques la da Knuth, y los productos árbol~$\times$~cadena no son en general $d$-completos, de modo que las fórmulas de ganchos de Proctor no se aplican a $V(S)^{\op}\times V(T)$. No conocemos ningún trabajo posterior a \cite{HM} que estudie la función de rangos, la unimodalidad, la propiedad de Sperner o las cadenas maximales del retículo de shuffles; \cite{ADS} trata el conteo mediante series generatrices.
+
+\section{El retículo dibujado}\label{sec:dibujos}
+
+Las figuras de esta sección se generan con \fichero{scripts/shuffle_poset_viz.py}, que enumera los ideales de $V(S)^{\op}\times V(T)$, dibuja el diagrama de Hasse y etiqueta los nodos con los nombres $R_k$ del trabajo comparando cada árbol con la salida de la clase \emph{ShuffleLattice} de \cite{TFG}. En todas ellas $R_1$ (copias de $T$ sobre las hojas de $S$) está abajo y $R_N$ arriba; la altura de un nodo es su número de percolaciones desde $R_1$ (Definición \ref{defi:altura}), y cada arista es un intercambio simple (Corolario \ref{cor:reticulo}(ii)). Por la ley de inversión (Corolario \ref{cor:inversion}) la misma figura puesta boca abajo es el retículo de $T\otimes S$. Hay una versión interactiva en tres dimensiones del ejemplo grande en \fichero{viz/shuffle_poset_3d.html}.
+
+La Figura \ref{fig:hasse6} es el ejemplo de seis shuffles con el que el trabajo introduce los intercambios; el diagrama es el de $\binom{4}{2}_q$ (Ejemplo \ref{ex:rangos}(i)), con un único nivel de dos elementos y por tanto exactamente dos cadenas maximales. La Figura \ref{fig:hasse14} es el esqueleto del Ejemplo 4.6, que el trabajo dibuja con $R_1$ arriba; aquí está con $R_1$ abajo, de modo que los niveles $1,1,3,3,3,2,1$ del Ejemplo \ref{ex:rangos}(ii) se leen de abajo arriba. Las Figuras \ref{fig:poset296} y \ref{fig:niveles296} corresponden al ejemplo del Anexo A: en la primera los $296$ shuffles son puntos coloreados por altura, sin etiquetas, unidos por las $929$ aristas del diagrama de Hasse; la segunda es el perfil de los dieciséis niveles del Ejemplo \ref{ex:rangos}(iii), con el máximo $43$ a altura $7$ y una asimetría visible ($c_2=5$ frente a $c_{13}=7$); por la ley de inversión, el perfil de $T\otimes S$ es el mismo leído al revés.
+
+\begin{figure}[htb]
+\centering
+\begin{minipage}[b]{0.33\textwidth}\centering\sloppy\hbadness=10000 
+\figuraguardada{figs/hasse_ejemplo6.tex}
+\caption{Diagrama de Hasse de los seis shuffles del primer ejemplo del trabajo, con los árboles dibujados en los nodos; $R_1$ abajo. Niveles $1,1,2,1,1$.}\label{fig:hasse6}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.63\textwidth}\centering
+\figuraguardada{figs/hasse_ejemplo14.tex}
+\caption{Los $14$ shuffles del Ejemplo 4.6 de \cite{TFG} ($S=L_2$, $T=C_2[C_1,C_1]$). El trabajo dibuja este esqueleto con $R_1$ arriba; aquí $R_1$ está abajo. Niveles $1,1,3,3,3,2,1$; $16$ cadenas maximales.}\label{fig:hasse14}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/poset_anexo296.tex}
+\caption{El retículo de $296$ shuffles del ejemplo del Anexo A de \cite{TFG}: cada punto es un shuffle, coloreado por su altura, y cada una de las $929$ aristas es un intercambio. $R_1$ abajo, $R_N$ arriba.}\label{fig:poset296}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/niveles_anexo296.tex}
+\caption{Tamaños de los dieciséis niveles del retículo de la Figura \ref{fig:poset296}: 1, 2, 5, 11, 18, 28, 37, 43, 42, 37, 29, 21, 12, 7, 2, 1.}\label{fig:niveles296}
+\end{figure}
+\FloatBarrier
+
+\section{Fórmulas cerradas para familias}\label{sec:familias}
+
+Para un ideal $A\in\J(V(S))$ escribimos $\up A=\{A'\in\J(V(S)):A'\supseteq A\}$.
+
+\begin{prop}[Polinomio de orden arbóreo]\label{prop:dp}
+Sea $T=C_n[T_1,\dots,T_n]$. Definiendo $g_\eta(A)=1$ y $g_T(A)=\sum_{A'\in\up A}\prod_j g_{T_j}(A')$, se tiene $\sh(S,T)=\sum_{A\in\J(V(S))}\prod_j g_{T_j}(A)$.
+\end{prop}
+\begin{proof}
+Es la Proposición \ref{prop:exacto}: $g_T(A)$ cuenta las aplicaciones monótonas de $V(T)$ a $\J(V(S))$ cuyo valor en la raíz contiene $A$.
+\end{proof}
+
+\begin{corol}\label{cor:estrella}
+Sea $St_m=C_m[C_{k_1},\dots,C_{k_m}]$ la estrella con $m$ vértices sobre la raíz ($k_i\ge 0$). Entonces
+\begin{gather*}
+\sh(S,St_m)=\sum_{A\in\J(V(S))}|\up A|^m,\\
+\sh(St_a,St_b)=(1+2^b)^a+(1+2^a)^b,\qquad \sh(L_n,St_m)=\sum_{i=1}^{n+1}i^m .
+\end{gather*}
+\end{corol}
+\begin{proof}
+La primera fórmula es la Proposición \ref{prop:dp} con $g_{C_k}(A)=|\up A|$. Para la segunda, \eqref{eq:rec} da $\sh(C_k,St_b)=1+2^b$ y la recursión colapsa. Para la tercera, los ideales de una cadena de $n$ elementos son $n+1$ y sus conjuntos $\up A$ tienen tamaños $1,\dots,n+1$.
+\end{proof}
+
+De las tres fórmulas solo la primera es nueva: la segunda es consecuencia directa de la Proposición 3.1 de \cite{HM}, y la tercera es el cálculo de la demostración de la Proposición 3.5 de \cite{HM} (Ejemplo 3.6); \cite{ADS} tratan las sumas lexicográficas de corolas sobre una corola.
+
+El polinomio $P_S(n)=\sh(S,L_n)=\Omega_{V(S)}(n+1)$ tiene grado $n_S$ y coeficiente director $1/S!$, con $S!=\prod_{v}|\{v'\ge v\}|$ el producto de ganchos \cite[Prop. 3.5]{HM}; \cite{ADS} lo calcula para todos los conjuntos ordenados serie-paralelo. Para la garra $C_2[C_1,C_1]$ es $\sum_{i\le n+1}i^2$, y $P_{C_2[C_1,C_1]}(2)=14$ recupera los shuffles del Ejemplo 4.6 del trabajo (allí $S=L_2$ y $T$ es la garra; el conteo es simétrico).
+
+\begin{obs}[Series de shuffles]\label{obs:series}
+El caso $T$ lineal del Teorema~\ref{teo:reticulo} es exactamente el problema resuelto en \cite{ADS}: \textquestiondown{}cuántos shuffles hay entre un árbol lineal y un árbol arbitrario? Allí se codifica la respuesta en la \emph{serie de shuffles} $\mathrm{SH}(S)(x)=\sum_{n\ge0}\sh(S,L_n)\,x^n$ y se demuestra que, sobre conjuntos ordenados serie-paralelo, coincide con la serie de orden débil de Stanley; como $V(S)=\{r_S\}\oplus\big(V(S_1)\sqcup\dots\sqcup V(S_m)\big)$ es serie-paralelo, $\mathrm{SH}(S)$ se obtiene de $\mathrm{SH}(\text{punto})=(1-x)^{-2}$ mediante el producto de Hadamard (unión disjunta) y la operación $(f,g)\mapsto f\,(1-x)\,g$ (suma ordinal). En nuestros términos es la identidad $\mathrm{SH}(S)(x)=\sum_n\Omega_{V(S)}(n+1)x^n$ de la Proposición~\ref{prop:dp}, y la recursión~\eqref{eq:rec} con $T=L_n$ es una forma de calcularla. El guion \fichero{scripts/shuffle_series.py} implementa el cálculo de \cite{ADS} y comprueba que coincide con $\Omega_{V(S)}(n+1)$ para los $85$ árboles con a lo sumo $7$ vértices y $n\le 11$. Lo que añade el Teorema~\ref{teo:reticulo} es el caso en que \emph{ambos} árboles son arbitrarios, donde $V(S)^{\op}\times V(T)$ ya no es serie-paralelo (el problema que \cite{ADS} deja abierto para conjuntos ordenados como $N=\{x<y>z<w\}$), y la graduación de la Sección~\ref{sec:rangos}, que refina la serie de shuffles en un polinomio en $q$ para cada $n$.
+\end{obs}
+
+\begin{prop}[Árboles binarios completos]\label{prop:binarios}
+Sea $B_p$ el árbol binario completo con $p$ vértices en cada rama, $n_{B_p}=2^p-1$, $w_{B_p}=2^{p-1}$, y $\beta(p,q)=\sh(B_p,B_q)$ (notación y recursión de la Observación 3.2 de \cite{HM}). Entonces $\beta(p,q)=\beta(p-1,q)^2+\beta(p,q-1)^2$ y
+$$4^{p-1}\ \le\ \log_2\beta(p,p)\ \le\ (2^p-1)^2 ,$$
+es decir, $\log_2\sh(B_p,B_p)=\Theta(n_{B_p}^2)$: para árboles frondosos la cota trivial $2^{n_Sn_T}$ es ajustada salvo una constante en el exponente, y no existe ninguna cota polinómica en $n_S,n_T$.
+\end{prop}
+\begin{proof}
+La recursión es \eqref{eq:rec}. Las desigualdades son \eqref{eq:lower2} y $\sh(S,T)\le 2^{n_Sn_T}$ (todo subconjunto de $V(S)\times V(T)$ es a lo sumo un ideal; demostrado en Lean como \texttt{sh\_le\_two\_pow} y \texttt{two\_pow\_le\_sh}).
+\end{proof}
+Numéricamente el cociente $\log_2\beta(p,p)/4^p$ crece y se estabiliza en $0{,}38800$ para $p=12$ (\fichero{scripts/shuffle_families.py}).
+\begin{conj}
+El límite $\lim_{p\to\infty}\log_2\beta(p,p)/4^p$ existe y vale $0{,}388\ldots$
+\end{conj}
+
+\section{Shuffles salvo isomorfismo}\label{sec:simetria}
+
+El trabajo distingue $\Omega_p$ de $\Omega$ pero cuenta shuffles planares con aristas etiquetadas. El grupo $\Aut(S)\times\Aut(T)$ de automorfismos de los árboles como objetos de $\Omega$ actúa sobre los shuffles; las órbitas son los shuffles que $\Omega$ ve como distintos. Para árboles reducidos, $\Aut S\times\Aut T$ es todo el grupo de automorfismos del retículo salvo en el caso $S=T$ lineal (Proposición 4.8 de \cite{HM}).
+
+\begin{prop}\label{prop:burnside}
+Un automorfismo de $T$ actúa sobre $V(T)$ permutando subárboles hermanos isomorfos; las permutaciones de aristas externas actúan trivialmente sobre los shuffles. El número de shuffles salvo isomorfismo es
+$$\frac{1}{|\Aut S|\,|\Aut T|}\sum_{(g,h)\in\Aut S\times\Aut T}\big|\J\big((V(S)^{\op}\times V(T))/\langle(g,h)\rangle\big)\big|,$$
+donde el cociente es el conjunto ordenado de órbitas con el preorden inducido.
+\end{prop}
+\begin{proof}
+Burnside sobre la acción inducida en $\J(V(S)^{\op}\times V(T))$ por el Teorema \ref{teo:reticulo}; un ideal es fijo por $(g,h)$ si y solo si es unión de órbitas cerrada hacia abajo, es decir, un ideal del cociente.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+$S\times T$ & $\sh(S,T)$ & $|\Aut V(S)|\,|\Aut V(T)|$ & órbitas\\
+\midrule
+$St_2\times St_2$ & 50 & 4 & 22\\
+$St_3\times St_2$ & 206 & 12 & 42\\
+$St_3\times St_3$ & 1458 & 36 & 108\\
+$B_2\times L_3$ & 30 & 2 & 20\\
+$B_2\times L_4$ & 55 & 2 & 35\\
+$B_3\times L_2$ & 222 & 8 & 66\\
+Anexo A del trabajo & 296 & 4 & 99\\
+\bottomrule
+\end{tabular}
+\caption{Shuffles salvo isomorfismo (\texttt{scripts/shuffle\_poset.py}; Burnside y formas canónicas coinciden). La tercera columna cuenta automorfismos de los conjuntos ordenados de vértices; las permutaciones de aristas externas actúan trivialmente.}
+\end{table}
+
+\section{Shuffles de varios árboles y no asociatividad}\label{sec:kfold}
+
+\begin{defi}
+Sean $S_1,\dots,S_k$ árboles. Un \emph{shuffle $k$-ple} es un árbol $R$ cuyas aristas son $k$-tuplas $(e_1,\dots,e_k)\in E(S_1)\times\dots\times E(S_k)$, con raíz la tupla de raíces y hojas todas las tuplas de hojas, y cuyos vértices son de la forma $(e_1,\dots,v_i,\dots,e_k)$: un vértice $v_i$ de un $S_i$ junto con aristas de los demás, con entradas $(e_1,\dots,a,\dots,e_k)$ para $a$ recorriendo las entradas de $v_i$ y salida $(e_1,\dots,\mathrm{out}(v_i),\dots,e_k)$. Denotamos por $\sh(S_1,\dots,S_k)$ su número.
+\end{defi}
+
+Para $k=2$ son los shuffles del trabajo, y $\Omega[S_1]\otimes\dots\otimes\Omega[S_k]=N_d(\Omega(S_1)\otimes_{BV}\dots\otimes_{BV}\Omega(S_k))$ es la unión de los $\Omega[R]$ (\cite[\S4.4]{HeM} para $k=2$; para $k$ árboles, Apéndice A de \cite{HiM}).
+
+\begin{prop}\label{prop:reck}
+Si algún $S_i=\eta$, $\sh(S_1,\dots,S_k)=\sh(S_1,\dots,\widehat{S_i},\dots,S_k)$. En otro caso, si $S_i=C_{m_i}[S_i^{(1)},\dots,S_i^{(m_i)}]$,
+$$\sh(S_1,\dots,S_k)=\sum_{i=1}^k\ \prod_{j=1}^{m_i}\sh(S_1,\dots,S_i^{(j)},\dots,S_k).$$
+Para árboles lineales $\sh(L_{n_1},\dots,L_{n_k})=\binom{n_1+\dots+n_k}{n_1,\dots,n_k}$.
+\end{prop}
+\begin{proof}
+La raíz de $R$ es un vértice de algún $S_i$ (la coordenada que avanza), y por encima de cada una de sus $m_i$ entradas queda un shuffle $k$-ple de $(S_1,\dots,S_i^{(j)},\dots,S_k)$, elegidos independientemente. La fórmula multinomial se sigue por inducción.
+\end{proof}
+
+\begin{obs}\label{obs:hojas}
+A diferencia del caso $k=2$, para $k\ge 3$ el número de shuffles depende de las aristas externas: cruzar primero una corola $C_m$ produce $m$ copias independientes del problema restante, y el producto vale $\sh(\text{resto})^m$. Por ejemplo $\sh(L_1,L_1,C_1)=6$ pero $\sh(L_1,L_1,C_2)=8$. Por eso la recursión en Lean para $k$ árboles (\texttt{shk}) se define sobre árboles con hojas, y el Teorema \texttt{shk\_pair} comprueba que restringida a dos árboles coincide con \eqref{eq:rec}.
+\end{obs}
+
+\begin{prop}\label{prop:iterado}
+Los árboles maximales de $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$, vistos dentro de $\Omega[S]\otimes\Omega[T]\otimes\Omega[U]$, son exactamente los shuffles triples $R$ que son \emph{consistentes en $(S,T)$}: para cada $v\in V(S)$ y $w\in V(T)$, el orden en que $v$ y $w$ se cruzan es el mismo en todas las ramas de $R$ que pasan por ambos. Análogamente para $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ y la consistencia en $(T,U)$.
+\end{prop}
+\begin{proof}
+Usamos tres hechos de \cite{HeM} que no reproducimos: $\otimes$ conmuta con colímites en cada variable, el producto tensorial de monomorfismos normales es un monomorfismo, y la aplicación canónica de comparación con $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ identifica cada $\Omega[R'']$ con el subconjunto dendroidal generado por sus ramas; es respecto a esa aplicación como ``vemos'' los árboles maximales dentro del producto triple. Con ello, $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ es la unión, sobre los shuffles $R'$ de $S$ y $T$, de los $\Omega[R'']$ con $R''$ shuffle de $R'$ y $U$. Un shuffle de $R'$ y $U$ es un shuffle triple en el que la proyección a las coordenadas $(S,T)$ de cada rama es la rama correspondiente de $R'$; como $R'$ es un shuffle de dos árboles, la demostración del Teorema \ref{teo:reticulo} muestra que esas proyecciones son consistentes. Recíprocamente, si $R$ es consistente en $(S,T)$, sus proyecciones a $(S,T)$ se pegan en un shuffle $R'$ (están determinadas por la relación $\prec$ común) y $R$ es un shuffle de $R'$ y $U$.
+\end{proof}
+
+\begin{ex}\label{ex:noasoc}
+Sean $S=T=L_1$ con vértices $a$ y $b$, y $U=C_2$ con vértice $c$. Hay $8$ shuffles triples: $a$ o $b$ en la raíz ($2+2$) y $c$ en la raíz con una de las dos ordenaciones de $a,b$ en cada rama ($2^2$). Los dos shuffles con $c$ en la raíz y ordenaciones distintas en las dos ramas no son consistentes en $(S,T)$. Por tanto
+$$(\Omega[L_1]\otimes\Omega[L_1])\otimes\Omega[C_2]\ \subsetneq\ \Omega[L_1]\otimes(\Omega[L_1]\otimes\Omega[C_2])=\Omega[L_1]\otimes\Omega[L_1]\otimes\Omega[C_2],$$
+con $6$, $8$ y $8$ árboles maximales respectivamente (como subobjetos del producto triple vía las aplicaciones de comparación). Junto con $(C_2,L_1,L_1)$, que da $8$, $8$ y $6$, es la manifestación más pequeña de que el producto tensorial de conjuntos dendroidales no es asociativo salvo isomorfismo (sí lo es salvo equivalencia débil; véase \cite{HeM}).
+\end{ex}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh(S,T,U)$ & $(S\otimes T)\otimes U$ & $S\otimes(T\otimes U)$\\
+\midrule
+$(L_1,L_1,C_2)$ & 8 & 6 & 8\\
+$(L_2,L_1,C_2)$ & 20 & 12 & 20\\
+$(L_1,L_1,St_2)$ & 46 & 28 & 46\\
+$(C_2,C_2,C_2)$ & 12 & 10 & 10\\
+$(L_2,C_2,C_2)$ & 28 & 20 & 28\\
+$(St_2,L_1,C_2)$ & 94 & 46 & 64\\
+\bottomrule
+\end{tabular}
+\caption{Número de árboles maximales del producto triple y de los dos productos iterados (\texttt{scripts/nfold\_shuffles.py}). Para tres corolas ambos paréntesis pierden dos de los doce shuffles.}
+\end{table}
+
+\begin{obs}
+El conjunto de shuffles triples ya no es, en general, el retículo de ideales de un producto de tres conjuntos ordenados: las comparaciones dos a dos no son consistentes. Determinar su estructura de orden (si la tiene) y una caracterización ``topológica'' análoga a la Proposición 4.1 de \cite{HM} queda abierto.
+\end{obs}
+
+\section{Verificación}\label{sec:verificacion}
+
+\paragraph{Lean 4.} Sin Mathlib, en \fichero{lean/}: \texttt{sh\_comm} (simetría), \texttt{sh\_L\_L} ($\sh(L_n,L_m)$ binomial), \texttt{sh\_St\_St} (dos estrellas), \texttt{sh\_d} ($\sh(S,L_1)=1+\prod\sh(S_i,L_1)$) en \fichero{ShuffleCount.lean}; \texttt{sh\_le\_two\_pow}, \texttt{two\_pow\_le\_sh}, \texttt{sh\_prune} (las hojas no cambian el conteo binario) y \texttt{shk\_pair} (la recursión $k$-ple restringida a $k=2$) en \fichero{ShuffleTheorems.lean}.
+
+El contenido combinatorio del Teorema \ref{teo:reticulo} está formalizado en \fichero{ShuffleLattice.lean}: los vértices son caminos desde la raíz, la admisibilidad es un predicado sobre listas arbitrarias de parejas (en la orientación complementaria a la de $B_R$: cerrado hacia abajo en $S$ y hacia arriba en $T$), y \texttt{shuffles S T} es una enumeración computable construida por la disyunción de casos de la demostración. Se prueban \texttt{length\_shuffles} ($=\sh(S,T)$), \texttt{shuffles\_sound}, \texttt{shuffles\_complete} (todo conjunto admisible coincide, como conjunto, con un elemento de la lista), \texttt{shuffles\_inj} y \texttt{shuffles\_nodup}, reunidos en \texttt{lattice\_theorem}: el número de conjuntos admisibles es $\sh(S,T)$. La biyección con los shuffles como árboles (la mitad ``dendroidal'' del teorema) no está formalizada. En \fichero{ShuffleRank.lean}, \texttt{rankPoly} se \emph{define} por la $q$-recursión \eqref{eq:qrec} sobre listas de coeficientes, y se prueban \texttt{sum\_rankPoly} ($F_{S,T}(1)=\sh(S,T)$), \texttt{length\_rankPoly} (grado $n_Sn_T$) y \texttt{rankPoly\_reverse} ($F_{T,S}$ es la lista invertida de $F_{S,T}$); la identificación de esos coeficientes con los niveles del retículo es la Proposición \ref{prop:qrec} en papel. Las fórmulas de la Sección \ref{sec:familias} están en \fichero{ShuffleFamilies.lean}: \texttt{sh\_B\_B} (recursión de los árboles binarios completos), \texttt{sh\_L\_St} ($\sh(L_n,St_m)$ como suma de potencias) y \texttt{sh\_S\_St} (la fórmula de la estrella, con \texttt{upCounts S} la lista de los $|\up A|$); el mismo fichero prueba que en el retículo de conjuntos admisibles las coberturas añaden exactamente una celda (\texttt{covers\_iff}) y la correspondencia de la Proposición \ref{prop:cadenas} entre cadenas maximales y extensiones lineales (\texttt{linExt\_maxChain}, \texttt{maxChain\_linExt}); la igualdad de los dos recuentos computables solo se comprueba en ejemplos. Ningún teorema con nombre usa \texttt{sorry} ni axiomas fuera de los tres estándar de Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); algunos \texttt{example} de comprobación numérica usan \texttt{native\_decide}, que añade un axioma de confianza en el compilador y no interviene en ningún teorema.
+
+\paragraph{Computación.} Los guiones de \fichero{scripts/} comprueban: recursión $=$ conteo de ideales $=$ enumeración por fuerza bruta $=$ enumeración del trabajo (\texttt{ShuffleLattice}), incluidos los diagramas de Hasse; las cotas del Teorema \ref{teo:cotas} de forma exhaustiva hasta $7$ vértices; las fórmulas de la Sección \ref{sec:familias}; Burnside contra formas canónicas; la Proposición \ref{prop:iterado} sobre ternas aleatorias; y, en \fichero{shuffle_rank.py}, la $q$-recursión contra los niveles del retículo, la ley de inversión, la búsqueda exhaustiva de la Proposición \ref{prop:nounimodal}, la fórmula de los ganchos y la Observación \ref{obs:sperner}. Las figuras de la Sección \ref{sec:dibujos} las genera \fichero{shuffle_poset_viz.py}. El guion \fichero{scripts/check_all.sh} ejecuta todo lo anterior y compila los seis ficheros Lean.
+
+\section{Trabajo futuro}
+
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Filtración homotópica.} Una extensión lineal de $\J(V(S)^{\op}\times V(T))$ filtra $\Omega[S]\otimes\Omega[T]$ por uniones crecientes de $\Omega[R_i]$; Hoffbeck--Moerdijk y Heuts--Moerdijk prueban que cada paso es un empuje de inclusiones de cuernos, lo que conecta la combinatoria con la estructura de modelos de Cisinski--Moerdijk. Requiere introducir dicha estructura.
+\item \emph{Fórmula cerrada.} La conjetura de la Sección \ref{sec:cotas} y el límite de la Proposición \ref{prop:binarios}.
+\item \emph{Estructura por rangos.} La $q$-recursión \eqref{eq:qrec} calcula $F_{S,T}$ en tiempo polinómico, pero no explica cuándo el polinomio es unimodal (Proposición \ref{prop:nounimodal}) ni cuándo es simétrico (Observación \ref{obs:simetria}: \textquestiondown{}solo si $S=T$ o ambos son lineales?). Falta también una recursión o fórmula para el número $e(S,T)$ de cadenas maximales, es decir, de extensiones lineales de $V(S)^{\op}\times V(T)$, que para árboles lineales es la fórmula de los ganchos (Proposición \ref{prop:cadenas}), y decidir la Pregunta \ref{preg:sperner} sobre la propiedad de Sperner, cierta en todos los casos calculados pese a la no unimodalidad.
+\item \emph{Estructura de los shuffles $k$-ples} y su relación con la asociatividad salvo equivalencia. En particular, si los shuffles $k$-ples admiten un orden graduado análogo al de la Sección \ref{sec:rangos}.
+\item \emph{Formalización} de la igualdad entre el número de cadenas maximales de la enumeración \texttt{shuffles S T} y el de extensiones lineales (la correspondencia está probada; falta el recuento), y de la Proposición \ref{prop:burnside}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{TFG} R. Brascó Garcés, \emph{El producto tensorial de conjuntos dendroidales}, Trabajo final de grado, Universitat de Barcelona, 2022.
+\bibitem{HM} E. Hoffbeck, I. Moerdijk, \emph{Shuffles of trees}, European J. Combin. 71 (2018), 55--72. \href{https://arxiv.org/abs/1705.03638}{arXiv:1705.03638}.
+\bibitem{ADS} K. Ahmad, E. R. Dolores-Cuenca, K. Shabbir, \emph{Shuffle series}, J. Algebraic Combin. 61 (2025). \href{https://arxiv.org/abs/2311.08717}{arXiv:2311.08717}.
+\bibitem{HeM} G. Heuts, I. Moerdijk, \emph{Simplicial and Dendroidal Homotopy Theory}, Ergebnisse der Mathematik 75, Springer, 2022.
+\bibitem{Moe} I. Moerdijk, \emph{A mysterious tensor product in topology}, en: \emph{Mathematics Going Forward}, Lecture Notes in Math. 2313, Springer, 2023.
+\bibitem{DS} I. Moerdijk, B. Toën, \emph{Simplicial Methods for Operads and Algebraic Geometry}, Birkhäuser, 2010.
+\bibitem{Sta12} R. P. Stanley, \emph{Enumerative Combinatorics, Vol. 1}, 2.\textsuperscript{a} ed., Cambridge Univ. Press, 2012.
+\bibitem{Sta80} R. P. Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J. Algebraic Discrete Methods 1 (1980), 168--184.
+\bibitem{OHara} K. M. O'Hara, \emph{Unimodality of Gaussian coefficients: a constructive proof}, J. Combin. Theory Ser. A 53 (1990), 29--52.
+\bibitem{Pro84} R. A. Proctor, \emph{Bruhat lattices, plane partition generating functions, and minuscule representations}, European J. Combin. 5 (1984), 331--350.
+\bibitem{Can80} E. R. Canfield, \emph{A Sperner property preserved by product}, Linear and Multilinear Algebra 9 (1980), 151--157.
+\bibitem{PSS80} R. A. Proctor, M. E. Saks, D. G. Sturtevant, \emph{Product partial orders with the Sperner property}, Discrete Math. 30 (1980), 173--180.
+\bibitem{JKS95} M. S. Jacobson, A. E. Kézdy, S. Seif, \emph{The poset on connected induced subgraphs of a graph need not be Sperner}, Order 12 (1995), 315--318.
+\bibitem{Bro19} T. M. Brown, \emph{On the unimodality of convolutions of sequences of binomial coefficients}, J. Integer Seq. 22 (2019), Art. 19.2.8. \href{https://arxiv.org/abs/1810.08235}{arXiv:1810.08235}.
+\bibitem{KN81} G. Kreweras, H. Niederhausen, \emph{Solution of an enumerative problem connected with lattice paths}, European J. Combin. 2 (1981), 55--60.
+\bibitem{Hop24} S. Hopkins, \emph{Order polynomial product formulas and poset dynamics}, en: \emph{Open Problems in Algebraic Combinatorics}, Proc. Sympos. Pure Math. 110, AMS, 2024. \href{https://arxiv.org/abs/2006.01568}{arXiv:2006.01568}.
+\bibitem{HiM} V. Hinich, I. Moerdijk, \emph{On the equivalence of the Lurie's $\infty$-operads and dendroidal $\infty$-operads}, J. Topology 17 (2024). \href{https://arxiv.org/abs/2206.14033}{arXiv:2206.14033}.
+\bibitem{FRT54} J. S. Frame, G. de B. Robinson, R. M. Thrall, \emph{The hook graphs of the symmetric group}, Canad. J. Math. 6 (1954), 316--324.
+\end{thebibliography}
+
+\end{document}
