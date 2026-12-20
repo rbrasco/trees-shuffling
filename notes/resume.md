@@ -94,6 +94,28 @@ lean/README.md, roadmap updated. Still open: `conj:simetria` in general
 non-corolla U. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
+Round 7 (brooms): draft `borradores/brooms.tex` (Lean `ShuffleSymmetry4.lean`,
+script `shuffle_symmetry4.py`; commit c9504e5) validated (validation_round7:
+R7-1..R7-8, no mathematical error) and integrated into extensiones.tex and
+extensions_en.tex: new subsection `sec:escobas` after `sec:segundadif`
+(`teo:escobas3`: for k >= 0, m >= 2, F_{C_1^k[St_m],T} palindromic iff
+V(T) = V(S); computer-assisted through the finite search `prop:pequeno`;
+`lema:tallo3`, `lema:clase`, `corol:Es`, `prop:reduccion`, `lema:integral`,
+`lema:fondo`, `prop:grande`, `corol:medio`, `obs:cercanos`, `obs:simevid4`).
+Findings applied: c_{theta+1} from 15 vertices, c_{k+4} and c_8 only above 21
+(26-vertex c_8 example added); obs:simevid3 now says which k its statistic
+uses (no "correction"); local symbols renamed (kappa -> theta, eps -> xi,
+lambda_0/z_0/z_1 -> mu_0/mu_1/mu_2, e(u) -> e'(u), trees E1/E2 -> W_1/W_2,
+ell_T -> chi_T); prop:pequeno phrased on the extended tree t' and matched to
+the script's "beyond depth 7,4,5,6,6"; lema:clase parenthetical; "Lo que queda
+abierto" of sec:primeradif/sec:segundadif and the sec:segundadif intro
+updated. Abstract, "Lo nuevo", §Verificación, Computación, Trabajo futuro,
+lean/README.md, roadmap updated; both PDFs rebuilt. Not done (lean/ is
+read-only for the writer): R7-8 in the Lean docstrings of ShuffleSymmetry4.lean
+("first asymmetric" for E2/cert_E1_k3). Still open: `conj:simetria` in
+general. Pending: validator audit of the integration diff, English title
+footnote hash, `bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

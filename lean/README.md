@@ -111,9 +111,10 @@ coefficients `coeff_rankPoly_one` (`c₁ = w_S`) and `coeff_rankPoly_two`
 The general converse is a conjecture (checked up to 12 vertices per tree by
 `scripts/shuffle_symmetry.py`, up to 13 by `scripts/shuffle_symmetry2.py
 --hash13`); it is proved on paper for caterpillars and spiders (paper,
-`cor:orugasaranas`) and for trees with at most one branching vertex (paper,
-`teo:aranastallo`), see `ShuffleSymmetry2.lean` and `ShuffleSymmetry3.lean`
-below for the formal part.
+`cor:orugasaranas`), for trees with at most one branching vertex (paper,
+`teo:aranastallo`) and when one tree is a broom `C_1^k[St_m]` (paper,
+`teo:escobas3`, computer-assisted), see `ShuffleSymmetry2.lean`,
+`ShuffleSymmetry3.lean` and `ShuffleSymmetry4.lean` below for the formal part.
 
 `ShuffleChains.lean` proves `linExtCount_St_L1 : linExtCount (St a) (L 1) =
 2^a * (a! * a!)`, i.e. `e(St_a, L_2) = 2^a (a!)^2` maximal chains, via
@@ -251,6 +252,33 @@ final `example`s. Paper only: `teo:tallo2`, `teo:segunda`, `cor:segunda`,
 `lema:multicadenas`, `lema:espinas`, `lema:E`, `prop:famBlejos` and
 `prop:famBcerca` beyond these two cases, `teo:aranastallo`, `prop:escobas2`,
 `cor:escobas12`, and the evidence (`scripts/shuffle_symmetry3.py`).
+
+`ShuffleSymmetry4.lean` copies `ShuffleSymmetry3.lean` literally up to
+`coeff_rankPolyT` (plus `leaves_chain`, `eqBelow_symm`, `trunc_chain_ge`,
+`not_pal_of_coeff`) and formalises part of paper §`sec:escobas` (brooms,
+`teo:escobas3`). With `stem k X = C_1^k[X]` and `broom k m = C_1^k[St_m]`:
+`coeff_stem_left_stable`, `coeff_stem_right_stable` (the coefficients `c_j`,
+`j ≤ k + 1`, of `F_{stem k X, U}` and `F_{U, stem k X}` do not change when the
+stem is lengthened) and `not_palindromic_stem_of_coeff` (an asymmetric `c_j`,
+`j ≤ k + 1`, rules out every longer stem); `palindromic_stem_low`,
+`palindromic_stem_next` (the cases `s ≤ 1` of `prop:reduccion` for any `X`:
+`c_j = h_j(U)` for `j ≤ k + 1`, written `c_j(U, chain j)`, and
+`c_{k+2} = h_{k+2}(U) + w_U (r - 1)`); `palindromic_stem_unique` (root of `X`
+with ≥ 2 children) and `broom_palindromic_unique` (`m ≥ 2`): at most one `k`
+per `U`; `ideals_B1` … `ideals_B6` (kernel ideal counts of the six bottoms of
+`lema:fondo`, via `rankPolyT`); `trunk2_impossible`, `trunk5_impossible`,
+`trunk6_impossible` (the three quadratic identities of `prop:grande`, over
+`Nat`); `not_palindromic_E1`, `not_palindromic_E2` (the trees `W_1`, `W_2` of
+`obs:cercanos` against `C_1^k[St_4]`, `C_1^k[St_6]`, non-palindromic for every
+`k ≥ 3`: kernel certificates for a few `k` plus stem stabilisation; they show
+that the certified coefficients are asymmetric, not that they are the first
+difference). `native_decide` only in the final `example`s. Paper only: the
+stem formula (`lema:tallo3`, `corol:Es`), `lema:clase`, the integrality lemma
+`lema:integral`, the combinatorial half of `lema:fondo` (the bottoms are
+exactly `B1`…`B6`), the reduction of `prop:grande` to the three identities,
+`corol:medio`, and the finite search of `prop:pequeno`, which is done by
+`scripts/shuffle_symmetry4.py` and is not formalised; so `teo:escobas3`
+itself is not in Lean.
 
 `ShuffleAssoc2.lean` continues `ShuffleAssoc.lean` (copied literally):
 `lam2_nil_pos`, `Lcount_pos`; monotonicity `lam2_mono_cons`,

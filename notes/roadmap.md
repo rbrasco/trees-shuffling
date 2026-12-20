@@ -206,8 +206,16 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`prop:escobas2`, `cor:escobas12`), checked up to 21 vertices for all `k`.
   Lean `lean/ShuffleSymmetry3.lean` (`rankPolyT`, `eqBelow_rankPolyT`,
   `not_palindromic_famB2`, `not_palindromic_famB3`); script
-  `scripts/shuffle_symmetry3.py`. [ ] Open: `conj:simetria` in general;
-  brooms `C_1^k[St_m]`, `k ≥ 3`, against the exceptional non-spider trees.
+  `scripts/shuffle_symmetry3.py`.
+  [x] New (§`sec:escobas`): brooms closed for every stem, `teo:escobas3`
+  (`lema:tallo3`, `lema:clase`, `corol:Es`, `prop:reduccion`,
+  `lema:integral`, `lema:fondo`, `prop:grande`, `corol:medio`,
+  `prop:pequeno`, `obs:cercanos`, `obs:simevid4`); computer-assisted: the
+  small regime `m ≤ 7` (`prop:pequeno`) is a finite search in
+  `scripts/shuffle_symmetry4.py`. Lean `lean/ShuffleSymmetry4.lean` (stem
+  stabilisation, uniqueness of `k`, `ideals_B1..B6`, `trunk2/5/6_impossible`,
+  `not_palindromic_E1/E2`). [ ] Open: `conj:simetria` in general;
+  formalising the search and the combinatorial part of `teo:escobas3`.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the

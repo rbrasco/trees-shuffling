@@ -28,10 +28,10 @@ at least two children:
   quadratic identities that have no solutions (`trunk2_impossible`, `trunk5_impossible`,
   `trunk6_impossible`);
 * two near misses, closed for every stem (`not_palindromic_E1`, `not_palindromic_E2`):
-  `E1 = C₂[L₆, C₁[C₂[L₄, C₂[L₄, L₄]]]]` (`m = 4`) against `C₁^k[St₄]`, whose first asymmetric
+  `E1 = C₂[L₆, C₁[C₂[L₄, C₂[L₄, L₄]]]]` (`m = 4`) against `C₁^k[St₄]`, whose asymmetric (numerically the first such)
   coefficient is `c₇ = c_{k+4}` for `k = 3`, and
   `E2 = C₂[C₁⁴[C₃[L₃, L₃, L₃]], C₁³[C₂[L₃, C₂[L₃, L₃]]]]` (`m = 6`) against `C₁^k[St₆]`, with
-  first asymmetric coefficient `c₈ = c_{k+3}` for `k = 5`.
+  asymmetric (numerically the first such) coefficient `c₈ = c_{k+3}` for `k = 5`.
 
 The general theorem of the draft (brooms with `k ≥ 3` against every tree) is proved on paper;
 its small-`m` part is a finite search done by `scripts/shuffle_symmetry4.py`, not in Lean.
@@ -1618,7 +1618,7 @@ def E2 : Tree :=
 theorem size_E1 : E1.size = 22 := by simp [E1, size, sumList, size_chain]
 theorem size_E2 : E2.size = 29 := by simp [E2, size, sumList, size_chain, size_stem]
 
-/-- For `k = 3` the first asymmetric coefficient of `(C₁³[St₄], E1)` is `c₇ = c_{k+4}`
+/-- For `k = 3` the asymmetric (numerically the first such) coefficient of `(C₁³[St₄], E1)` is `c₇ = c_{k+4}`
 (`1465` against `1442`); `c₀, …, c₆` coincide. -/
 theorem cert_E1_k3 : coeff (rankPolyT 8 40 (broom 3 4) E1) 7 = 1465 ∧
     coeff (rankPolyT 8 40 E1 (broom 3 4)) 7 = 1442 := by decide +kernel
@@ -1644,7 +1644,7 @@ theorem not_palindromic_E1 : ∀ k : Nat, 3 ≤ k → ¬ Palindromic (rankPoly (
       cert_E1_k4.1, cert_E1_k4.2]
     decide
 
-/-- `(C₁^k[St₆], E2)`: the first asymmetric coefficient is `c₅` (`k = 3`), `c₆` (`k = 4`),
+/-- `(C₁^k[St₆], E2)`: the asymmetric (numerically the first such) coefficient is `c₅` (`k = 3`), `c₆` (`k = 4`),
 `c₈ = c_{k+3}` (`k = 5`, `13111` against `13128`) and `c₇` (`k ≥ 6`). -/
 theorem cert_E2 :
     (coeff (rankPolyT 6 50 (broom 3 6) E2) 5, coeff (rankPolyT 6 50 E2 (broom 3 6)) 5) =
