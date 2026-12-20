@@ -14,6 +14,7 @@ export PYTHONPATH
 
 Work on top of the submitted thesis, tracked in [`notes/roadmap.md`](notes/roadmap.md):
 
+- **Read the extensions:** [`latex/extensiones/extensiones.pdf`](latex/extensiones/extensiones.pdf) (compiled; source [`extensiones.tex`](latex/extensiones/extensiones.tex)).
 - [`latex/extensiones/extensiones.tex`](latex/extensiones/extensiones.tex): the shuffle set is the
   distributive lattice of order ideals of `V(S)^op x V(T)`; closed-form bounds for `sh(S,T)`
   that improve Hoffbeck–Moerdijk; new families (tree vs star, two stars, complete binary trees);
