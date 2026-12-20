@@ -59,9 +59,10 @@ number of non-planar shuffles, which is what `Ω` (as opposed to `Ω_p`) sees.
 (`extensiones.tex` §4, `scripts/shuffle_poset.py`.)
 Lean: `lean/ShuffleBurnside.lean` (admissible-set side: action well defined,
 Burnside's lemma, orbit quotient is a partial order, fixed ideals = ideals of
-the quotient, table rows as `native_decide` examples). Not formalised: the
-dendroidal side, and `|Fix g| = |J(P/⟨g⟩)|` as a general count (checked on
-the seven rows only).
+the quotient, table rows as `native_decide` examples) and
+`lean/ShuffleBurnside2.lean` (`|Fix g| = |J(P/⟨g⟩)|` as a general theorem,
+`fixCount_eq_quot`, `fix_quot_bijection`; `prop_burnside` is the paper's
+formula with `P = V(S)^op × V(T)`). Not formalised: the dendroidal side.
 
 ## 4. n-fold shuffles and non-associativity  [x]
 
@@ -124,8 +125,11 @@ Björner's inversion-set proof for the weak order. Lean:
 `lean/ShuffleKLattice.lean` (abstract `GreedySystem`; 8 `native_decide`
 examples) and `lean/ShuffleKLatticeTrees.lean` (`exchange_isLattice` for
 actual k-fold shuffles, no `native_decide`); script `scripts/shuffle_klattice.py`.
-Paper only: `prop:kfamilias` (i)/(ii), `prop:korden` (ii)-(v), meet by
-reversal, explicit `R_min`, `obs:kproducto`, `obs:kpares`, Sh terms = trees.
+`lean/ShuffleKOrder.lean` adds `prop:korden` (ii)-(iv) (`step_isCover`,
+`rmin_le`, `le_rmax`, `inv_empty_iff`, `inv_full_iff`, `reverse_antiIso`),
+meet by reversal (`meetRev_isGLB`) and `prop:kfamilias` (i)/(ii)
+(`word_agree`, `consistent_iff_word`).
+Paper only: `prop:korden` (v), `obs:kproducto`, `obs:kpares`, Sh terms = trees.
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -234,8 +238,9 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   forests); `scripts/shuffle_growth.py`. Lean: `lean/ShuffleGrowth.lean`
   (word model, integer bounds), `lean/ShuffleChains2.lean` (symmetry, hook
   formula, product bounds, supermultiplicativity, walk model, word-model link
-  `linExtCount_L_word`, `linExtCount_L_growth`). Not formalised: Fekete and
-  limits, Kreweras closed forms, `prop:cadenasprod`.
+  `linExtCount_L_word`, `linExtCount_L_growth`), `lean/ShuffleChainBounds.lean`
+  (`prop:cadenasprod`: `linExtCount_ge_prod`, `forest_ge_prod`; `lema:bosques`).
+  Not formalised: Fekete and limits, Kreweras closed forms.
   [x] Proved (round 4): positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
   (`cor:correlacion`; `preg:correlacion` removed) from `teo:correlacion`
   (`e(X^op × Q)/(Nm)! ≥ ∏ u_a^{-m} (e(Q)/m!)^N` for any finite posets, by a
@@ -244,7 +249,10 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   Björner–Wachs (JCTA 1989, Thm 6.3) and Reiner's inequality (Chan–Pak–Panova,
   SIDMA 2023, Thm 5.1), same proof as Chan–Pak arXiv:2311.02743 Thm 6.4/Cor 6.5.
   `teo:cadenasprod` demoted to `prop:cadenasprod` (subsumed). Lean
-  `lean/ShuffleCorrelation.lean` (the injection only); script
+  `lean/ShuffleCorrelation.lean` (the injection) and
+  `lean/ShuffleChainBounds.lean` (the coefficientwise count of
+  `prop:qcorrelacion` for any finite posets: `qcorrelacion`,
+  `qcorrelacion_tree`); paper only: `t → 1^-`, volume argument; script
   `scripts/shuffle_correlation.py`.
   [x] Proved (round 5): correlation of rows and columns for two arbitrary
   finite posets, `teo:correlacion2` (`e(X×Q)/(nm)! ≥ (e(X)/n!)^m (e(Q)/m!)^n`),

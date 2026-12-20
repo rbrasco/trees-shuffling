@@ -115,6 +115,23 @@ lean/README.md, roadmap updated; both PDFs rebuilt. Not done (lean/ is
 general. Pending: validator audit of the integration diff, English title
 footnote hash, `bash scripts/check_all.sh`, commit and push.
 
+Round 8 (Lean gap closing): three new Lean files, with notes
+`borradores/burnside2_lean.tex`, `borradores/korder_lean.tex`,
+`borradores/chainbounds_lean.tex`: `ShuffleBurnside2.lean` (136e0ad;
+`|Fix g| = |J(P/<g>)|` in general, `prop_burnside` = the paper's formula),
+`ShuffleChainBounds.lean` (255a69e; `prop:cadenasprod` with `lema:bosques`,
+coefficientwise `prop:qcorrelacion` for finite posets), `ShuffleKOrder.lean`
+(35e9c95; `prop:korden` (ii)-(iv), meet via reversal, `prop:kfamilias` (i)/(ii)).
+Integrated into extensiones.tex and extensions_en.tex: abstract Lean-scope
+sentence, remark after `prop:burnside`, `prop:cadenasprod` paragraph, "Una
+versión discreta", "Antecedentes", `obs:kleanret`, `obs:klean`, §Verificación
+(new paragraphs for the three files; Chains2/Burnside/Correlation/KLatticeTrees
+"not formalised" sentences updated), Trabajo futuro; lean/README.md, roadmap
+updated; both PDFs rebuilt. Still paper only: dendroidal side of Burnside,
+`prop:korden` (v), `t -> 1^-` and volume argument (`teo:correlacion`,
+`cor:correlacion`), Fekete. Pending: validator audit of the integration diff,
+`bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

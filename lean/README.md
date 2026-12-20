@@ -166,8 +166,9 @@ bounds), `linExtCount_L_supermul`, `linExtCount_L_lower`,
 word model (`chainCs S` = all strict ancestor–descendant pairs, ancestor
 first), and `linExtCount_L_growth`
 (`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+Δ_S)})`, `k, N ≥ 1`, with Δ_S = `depthMax S` the maximal depth).
-Not formalised: Fekete and the limits, the Kreweras closed forms, and
-`e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Prop. `prop:cadenasprod`).
+Not formalised here: Fekete and the limits, the Kreweras closed forms;
+`e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (Prop. `prop:cadenasprod`) is in
+`ShuffleChainBounds.lean` below.
 
 `ShuffleBurnside.lean` formalises Prop. `prop:burnside` on the admissible-set
 side: Burnside's lemma in counting form for a finite group given as a list
@@ -177,9 +178,24 @@ side: Burnside's lemma in counting form for a finite group given as a list
 is a partial order (`fixed_shuffle_iff`, `quotient_order`);
 `burnside_shuffles`. The table (22, 42, 108, 20, 35, 66, 99 orbits) is
 evaluated by `native_decide` in `example`s, the orbit counts via the proved
-lemma. The general count `|Fix g| = |J(P/⟨g⟩)|` is checked on those examples
-only, and the dendroidal side (shuffles as trees, reduction to reduced trees)
-is not formalised.
+lemma. In this file the count `|Fix g| = |J(P/⟨g⟩)|` is checked on those
+examples only (it is a general theorem in `ShuffleBurnside2.lean` below), and
+the dendroidal side (shuffles as trees, reduction to reduced trees) is not
+formalised.
+
+`ShuffleBurnside2.lean` (copies §1–§5 of `ShuffleBurnside.lean` literally,
+namespace `ShuffleBurnside2`, without `quotIdealCount` and the table) proves
+`|Fix g| = |J(P/⟨g⟩)|` in general. For a finite group acting by automorphisms
+on a finite relation (`PosetAction`), `orbit`/`quot`/`quotLe` build the
+paper's quotient `P/⟨g⟩` (orbits of `g^k`, `orbRel_symm`, `orbRel_trans`);
+`toQuot`/`ofQuot` are mutually inverse maps between fixed ideals and ideals of
+the quotient (`fix_quot_bijection`), giving `fixCount_eq_quot`;
+`burnside_quot` (`|G| · #orbits = Σ_g |J(P/⟨g⟩)|`) and `orbitCount_eq_div`.
+For trees: `fixCount_shuffles`, `burnside_shuffles_quot` and `prop_burnside`
+(the formula of `prop:burnside` with the paper's `P = V(S)^op × V(T)`, via
+`quotLe_flip` and `length_ideals_flip`). The quotient is noncomputable, so the
+table stays in `ShuffleBurnside.lean`. No `native_decide`. Paper only: the
+dendroidal side.
 
 `ShuffleSperner.lean` answers the Sperner question (paper, §`sec:sperner`)
 negatively. It copies `Tree`…`SetEq` literally from `ShuffleLattice.lean`; its
@@ -323,9 +339,28 @@ finite poset `(V, le)` given as a duplicate-free list with a Boolean relation,
 `lift_weight_tree`, `lift_inj_tree`; `hookProd_eq` is `rfl` (by definition
 `hookProd S = ∏_a |{v : a ≤ v}|`). Four `native_decide` examples check
 `(n_S n_T)! ≤ e(S,T) (∏h_v)^{n_T} (∏h_w)^{n_S}` for `(L_2,L_2)`, `(St_2,L_3)`,
-`(St_2,St_2)`, `(St_3,L_2)` (`L k` is `L_{k+1}`). Paper only: the counting step
-of `prop:qcorrelacion`, the limit `t → 1`, the volume lemma and the volume
-argument, hence `teo:correlacion` and `cor:correlacion`.
+`(St_2,St_2)`, `(St_3,L_2)` (`L k` is `L_{k+1}`). The counting step of
+`prop:qcorrelacion` is in `ShuffleChainBounds.lean` below. Paper only: the
+limit `t → 1`, the volume lemma and the volume argument, hence
+`teo:correlacion` and `cor:correlacion`.
+
+`ShuffleChainBounds.lean` (copies trees, `linExtCount`, `ext` and §A–§D, the
+`Abstract4` section of §G, `choose`, `ext_pre_map` from `ShuffleChains2.lean`
+and the `Lift` section of `ShuffleCorrelation.lean`, namespace `Corr`)
+proves `prop:cadenasprod`: `linExtCount_ge_prod`
+(`e(S,C)^{n_T} · e(T,C)^{n_S} ≤ e(S,T)` for any two trees), `forest_ge_prod`
+(forests), `ext_ge_prod` (any duplicate-free vertex list on the `S` side);
+`lema:bosques`: (i) `bosques_i_cells`, `bosques_i_C` (two components,
+factorials multiplied out), (ii) `multinom_pow_le` with `multinom_mul_fact`,
+`choose_mul_le`, `choose_pow_le`, (iii) `bosques_iii`. The induction splits a
+forest into its first tree and the rest (`bound_append`, `binom_fact_le`).
+It also proves the count of `prop:qcorrelacion`: `qcorrelacion` (for finite
+posets `X`, `Q` given as duplicate-free lists and every `k`, the coefficient
+of `t^k` in `∏_a A_Q(t^{u_a})`, `seriesProd`, is `≤` that of `A_{X×Q}(t)`,
+`coefA`, via `length_fams`, the injection `liftFam` and `length_le_of_inj`),
+`qcorrelacion_trunc` (degrees `≤ N`), `qcorrelacion_tree` (`X = V(S)`,
+`Q = V(T)`). `native_decide` only in three `example`s. Paper only: the limit
+`t → 1`, the volume argument (`teo:correlacion`, `cor:correlacion`), Fekete.
 
 `ShuffleKRank.lean` (copies `ShuffleTheorems.lean` and `ShuffleRank.lean`
 definitions literally) is the polynomial side of paper §`sec:kgraduado`:
@@ -343,7 +378,8 @@ Paper only (for this file): k-fold shuffles as trees, the identification of
 `shkq` with the distributions of `inv` and `κ`, the inversion law, `teo:kN`,
 and the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
 `teo:kgraduado`, `corol:krango`); the lattice property is in
-`ShuffleKLatticeTrees.lean` below.
+`ShuffleKLatticeTrees.lean` and `prop:korden` (i)–(iv) in
+`ShuffleKLatticeTrees.lean`/`ShuffleKOrder.lean` below.
 
 `ShuffleCorrelation2.lean` (no imports, namespace `ShuffleCorrelation2`)
 formalises the combinatorial steps of `teo:correlacion2` (rows and columns of
@@ -383,10 +419,27 @@ ascending exchanges `Step`), `exLe_iff_inv_subset`, `exLe_iff_invW_subset`
 `word_injective`. Faithfulness: `mem_allSh_iff` (`IsSh` = the executable
 generator), `step_iff_up` (`Step` = executable `up`), `inv_iff_invW` (`Inv` =
 the word definition of branch inversions). No `native_decide`, no examples.
-Paper only: `prop:kfamilias` (i)/(ii) as stated (image = consistent
-families), `prop:korden` (ii)–(v), the meet via coordinate reversal, the
-explicit `R_min`, `obs:kproducto`, `obs:kpares`, and the identification of
-`Sh` terms with trees with k-tuple edges.
+Paper only (for this file): `prop:kfamilias` (i)/(ii) as stated,
+`prop:korden` (ii)–(v), the meet via coordinate reversal, the explicit
+`R_min`; all but `prop:korden` (v) are in `ShuffleKOrder.lean` below.
+
+`ShuffleKOrder.lean` (copies `ShuffleKLatticeTrees.lean` literally and adds a
+Part 3; same hypotheses `hsf : ∀ t ∈ ts, t.SF`, same order `exLe ts`) proves:
+`prop:korden`(ii) `step_isCover` (each ascending exchange is a cover, via
+`step_unique`); (iii) `rmin`/`rmax` (cross the first/last nontrivial tree in
+each state), `rmin_le`, `le_rmax`, `inv_empty_iff` (`R_min` is the only
+shuffle with empty `Inv`), `inv_rmax_iff`, `inv_full_iff` (`Inv(R_max) =
+Gall`, and only it), `lazy_nil_eq_rmin` (`G(∅) = R_min`), `rmax_eq_rev_rmin`;
+(iv) `revSh`, `revOf`, `exLe_rev_iff`, `reverse_antiIso` (reversal is an
+order-reversing bijection, via `RevRel` and `rev_step`); the meet via
+reversal `meetRev`, `meetRev_isGLB` (`teo:kreticulo`(iii)); `prop:kfamilias`
+(i) `word_agree`, `word_chainShuffle`, (ii) `exists_of_consistent`,
+`existsUnique_of_consistent`, `consistent_iff_word` (image of
+`R ↦ (W_λ(R))_λ` = the consistent families, `corol:kmultinomial`). No
+`native_decide`; three `example`s by `rfl`. Paper only: `prop:korden`(v)
+(linear trees, multinomial lattice graded by `inv`), `obs:kproducto`,
+`obs:kpares`, and the identification of `Sh` terms with trees with k-tuple
+edges.
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
