@@ -27,6 +27,19 @@ left out of that snapshot; this lists them and how to regenerate them.
   `python3 scripts/shuffle_poset_viz.py` from the repo root after the plotly
   download.
 
+## Bilingual
+
+`latex/extensiones/` is a bilingual pair: `extensiones.tex` (Spanish) is the master and authoritative;
+`extensions_en.tex` is its English translation. Both `\input{preamble}` (shared packages, macros,
+theorem environments); each file only sets babel, theorem names and the title.
+- Any change to `extensiones.tex` must be mirrored in `extensions_en.tex` in the same commit
+  (keep every `\label` identical; update the source commit hash in the English title footnote).
+- Rebuild and commit both PDFs:
+  `cd latex/extensiones && tectonic extensiones.tex && tectonic extensions_en.tex`.
+- `figs/niveles_anexo296_en.tex` is the English copy of the generated `figs/niveles_anexo296.tex`
+  (only the axis label differs); after regenerating figs, redo it with
+  `sed 's/{altura}/{height}/' figs/niveles_anexo296.tex` (keep its 2-line header). The other figs have no words and are shared.
+
 ## Tooling needed
 
 - Python 3 (standard library only for scripts/; the thesis package

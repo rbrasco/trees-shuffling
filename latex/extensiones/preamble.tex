@@ -1,0 +1,54 @@
+% Preámbulo común (independiente del idioma) de extensiones.tex (español, versión de referencia)
+% y extensions_en.tex (traducción inglesa). Cada documento carga antes \documentclass, inputenc,
+% fontenc y babel, y define \nombreteo, ..., \nombrepreg y \textfigurapendiente.
+\usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
+\usepackage{booktabs}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\usepackage{placeins}
+\makeatletter
+\patchcmd{\l@section}{1.5em}{2.3em}{}{} % sitio para números de sección de dos cifras en el índice
+\makeatother
+\parskip=5pt
+\emergencystretch=3em
+\hbadness=10000
+\parindent=15pt
+
+\numberwithin{equation}{section}
+% los nombres (\nombreteo, ...) los define el documento de cada idioma antes de \input{preamble}
+\newtheorem{teo}{\nombreteo}[section]
+\newtheorem{prop}[teo]{\nombreprop}
+\newtheorem{corol}[teo]{\nombrecorol}
+\newtheorem{lema}[teo]{\nombrelema}
+\theoremstyle{definition}
+\newtheorem{defi}[teo]{\nombredefi}
+\newtheorem{ex}[teo]{\nombreex}
+\newtheorem{obs}[teo]{\nombreobs}
+\newtheorem{conj}[teo]{\nombreconj}
+\newtheorem{preg}[teo]{\nombrepreg}
+
+% figura incluida solo si el fichero existe (los ficheros de figs/ se generan aparte)
+\newcommand{\figuraguardada}[1]{\IfFileExists{#1}{\adjustbox{max width=\linewidth}{\input{#1}}}{\fbox{\textfigurapendiente}}}
+% nombre de fichero con puntos de ruptura (paquete url, cargado por hyperref)
+\newcommand{\fichero}[1]{\path{#1}}
+
+\newcommand{\Set}{\mathop{\rm Set}}
+\newcommand{\sh}{\operatorname{sh}}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\up}{{\uparrow}}
+\newcommand{\Lft}{\mathcal{L}}
+\newcommand{\Rgt}{\mathcal{R}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\fr}{\operatorname{fr}}
+\newcommand{\lo}{\operatorname{lo}}
+\newcommand{\hi}{\operatorname{hi}}
+

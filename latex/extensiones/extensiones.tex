@@ -2,55 +2,18 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noquoting]{babel}
-\usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
-\usepackage{booktabs}
-\usepackage[margin=1.2in]{geometry}
-\usepackage{graphicx}
-\usepackage{adjustbox}
-\usepackage{tikz}
-\usetikzlibrary{calc,positioning,arrows.meta}
-\usepackage[hidelinks]{hyperref}
-\usepackage{etoolbox}
-\usepackage{placeins}
-\makeatletter
-\patchcmd{\l@section}{1.5em}{2.3em}{}{} % sitio para números de sección de dos cifras en el índice
-\makeatother
-\parskip=5pt
-\emergencystretch=3em
-\hbadness=10000
-\parindent=15pt
-
-\numberwithin{equation}{section}
-\newtheorem{teo}{Teorema}[section]
-\newtheorem{prop}[teo]{Proposición}
-\newtheorem{corol}[teo]{Corolario}
-\newtheorem{lema}[teo]{Lema}
-\theoremstyle{definition}
-\newtheorem{defi}[teo]{Definición}
-\newtheorem{ex}[teo]{Ejemplo}
-\newtheorem{obs}[teo]{Observación}
-\newtheorem{conj}[teo]{Conjetura}
-\newtheorem{preg}[teo]{Pregunta}
-
-% figura incluida solo si el fichero existe (los ficheros de figs/ se generan aparte)
-\newcommand{\figuraguardada}[1]{\IfFileExists{#1}{\adjustbox{max width=\linewidth}{\input{#1}}}{\fbox{figura pendiente}}}
-% nombre de fichero con puntos de ruptura (paquete url, cargado por hyperref)
-\newcommand{\fichero}[1]{\path{#1}}
-
-\newcommand{\Set}{\mathop{\rm Set}}
-\newcommand{\sh}{\operatorname{sh}}
-\newcommand{\Sh}{\operatorname{Sh}}
-\newcommand{\J}{\mathcal{J}}
-\newcommand{\Aut}{\operatorname{Aut}}
-\newcommand{\op}{\mathrm{op}}
-\newcommand{\up}{{\uparrow}}
-\newcommand{\Lft}{\mathcal{L}}
-\newcommand{\Rgt}{\mathcal{R}}
-\newcommand{\vol}{\operatorname{vol}}
-\newcommand{\Fix}{\operatorname{Fix}}
-\newcommand{\fr}{\operatorname{fr}}
-\newcommand{\lo}{\operatorname{lo}}
-\newcommand{\hi}{\operatorname{hi}}
+% Ajustes propios del español (el resto del preámbulo es común: preamble.tex)
+\newcommand{\nombreteo}{Teorema}
+\newcommand{\nombreprop}{Proposición}
+\newcommand{\nombrecorol}{Corolario}
+\newcommand{\nombrelema}{Lema}
+\newcommand{\nombredefi}{Definición}
+\newcommand{\nombreex}{Ejemplo}
+\newcommand{\nombreobs}{Observación}
+\newcommand{\nombreconj}{Conjetura}
+\newcommand{\nombrepreg}{Pregunta}
+\newcommand{\textfigurapendiente}{figura pendiente}
+\input{preamble}
 
 \title{El producto tensorial de conjuntos dendroidales:\\ extensiones}
 \author{Roger Brascó Garcés}
