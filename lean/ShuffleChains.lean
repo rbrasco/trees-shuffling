@@ -179,7 +179,9 @@ decreasing_by
 
 /-- The number of linear extensions of `V(S) × V(T)^op` = maximal chains of
 the shuffle lattice. -/
-def linExtCount (S T : Tree) : Nat := linExtFrom S T []theorem admissible_nil (S T : Tree) : Admissible S T [] where
+def linExtCount (S T : Tree) : Nat := linExtFrom S T []
+
+theorem admissible_nil (S T : Tree) : Admissible S T [] where
   sub := fun _ hp => absurd hp List.not_mem_nil
   down := fun _ hp => absurd hp List.not_mem_nil
   up := fun _ hp => absurd hp List.not_mem_nil
