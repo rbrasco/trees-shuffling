@@ -1,4 +1,4 @@
-"""The Sperner question for the shuffle lattice J(V(S)^op x V(T)) (preg:sperner).
+"""The Sperner question for the shuffle lattice J(V(S)^op x V(T)) (teo:nosperner, prop:spernerfam, preg:sperner2).
 
 Standalone (stdlib only) and independent of shuffle_poset.py, except for a
 cross-check of the rank polynomials against shuffle_rank.rank_poly.
