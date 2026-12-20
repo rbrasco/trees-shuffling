@@ -1,18 +1,14 @@
 import Shuffle.Burnside
 import Shuffle.SemanticsB
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffles up to automorphisms: Burnside's lemma (Lean 4 core, no Mathlib)
 
 Formalises Proposición `prop:burnside` of `latex/extensiones/extensiones.tex`
-(§"Shuffles salvo automorfismos"). Self-contained; the tree definitions of §5,
-from `inductive Tree` to `Admissible`, are copied verbatim from
-`ShuffleLattice.lean` (a tree is its vertex poset; vertices are root paths,
-ordered by the prefix order).
+(§"Shuffles salvo automorfismos"). Imports `Shuffle/Burnside.lean` and `Shuffle/SemanticsB.lean` (the tree definitions of
+§5, from `inductive Tree` to `Admissible`, moved unchanged from
+`ShuffleLattice.lean`: a tree is its vertex poset; vertices are root paths, ordered by
+the prefix order).
 
 **Proved (no `sorry`; only `propext`, `Classical.choice`, `Quot.sound`):**
 

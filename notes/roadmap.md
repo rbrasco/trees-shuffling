@@ -122,7 +122,7 @@ persist, e.g. 616 for `(C_1[C_2[L_2,η]], L_1, C_1[C_2[L_1,η]])`); identificati
 with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
 Heuts–Moerdijk Prop. 4.30, which states that the comparison map is a normal
 mono, proof left as an exercise). The example `ex:noasoc` is Heuts–Moerdijk
-Ex. 4.27; pinpoints verified in `latex/extensiones/borradores/hem_citations.md`.
+Ex. 4.27; pinpoints verified.
 [x] New (round 4, §`sec:kgraduado`): q-recursions for `inv`, `coinv`, `κ` on
 k-fold shuffles (`prop:kqrec`, `corol:kqprop`), two-variable inversion law
 (`prop:kinversion`), constant `N = inv + coinv` iff all arities equal
@@ -151,7 +151,7 @@ meet by reversal (`meetRev_isGLB`) and `prop:kfamilias` (i)/(ii)
 `obs:kpares` (`kpares`, word-level reading) by `decide`/`rfl`.
 `lean/ShuffleTreeModel.lean` (round 12): Sh terms = trees with k-tuple
 edges (`ShTree ts`, 11 conditions; `bijection ts`, any list of trees incl.
-stumps and η; reading choices in `borradores/treemodel_lean.tex`); the
+stumps and η; reading choices in §`sec:verificacion`); the
 exchange order is not transported to `ShTree`.
 Paper only: the ideal wording of `obs:kpares`.
 

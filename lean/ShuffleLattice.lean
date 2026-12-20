@@ -1,16 +1,11 @@
 import Shuffle.Lattice
 import ShuffleTheorems
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The lattice theorem for shuffles of two trees (Lean 4 core, no Mathlib)
 
-Self-contained companion to `ShuffleCount.lean` / `ShuffleTheorems.lean`
-(same conventions: a tree is its vertex poset, `node cs` a vertex with
-children `cs`; `sh` is the same recursion).
+Companion to `ShuffleCount.lean` / `ShuffleTheorems.lean` (imported; same
+conventions: a tree is its vertex poset, `node cs` a vertex with children `cs`).
 
 Vertices are identified with paths from the root (`List Nat` of child
 indices, root = `[]`); `v ≤ w` is the prefix order `v <+: w`.

@@ -7,7 +7,7 @@ its inputs (open trees: no empty tuples). For open S, T, U
   R(S,T,U) = triple shuffles consistent on (T,U) = {R'' in Sh(S,R'), R' in Sh(T,U)},
   lambda_L = |L| = sum_{R' in Sh(S,T)} sh(R',U),  lambda_R = |R| = lambda_L(U,T,S).
 
-Checked here (companion of latex/extensiones/borradores/assoc2.tex and
+Checked here (companion of teo:aislamiento, teo:familia in latex/extensiones/extensiones.tex and
 lean/ShuffleAssoc2.lean):
  1. the size polynomials sum_{X in L} x^{|V(X)|} (recursion lamx) agree with
     brute-force enumeration;

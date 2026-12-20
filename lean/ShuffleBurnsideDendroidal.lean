@@ -1,26 +1,19 @@
 import ShuffleBurnside2
 import ShuffleDendroidal
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffles up to automorphisms, dendroidal side (`prop:burnside` on shuffles as trees)
 (Lean 4 core, no Mathlib)
 
 Companion to `latex/extensiones/extensiones.tex`, §"Shuffles salvo automorfismos",
-Prop. `prop:burnside`, and to `latex/extensiones/borradores/burnside_dendroidal_lean.tex`.
-Standalone. Copied literally (no changes):
-* all of `ShuffleDendroidal.lean` (namespace `ShuffleDendroidal`: trees with leaves
-  `PT`, 2-fold shuffles `Sh`/`IsSh`, copies `Copy`, `B_R` = `BR`, ideals
-  `IsIdeal`, `reticulo`, vertex lists `vlist`, …);
-* `ShuffleBurnside2.lean` §1–§4′ (namespace `ShuffleBurnside2`: finite groups,
-  Burnside, permutation groups `autGroup`, products, `PosetAction`, the quotient
-  `P/⟨g⟩`, `fixCount_eq_quot`, `burnside_quot`, `orbitCount_eq_div`); its §5
-  (the leafless `Tree` encoding) is not needed.
+Prop. `prop:burnside`, and to its §`sec:verificacion` paragraph.
+Imports `ShuffleDendroidal.lean` (trees with leaves `PT`, 2-fold shuffles
+`Sh`/`IsSh`, copies `Copy`, `B_R` = `BR`, ideals `IsIdeal`, `reticulo`, vertex lists
+`vlist`, …) and `ShuffleBurnside2.lean` (finite groups, Burnside, `autGroup`,
+`PosetAction`, the quotient `P/⟨g⟩`, `fixCount_eq_quot`, `burnside_quot`,
+`orbitCount_eq_div`).
 
-**New part (`ShuffleBurnsideDendroidal`):**
+**Proved here:**
 1. Edges: `EPath`, `sub`, `elist`. `Aut S` = `autT S`: permutations of the edges
    of `S` preserving "lies below" and "is the output of a vertex" (the
    automorphisms of `S` as a tree in `Ω`); `Aut V(S)` = `autVP S` (poset

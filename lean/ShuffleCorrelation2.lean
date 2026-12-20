@@ -1,14 +1,10 @@
 import Shuffle.Correlation2
 import ShuffleGrowth
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Rows and columns of `X × Q` are positively correlated (Lean 4 core, no Mathlib)
 
-Companion of `latex/extensiones/borradores/correlation2.tex`, which proves, for
+Companion of `teo:correlacion2` in `latex/extensiones/extensiones.tex`, which proves, for
 finite posets `X`, `Q` with `n` and `m` elements,
 
   `e(X × Q) / (nm)! ≥ (e(X)/n!)^m · (e(Q)/m!)^n`,
@@ -18,8 +14,8 @@ The proof has four steps: (1) Ahlswede–Daykin makes the completion counts
 `N_k` log-supermodular; (2) log-supermodularity (TP2) gives stochastic
 dominance of the conditional laws; (3) hence the sequential quantile
 (Rosenblatt) map `T` is monotone; (4) a monotone `T` sends arrays with
-`Q`-monotone columns to arrays with `Q`-monotone columns. Self-contained, no
-imports. Formalised here:
+`Q`-monotone columns to arrays with `Q`-monotone columns. Imports
+`Shuffle/Correlation2.lean` and `ShuffleGrowth.lean`. Formalised here:
 
 * **`cdf_dom`** (step 2): if `A t' · B t ≤ A t · B t'` for all `t < t'`, then
   `(∑_{t<s} B)(∑_{t<K} A) ≤ (∑_{t<s} A)(∑_{t<K} B)` for `s ≤ K`, i.e. the law
@@ -43,7 +39,7 @@ imports. Formalised here:
   covered by the earlier forest argument).
 
 Not formalised: the Ahlswede–Daykin theorem, the law of the quantile map, the
-probability computation and the limit `K → ∞` (see the `.tex`).
+probability computation and the limit `K → ∞` (see the paper).
 -/
 
 namespace ShuffleCorrelation2

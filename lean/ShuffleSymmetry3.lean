@@ -1,20 +1,13 @@
 import ShuffleSymmetry2
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Palindromic rank polynomials III: stemmed spiders with two legs (Lean 4 core, no Mathlib)
 
-Self-contained. Everything up to `not_palindromic_Y_spi` is copied verbatim from
-`ShuffleSymmetry2.lean` (trees as vertex posets, `rankPoly S T` the coefficient list of
-`F_{S,T}(q)` given by the `q`-recursion, the reversal law, `palindromic_iff_comm`,
-congruences modulo `q^n` (`EqBelow`), the truncation lemma `eqBelow_trunc`,
-`coeff_trunc_next`, `eqBelow_single`, `eqBelow_root`, `eqBelow_stem`, the fuel-based
-evaluator `rankPolyF`).
+Imports `ShuffleSymmetry2.lean` (trees as vertex posets, `rankPoly`, the reversal law,
+`palindromic_iff_comm`, `EqBelow`, `eqBelow_trunc`, `eqBelow_stem`, the evaluator
+`rankPolyF`, …, up to `not_palindromic_Y_spi`).
 
-New here (draft `latex/extensiones/borradores/symmetry3.tex`):
+Proved here (paper: `teo:segunda`, `sec:segundadif` in `latex/extensiones/extensiones.tex`):
 
 * `rankPolyT K k S T`: the `q`-recursion truncated modulo `q^K` after every product and
   sum; `eqBelow_rankPolyT` shows `rankPolyT K k S T ≡ F_{S,T} (mod q^K)` as soon as the

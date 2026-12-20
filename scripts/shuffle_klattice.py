@@ -1,6 +1,6 @@
 """The exchange order on k-fold shuffles is a lattice.
 
-Companion to latex/extensiones/borradores/klattice.tex and
+Companion to teo:kreticulo in latex/extensiones/extensiones.tex and
 lean/ShuffleKLattice.lean. Trees carry their leaves: 'L' is a bare edge, a
 tuple of trees is a vertex with those inputs (stump-free). A k-fold shuffle is
 'L' or (i, (R_1, ..., R_m)): a copy of the root of the current subtree of S_i

@@ -1,21 +1,15 @@
 import ShuffleKOrder
 import ShuffleLimits
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Paper-only remarks of `extensiones.tex`, formalised (Lean 4 core, no Mathlib)
 
-Standalone, no imports. Two independent parts:
+Imports `ShuffleKOrder.lean` and `ShuffleLimits.lean`. Two independent parts:
 
-**Part I (namespace `KLattice`).** Lines up to "Part 5" are copied literally
-from `ShuffleKOrder.lean` (which itself copies `ShuffleKLatticeTrees.lean`):
-the model `PT`, `Sh`, `IsSh`, `Step`, `exLe`, `Inv`, `word`, `InvW`,
-`ChainShuffle`, `Consistent`, `rmax`, and the theorems used below
-(`mem_allSh_iff`, `exLe_iff_inv_subset`, `inv_iff_invW`, `le_rmax`,
-`consistent_iff_word`). Part 5 is new and certifies the two negative remarks of
+**Part I (namespace `KLattice`).** Uses from `ShuffleKOrder.lean` the model `PT`, `Sh`,
+`IsSh`, `Step`, `exLe`, `Inv`, `word`, `InvW`, `ChainShuffle`, `Consistent`, `rmax`, and the
+theorems `mem_allSh_iff`, `exLe_iff_inv_subset`, `inv_iff_invW`, `le_rmax`,
+`consistent_iff_word`. Part 5 certifies the two negative remarks of
 sec. kgraduado on their explicit examples, by kernel computation
 (`decide`/`rfl`, no `native_decide`):
 
@@ -31,10 +25,9 @@ sec. kgraduado on their explicit examples, by kernel computation
   restricted words `W_λ(R)|_{S_1,S_2}` as its words on the restricted branches:
   the restriction to a pair of trees is not a 2-fold shuffle).
 
-**Part II (namespace `ShuffleGrowth`).** Sections A–F are copied literally from
-`ShuffleGrowth.lean` (word model `e cs m n`, `e_upper`, `e_superadd`,
-`growth_lower_pow`); `e_pos` is copied from `ShuffleLimits.lean`. Section G is
-new: the error term of Thm. gamma (iii), `e(S,L_n) = n_S^{n_S n - O(√n log n)}`,
+**Part II.** Uses sections A–F of `ShuffleGrowth.lean` (word model `e cs m n`, `e_upper`,
+`e_superadd`, `growth_lower_pow`) and `e_pos` of `ShuffleLimits.lean`. Section G
+proves the error term of Thm. gamma (iii), `e(S,L_n) = n_S^{n_S n - O(√n log n)}`,
 in integer form. With `m = n_S`, `D = Δ_S` (grading `h i = Δ_S - depth(i)`,
 identification `e (chainCs S) n_S n = e(S, L_n)` in `ShuffleChains2.lean`):
 
@@ -49,102 +42,6 @@ identification `e (chainCs S) n_S n = e(S, L_n)` in `ShuffleChains2.lean`):
 No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 `native_decide` only in the two `example`s at the very end (they evaluate
 `Nat.sqrt`, which the kernel does not reduce well).
--/
-
-/-!
-# The exchange order on k-fold shuffles: covers, bounds, reversal, word families
-(Lean 4 core, no Mathlib)
-
-Standalone. Everything up to "Part 3" is copied literally from
-`ShuffleKLatticeTrees.lean` (definitions and proofs: `IsSh`, `Step`, `exLe`,
-`Inv`, `word`, `InvW`, `system`, `exLe_iff_inv_subset`, `inv_injective`,
-`word_injective`, `lazy_isLUB`, `exchange_isLattice`, …). Part 3 is new and
-formalises, for every list `ts` of stump-free trees (`hsf : ∀ t ∈ ts, t.SF`),
-the parts of `latex/extensiones/extensiones.tex`, sec. kgraduado, that were not
-in `ShuffleKLatticeTrees.lean`:
-
-* Prop. korden (ii): `step_isCover` (every ascending exchange is a cover), via
-  `step_unique` (two exchanges from the same shuffle with nested `Inv` agree).
-* Prop. korden (iii) and Cor. kqprop (iii): `rmin`/`rmax` (cross the first/last
-  non-trivial tree at every state), `rmin_le`, `le_rmax`, `inv_empty_iff`
-  (`R_min` is the only shuffle with `Inv = ∅`), `inv_rmax_iff` (`Inv(R_max) = 𝒢`),
-  `inv_full_iff`, `lazy_nil_eq_rmin`, `rmax_eq_rev_rmin`.
-* Prop. korden (iv): `revSh`, `revOf`, `exLe_rev_iff`, `reverse_antiIso`.
-* Thm. kreticulo (iii), meet by reversal: `meetRev`, `meetRev_isGLB`.
-* Prop. kfamilias: `word_agree` ((i)), `word_chainShuffle`, `word_consistent`,
-  `exists_of_consistent`, `consistent_iff_word`, `existsUnique_of_consistent` ((ii)).
-
-No `sorry`, no `native_decide`; the examples at the end are checked by `rfl`.
--/
-
-/-!
-# The exchange order on k-fold shuffles of stump-free trees is a lattice
-(Lean 4 core, no Mathlib)
-
-Companion to `latex/extensiones/borradores/klattice.tex` and
-`klattice_lean.tex`. Standalone: Part 1 (the abstract `GreedySystem` and its
-theorems) and the type definitions `PT`, `Sh`, `Letter`, `PT.size`,
-`PT.sizeL`, `prodLists` (and, in the faithfulness section, `State`, `PT.sub`,
-`PT.isLeaf`, `push`, `cur`, `gen`, `fuelOf`, `init`, `allSh`, `kidAt`,
-`headTree`, `arityOf`, `rootEx`, `up`, `upL`) are copied literally from
-`ShuffleKLattice.lean`.
-
-**Main theorem.** `exchange_isLattice ts hsf a b`: for every list `ts` of
-stump-free trees (`hsf : ∀ t ∈ ts, t.SF`) and all k-fold shuffles `a b` of
-`ts`, `a` and `b` have a join and a meet for `exLe ts`, the reflexive-transitive
-closure of the ascending exchanges. It is obtained by instantiating Part 1
-(`system ts : GreedySystem (ShOf ts) Tri`), every hypothesis of which is proved
-here for actual shuffles; no step uses `native_decide` or examples. Also:
-`exLe_iff_inv_subset` / `exLe_iff_invW_subset` (Thm. kreticulo (i), Cor.
-kmultinomial), `lazy_isLUB` (Thm. kreticulo (ii)), `lazy_inv_self`
-(`G(Inv R) = R`), `inv_injective`, `word_injective`.
-
-**The model.** Everything is stated *relative to the current subtrees*: a
-list `ts : List PT` plays the role of `(S_1[e_1], …, S_k[e_k])` at a state `e`
-(`tr ts i`, with `η` out of range), and crossing the root of `ts[i]` through its
-input `a` gives `descend ts i a`. At the top level (`e` = the root edges) the
-current subtrees are the trees themselves and relative paths are absolute.
-
-* `IsSh ts R` (k-fold shuffles): `R = η` if all trees are `η`; otherwise
-  `R = node i cs` with `tr ts i = node ds`, `|cs| = |ds|` and `cs[a]` a shuffle
-  of `descend ts i a`. This is the root decomposition used in the paper
-  (proof of Prop. reck): the root of a shuffle is a copy of the root `r_i` of
-  some non-trivial `S_i`, and above its input `a` sits a shuffle of
-  `S^(i,a)`. `mem_allSh_iff` proves that `IsSh ts R ↔ R ∈ allSh ts`, the
-  executable generator of `ShuffleKLattice.lean` (Part 2), written with
-  absolute states. The bijection between these terms and the paper's trees
-  with k-tuple edges (Def. of k-fold shuffle) is the same one as there:
-  `node i cs` is the vertex `(e_1, …, v_i, …, e_k)` with `v_i` the root of
-  `S_i[e_i]`, the state `e` being recorded by the path from the root.
-* `Step R R'` (ascending exchange, Def. kintercambio): `root` is the exchange
-  at the root, `lowerSh i j m n G → upperSh i j m n G` with `i < j`, `m ≥ 1`:
-  a copy of `v ∈ S_i` with inputs `a < m`, each carrying a copy of the same
-  `w ∈ S_j` with inputs `b < n` and `G a b` above, becomes a copy of `w`
-  carrying copies of `v`, with `G a b` above the input `(a, b)`; `cong` performs
-  an exchange inside the shuffle above one input (exchange at a non-root
-  vertex). `isSh_step`: exchanges map shuffles to shuffles. `step_iff_up`:
-  on shuffles, `Step R R'` iff `R' ∈ up R`, the executable exchange function
-  of `ShuffleKLattice.lean`. The order is
-  `exLe ts := Le (fun x y : ShOf ts => Step x.1 y.1)` on
-  `ShOf ts = {R // IsSh ts R}`.
-* `Inv ts R` (branch inversions): a triple `(λ, u, u')` is a branch `λ` (one
-  leaf path per tree, as a function `Nat → List Nat`) and two letters
-  `(tree, vertex path)`. `Inv` is defined recursively (`Root`: the inversions
-  `(λ, u, v_i)` created by the root; `lift`: those above an input, with paths
-  prefixed). `inv_iff_invW` proves it equals `InvW`, the paper's definition:
-  `λ` a branch, `t(u) < t(u')` and `u'` before `u` in the word `W_λ(R)`.
-* `greedyF` is the lazy shuffle `G(X)` of Def. kperezoso for
-  `X = ⋃_{R ∈ L} Inv(R)`: `Blocked ts L i` iff some `(λ, v_i, u') ∈ X`;
-  `choice` picks the least non-trivial non-blocked index.
-
-**Proof outline** (see `klattice_lean.tex` for where it departs from the paper).
-`step_inv` (Prop. korden (i)); `greedyF_isSh`, `greedyF_cover` (Lemma
-kperezoso (i)); `inv_decomp`, `inv_of_restr`, `restr_of_inv` (restriction of
-a shuffle to the state above an input, `restr`); `blocked_restr` (Step 1 of
-Lemma kclave, by induction along the shuffle instead of Prop. kfamilias (i));
-`descent` (Lemma kclave, by induction on the fuel/size); `exists_enum`
-(finiteness); potential `rankSh R` = number of shuffles whose `Inv` is
-contained in `Inv R`.
 -/
 
 namespace KLattice

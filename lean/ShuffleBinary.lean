@@ -1,16 +1,12 @@
 import ShuffleFamilies
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffles of complete binary trees (Lean 4 core, no Mathlib)
 
-Self-contained companion to `ShuffleFamilies.lean` and `ShuffleTheorems.lean`
-(same conventions: a tree is its vertex poset, `node cs` a vertex with
-children `cs`, bare leaf edges omitted; `sh` is the same recursion, copied
-verbatim, and so are `B`, `beta`, `sh_B_B` and `sh_le_two_pow`).
+Companion to `ShuffleFamilies.lean` (imported, with `ShuffleTheorems.lean`;
+same conventions: a tree is its vertex poset, `node cs` a vertex with
+children `cs`, bare leaf edges omitted; `sh`, `B`, `beta`, `sh_B_B` and
+`sh_le_two_pow` come from there).
 
 ## Indexing
 

@@ -2,18 +2,15 @@ import Shuffle.Bounds
 import Shuffle.Correlation2
 import Shuffle.Limits
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Rows and columns of `X × Q` are positively correlated: the full proof
 (Lean 4 core, no Mathlib)
 
-Self-contained (no imports). Formalises, for **all** finite posets `X`, `Q`, the
+Imports `Shuffle/Bounds.lean`, `Shuffle/Correlation2.lean` (`cdf_dom`, `quant`, …) and
+`Shuffle/Limits.lean`; the rest is proved here. Formalises, for **all** finite posets `X`, `Q`, the
 theorems `teo:correlacion2disc` and `teo:correlacion2` of
-`latex/extensiones/extensiones.tex` (see `latex/extensiones/borradores/correlationfull_lean.tex`
-for a human-readable account of where the argument differs from the paper).
+`latex/extensiones/extensiones.tex`; the §`sec:verificacion` paragraph on Lean
+describes where the argument differs.
 
 **Encoding.** A poset on `{0, …, p-1}` is given by a relation `r : Nat → Nat → Bool`
 (the order is the one it generates). A map `f : {0, …, p-1} → {0, …, K-1}` is a list of
@@ -36,8 +33,8 @@ Nothing requires `r` to be a partial order: the theorems hold for every relation
 * §3 **`marginales`** (`N_k(a) N_k(b) ≤ N_k(a ∨ b) N_k(a ∧ b)`) and **`dominancia`**
   (`N(a,t') N(b,t) ≤ N(a,t) N(b,t')` for `a ≤ b`, `t < t'`), in counting form; `cdf_dom`
   turns the latter into ordered distribution functions.
-* §4 quantiles (`quant`, `quant_mono_level`, `quant_mono_dist`, copied from
-  `ShuffleCorrelation2.lean`) and **`quant_fiber`**: with `d` a multiple of `S = ∑ A`,
+* §4 quantiles (`quant`, `quant_mono_level`, `quant_mono_dist`, from
+  `Shuffle/Correlation2.lean`) and **`quant_fiber`**: with `d` a multiple of `S = ∑ A`,
   exactly `d A(x)/S` levels `(ρ+1)/d` have quantile `x` (the law of the quantile map).
 * §5 **`polorden`** (lema:polorden): `Ω_P(K) = ∑_{s ≤ p} ē_s(P) C(K,s)`, by the
   bijection `g ↔ (σ, h)`, `g = h ∘ σ`; **`ebar_top`**: `ē_p(P) = e(P)`; `PL_bound`:
@@ -51,8 +48,8 @@ Nothing requires `r` to be a partial order: the theorems hold for every relation
   (`main_ind`).
 * §9 **`correlacion2`** (teo:correlacion2): for `n, m ≥ 1`,
   `e(X)^m e(Q)^n (nm)! ≤ e(X×Q) (m!)^n (n!)^m`, from `correlacion2disc` and `polorden`
-  through `correlacion2_of_discrete` (copied, with the rest of the `K → ∞` step, from
-  `ShuffleLimits.lean`).
+  through `correlacion2_of_discrete` (proved here, with the rest of the
+  `K → ∞` step, as in `ShuffleLimits.lean`).
 
 **Not formalised.** Lemma `lema:AD` for an arbitrary finite distributive lattice (only
 `[K]^j` is needed); Lemma `lema:transporte` in the paper's form (the map `T` on `(0,1]^n`
@@ -762,7 +759,7 @@ theorem dominancia (r : Nat → Nat → Bool) (n K : Nat) (a b : List Nat) (hab 
   rw [e3, e4] at hm
   rw [Nat.mul_comm (N r n K (a ++ [t]))]; exact hm
 
-/-! ## 4. Quantiles (copied from `ShuffleCorrelation2.lean`) and their fibres -/
+/-! ## 4. Quantiles (as in `ShuffleCorrelation2.lean`) and their fibres -/
 
 theorem firstAux_spec (p : Nat → Bool) : ∀ n t, firstAux p t n < t + n → p (firstAux p t n) = true
   | 0, t, h => by simp [firstAux] at h
@@ -843,7 +840,7 @@ theorem quant_fiber (A : Nat → Nat) (K e x : Nat) (hS : 0 < sumTo A K) (hx : x
 
 /-! ## 5. lema:polorden and the lower bound `e(P) C(K,p) ≤ Ω_P(K)`
 
-Copied from `ShuffleLimits.lean` (sections B, E, 7): `fact`, `choose`, and the bounds
+As in `ShuffleLimits.lean` (sections B, E, 7): `fact`, `choose`, and the bounds
 `(K-s)^s ≤ C(K,s) s! ≤ K^s`. -/
 
 theorem ind_iff {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) : ind P = ind Q := by
@@ -1150,7 +1147,7 @@ theorem polorden (r : Nat → Nat → Bool) (p K : Nat) :
         rw [nth_map _ _ _ (by omega), nth_map _ _ _ (by omega)]
         exact pairwise_nth_le _ hh3 _ _ (hl3 i hi j hj hr) (by rw [hh1]; exact hl2 _ (nth_mem _ _ (by omega)))
 
-/-! ## 6. Limits (copied from `ShuffleLimits.lean`, section 7) -/
+/-! ## 6. Limits (as in `ShuffleLimits.lean`, section 7) -/
 
 /-- The limit `d → ∞` along multiples of `M`: if `U (Mc - m)^m ≤ V (Mc)^m` for all
 `c ≥ 1`, then `U ≤ V`. -/
@@ -1445,7 +1442,7 @@ theorem correlacion2disc (rX rQ : Nat → Nat → Bool) (n m K : Nat) :
 /-! ## 9. teo:correlacion2
 
 `omegaPoly`, `sumTo_le_mul_pow`, `omegaPoly_bounds` and `correlacion2_of_discrete` are
-copied from `ShuffleLimits.lean` (section 7; `sumR` there is `sumTo` here, with the same
+as in `ShuffleLimits.lean` (section 7; `sumR` there is `sumTo` here, with the same
 definition). -/
 
 /-- The polynomial `Ω(K) = ∑_{s ≤ p} c_s C(K,s)` (paper, Lemma `lema:polorden`,

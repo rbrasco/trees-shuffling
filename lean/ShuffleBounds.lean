@@ -1,16 +1,12 @@
 import Shuffle.Bounds
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Counting bounds for shuffles of trees (Lean 4 core, no Mathlib)
 
 Formalisation of §"Conteo: cotas y sus límites" of `latex/extensiones/extensiones.tex`.
-Self-contained (same conventions as `ShuffleTheorems.lean`: a tree is its vertex
-poset, `node cs` a vertex with children `cs`, bare leaf edges omitted; `sh` is the
-same recursion, copied verbatim). Vertices are root paths (`List Nat`), ordered by
+Imports `Shuffle/Bounds.lean` (same conventions as `ShuffleTheorems.lean`: a tree is
+its vertex poset, `node cs` a vertex with children `cs`, bare leaf edges omitted;
+same `sh` recursion). Vertices are root paths (`List Nat`), ordered by
 prefix. Conventions that differ from the paper: `L k` has `k+1` vertices (the
 paper's `L_{k+1}`), `C = node []` is the paper's `L_1`/`C`, and
 `Om S k = Ω_{V(S)}(k+1)` (`Om S 0 = 1`, `Om S (k+1) = sh S (L k)`).
@@ -893,7 +889,7 @@ theorem sh_stump_L (m : Nat) : sh (node []) (L m) = m + 2 := by
     simp only [List.map, prodList, Nat.mul_one]
     rw [ih]; omega
 
-/-- `sh(L_n, L_m)` is a binomial coefficient (`ShuffleCount.sh_L_L`). -/
+/-- `sh(L_n, L_m)` is a binomial coefficient (`sh_L_L`). -/
 theorem sh_L_L (n : Nat) : ∀ m, sh (L n) (L m) = binom (n + m + 2) (n + 1) := by
   induction n with
   | zero =>

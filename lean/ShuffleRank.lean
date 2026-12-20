@@ -1,16 +1,12 @@
 import Shuffle.Families
 import ShuffleLattice
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The rank polynomial of the shuffle lattice (Lean 4 core, no Mathlib)
 
 Companion to `ShuffleCount.lean` and `ShuffleTheorems.lean` (same conventions:
 a tree is its vertex poset, `node cs` a vertex with children `cs`, bare leaf
-edges omitted, every tree has at least one vertex). This file is self-contained.
+edges omitted, every tree has at least one vertex). Imports `Shuffle/Families.lean` and `ShuffleLattice.lean`.
 
 Polynomials in `q` with natural coefficients are coefficient lists
 (`List Nat`, coefficient of `q^k` at index `k`; the zero polynomial is `[]`).

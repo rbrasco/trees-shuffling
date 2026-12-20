@@ -1,8 +1,7 @@
 /-!
 # Growth of the number of maximal chains: `γ(S) = n_S^{n_S}` (Lean 4 core, no Mathlib)
 
-Self-contained (no definitions are needed from the other files: we work in
-the word model below).
+No imports (the word model below needs no tree definitions).
 
 ## The word model
 
@@ -56,7 +55,7 @@ The identification above; Fekete's lemma (existence of
 `growth_lower_pow` gives `γ ≥ m^m (m k + 1)^{-(m-1)/k}` for every `k`, and
 `e_upper` gives `γ ≤ m^m`, so `γ = m^m = n_S^{n_S}`.  The inequality
 `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Thm. `teo:cadenasprod` of
-`borradores/growth.tex`) is not formalised.
+`latex/extensiones/extensiones.tex`) is not formalised.
 
 No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 `native_decide` only in `example`s.

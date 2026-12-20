@@ -1,20 +1,14 @@
 import ShuffleKLattice
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The exchange order on k-fold shuffles of stump-free trees is a lattice
 (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/borradores/klattice.tex` and
-`klattice_lean.tex`. Standalone: Part 1 (the abstract `GreedySystem` and its
-theorems) and the type definitions `PT`, `Sh`, `Letter`, `PT.size`,
-`PT.sizeL`, `prodLists` (and, in the faithfulness section, `State`, `PT.sub`,
-`PT.isLeaf`, `push`, `cur`, `gen`, `fuelOf`, `init`, `allSh`, `kidAt`,
-`headTree`, `arityOf`, `rootEx`, `up`, `upL`) are copied literally from
-`ShuffleKLattice.lean`.
+Companion to `teo:kreticulo` of `latex/extensiones/extensiones.tex`. Imports
+`ShuffleKLattice.lean`: Part 1 (the abstract `GreedySystem` and its theorems) and the
+type definitions `PT`, `Sh`, `Letter`, `PT.size`, `PT.sizeL`, `prodLists` (and, in the
+faithfulness section, `State`, `PT.sub`, `PT.isLeaf`, `push`, `cur`, `gen`, `fuelOf`,
+`init`, `allSh`, `kidAt`, `headTree`, `arityOf`, `rootEx`, `up`, `upL`).
 
 **Main theorem.** `exchange_isLattice ts hsf a b`: for every list `ts` of
 stump-free trees (`hsf : ∀ t ∈ ts, t.SF`) and all k-fold shuffles `a b` of
@@ -64,7 +58,7 @@ current subtrees are the trees themselves and relative paths are absolute.
   `X = ⋃_{R ∈ L} Inv(R)`: `Blocked ts L i` iff some `(λ, v_i, u') ∈ X`;
   `choice` picks the least non-trivial non-blocked index.
 
-**Proof outline** (see `klattice_lean.tex` for where it departs from the paper).
+**Proof outline** (it departs from the paper in some places).
 `step_inv` (Prop. korden (i)); `greedyF_isSh`, `greedyF_cover` (Lemma
 kperezoso (i)); `inv_decomp`, `inv_of_restr`, `restr_of_inv` (restriction of
 a shuffle to the state above an input, `restr`); `blocked_restr` (Step 1 of
@@ -1362,8 +1356,8 @@ end main
 
 /-! ### Faithfulness: `IsSh` is the shuffle generator of `ShuffleKLattice.lean`
 
-The following definitions are copied literally from Part 2 of
-`ShuffleKLattice.lean` (states `e` are tuples of edge paths, `cur ts e i` the
+The following definitions are those of Part 2 of
+`ShuffleKLattice.lean` (imported; states `e` are tuples of edge paths, `cur ts e i` the
 current subtree `S_i[e_i]`). `mem_allSh_iff` shows that `allSh ts` lists
 exactly the `R` with `IsSh ts R`. -/
 
@@ -1711,8 +1705,7 @@ end mainW
 
 /-! ### Faithfulness: `Step` is the exchange function `up` of `ShuffleKLattice.lean`
 
-`headTree`, `arityOf`, `rootEx`, `up`, `upL` (and `kidAt` above) are copied
-literally from Part 2 of `ShuffleKLattice.lean`. `step_iff_up`: on shuffles,
+`headTree`, `arityOf`, `rootEx`, `up`, `upL` (and `kidAt` above) are those of Part 2 of `ShuffleKLattice.lean`. `step_iff_up`: on shuffles,
 `Step R R'` iff `R' ∈ up R`. -/
 
 theorem mem_upL_iff : ∀ (cs cs' : List Sh), cs' ∈ upL cs ↔

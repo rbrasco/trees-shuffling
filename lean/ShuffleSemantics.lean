@@ -1,33 +1,19 @@
 import Shuffle.Semantics
 import ShuffleRank
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Semantics of `rankPoly` and `upCounts`; maximal chains (Lean 4 core, no Mathlib)
 
-Self-contained. To keep the file standalone (the companion files each define
-their own `Tree` and cannot be imported together) the definitions and lemmas
-needed are **copied literally** from
-* `ShuffleLattice.lean`  (trees, `sh`, vertices as root paths, `Admissible`,
-  `SetEq`, the enumeration `shuffles S T` and the lattice theorem: lines
-  `inductive Tree` … `lattice_theorem`, unchanged),
-* `ShuffleRank.lean`     (polynomials as coefficient lists, `rankPoly`,
-  `sum_rankPoly`, `length_rankPoly`, `rankPoly_reverse`, unchanged),
-* `ShuffleFamilies.lean` (`d`, `sh_C`, `St`, `mulAll`, `prodLists`,
-  `upCounts`, `sh_S_St`, cells, covers, linear extensions, `linExtCount`,
-  `maxChainCount`, unchanged).
-Only the enclosing namespace (`ShuffleSemantics`) differs, and lemmas that
-occur in two source files with identical statements and proofs are kept once.
-Everything after the heading "New material" is new.
+Imports `Shuffle/Semantics.lean` (trees, `sh`, vertices as root paths, `Admissible`, the
+enumeration `shuffles S T` and the lattice theorem from `ShuffleLattice.lean`; `d`, `sh_C`,
+`St`, `upCounts`, `sh_S_St`, cells, covers, `linExtCount`, `maxChainCount` from
+`ShuffleFamilies.lean`) and `ShuffleRank.lean` (`rankPoly` and its basic lemmas).
 
 Orientation. Lean's admissible sets `A` are down-closed in `S`, up-closed in
 `T`; the paper's `B_R` are their complements in `V(S) × V(T)`, and the height of
 a shuffle is `h(R) = |B_R| = |V(S)|·|V(T)| - |A|`.
 
-Proved here (new):
+Proved here:
 * **G1** `cntLen_shuffles : cntLen (shuffles S T) = coeff (rankPoly T S)`:
   coefficient `k` of `rankPoly T S` is the number of admissible `A` with
   `|A| = k`;
@@ -60,8 +46,8 @@ namespace Tree
 
 /-! ## C. Maximal chains of the shuffle lattice and linear extensions
 
-Vertices, admissible subsets and the enumeration `shuffles S T` are copied
-from `ShuffleLattice.lean` (same definitions; the lattice theorem proved there
+Vertices, admissible subsets and the enumeration `shuffles S T` are
+those of `ShuffleLattice.lean` (same definitions; the lattice theorem proved there
 is not re-proved here). The lattice of shuffles is the lattice of admissible
 subsets of `V(S) × V(T)` ordered by inclusion, i.e. the lattice of down-sets
 of the poset `P = V(S) × V(T)^op`. Proved below:

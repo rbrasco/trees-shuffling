@@ -596,7 +596,7 @@ inputs `IsIn`) with 11 conditions: `edge_valid`, `root_mem`,
 `shOfTree_treeOf`, `treeOf_shOfTree`, `treeOf_injective` (`vertOf_inj`),
 `treeOf_surjective` (`ShTree.restr`, `ShTree.root_split`); k = 2:
 `bijection2`, `colour_two` (colour 0 white, 1 black). Reading choices
-(`latex/extensiones/borradores/treemodel_lean.tex`): edges are their labels
+(§`sec:verificacion` of `latex/extensiones/extensiones.tex`): edges are their labels
 (a subset of `E(S_1) × … × E(S_k)`), so the bijection is with labelled data,
 not isomorphism classes; a vertex is its output edge and colour; input order
 is inherited from `v_i`; the leaf condition is an equality of sets;

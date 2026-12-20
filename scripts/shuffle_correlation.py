@@ -1,5 +1,5 @@
 """Positive correlation of rows and columns in P_{S,T} = V(S)^op x V(T)
-(latex/extensiones/borradores/correlation.tex; Lean: lean/ShuffleCorrelation.lean).
+(teo:correlacion in latex/extensiones/extensiones.tex; Lean: lean/ShuffleCorrelation.lean).
 
 Theorem: for a rooted forest S and any finite poset Q (m elements),
     e(V(S)^op x Q) / (n_S m)!  >=  prod_v h_v^{-m} * (e(Q)/m!)^{n_S}.

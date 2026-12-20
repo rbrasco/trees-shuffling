@@ -1,27 +1,16 @@
 import Shuffle.Chains2
 import ShuffleCorrelationFull
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Rows and columns of products of posets: `X^op × Q`, trees, and `obs:correlacion2b`
 (Lean 4 core, no Mathlib)
 
-Self-contained (no imports). Two blocks are **copied literally**:
-* `ShuffleCorrelationFull.lean` (namespace `ShuffleCorrelationFull`), everything after its
-  header comment, with its examples: `lin`, `Om`, `prodRel`, `correlacion2disc`,
-  **`correlacion2`** (`e(X)^m e(Q)^n (nm)! ≤ e(X×Q) (m!)^n (n!)^m`), …;
-* from `ShuffleChains2.lean` (namespace `ShuffleSemantics.Tree`): its `ShuffleSemantics`
-  block up to section A (trees, vertices as root paths, cells, the recursive count
-  `linExtCount`, the paper's `e(S,T)`, …),
-  sections `Abstract` and `Abstract2` (the abstract count `ext r xs` of linear extensions,
-  `ext_perm`, …), section B up to `linExtCount_eq_ext : linExtCount S T = ext Qr (cells S T)`,
-  and from section `Abstract4` `del_append_left`, `ext_append_indep` (disjoint unions).
-Everything in namespace `ShuffleCorrelationTrees` (after the heading "New material") is new.
+Imports `ShuffleCorrelationFull.lean` (`lin`, `Om`, `prodRel`, `correlacion2disc`,
+**`correlacion2`**: `e(X)^m e(Q)^n (nm)! ≤ e(X×Q) (m!)^n (n!)^m`, …) and
+`Shuffle/Chains2.lean` (trees, vertices as root paths, cells, `linExtCount`, the abstract
+count `ext r xs` of linear extensions, `linExtCount_eq_ext`, `ext_append_indep`, …).
 
-New (no `sorry`; axioms only `propext`, `Classical.choice`, `Quot.sound`; `native_decide`
+Proved here (no `sorry`; axioms only `propext`, `Classical.choice`, `Quot.sound`; `native_decide`
 only in `example`s):
 * §1 `opRel r` (the opposite relation); **`lin_op : e(X^op) = e(X)`** (reversal
   `f ↦ p-1-f`); `prodRel_op : (X × Q)^op = X^op × Q^op`, `lin_prodRel_op :
@@ -41,7 +30,7 @@ only in `example`s):
   `correlacion2_antichain_Q`, from `lin_copies : e(A_n × Q) (m!)^n = (nm)! e(Q)^n`).
 
 **Not formalised**: the first form of cor:correlacion (hook products; it follows from the
-second and the hook formula `hook_formula` of `ShuffleChains2.lean`, not copied here);
+second and the hook formula `hook_formula` of `ShuffleChains2.lean`);
 obs:correlacion2b (i) beyond `m = 1` (the comparison with teo:correlacion needs the
 Björner–Wachs inequality), (ii) (log-supermodular measures), (iii) (a conjecture),
 and in (iv) the multiplicativity under disjoint sums, the computed minimum `4/3` (only

@@ -1,32 +1,20 @@
 import Shuffle.Correlation
 import ShuffleChains2
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Lower bounds for maximal chains: `prop:cadenasprod` and `prop:qcorrelacion`
 (Lean 4 core, no Mathlib)
 
-Self-contained (no imports). The blocks before the heading "New material" are
-**copied literally** (namespace renamed to `ShuffleChainBounds`) from:
-
-* `ShuffleChains2.lean`, namespace `ShuffleSemantics`: everything from
-  `inductive Tree` to `linExtCount_ge_cols` (trees, vertices as root paths,
-  cells, `linExtFrom`, `linExtCount`, the abstract count `ext` of §A, §B
-  `linExtCount_eq_ext`, §C `linExtCount_comm`, §D `pre`, `linExtCount_C`,
-  `linExtCount_ge_rows`); section `Abstract4` of §G (`ext_append_indep`,
-  `ext_cons_bot`); `choose`, `choose_eq_zero`, `choose_mul_fact` (from its
-  `ShuffleGrowth` block); `pre_cons`, `ext_pre_map`;
-* `ShuffleCorrelation.lean`: section `Lift` (`lift`, `lift_mono`,
-  `lift_weight`, `lift_inj`, …), placed in the sub-namespace `Corr`.
+Imports `ShuffleChains2.lean` (trees, vertices as root paths, cells, `linExtFrom`,
+`linExtCount`, the abstract count `ext`, `linExtCount_comm`, `linExtCount_C`,
+`linExtCount_ge_rows`, `ext_append_indep`, `ext_cons_bot`, `choose`, `pre_cons`, `ext_pre_map`)
+and `Shuffle/Correlation.lean` (section `Lift`: `lift`, `lift_mono`, `lift_weight`,
+`lift_inj`, … in the sub-namespace `Corr`).
 
 `linExtCount S T` is the paper's `e(S,T)` (it counts the linear extensions of
 `V(S) × V(T)^op`, the opposite of `P_{S,T}`); `ext Qr (pairs VS W)` is the same
 count for any list of vertices `VS` and `W`, and `ext pre W` is `e(W, C)`.
 
-New material:
 * §1 `lema:bosques`(ii): `choose_mul_le` (`C(A,a) C(B,b) ≤ C(A+B,a+b)`),
   `choose_pow_le` (`C(n,k)^m ≤ C(mn,mk)`), `multinom`, `multinom_mul_fact`,
   **`multinom_pow_le : multinom ns ^ a ≤ multinom (ns.map (a * ·))`**,

@@ -1,17 +1,13 @@
 import Shuffle.Families
 import ShuffleLattice
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffle counts of special families of trees (Lean 4 core, no Mathlib)
 
-Self-contained companion to `ShuffleCount.lean`, `ShuffleTheorems.lean` and
-`ShuffleLattice.lean` (same conventions: a tree is its vertex poset, `node cs`
-a vertex with children `cs`, bare leaf edges omitted; `sh` is the same
-recursion, copied verbatim).
+Companion to `ShuffleCount.lean`, `ShuffleTheorems.lean` and `ShuffleLattice.lean`
+(imported via `Shuffle/Families.lean` and `ShuffleLattice.lean`; same conventions: a
+tree is its vertex poset, `node cs` a vertex with children `cs`, bare leaf edges
+omitted; same `sh` recursion).
 
 Families: `L n` linear tree with `n+1` vertices, `St m` star with `m`
 vertices above the root, `B p` complete binary tree with `2^(p+1) - 1`
@@ -244,8 +240,8 @@ example : sh (B 1) (St 2) = 50 := by native_decide
 
 /-! ## C. Maximal chains of the shuffle lattice and linear extensions
 
-Vertices, admissible subsets and the enumeration `shuffles S T` are copied
-from `ShuffleLattice.lean` (same definitions; the lattice theorem proved there
+Vertices, admissible subsets and the enumeration `shuffles S T` are
+those of `ShuffleLattice.lean` (same definitions; the lattice theorem proved there
 is not re-proved here). The lattice of shuffles is the lattice of admissible
 subsets of `V(S) × V(T)` ordered by inclusion, i.e. the lattice of down-sets
 of the poset `P = V(S) × V(T)^op`. Proved below:

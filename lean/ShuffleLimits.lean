@@ -1,15 +1,10 @@
 import Shuffle.Limits
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Limit statements without real numbers: `γ(S)`, Fekete, `K → ∞` (Lean 4 core, no Mathlib)
 
-Self-contained, no imports. Section 1 copies verbatim sections A–F of
-`ShuffleGrowth.lean` (the word model `e cs m n`, `e_upper`, `e_superadd`,
-`growth_lower`, `growth_lower_pow`); the rest is new.
+Imports `Shuffle/Limits.lean` and `ShuffleGrowth.lean` (the word model `e cs m n`,
+`e_upper`, `e_superadd`, `growth_lower`, `growth_lower_pow`).
 
 Core Lean 4.36 has `Rat` with field arithmetic, order and casts
 (`Init/Data/Rat`, plus a `grind` field instance) but no real numbers,
@@ -29,9 +24,9 @@ real-number statement.
 
 For a tree `S` with `m = n_S` vertices, `cs = chainCs S` (ancestor–descendant
 pairs) and the grading `h i = Δ_S - depth(i)`, `D = Δ_S`,
-`e cs m n = e(S, L_n)` (`ShuffleChains2.linExtCount_L_word`:
+`e cs m n = e(S, L_n)` (`linExtCount_L_word`:
 `linExtCount S (L k) = e (chainCs S) n_S (k+1)`, and
-`ShuffleChains2.chainCs_graded` gives exactly the hypotheses `hcs, hD, hh`
+`chainCs_graded` gives exactly the hypotheses `hcs, hD, hh`
 used below). Those two theorems are not re-proved here (they need the tree
 machinery of `ShuffleChains2.lean`); here everything is about `e cs m n`.
 
@@ -83,7 +78,7 @@ No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 
 section
 
-/-! ## 1. Copied from `ShuffleGrowth.lean` (sections A–F, verbatim) -/
+/-! ## 1. Sections A–F of `ShuffleGrowth.lean` (imported) -/
 
 /-! ## 2. Arithmetic: exponentials beat polynomials (in `Nat`) -/
 

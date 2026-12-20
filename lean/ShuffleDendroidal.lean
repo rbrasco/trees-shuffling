@@ -1,28 +1,18 @@
 import ShuffleKOrder
 import ShuffleLattice
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The dendroidal half of the lattice theorem for two trees
 (Lean 4 core, no Mathlib)
 
 Companion to `latex/extensiones/extensiones.tex`, Thm. `teo:reticulo` and
-Cor. `cor:reticulo`, and to `latex/extensiones/borradores/dendroidal_lean.tex`.
-Standalone. Everything in the namespaces `KLattice` and `ShuffleLattice` is
-copied literally:
-* `KLattice`: `ShuffleKOrder.lean` from `namespace KLattice` to the end of
-  `step_isCover` (= all of `ShuffleKLatticeTrees.lean`: `PT`, `Sh`, `IsSh`,
-  `Step`, `exLe`, `Inv`, `exLe_iff_inv_subset`, faithfulness lemmas
-  `mem_allSh_iff`, `inv_iff_invW`, `step_iff_up`, …; then `step_unique`,
-  `step_isCover`), plus `inChain_ne_leaf`, `Gall`, `inv_gall` from Part 3;
-* `ShuffleLattice`: all of `ShuffleLattice.lean` up to `lattice_theorem`
-  (the `#eval`/`native_decide` sanity checks are dropped).
-Everything is wrapped in `namespace ShuffleDendroidal` to avoid clashes.
+Cor. `cor:reticulo`, and to its §`sec:verificacion` paragraph.
+Imports `ShuffleKOrder.lean` (namespace `KLattice`: `PT`, `Sh`, `IsSh`, `Step`, `exLe`,
+`Inv`, `exLe_iff_inv_subset`, faithfulness lemmas `mem_allSh_iff`, `inv_iff_invW`,
+`step_iff_up`, …, `step_unique`, `step_isCover`, `inChain_ne_leaf`, `Gall`, `inv_gall`)
+and `ShuffleLattice.lean` (up to `lattice_theorem`).
 
-**New part (`ShuffleDendroidal.Dendro`)**, for `k = 2`, `ts = [S, T]`:
+**New part (`Dendro`)**, for `k = 2`, `ts = [S, T]`:
 * `Copy R j e f` (a vertex of `R` copying a vertex of tree `j`, with output
   edge `(e, f)`) and `BR S T R` = the paper's
   `B_R = {(v, w) : R contains a copy a ⊗ w of w with a ⊑ v}` (`BRt`: relative
@@ -38,7 +28,7 @@ Everything is wrapped in `namespace ShuffleDendroidal` to avoid clashes.
 * Count (stumps allowed, `S, T ≠ η`): `prn` prunes the leaves, `vmap` maps
   vertex paths of `S` to the root-path `Vertex` encoding of `prn S`
   (`vmap_mem`, `vmap_surj`, `vmap_prefix`, `vmap_inj`); complementation
-  `toA`/`toB` matches ideals with `ShuffleLattice.Admissible` sets;
+  `toA`/`toB` matches ideals with `Admissible` sets;
   `exists_enum_sh`, `card_shuffles_eq_sh`:
   `#(2-fold shuffles of S, T) = sh (prn S) (prn T)`, via `lattice_theorem`.
 No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`.
@@ -904,7 +894,7 @@ def prnL : List PT → List _root_.Tree
   | .leaf :: ds => prnL ds
   | .node es :: ds => .node (prnL es) :: prnL ds
 
-/-- The vertex poset of a tree with leaves, as a `ShuffleLattice.Tree`
+/-- The vertex poset of a tree with leaves, as a `Tree`
 (only meaningful for `t ≠ η`). -/
 def prn : PT → _root_.Tree
   | .leaf => .node []
@@ -1098,7 +1088,7 @@ theorem vmap_inj {t : PT} {p p' : List Nat} (h : VPath t p) (h' : VPath t p')
   have h2 := (vmap_prefix h' p h).mp (he ▸ List.prefix_refl _)
   exact h1.eq_of_length (Nat.le_antisymm h1.length_le h2.length_le)
 
-/-! ### Ideals of `V(S)^op × V(T)` vs `ShuffleLattice.Admissible` (complements) -/
+/-! ### Ideals of `V(S)^op × V(T)` vs `Admissible` (complements) -/
 
 /-- From a `ShuffleLattice` admissible set (down in `S`, up in `T`) to its
 complement, read on the vertices of the trees with leaves. -/

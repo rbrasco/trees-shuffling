@@ -14,8 +14,8 @@ paper we have not read). Round 2 is done; pending: validator audit of the
 Sperner diff, `bash scripts/check_all.sh`, push. If JKS95 becomes available,
 check whether it contains (C, T*) explicitly.
 
-Round 3 (symmetry2 + assoc2): drafts `latex/extensiones/borradores/symmetry2.tex`
-(Lean `ShuffleSymmetry2.lean`, script `shuffle_symmetry2.py`) and `assoc2.tex`
+Round 3 (symmetry2 + assoc2): drafts (now `teo:primeradif`, `sec:primeradif`)
+(Lean `ShuffleSymmetry2.lean`, script `shuffle_symmetry2.py`) and assoc2 (`teo:aislamiento`, `teo:familia`)
 (Lean `ShuffleAssoc2.lean`, script `shuffle_assoc2.py`) committed (6b39e1d,
 845ba3a), validated (round-3 findings S1-S4, A1-A4) and integrated into
 extensiones.tex: new subsection `sec:primeradif` after `obs:simevid` (evidence
@@ -25,9 +25,9 @@ now up to 13 vertices), new subsections `sec:aislamiento`, `sec:familia`,
 nuevo"; lean/README.md and roadmap updated. Pending: validator audit of the
 integration diff, `bash scripts/check_all.sh`, commit and push.
 
-Round 4 (correlation + k-fold grading): drafts `borradores/correlation.tex`
+Round 4 (correlation + k-fold grading): drafts correlation (`teo:correlacion`)
 (Lean `ShuffleCorrelation.lean`, script `shuffle_correlation.py`) and
-`borradores/krank.tex` (Lean `ShuffleKRank.lean`, script `shuffle_krank.py`)
+krank (`sec:kgraduado`) (Lean `ShuffleKRank.lean`, script `shuffle_krank.py`)
 validated (findings C1-C7, K1-K5) and integrated into extensiones.tex:
 correlation in §`sec:cadenas` (`lema:volumen`, `teo:correlacion` for any
 finite posets, `cor:correlacion` answers the former `preg:correlacion`,
@@ -39,7 +39,7 @@ Trabajo futuro, lean/README.md, roadmap updated; new bibitems BW89, CPP23,
 CP23, Sta86, BB94, Gre88. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
-Round 5 (Sperner part 2): draft `borradores/sperner2.tex` (+ Lean
+Round 5 (Sperner part 2): draft sperner2 (`sec:sperner2`) (+ Lean
 `ShuffleSperner2.lean`: `not_sperner_L2_T11a`, `not_sperner_L2_T11b`; script
 `shuffle_sperner2.py`, long runs behind `--big12`, `--sweep12`, `--l2n13`,
 `--sweep13 N`, `--stars`) committed (742b15f) and integrated into
@@ -54,8 +54,8 @@ updated. JKS95 credit unchanged. Pending: validator audit of the integration
 diff, `bash scripts/check_all.sh`, commit and push.
 
 Round 5b (correlation for any posets + k-fold lattice): drafts
-`borradores/correlation2.tex` (Lean `ShuffleCorrelation2.lean`, script
-`shuffle_correlation2.py`) and `borradores/klattice.tex` + `klattice_lean.tex`
+correlation2 (`teo:correlacion2`) (Lean `ShuffleCorrelation2.lean`, script
+`shuffle_correlation2.py`) and klattice (`teo:kreticulo`) + its Lean note
 (Lean `ShuffleKLattice.lean`, `ShuffleKLatticeTrees.lean`, script
 `shuffle_klattice.py`) validated (validation_round5: C1-C3, W1-W4, K1-K7) and
 integrated into extensiones.tex: `teo:correlacion2`, `teo:correlacion2disc`,
@@ -72,9 +72,9 @@ AD78, She80, She82, KR80, Ros52, Rus81, MS02, Win83, Bri85, Fis92, Bj84,
 BjBr05. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
-Round 6 (symmetry3 + assoc3 + literature): drafts `borradores/symmetry3.tex`
+Round 6 (symmetry3 + assoc3 + literature): drafts symmetry3 (`teo:segunda`)
 (Lean `ShuffleSymmetry3.lean`, script `shuffle_symmetry3.py`; commit 242e3fa)
-and `borradores/assoc3.tex` (Lean `ShuffleAssoc3.lean`, script
+and assoc3 (`sec:assoc3`) (Lean `ShuffleAssoc3.lean`, script
 `shuffle_assoc3.py`; commit fa50d6b) validated (validation_round6: A1-A6,
 B1-B4, C1-C4) and integrated into extensiones.tex: new subsection
 `sec:segundadif` after `sec:primeradif` (`teo:tallo2`, `teo:segunda`,
@@ -94,7 +94,7 @@ lean/README.md, roadmap updated. Still open: `conj:simetria` in general
 non-corolla U. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
-Round 7 (brooms): draft `borradores/brooms.tex` (Lean `ShuffleSymmetry4.lean`,
+Round 7 (brooms): draft brooms (`teo:escobas3`) (Lean `ShuffleSymmetry4.lean`,
 script `shuffle_symmetry4.py`; commit c9504e5) validated (validation_round7:
 R7-1..R7-8, no mathematical error) and integrated into extensiones.tex and
 extensions_en.tex: new subsection `sec:escobas` after `sec:segundadif`
@@ -115,9 +115,7 @@ lean/README.md, roadmap updated; both PDFs rebuilt. Not done (lean/ is
 general. Pending: validator audit of the integration diff, English title
 footnote hash, `bash scripts/check_all.sh`, commit and push.
 
-Round 8 (Lean gap closing): three new Lean files, with notes
-`borradores/burnside2_lean.tex`, `borradores/korder_lean.tex`,
-`borradores/chainbounds_lean.tex`: `ShuffleBurnside2.lean` (136e0ad;
+Round 8 (Lean gap closing): three new Lean files, (notes integrated into `sec:verificacion`): `ShuffleBurnside2.lean` (136e0ad;
 `|Fix g| = |J(P/<g>)|` in general, `prop_burnside` = the paper's formula),
 `ShuffleChainBounds.lean` (255a69e; `prop:cadenasprod` with `lema:bosques`,
 coefficientwise `prop:qcorrelacion` for finite posets), `ShuffleKOrder.lean`
@@ -132,8 +130,7 @@ updated; both PDFs rebuilt. Still paper only: dendroidal side of Burnside,
 `cor:correlacion`), Fekete. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
-Round 9 (dendroidal half + linear k-fold order): two new Lean files, with notes
-`borradores/dendroidal_lean.tex`, `borradores/korderlinear_lean.tex`:
+Round 9 (dendroidal half + linear k-fold order): two new Lean files, (notes integrated into `sec:verificacion`):
 `ShuffleDendroidal.lean` (faf3e02; `teo:reticulo` dendroidal half `reticulo`,
 `cor:reticulo` (i)-(iii), count `card_shuffles_eq_sh`) and
 `ShuffleKOrderLinear.lean` (87a5ae1; `prop:korden` (v), `cover_iff_step`).
@@ -148,8 +145,7 @@ both PDFs rebuilt. Still paper only: maximal-chain length `n_S n_T` as such,
 Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
 commit and push.
 
-Round 10 (Burnside on shuffle trees + limits): two new Lean files, with notes
-`borradores/burnside_dendroidal_lean.tex`, `borradores/limits_lean.tex`:
+Round 10 (Burnside on shuffle trees + limits): two new Lean files, (notes integrated into `sec:verificacion`):
 `ShuffleBurnsideDendroidal.lean` (92cea57; `tact`, `br_tact`, `vact`,
 `tact_eq_vact`, `prop_burnside_dendroidal`, `fix_shuffles_dendroidal`,
 `burnside_relabel`, `fix_relabel`) and `ShuffleLimits.lean` (c3994f8;
@@ -168,8 +164,8 @@ argument, uniform estimate of `teo:gamma`(iii), binary constant `c`.
 Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
 commit and push.
 
-Round 11 (correlation fully formalised + remarks): two new Lean files, with
-notes `borradores/correlationfull_lean.tex`, `borradores/remarks_lean.tex`:
+Round 11 (correlation fully formalised + remarks): two new Lean files, (notes integrated into
+`sec:verificacion`):
 `ShuffleCorrelationFull.lean` (3a640b9; `correlacion2disc`, `correlacion2`
 for all finite posets as relations on `{0..p-1}`; `AD_box` on `[K]^j`,
 `marginales`, `dominancia`, `polorden`, `ebar_top`; column-by-column coupling
@@ -189,8 +185,8 @@ and link to trees (`cor:correlacion` via `V(S)`), ideal wording of
 constant `c`. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
-Round 12 (shuffles as trees + correlation for trees): two new Lean files, with
-notes `borradores/treemodel_lean.tex`, `borradores/correlationtrees_lean.tex`:
+Round 12 (shuffles as trees + correlation for trees): two new Lean files, (notes integrated into
+`sec:verificacion`):
 `ShuffleTreeModel.lean` (ecc36e7; `ShTree ts`, trees with k-tuple edges, 11
 conditions; `bijection ts : Bij (ShOf ts) (ShTree ts)` for any list of trees
 incl. stumps and η, `treeOf_injective`, `treeOf_surjective`, `bijection2`,
@@ -215,7 +211,7 @@ validator audit of the integration diff, `bash scripts/check_all.sh`, commit
 and push.
 
 Round 2 (original plan):
-1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
+1. [done] Validate `teo:gamma` (growth) + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean
    word model `e cs m n` is now linked to e(S, L_n) (`linExtCount_L_word`). Then integrate into
    the maximal-chains subsection (conj:cadenas becomes theorems; obs:correlacion new).

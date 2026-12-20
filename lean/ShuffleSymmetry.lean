@@ -1,17 +1,12 @@
 import Shuffle.Symmetry
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # When is the rank polynomial of the shuffle lattice palindromic? (Lean 4 core, no Mathlib)
 
-Self-contained. The definitions and lemmas up to `rankPoly_self_palindromic`
-are copied verbatim from `ShuffleRank.lean` (a tree is its vertex poset,
-`node cs` a vertex with children `cs`; `rankPoly S T` is the coefficient list
-of `F_{S,T}(q)`, defined by the `q`-recursion; `rankPoly_reverse` is the
-reversal law `F_{T,S} = rev F_{S,T}`).
+Imports `Shuffle/Symmetry.lean` (from `ShuffleRank.lean` up to
+`rankPoly_self_palindromic`: a tree is its vertex poset, `node cs` a vertex with
+children `cs`; `rankPoly S T` is the coefficient list of `F_{S,T}(q)`, defined by the
+`q`-recursion; `rankPoly_reverse` is the reversal law `F_{T,S} = rev F_{S,T}`).
 
 Question (Observación "Simetría" of the paper): `F_{S,T}` is palindromic iff
 `S ≅ T` or both trees are linear. Proved here:

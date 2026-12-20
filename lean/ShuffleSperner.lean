@@ -1,17 +1,11 @@
 import Shuffle.Families
 import ShuffleLattice
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The Sperner question for shuffle lattices (Lean 4 core, no Mathlib)
 
-Self-contained. The definitions of trees, vertices as root paths, `Admissible`
-and `SetEq` are **copied literally** from `ShuffleLattice.lean` (from
-`inductive Tree` to `def SetEq`, unchanged; only the enclosing namespace
-`ShuffleSperner` differs). Everything after the heading "New material" is new.
+Imports `Shuffle/Families.lean` and `ShuffleLattice.lean` (trees, vertices as root paths,
+`Admissible`, `SetEq`).
 
 Orientation (as in `ShuffleLattice.lean`): an admissible `A ⊆ V(S) × V(T)` is
 down-closed in `S` and up-closed in `T`; the paper's `B_R` is its complement,

@@ -1,18 +1,13 @@
 import Shuffle.Symmetry
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Palindromic rank polynomials II: truncation, stems (Lean 4 core, no Mathlib)
 
-Self-contained. Everything up to `sumList_map_one` is copied verbatim from
-`ShuffleSymmetry.lean` (trees as vertex posets, `rankPoly S T` the coefficient
-list of `F_{S,T}(q)` defined by the `q`-recursion, the reversal law,
-`palindromic_iff_comm`, `c₀ = 1`, `c₁ = w_S`).
+Imports `Shuffle/Symmetry.lean` (from `ShuffleSymmetry.lean`: trees as vertex posets,
+`rankPoly S T` the coefficient list of `F_{S,T}(q)` defined by the `q`-recursion, the
+reversal law, `palindromic_iff_comm`, `c₀ = 1`, `c₁ = w_S`).
 
-New here (draft `latex/extensiones/borradores/symmetry2.tex`):
+Proved here (paper: `teo:primeradif`, `sec:primeradif` in `latex/extensiones/extensiones.tex`):
 
 * `EqBelow n p q`: `p ≡ q (mod q^n)`; it is preserved by sums, products and
   shifts (`eqBelow_polyMul`, `eqBelow_polyProd_map`, `eqBelow_shiftBy`), and

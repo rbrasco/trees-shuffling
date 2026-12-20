@@ -1,18 +1,12 @@
 import ShuffleBurnside
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffles up to automorphisms: `|Fix(g)| = |J(P/⟨g⟩)|` and Burnside with quotients
 (Lean 4 core, no Mathlib)
 
 Completes the formalisation of Proposición `prop:burnside` of
-`latex/extensiones/extensiones.tex` begun in `ShuffleBurnside.lean`. Standalone:
-§1–§5 (up to `quotient_order`) are copied verbatim from `ShuffleBurnside.lean`
-(namespace renamed; its computable `quotIdealCount` and the `native_decide`
-table of §6 are omitted). New here: §4′ and the end of §5.
+`latex/extensiones/extensiones.tex` begun in `ShuffleBurnside.lean` (imported:
+§1–§5 up to `quotient_order`). Proved here: §4′ and the end of §5.
 
 **Proved (no `sorry`, no `native_decide`; only `propext`, `Classical.choice`,
 `Quot.sound`):**

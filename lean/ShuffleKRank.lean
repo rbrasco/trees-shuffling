@@ -1,16 +1,11 @@
 import ShuffleRank
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # A q-analogue of the k-fold shuffle recursion (Lean 4 core, no Mathlib)
 
 Companion to `ShuffleTheorems.lean` (trees with leaves `PTree`, the k-fold
 count `shk`) and `ShuffleRank.lean` (the rank polynomial `rankPoly` of the
-lattice of shuffles of two trees). This file is self-contained: the
-definitions below are copied literally from those two files.
+lattice of shuffles of two trees). Imported: `ShuffleRank.lean` and, through it, `ShuffleTheorems.lean`.
 
 Polynomials are coefficient lists (`List Nat`, coefficient of `q^k` at index
 `k`). For a weight `w : List PTree → Nat` (evaluated on the list of non-unit
@@ -18,7 +13,7 @@ trees passed over), `shkq w ts` is the q-analogue of the k-fold recursion
 
     F(S_1,…,S_k) = Σ_i q^{w(S_1,…,S_{i-1})} ∏_{c input of S_i} F(S_1,…,c,…,S_k).
 
-Two weights matter (see `latex/extensiones/borradores/krank.tex`):
+Two weights matter (see `latex/extensiones/extensiones.tex`, §`sec:kgraduado`):
 * `invW`  = total number of vertices of the earlier trees: `shkq invW` is the
   generating function of the inversion statistic;
 * `kapW`  = Σ_l |V(S_l)|·∏_{l'<l} (#leaves of S_{l'}): `shkq kapW` is the rank

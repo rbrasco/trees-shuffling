@@ -1,26 +1,17 @@
 import Shuffle.Correlation
 import ShuffleChains
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Positive correlation of rows and columns in `V(S) × V(T)^op` (Lean 4 core, no Mathlib)
 
-Self-contained (no imports). The block before the heading "New material" is
-**copied literally** from `ShuffleChains2.lean` (trees, `sumList`, vertices as
-root paths, `C`, `L`, `St`, cells, `length_filter_mono`, `length_filter_lt`,
-`prodList`, `size`, `le_sumList_of_mem`, `size_lt_of_mem`, the `withIdx`
-lemmas, `nodup_map_of_inj`, `sumList_map_add`, `sumList_map_zero`,
-`withIdx_nodup`, `vertices_nodup`, `fact`, `isMinB`, `del`, `length_del_lt`,
-`ext`, `Qr`, `pre`, `prodList'`, `hooks`, `hookProd`), in a namespace of its own.
+Imports `Shuffle/Correlation.lean` (trees, vertices as root paths, cells, `ext`, `Qr`, `pre`,
+`hooks`, `hookProd`, …; via `Shuffle/Chains2B.lean`) and `ShuffleChains.lean`.
 
 `ext Qr (cells S T)` is the paper's `e(S,T)` (`linExtCount_eq_ext` in
 `ShuffleChains2.lean`), and `hookProd S = ∏_v h_v`.
 
-New material: the additive "lifting" injection behind the positive correlation
-theorem of `latex/extensiones/borradores/correlation.tex`. For a finite poset
+The additive "lifting" injection behind the positive correlation
+theorem `teo:correlacion` of `latex/extensiones/extensiones.tex`. For a finite poset
 `(V, le)` (for a tree: `V = vertices S`, `le = pre`) and `g : α → β → Nat`,
 `lift V le g v q = ∑_{a ∈ V, a ≤ v} g a q`.
 

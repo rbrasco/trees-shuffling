@@ -1,15 +1,11 @@
 import Shuffle.Theorems
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Shuffles of trees: exponential bounds and k-fold shuffles (Lean 4 core, no Mathlib)
 
 Companion to `ShuffleCount.lean`, which proves symmetry, the binomial formula
 for linear trees, the two-star formula and `sh(S, L_1) = 1 + ∏ sh(S_i, L_1)`.
-This file is self-contained (same conventions: a tree is its vertex poset,
+Imports `Shuffle/Theorems.lean` (same conventions: a tree is its vertex poset,
 `node cs` a vertex with children `cs`, bare leaf edges omitted).
 
 Proved here:

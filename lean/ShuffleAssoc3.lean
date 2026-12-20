@@ -1,17 +1,13 @@
 import Shuffle.Assoc
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Triple shuffles with a corolla: fixed points, congruences and the class `(S, C_n, C_p)`
 (Lean 4 core, no Mathlib)
 
-Standalone continuation of `ShuffleAssoc2.lean`, whose definitions and lemmas
-(namespace `Tree.PTree`) are copied literally below, up to `sh_CC_C`. With
+Continuation of `ShuffleAssoc2.lean` (its material up to `sh_CC_C` is imported
+from `Shuffle/Assoc.lean`; namespace `Tree.PTree`). With
 `Lcount S T U = λ_L = Σ_{R'∈Sh(S,T)} sh(R',U)`, `Rcount S T U = λ_R` and
-`shk [S,T,U] = sh(S,T,U)`, the new results are:
+`shk [S,T,U] = sh(S,T,U)`, the results are:
 
 * `J`, `sh_C_eq_J`: `sh(A, C_q) = J(A)`, the number of ideals of `V(A)`
   (`J η = 1`, `J (r[A_1..A_a]) = 1 + ∏ J A_j`);
@@ -28,7 +24,7 @@ Standalone continuation of `ShuffleAssoc2.lean`, whose definitions and lemmas
   for three corollas it is `2^p ≡ 2`); instances `shk_C_mod2` … `shk_C_mod7`.
 
 Not formalised: the size polynomials and their identities (the paper proofs in
-`latex/extensiones/borradores/assoc3.tex`), the action of `Aut(C_p)` on the
+`latex/extensiones/extensiones.tex`, §`sec:assoc3`), the action of `Aut(C_p)` on the
 triple shuffles, and the searches (`scripts/shuffle_assoc3.py`). The `example`s
 use `native_decide`; no theorem does.
 -/

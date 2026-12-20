@@ -1,9 +1,5 @@
 import Shuffle.Count
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Counting shuffles of trees, checked in Lean 4 (core only, no Mathlib)
 

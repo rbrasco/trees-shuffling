@@ -1,20 +1,13 @@
 import ShuffleSymmetry3
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Palindromic rank polynomials IV: brooms with a long stem (Lean 4 core, no Mathlib)
 
-Self-contained. Everything up to `coeff_rankPolyT` (plus `leaves_chain`, `eqBelow_symm`,
-`trunc_chain_ge` and `not_pal_of_coeff`) is copied verbatim from `ShuffleSymmetry3.lean`
-(trees as vertex posets, `rankPoly S T` the coefficient list of `F_{S,T}(q)` given by the
-`q`-recursion, the reversal law, `palindromic_iff_comm`, congruences modulo `q^n`
-(`EqBelow`), the truncation lemmas `eqBelow_trunc` and `coeff_trunc_next`, `eqBelow_single`,
-`eqBelow_root`, `eqBelow_stem`, and the evaluators `rankPolyF`, `rankPolyT`).
+Imports `ShuffleSymmetry3.lean` (`rankPoly`, the reversal law, `palindromic_iff_comm`,
+`EqBelow`, the truncation lemmas, the evaluators `rankPolyF`, `rankPolyT`, …, up to
+`coeff_rankPolyT`).
 
-New here (draft `latex/extensiones/borradores/brooms.tex`), for the brooms
+Proved here (paper: `teo:escobas3`, `sec:escobas` in `latex/extensiones/extensiones.tex`), for the brooms
 `broom k m = C₁^k[St_m]` and, more generally, for `stem k X` with `X` a tree whose root has
 at least two children:
 

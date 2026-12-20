@@ -1,15 +1,11 @@
 import ShuffleFamilies
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Coarse statistics do not determine the number of shuffles (Lean 4 core, no Mathlib)
 
-Self-contained companion to `ShuffleFamilies.lean` (same conventions: a tree
+Companion to `ShuffleFamilies.lean` (imported; same conventions: a tree
 is its vertex poset, `node cs` a vertex with children `cs`, bare leaf edges
-omitted; `sh`, `d`, `L`, `St`, `C` copied verbatim).
+omitted; `sh`, `d`, `L`, `St`, `C` come from there).
 
 Statistics: `size` (= n, number of vertices), `width` (= w, number of maximal
 vertices), `height` (= h, vertices on a longest root-to-top path), `d` (number

@@ -1,32 +1,13 @@
 import Shuffle.Chains2
 import ShuffleGrowth
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Maximal chains of the shuffle lattice: general properties (Lean 4 core, no Mathlib)
 
-Self-contained (no imports). Two blocks are **copied literally** from other
-files of this directory:
-
-* sections A–F of `ShuffleGrowth.lean` (namespace `ShuffleGrowth`: the word
-  model `paths`, `e cs m n`, `multi`, and `growth_lower`, `growth_lower_pow`,
-  `growth_natural`, with everything they use); its examples are not copied;
-* from `ShuffleChains.lean` (trees, `sumList`, vertices as root paths,
-  `Admissible`, `C`, `L`, `St`, cells, `remaining`, `admissibleB`,
-  `linExtFrom`, `linExtCount`, `admissible_nil`, `fact`, `linExtFrom_unique`,
-  `vertices_C`, `withIdx_rep`, `vertices_St`, `sumRange` and its first lemmas)
-  and `ShuffleSemantics.lean` (`prodList`, `size`, `size_lt_of_mem`, the
-  `withIdx` lemmas, `nodup_map_of_inj`, `root_mem_vertices`,
-  `sumList_map_mul_*`, `sumList_map_add`, `sumList_map_zero`,
-  `length_vertices`, `nodup_map_on`, `withIdx_nodup`, `vertices_nodup`,
-  `sumList_perm`, `nodup_filter`, `pairs_nodup`, `cells_nodup`,
-  `length_filter_ne`, `remaining_cons`, `sumList_map_perm`), namespace
-  `ShuffleSemantics`.
-
-Everything after the heading "New material" is new.
+Imports `Shuffle/Chains2.lean` (trees, vertices as root paths, `Admissible`, cells,
+`linExtFrom`, `linExtCount`, and the helper lemmas on `sumList`, `withIdx`, `remaining`)
+and `ShuffleGrowth.lean` (the word model `paths`, `e cs m n`, `multi`, `growth_lower`,
+`growth_lower_pow`, `growth_natural`).
 
 `linExtCount S T` is the paper's `e(S,T)` (`maxChainCount_eq_linExtCount` in
 `ShuffleSemantics.lean`); it counts the linear extensions of
@@ -34,7 +15,6 @@ Everything after the heading "New material" is new.
 paper's `L_n` is `L (n - 1)`; `St a` has `a + 1` vertices, as in the paper;
 `n_S` is `(vertices S).length` (`= S.size` by `length_vertices`).
 
-New material:
 * A. an abstract count `ext r xs` of the linear extensions of a list `xs`
   under a Boolean precedence `r`, with: invariance under permutation
   (`ext_perm`) and injective relabelling (`ext_map`); **duality**
@@ -56,7 +36,7 @@ New material:
   `linExtCount_L_St` (theorem `teo:caminos`), where `excCount a n =
   walkCount a ((a+1) n) 0` counts the walks in `ℕ^a` from the origin to the
   origin of length `(a+1) n` with steps `e_1, …, e_a, -(e_1+⋯+e_a)`.
-* I. **`linExtCount_L_word : linExtCount S (L k) = ShuffleGrowth.e (chainCs S)
+* I. **`linExtCount_L_word : linExtCount S (L k) = e (chainCs S)
   (vertices S).length (k + 1)`**: the word model of `ShuffleGrowth.lean`
   computes `e(S, L_{k+1})`, with `chainCs S` the pairs `(a, b)` of positions
   in `vertices S`, `a ≠ b`, `V[a]` a prefix (ancestor) of `V[b]`. Hence
@@ -1001,13 +981,13 @@ theorem linExtCount_St_L (a m : Nat) : linExtCount (St a) (L m) = excCount a (m 
 Let `V = vertices S`, `m = |V|`, and number the vertices by their position in
 `V`.  The constraint list `chainCs S` has the pairs `(a, b)` of indices `< m`
 with `a ≠ b` and `V[a]` a prefix of `V[b]` (`V[a]` a strict ancestor of `V[b]`).
-`linExtCount_L_word : linExtCount S (L k) = ShuffleGrowth.e (chainCs S) m (k + 1)`:
+`linExtCount_L_word : linExtCount S (L k) = e (chainCs S) m (k + 1)`:
 a state `x` of the word model (`x i` = letters `i` used) corresponds to the set
 of cells `(V[i], j)` with `j + x i ≥ k + 1` already placed. -/
 
 section WordLink
 
-/-- `ShuffleGrowth.sumR` and `sumRange` are the same function. -/
+/-- `sumR` and `sumRange` are the same function. -/
 theorem sumRange_eq_sumR (f : Nat → Nat) : ∀ m, sumRange f m = _root_.sumR f m
   | 0 => rfl
   | m + 1 => by simp only [sumRange, _root_.sumR, sumRange_eq_sumR f m]
@@ -1343,7 +1323,7 @@ theorem chainCs_graded (S : Tree) :
   omega
 
 /-- **`γ(S) = n_S^{n_S}` for genuine maximal chains** (lower bound in integer
-form, `growth.tex`, Thm. `teo:gamma`(i)+(ii); the upper bound is
+form, paper Thm. `teo:gamma`(i)+(ii); the upper bound is
 `linExtCount_L_upper`): with `m = n_S` and `D = D_S` (maximal depth), for all
 `k, N ≥ 1`, `m^(m k N) ≤ (m k + 1)^((m-1) N) · e(S, L_{k(N+D)})` (Lean's
 `L (j - 1)` is the paper's `L_j`). -/

@@ -2,10 +2,10 @@
 # k-fold shuffles as trees whose edges are k-tuples of edges
 (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/borradores/treemodel_lean.tex`. Standalone: the
+Companion to the §`sec:verificacion` paragraph of `latex/extensiones/extensiones.tex`. It imports nothing from the project: the
 definitions `PT`, `Sh`, `Letter`, `PT.size`, `PT.sizeL`, `tr`, `PT.kid`,
-`PT.arity`, `descend`, `Br`, `upd`, `IsSh` and the lemmas copied with them are
-copied literally from `ShuffleKLatticeTrees.lean`.
+`PT.arity`, `descend`, `Br`, `upd`, `IsSh` and their basic lemmas are local
+duplicates (namespace `TreeModel`) of those in `ShuffleKLatticeTrees.lean`.
 
 In `ShuffleKLatticeTrees.lean` and `ShuffleDendroidal.lean` a k-fold shuffle
 of `ts = [S_1, …, S_k]` is a term `R : Sh` with `IsSh ts R` (root
@@ -53,7 +53,7 @@ of the root vertex).
 
 namespace TreeModel
 
-/-! ## Copied from `ShuffleKLatticeTrees.lean` -/
+/-! ## Local duplicate of the definitions in `ShuffleKLatticeTrees.lean` -/
 
 
 /-- Trees with leaves: `leaf` is a bare edge (η), `node cs` a vertex with

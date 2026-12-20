@@ -1,19 +1,11 @@
 import ShuffleSperner
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # The Sperner question for shuffle lattices, part 2 (Lean 4 core, no Mathlib)
 
-Self-contained. Everything from `namespace` down to `vertices_L2` (the trees,
-vertices as root paths, `Admissible`, `SetEq`, and the generic checker:
-`encode`, `cands`, `levelOK`, `level_bound_of_check`, `chainsOK`,
-`antichain_bound_of_chains`, `C`, `L2`) is **copied literally** from
-`ShuffleSperner.lean` (itself copied in part from `ShuffleLattice.lean`); only the
-namespace (`ShuffleSperner2`) differs. Everything after the heading
-"Instances of part 2" is new.
+Imports `ShuffleSperner.lean` (trees, vertices as root paths, `Admissible`, `SetEq`, and
+the generic checker: `encode`, `cands`, `levelOK`, `level_bound_of_check`, `chainsOK`,
+`antichain_bound_of_chains`, `C`, `L2`); the instances of part 2 are new.
 
 Orientation (as in `ShuffleSperner.lean`): an admissible `A ⊆ V(S) × V(T)` is the
 complement of an ideal of `V(S)^op × V(T)`; antichains correspond, levels are

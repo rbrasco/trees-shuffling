@@ -1,15 +1,11 @@
 import Shuffle.Assoc
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Triple shuffles and the two bracketings of the tensor product
 (Lean 4 core, no Mathlib)
 
 For trees with leaves `S, T, U` (`PTree`) let
-* `shk [S, T, U]`   = number of triple shuffles (copied from `ShuffleTheorems.lean`),
+* `shk [S, T, U]`   = number of triple shuffles (from `ShuffleTheorems.lean`),
 * `Lcount S T U`    = `Σ_{R' ∈ Sh(S,T)} sh(R', U)`  (left bracketing),
 * `Rcount S T U`    = `Σ_{R' ∈ Sh(T,U)} sh(S, R')`  (right bracketing),
 where `shuffles S T` enumerates the binary shuffles (`length_shuffles`).
@@ -25,7 +21,7 @@ pure combinatorics: it proves statements about the numbers above.
 Proved here:
 * `Lcount_rec`, `shk_rec3`   the two three-term recursions (they differ only in
                              the last term: `Σ_{R'} ∏_j` versus `∏_j Σ_{R'}`),
-* `Lcount_eq_lam2`           a self-contained recursion for `|L|`,
+* `Lcount_eq_lam2`           a recursion for `|L|`,
 * `Lcount_le_shk`            `|L| ≤ |all|` when `U` is open,
 * `Lcount_eq_shk_iff`        for `S, T ≠ η` and `U` open: `|L| = |all| ↔ U` linear,
 * `Rcount_eq_Lcount_rev`, `shk_rev`  `|R(S,T,U)| = |L(U,T,S)|`, and the mirrored
@@ -179,7 +175,7 @@ example : Lcount (node [L1]) C2 C2 = 20 ∧ Rcount (node [L1]) C2 C2 = 28 := by 
 -- an "accidental" coincidence with S ≇ U: counts agree, shapes do not (see the paper)
 example : Lcount (node [L1, leaf]) C2 C2 = 28 ∧ Rcount (node [L1, leaf]) C2 C2 = 28 := by native_decide
 
-/-! ## A self-contained recursion for the left count
+/-! ## A recursion for the left count
 
 `lam2 S T as bs = Σ_{R' ∈ Sh(S,T)} ∏_{A ∈ as} sh°(R',A) · ∏_{B ∈ bs} sh(R',B)`, where
 `sh°(R',A)` counts the shuffles of `R'` and `A` whose root is the root of `R'`

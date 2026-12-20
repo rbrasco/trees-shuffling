@@ -1,15 +1,9 @@
 import ShuffleAssoc
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Triple shuffles: isolation of the coincidences `|L| = |R|` (Lean 4 core, no Mathlib)
 
-Standalone continuation of `ShuffleAssoc.lean`, whose definitions and lemmas
-are copied literally below (namespace `Tree.PTree`). New results (after the
-copied part), with `Lcount S T U = |L(S,T,U)| = Σ_{R'∈Sh(S,T)} sh(R',U)` and
+Continuation of `ShuffleAssoc.lean` (imported; namespace `Tree.PTree`). Results, with `Lcount S T U = |L(S,T,U)| = Σ_{R'∈Sh(S,T)} sh(R',U)` and
 `Rcount S T U = |R(S,T,U)| = Σ_{R'∈Sh(T,U)} sh(S,R')`:
 
 * `lam2_mono_cons`, `Lcount_mono_cons`, `Lam_mono_cons`  adding an input to the
@@ -49,7 +43,7 @@ example : Lcount (node [L1]) C2 C2 = 20 ∧ Rcount (node [L1]) C2 C2 = 28 := by 
 -- an "accidental" coincidence with S ≇ U: counts agree, shapes do not (see the paper)
 example : Lcount (node [L1, leaf]) C2 C2 = 28 ∧ Rcount (node [L1, leaf]) C2 C2 = 28 := by native_decide
 
-/-! ## A self-contained recursion for the left count
+/-! ## A recursion for the left count
 
 `lam2 S T as bs = Σ_{R' ∈ Sh(S,T)} ∏_{A ∈ as} sh°(R',A) · ∏_{B ∈ bs} sh(R',B)`, where
 `sh°(R',A)` counts the shuffles of `R'` and `A` whose root is the root of `R'`
@@ -66,7 +60,7 @@ example : lam2 (node [L1]) (node [L1]) [] [node [L1, L1]] = Lcount (node [L1]) (
 
 /-! ## ShuffleAssoc2: monotonicity, isolation of coincidences, an infinite family
 
-Everything below is new (the definitions above are copied literally from
+Everything below is proved in this file (the definitions above come from
 `ShuffleAssoc.lean`). -/
 
 theorem one_le_sumList {α : Type} (f : α → Nat) :

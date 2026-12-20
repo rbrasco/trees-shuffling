@@ -1,5 +1,5 @@
 """Growth of the number of maximal chains: gamma(S) = n_S^{n_S}, and the
-inequality e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S} (latex/extensiones/borradores/growth.tex;
+inequality e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S} (teo:gamma, prop:cadenasprod in latex/extensiones/extensiones.tex;
 Lean: lean/ShuffleGrowth.lean).
 
 Checks (exit status 1 on any failure):

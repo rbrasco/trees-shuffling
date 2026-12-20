@@ -1,20 +1,10 @@
 import Shuffle.Semantics
 
--- The definitions and lemmas this file used to copy literally from other files are now
--- imported (see `lean/README.md`, "Structure"); the header below describes the whole
--- development, of which only the part not taken from an earlier file is in this file.
-
 /-!
 # Maximal chains of the shuffle lattice: the star against `L_2` (Lean 4 core, no Mathlib)
 
-Self-contained. The definitions and lemmas in the first part are **copied
-literally** from `ShuffleSemantics.lean` (`C`, `L` from `ShuffleFamilies.lean`;
-`ShuffleSemantics.lean` itself copies from `ShuffleLattice.lean`): trees, `sumList`,
-`sumList_append`, vertices as root paths, `Admissible`, `C`, `L`, `St`, cells,
-`admissible_nil`, `remaining`, `remaining_lt` (with its two filter lemmas),
-`admissibleB`, `admissibleB_iff`,
-`linExtFrom`, `linExtCount`. The enclosing namespace is the same
-(`ShuffleSemantics`); everything after the heading "New material" is new.
+Imports `Shuffle/Semantics.lean` (trees, vertices as root paths, `Admissible`, `C`, `L`,
+`St`, cells, `remaining`, `admissibleB`, `linExtFrom`, `linExtCount`).
 
 `linExtCount S T` counts the linear extensions of `V(S) × V(T)^op` (Lean's
 admissible sets are down-closed in `S` and up-closed in `T`), which by
@@ -22,7 +12,7 @@ admissible sets are down-closed in `S` and up-closed in `T`), which by
 maximal chains of the shuffle lattice, i.e. the paper's `e(S,T)`.
 Note `L n` has `n + 1` vertices, so `L 1` is the paper's `L_2`.
 
-Proved here (new):
+Proved here:
 * `linExtFrom_unique`: any function satisfying the defining recursion of
   `linExtFrom` on a class of admissible states closed under steps equals it;
 * `E3_closed : E3 u v * 2^u = (2u+v)!`, `E2_back` (the "last element"
