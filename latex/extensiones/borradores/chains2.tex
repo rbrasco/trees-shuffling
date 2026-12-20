@@ -1,0 +1,111 @@
+% Borrador: formalización de las propiedades generales de las cadenas maximales.
+% Correspondencia entre los enunciados del apartado "Cadenas maximales" de
+% latex/extensiones/extensiones.tex (Proposición prop:cadenasgen, Teorema
+% teo:caminos) y de borradores/growth.tex (Lema lema:palabras, Teorema
+% teo:gamma) y los teoremas de lean/ShuffleChains2.lean, con las demostraciones
+% que difieren de las del texto. Pensado para resumirse en el párrafo
+% correspondiente de \S Verificación. Compilable por separado (mismo preámbulo
+% que growth.tex; las referencias cruzadas salen como ??).
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
+\usepackage[margin=1.2in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\parskip=5pt
+\parindent=15pt
+\numberwithin{equation}{section}
+\newtheorem{teo}{Teorema}[section]
+\newtheorem{prop}[teo]{Proposición}
+\newtheorem{corol}[teo]{Corolario}
+\newtheorem{lema}[teo]{Lema}
+\theoremstyle{definition}
+\newtheorem{obs}[teo]{Observación}
+\newcommand{\fichero}[1]{\path{#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\begin{document}
+
+\section{Formalización de las propiedades de las cadenas maximales}
+
+\subsection{El fichero y sus convenciones}
+
+\fichero{lean/ShuffleChains2.lean} es autónomo (Lean~4 sin Mathlib, sin importaciones). Copia literalmente dos bloques: los apartados A--F de \fichero{lean/ShuffleGrowth.lean} (espacio de nombres \lean{ShuffleGrowth}: el modelo de palabras \lean{paths}, \lean{e cs m n}, \lean{multi} y los teoremas \lean{growth\_lower}, \lean{growth\_lower\_pow}, \lean{growth\_natural} con todo lo que usan) y las definiciones de \fichero{lean/ShuffleChains.lean} y \fichero{lean/ShuffleSemantics.lean} (árboles, vértices como caminos desde la raíz, conjuntos admisibles, \lean{linExtFrom}, \lean{linExtCount}, $C$, \lean{L}, \lean{St}). No usa \lean{sorry} ni axiomas fuera de \lean{propext}, \lean{Classical.choice} y \lean{Quot.sound} (\fichero{scripts/lean\_axiom\_audit.sh}: \lean{nonstandard=[]}); \lean{native\_decide} solo aparece en ejemplos. Compila en unos $8$ segundos.
+
+Convenciones. \lean{linExtCount S T} es $e(S,T)$ (\lean{maxChainCount\_eq\_linExtCount} en \fichero{ShuffleSemantics.lean}), pero cuenta las extensiones lineales de $V(S)\times V(T)^{\op}=P_{S,T}^{\op}$, con el mismo número. En Lean \lean{L k} tiene $k+1$ vértices, de modo que $L_n$ es \lean{L (n-1)}; \lean{St a} es $St_a$; $n_S$ es \lean{(vertices S).length}. Un vértice es la lista de índices de hijos desde la raíz, y $v\le v'$ en $V(S)$ significa que $v$ es prefijo de $v'$ (\lean{pre v v'}).
+
+La herramienta común es un recuento abstracto: para una lista $xs$ y una relación booleana $r$ (``$r\,y\,x$'': $y$ va antes que $x$), \lean{ext r xs} se define por la recursión del primer elemento,
+$$\mathrm{ext}(xs)=\sum_{x\text{ minimal en }xs}\mathrm{ext}(xs\setminus x),\qquad \mathrm{ext}([\,])=1,$$
+donde $x$ es minimal si ningún $y\ne x$ de $xs$ cumple $r\,y\,x$. Si $r$ es la relación estricta de un orden, es el número de extensiones lineales. \lean{linExtCount\_eq\_ext} prueba $e(S,T)=\mathrm{ext}_{Q}(V(S)\times V(T))$ con $Q$ el orden de $V(S)\times V(T)^{\op}$: un conjunto admisible sigue siéndolo al añadir una celda si y solo si la celda es minimal entre las restantes (\lean{adm\_cons\_iff}), y se concluye con la unicidad de la recursión (\lean{linExtFrom\_unique}). Se prueban además la invariancia por permutaciones (\lean{ext\_perm}) y por reetiquetados inyectivos (\lean{ext\_map}, \lean{ext\_map\_on}).
+
+\subsection{Correspondencia de enunciados}
+
+\begin{enumerate}[{\rm (1)}]
+\item \emph{Proposición \ref{prop:cadenasgen}(i)}, $e(S,T)=e(T,S)$: \lean{linExtCount\_comm : linExtCount S T = linExtCount T S}. Sin diferencias de hipótesis; la demostración difiere (§\ref{sec:dualidad}).
+
+\item \emph{Proposición \ref{prop:cadenasgen}(ii)}, fórmula de los ganchos: \lean{hook\_formula : linExtCount S C * hookProd S = fact (vertices S).length} y \lean{hook\_formula\_div : linExtCount S C = fact (vertices S).length / hookProd S}, con \lean{hookProd S} $=\prod_{v}h_v$, $h_v=|\{v'\in V(S): v\le v'\}|$. Además \lean{linExtCount\_C : linExtCount S C = ext pre (vertices S)}, es decir, $e(S,C)$ es el número de extensiones lineales de $V(S)$. La demostración es la del texto: por inducción sobre el árbol, quitando la raíz (\lean{ext\_cons\_bot}: un mínimo de todos los elementos se puede quitar) y usando la fórmula de la unión disjunta
+$$\mathrm{ext}(X\sqcup Y)\,|X|!\,|Y|!=(|X|+|Y|)!\,\mathrm{ext}(X)\,\mathrm{ext}(Y)$$
+(\lean{ext\_append\_indep}), que se prueba por inducción sobre $N=|X|+|Y|$: el primer elemento es un minimal de $X$ o de $Y$, y, multiplicando por $|X|!\,|Y|!$ y aplicando la hipótesis de inducción a cada sumando, los que empiezan en $X$ suman $|X|\,(N-1)!\,\mathrm{ext}(X)\,\mathrm{ext}(Y)$ y los que empiezan en $Y$, $|Y|\,(N-1)!\,\mathrm{ext}(X)\,\mathrm{ext}(Y)$. El multinomial del texto es la iteración de esta fórmula sobre los subárboles.
+
+\item \emph{Proposición \ref{prop:cadenasgen}(iii)}: \lean{linExtCount\_ge\_rows : linExtCount T C * linExtCount S C \^{} (vertices T).length $\le$ linExtCount S T} y \lean{linExtCount\_ge\_cols : linExtCount S C * linExtCount T C \^{} (vertices S).length $\le$ linExtCount S T}. Sin diferencias de hipótesis; la demostración sustituye la inyección del texto por una inducción (§\ref{sec:filas}).
+
+\item \emph{Proposición \ref{prop:cadenasgen}(iv)}. La supermultiplicatividad es \lean{linExtCount\_L\_supermul : linExtCount S (L m) * linExtCount S (L n) $\le$ linExtCount S (L (m + n + 1))}, es decir, $e(S,L_{m+1})\,e(S,L_{n+1})\le e(S,L_{m+n+2})$ para $m,n\ge0$, que es el enunciado del texto para $m,n\ge1$. La demostración es la del texto (concatenar, \lean{ext\_append\_ge}). Las cotas antes del límite son
+\begin{itemize}
+\item \lean{linExtCount\_L\_lower : linExtCount S C \^{} (k + 1) $\le$ linExtCount S (L k)}, $e(S,C)^n\le e(S,L_n)$, consecuencia de (iii) y $e(L_n,C)\ge1$ (\lean{linExtCount\_C\_pos}, por \lean{ext\_pos}), como en el texto;
+\item \lean{linExtCount\_L\_upper : linExtCount S (L k) $\le$ (vertices S).length \^{} ((vertices S).length * (k + 1))}, $e(S,L_n)\le n_S^{\,n_Sn}$, por un argumento distinto: como cada columna $\{v\}\times[n]$ es una cadena, en cada paso de la recursión hay a lo sumo un elemento minimal por columna, luego a lo sumo $n_S$ sumandos (\lean{ext\_le\_pow});
+\item \lean{linExtCount\_L\_upper\_multinomial : linExtCount S (L k) * fact (k + 1) \^{} (vertices S).length $\le$ fact ((vertices S).length * (k + 1))}, $e(S,L_n)\,(n!)^{n_S}\le(n_Sn)!$, que es la cota del texto, a través del modelo de palabras (punto (6)).
+\end{itemize}
+No están formalizados el lema de Fekete, la existencia de $\gamma(S)$ ni el paso al límite.
+
+\item \emph{Teorema \ref{teo:caminos}}: \lean{linExtCount\_St\_L : linExtCount (St a) (L m) = excCount a (m + 1)} y \lean{linExtCount\_L\_St : linExtCount (L m) (St a) = excCount a (m + 1)}, donde \lean{excCount a n = walkCount a ((a + 1) * n) (fun \_ => 0)} y \lean{walkCount a $\ell$ v} es el número de caminos de longitud $\ell$ en $\mathbb N^a$ que empiezan en $v$ y acaban en el origen, con pasos $e_1,\dots,e_a,-(e_1+\dots+e_a)$; así \lean{excCount a n} $=|\mathrm{Exc}_a(n)|$. Es el enunciado del texto para $n=m+1\ge1$ y todo $a\ge0$ (el texto pide $a\ge1$; para $a=0$ ambos lados valen $1$). La demostración difiere en la forma (§\ref{sec:caminos}). Los ejemplos comprueban $|\mathrm{Exc}_2(n)|=2,16,192,2816$ y los números de Catalan para $a=1$, pero el Corolario \ref{cor:kreweras} no está formalizado (las fórmulas cerradas son de Kreweras y de Bousquet-Mélou).
+
+\item \emph{Modelo de palabras} (Lema \ref{lema:palabras} de \fichero{borradores/growth.tex}, que allí figura como no formalizado): \lean{linExtCount\_L\_word : linExtCount S (L k) = ShuffleGrowth.e (chainCs S) (vertices S).length (k + 1)}, es decir, $e(S,L_n)=\lean{e}(\mathit{cs}_S,n_S,n)$ para todo $n\ge1$. Diferencias: las letras son las posiciones $0,\dots,n_S-1$ de los vértices en la lista \lean{vertices S} (con $V[i]$ el vértice de posición $i$, \lean{vx S i}); la lista de restricciones \lean{chainCs S} no son los pares $(p(v),v)$ sino todos los pares $(a,b)$ con $a\ne b$ y $V[a]$ antepasado de $V[b]$, con la condición $x(b)\le x(a)$ (orientación de \lean{linExtCount}; el texto usa la opuesta, $x(v)\ge x(p(v))$, que da el mismo número invirtiendo las palabras). Que los pares padre--hijo den los mismos estados admisibles (por transitividad) no está formalizado; los ejemplos comprueban \lean{chainCs (St 2) = [(0,1),(0,2)]} y el valor $91$ del árbol de cuatro vértices por las dos vías. Demostración en §\ref{sec:palabras}.
+
+\item \emph{Teorema \ref{teo:gamma}(i)+(ii)} de \fichero{borradores/growth.tex} para cadenas maximales genuinas: \lean{linExtCount\_L\_growth}: para $k,N\ge1$, con $m=n_S$ y $D=D_S$ (\lean{depthMax S}, la profundidad máxima),
+$$m^{mkN}\le(mk+1)^{(m-1)N}\,e(S,L_{k(N+D)})$$
+(en Lean, \lean{linExtCount S (L (k * (N + depthMax S) - 1))}). Se obtiene de \lean{linExtCount\_L\_word} y de \lean{growth\_lower\_pow} con $h(i)=D_S-|V[i]|$, que es estrictamente decreciente a lo largo de \lean{chainCs S} porque un antepasado estricto es un prefijo estricto (\lean{chainCs\_graded}). La hipótesis $N\ge1$ solo evita el caso $k(N+D)=0$ (para $S=C$), en el que $L_0$ no tiene sentido. Junto con \lean{linExtCount\_L\_upper}, tomar raíces $kN$-ésimas y límites da $\gamma(S)=n_S^{\,n_S}$; ese último paso se hace sobre el papel.
+\end{enumerate}
+
+\emph{No formalizado.} El lema de Fekete y todo lo que pasa por límites ($\gamma(S)$ y su valor, el Corolario \ref{cor:kreweras}(iii)); las fórmulas cerradas del Corolario \ref{cor:kreweras}(i)--(ii); el Teorema \ref{teo:cadenasprod} de \fichero{borradores/growth.tex}, $e(S,T)\ge e(S,C)^{n_T}e(T,C)^{n_S}$ (más fuerte que (3)); la equivalencia entre los pares padre--hijo y \lean{chainCs S}.
+
+\subsection{Demostraciones que difieren del texto}
+
+\subsubsection{Dualidad}\label{sec:dualidad}
+El texto invierte las extensiones lineales. En Lean no hay listas de extensiones, solo la recursión \lean{ext}, y la inversión se sustituye por:
+
+\begin{lema}[\lean{ext\_flip}]
+Si $xs$ no tiene repeticiones, $\mathrm{ext}_r(xs)=\mathrm{ext}_{r^{\op}}(xs)$, con $r^{\op}\,a\,b=r\,b\,a$.
+\end{lema}
+\begin{proof}
+Por inducción sobre $|xs|$; para $|xs|\le1$ ambos lados valen $1$. Si $|xs|\ge2$, desarrollando $\mathrm{ext}_r(xs)$ por el primer elemento, aplicando la hipótesis de inducción a cada $xs\setminus x$ y desarrollando $\mathrm{ext}_{r^{\op}}(xs\setminus x)$ por su primer elemento (un maximal para $r$),
+$$\mathrm{ext}_r(xs)=\sum_{(x,y)}\mathrm{ext}_{r^{\op}}\big(xs\setminus\{x,y\}\big),$$
+sobre los pares con $x$ minimal en $xs$ para $r$, $y\ne x$ e $y$ minimal en $xs\setminus x$ para $r^{\op}$. Simétricamente, $\mathrm{ext}_{r^{\op}}(xs)=\sum\mathrm{ext}_{r}(xs\setminus\{x,y\})$ sobre los pares con $y$ minimal en $xs$ para $r^{\op}$, $x\ne y$ y $x$ minimal en $xs\setminus y$ para $r$, y por la hipótesis de inducción cada sumando es $\mathrm{ext}_{r^{\op}}(xs\setminus\{x,y\})$. Las dos condiciones sobre $(x,y)$ son equivalentes (\lean{min\_swap}): si $x$ es minimal en $xs$ e $y$ es maximal en $xs\setminus x$, entonces $y$ es maximal en $xs$ salvo quizá por $x$, pero $r\,y\,x$ es imposible por la minimalidad de $x$; y $x$ es minimal en $xs\setminus y$ trivialmente. Lo recíproco es igual.
+\end{proof}
+
+Con esto, \lean{linExtCount\_comm} es: $e(T,S)=\mathrm{ext}_Q(V(T)\times V(S))$; la transposición $(w,v)\mapsto(v,w)$ lo lleva a $\mathrm{ext}$ de $V(S)\times V(T)$ con la relación $Q^{\op}$ (\lean{ext\_perm}, \lean{ext\_map}), y el lema lo devuelve a $\mathrm{ext}_Q(V(S)\times V(T))=e(S,T)$.
+
+\subsubsection{Cota por filas}\label{sec:filas}
+\begin{lema}[\lean{ext\_fiber\_ge}]
+Sean $\rho\colon X\to Y$ una aplicación entre conjuntos finitos con relaciones $r$ y $r_Y$ tal que $r\,a\,b$ y $\rho(a)\ne\rho(b)$ implican $r_Y\,\rho(a)\,\rho(b)$, y supongamos que cada fibra $\rho^{-1}(y)$ es no vacía y tiene al menos $c$ extensiones. Entonces $c^{|Y|}\,\mathrm{ext}_{r_Y}(Y)\le\mathrm{ext}_r(X)$.
+\end{lema}
+\begin{proof}
+Por inducción sobre $|Y|$. Para $y$ minimal en $Y$, ningún elemento de $X\setminus\rho^{-1}(y)$ va antes que uno de la fibra $F=\rho^{-1}(y)$; de ahí (por inducción, como en \lean{ext\_append\_ge}) que los sumandos de $\mathrm{ext}_r(X)$ que empiezan por un elemento de $F$ suman al menos $\mathrm{ext}_r(F)\,\mathrm{ext}_r(X\setminus F)$: se puede poner primero toda la fibra y después el resto. Sumando sobre los $y$ minimales (las fibras son disjuntas) y aplicando la hipótesis de inducción a $X\setminus F\to Y\setminus y$,
+$$\mathrm{ext}_r(X)\ge\sum_{y\text{ minimal}}c\cdot c^{|Y|-1}\,\mathrm{ext}_{r_Y}(Y\setminus y)=c^{|Y|}\,\mathrm{ext}_{r_Y}(Y).\qedhere$$
+\end{proof}
+\lean{linExtCount\_ge\_rows} es el lema con $X=V(S)\times V(T)$, $\rho$ la segunda proyección, $Y=V(T)$ con su orden y $c=e(S,C)$: cada fibra $V(S)\times\{w\}$ es isomorfa a $V(S)$ (\lean{ext\_fib\_cells}). Es la misma construcción del texto (recorrer las filas siguiendo una extensión de $V(T)$), contada por inducción en vez de por inyectividad. \lean{linExtCount\_ge\_cols} se sigue con la simetría.
+
+\subsubsection{Modelo de caminos}\label{sec:caminos}
+El texto biyecta palabras y caminos. En Lean, \lean{linExtCount\_L\_St\_eq} escribe $e(L_n,St_a)$ como $\mathrm{ext}$ de las celdas $(j,u)$, $0\le j<n$, $0\le u\le a$ ($u=0$ la raíz de $St_a$), donde $(j,u)$ va antes que $(j',u')$ si $j\le j'$ y $u'\in\{u,0\}$. Los conjuntos de celdas colocadas alcanzables son los $\{(j,u):j<d(u)\}$ con $d(0)\le d(i)\le n$ (\lean{Valid}); el único candidato a minimal en la columna $u$ es $(d(u),u)$, y lo es siempre si $u\ge1$, y si $u=0$ exactamente cuando $d(i)>d(0)$ para todo $i\ge1$. Con $v_i=d(i)-d(0)$, colocar una celda de la columna $i$ es el paso $e_i$ y colocar una de la raíz el paso $-(e_1+\dots+e_a)$, que exige $v\ge(1,\dots,1)$, es decir, no salir de $\mathbb N^a$. Así \lean{ext\_cols\_walk} prueba por inducción sobre el número $\ell=\sum_u(n-d(u))$ de celdas restantes que $\mathrm{ext}$ de las restantes es \lean{walkCount a $\ell$ v}. Lo único que no es inmediato es que \lean{walkCount} no acota las coordenadas, mientras que las columnas tienen altura $n$: si $d(i)=n$, el paso $e_i$ llevaría a un punto desde el que no se puede volver al origen en los pasos que quedan, porque un camino que llega al origen en $\ell$ pasos desde $v$ cumple $(a+1)v_i\le\ell+\sum_jv_j$ (\lean{walkCount\_ne\_zero}). La simetría da \lean{linExtCount\_St\_L}.
+
+\subsubsection{Modelo de palabras}\label{sec:palabras}
+Sea $V$ la lista \lean{vertices S}, $m=|V|$ y $n=k+1$. Por \lean{linExtCount\_L\_eq}, $e(S,L_n)=\mathrm{ext}$ de las celdas $(V[i],j)$, $i<m$, $j<n$, donde $(V[i],j)$ va antes que $(V[i'],j')$ si $V[i]\le V[i']$ y $j'\le j$; como $V$ no tiene repeticiones, se reetiqueta por los índices $(i,j)$ (\lean{ext\_map\_on}, la versión de \lean{ext\_map} con inyectividad solo sobre la lista). A un estado $x\colon\mathbb N\to\mathbb N$ del modelo de palabras le asociamos las celdas restantes
+$$R(x)=\{(i,j): i<m,\ j+x(i)<n\}$$
+(\lean{remI}); se han colocado las $x(i)$ celdas más altas de la columna $i$. Para $x$ admisible (\lean{ok (chainCs S) x}):
+\begin{itemize}
+\item (\lean{isMinB\_remI}) $(i,j)\in R(x)$ es minimal si y solo si $j=n-1-x(i)$ (es la más alta de las restantes en su columna) y \lean{upd x i} es admisible. En efecto, la minimalidad frente a $(i',j)$ con $V[i']$ antepasado estricto de $V[i]$ dice que $(i',j)\notin R(x)$, es decir $x(i')\ge x(i)+1$, que es la admisibilidad de \lean{upd x i} en las restricciones $(i',i)$; las demás restricciones no cambian o se siguen de las de $x$.
+\item (\lean{del\_remI}) Quitar esa celda da $R(\lean{upd x i})$.
+\end{itemize}
+Por tanto $\mathrm{ext}(R(x))$ y \lean{paths (chainCs S) m f x (n,\dots,n)} satisfacen la misma recursión, con $f=\sum_{i<m}(n-x(i))$, y coinciden por inducción sobre $f$ (\lean{ext\_remI\_paths}). Para $x=0$, $R(0)$ son todas las celdas y $f=mn$, que es \lean{e (chainCs S) m n}.
+\end{document}
