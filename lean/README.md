@@ -114,8 +114,9 @@ The general converse is a conjecture (checked up to 12 vertices per tree by
 `ShuffleChains.lean` proves `linExtCount_St_L1 : linExtCount (St a) (L 1) =
 2^a * (a! * a!)`, i.e. `e(St_a, L_2) = 2^a (a!)^2` maximal chains, via
 `linExtFrom_unique`, `linExtFrom_St_L1` and the arithmetic `E3_closed`,
-`E3_back`, `E2_back`, `E2_closed`. The symmetry `e(S,T) = e(T,S)`, the walk
-model and the Kreweras formula are not formalised.
+`E3_back`, `E2_back`, `E2_closed`. The symmetry, the hook formula, the
+bounds and the walk model are in `ShuffleChains2.lean` (below); the Kreweras
+closed form is not formalised.
 
 `ShuffleAssoc.lean` works on trees with leaves (`PTree`, `C m` the corolla
 with `m` leaves) and compares `shk [S, T, U]` with the two bracketing counts
@@ -131,6 +132,37 @@ three corollas (`shk_C`, `Lcount_C`, `Rcount_C`, `C_Lcount_eq_shk_iff`,
 `prop:iterado`) and checked by enumeration in `scripts/shuffle_assoc.py`; the
 identification with maximal dendrices of the iterated products is shown on
 paper only for `(L_1, L_1, C_2)`.
+
+`ShuffleGrowth.lean` formalises the word model of the growth of maximal
+chains (paper, Lemma `lema:palabras` and Thm. `teo:gamma`) for an arbitrary
+constraint list `cs` on `m` letters: `paths cs m f x d` counts the paths of
+valid states (`ok cs x`: `x b ≤ x a` for `(a, b) ∈ cs`) from `x` to `d` in `f`
+unit steps (meaningful when `f = Σ (d i - x i)`), `e cs m n` those from `0` to
+`(n,…,n)`, `multi m k` the unconstrained ones. It proves `paths_concat`,
+`paths_box`, `free_closed`, `multi_closed`, the upper bounds `e_upper`,
+`e_upper_multinomial`, `e_superadd`, the staircase lower bound `growth_lower`
+(`multi m k ^ N ≤ e cs m (k * (N + D))` for any `h ≤ D` strictly decreasing
+along the constraints), `binom_step`, `pow_le_multi`
+(`m^(mk) ≤ (mk+1)^(m-1) · multi m k`), their combination `growth_lower_pow`,
+and `growth_natural` (naturally labelled posets). Examples (`native_decide`)
+check 2, 16, 192, Catalan, 24444 and 91. The limit `γ(S) = n_S^{n_S}` (Fekete,
+roots) is done on paper.
+
+`ShuffleChains2.lean` copies the word model of `ShuffleGrowth.lean`
+(namespace `ShuffleGrowth`) and the definitions of `ShuffleSemantics.lean`, and
+proves, for genuine maximal chains (`linExtCount S T = e(S,T)`, counted on
+`V(S) × V(T)^op`; `L k` has `k+1` vertices): `linExtCount_comm`
+(`e(S,T) = e(T,S)`), `hook_formula`, `hook_formula_div` (Knuth's hook formula
+for `e(S,C)`), `linExtCount_ge_rows`, `linExtCount_ge_cols` (the product lower
+bounds), `linExtCount_L_supermul`, `linExtCount_L_lower`,
+`linExtCount_L_upper`, `linExtCount_L_upper_multinomial`, the walk model
+`linExtCount_St_L`, `linExtCount_L_St` (`e(St_a, L_n) = |Exc_a(n)|`), the link
+`linExtCount_L_word : linExtCount S (L k) = e (chainCs S) n_S (k+1)` with the
+word model (`chainCs S` = all strict ancestor–descendant pairs, ancestor
+first), and `linExtCount_L_growth`
+(`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+D_S)})`, `k, N ≥ 1`).
+Not formalised: Fekete and the limits, the Kreweras closed forms, and
+`e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Thm. `teo:cadenasprod`).
 
 `ShuffleBurnside.lean` formalises Prop. `prop:burnside` on the admissible-set
 side: Burnside's lemma in counting form for a finite group given as a list

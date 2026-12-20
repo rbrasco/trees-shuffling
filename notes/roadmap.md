@@ -57,6 +57,11 @@ pairs, every maximal chain from `R_1` to `R_N` has length `|V(S)|·|V(T)|`.
 `Aut(S) × Aut(T)` acts on the lattice; count orbits by Burnside. Gives the
 number of non-planar shuffles, which is what `Ω` (as opposed to `Ω_p`) sees.
 (`extensiones.tex` §4, `scripts/shuffle_poset.py`.)
+Lean: `lean/ShuffleBurnside.lean` (admissible-set side: action well defined,
+Burnside's lemma, orbit quotient is a partial order, fixed ideals = ideals of
+the quotient, table rows as `native_decide` examples). Not formalised: the
+dendroidal side, and `|Fix g| = |J(P/⟨g⟩)|` as a general count (checked on
+the seven rows only).
 
 ## 4. n-fold shuffles and non-associativity  [x]
 
@@ -72,7 +77,10 @@ consistent, 33 with maximal paths, 27 distinct iterated, sum 28). Lean:
 [ ] Open: conjecture `conj:asoc` (shape multisets of the two bracketings agree
 iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 1322
 small triples (5750 in an exploratory run, not in the repo)); description of the triples with `λ_L = λ_R`; identification
-with maximal dendrices beyond the `(L_1,L_1,C_2)` example.
+with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
+Heuts–Moerdijk Prop. 4.30, which states that the comparison map is a normal
+mono, proof left as an exercise). The example `ex:noasoc` is Heuts–Moerdijk
+Ex. 4.27; pinpoints verified in `latex/extensiones/borradores/hem_citations.md`.
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -145,8 +153,16 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   with `e(S,C) ≤ γ(S) ≤ n_S^{n_S}`; walk model `e(St_a, L_n) = |Exc_a(n)|`,
   hence Catalan (`a = 1`) and Kreweras (`a = 2`); `e(St_a, L_2) = 2^a (a!)^2`
   (Lean `lean/ShuffleChains.lean`, `linExtCount_St_L1`).
-  [ ] Open: `γ(S) = n_S^{n_S}`?; lower bound
-  `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}`?; formalising the walk model.
+  [x] Proved: `γ(S) = n_S^{n_S}` (Thm. `teo:gamma`, staircase of words;
+  `e(S,L_n) = n_S^{n_S n - O(√n log n)}`) and
+  `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (Thm. `teo:cadenasprod`, induction on
+  forests); `scripts/shuffle_growth.py`. Lean: `lean/ShuffleGrowth.lean`
+  (word model, integer bounds), `lean/ShuffleChains2.lean` (symmetry, hook
+  formula, product bounds, supermultiplicativity, walk model, word-model link
+  `linExtCount_L_word`, `linExtCount_L_growth`). Not formalised: Fekete and
+  limits, Kreweras closed forms, `teo:cadenasprod`.
+  [ ] Open: positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
+  (`preg:correlacion`); the polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked; stated as an
   open question.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
