@@ -132,5 +132,17 @@ three corollas (`shk_C`, `Lcount_C`, `Rcount_C`, `C_Lcount_eq_shk_iff`,
 identification with maximal dendrices of the iterated products is shown on
 paper only for `(L_1, L_1, C_2)`.
 
+`ShuffleBurnside.lean` formalises Prop. `prop:burnside` on the admissible-set
+side: Burnside's lemma in counting form for a finite group given as a list
+(`burnside`); `G = Aut V(S) × Aut V(T)` maps ideals to ideals of the same size
+(`actSet_isIdeal`, `length_actSet`); fixed ideals are the unions of
+`⟨g⟩`-orbits that are ideals of the orbit quotient, and that quotient relation
+is a partial order (`fixed_shuffle_iff`, `quotient_order`);
+`burnside_shuffles`. The table (22, 42, 108, 20, 35, 66, 99 orbits) is
+evaluated by `native_decide` in `example`s, the orbit counts via the proved
+lemma. The general count `|Fix g| = |J(P/⟨g⟩)|` is checked on those examples
+only, and the dendroidal side (shuffles as trees, reduction to reduced trees)
+is not formalised.
+
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
