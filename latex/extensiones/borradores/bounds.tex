@@ -1,0 +1,91 @@
+% Borrador: demostraciones legibles de lo formalizado en lean/ShuffleBounds.lean.
+% Cada paso indica entre corchetes el nombre Lean correspondiente.
+\section*{Cotas de conteo: lo que comprueba \texttt{ShuffleBounds.lean}}
+
+\paragraph{Convenciones.} Un conjunto (pre)ordenado finito $P$ viene dado por la lista de sus elementos y una relación booleana $\le$ [\texttt{FP}]; los axiomas de orden se suponen solo donde hacen falta [\texttt{Refl}, \texttt{Trans}]. Un ideal es un subconjunto cerrado hacia abajo [\texttt{IsIdeal}], representado por la única sublista de la lista de elementos con esos miembros [\texttt{sublist\_ext}], y $D(P)=|\J(P)|$ [\texttt{D}]. Los vértices de un árbol son caminos desde la raíz ordenados por prefijo [\texttt{verts}, \texttt{VP}], y $|V(T)|=n_T$ [\texttt{length\_verts}]. Para un árbol $S$ y un conjunto ordenado $Q$, $V(S)^{\op}\times Q$ es \texttt{prodP S Q}. En Lean, \texttt{L k} tiene $k+1$ vértices (es el $L_{k+1}$ del texto), \texttt{C} es el árbol de un vértice, y $\Omega_{V(S)}(k+1)$ es \texttt{Om S k}: $1$ si $k=0$ y $\sh(S,L_k)$ ($L_k$ con $k$ vértices) si $k\ge1$; el Lema~\ref{lb:cadena} justifica el nombre.
+
+Para contar usamos un único principio [\texttt{length\_le\_of\_surj}]: si hay una aplicación de una lista $\ell_2$ sobre una lista sin repeticiones $\ell_1$, entonces $|\ell_1|\le|\ell_2|$. Todas las igualdades de cardinales se obtienen con dos sobreyecciones.
+
+\begin{lema}[Monotonía; \texttt{lema\_mono\_induced}, \texttt{D\_le\_of\_embed}, \texttt{lema\_mono\_fewer}]\label{lb:mono}
+Sea $P$ un preorden finito. (i) Si $P'\subseteq P$ con el orden inducido, $D(P')\le D(P)$; más en general, basta una aplicación $f\colon P'\to P$ que preserve y refleje el orden. (ii) Si $P''$ tiene los mismos elementos que $P$ y $x\le''y\Rightarrow x\le y$, entonces $D(P)\le D(P'')$ (aquí no hace falta ningún axioma de orden).
+\end{lema}
+\begin{proof}
+(i) La restricción $I\mapsto\{a\in P' : f(a)\in I\}$ lleva ideales de $P$ a ideales de $P'$ y es sobreyectiva: dado un ideal $I'$ de $P'$, $I=\{y\in P : \exists a\in I',\ y\le f(a)\}$ es un ideal de $P$ por transitividad, y su restricción es $\{a : \exists b\in I',\ a\le' b\}=I'$, usando que $I'$ es un ideal y la reflexividad. (ii) Todo ideal de $P$ es ideal de $P''$, porque $P''$ exige menos [\texttt{length\_filter\_le\_filter}].
+\end{proof}
+
+Del lema salen: $D$ solo depende del orden restringido a los elementos [\texttt{D\_congr}], es invariante por isomorfismos [\texttt{D\_iso}] y por reordenar la lista de elementos [\texttt{D\_perm}].
+
+\begin{lema}[\texttt{D\_append}, \texttt{D\_flatMap}, \texttt{D\_single}, \texttt{D\_nil}]\label{lb:union}
+Si $P=A\sqcup B$ sin comparabilidades entre $A$ y $B$, $D(P)=D(A)\,D(B)$; lo mismo para una familia finita de bloques mutuamente incomparables. $D(\emptyset)=1$ y $D(\{x\})=2$.
+\end{lema}
+\begin{proof}
+$I\mapsto(I\cap A,I\cap B)$ y $(I_1,I_2)\mapsto I_1\cup I_2$ son sobreyecciones entre $\J(P)$ y $\J(A)\times\J(B)$ (la segunda da un ideal porque no hay comparabilidades cruzadas).
+\end{proof}
+
+\begin{lema}[\texttt{D\_split}]\label{lb:split}
+Si $P$ es un preorden finito y $x\in P$, $D(P)=D(P\setminus{\downarrow}x)+D(P\setminus{\uparrow}x)$.
+\end{lema}
+\begin{proof}
+Los ideales que contienen a $x$ contienen ${\downarrow}x$ y corresponden a los ideales de $P\setminus{\downarrow}x$ ($I\mapsto I\setminus{\downarrow}x$, $J\mapsto J\cup{\downarrow}x$, que es ideal por transitividad). Los que no contienen a $x$ no cortan ${\uparrow}x$ y son exactamente los ideales de $P\setminus{\uparrow}x$.
+\end{proof}
+
+\begin{prop}[Proposición \ref{prop:exacto}, forma de conteo; \texttt{sh\_eq\_D}]
+$\sh(S,T)=D(V(S)^{\op}\times V(T))$.
+\end{prop}
+\begin{proof}
+Más en general [\texttt{D\_rec\_S}]: si $Q$ tiene un mínimo $q_0$ (único) y $S=C_m[S_1,\dots,S_m]$,
+$$D(V(S)^{\op}\times Q)=\prod_i D(V(S_i)^{\op}\times Q)+D(V(S)^{\op}\times(Q\setminus q_0)).$$
+Se aplica el Lema~\ref{lb:split} a $x=(\text{raíz},q_0)$. Como la raíz es el máximo de $V(S)^{\op}$, ${\uparrow}x=\{\text{raíz}\}\times Q$, y lo que queda es la unión disjunta de los $V(S_i)^{\op}\times Q$ [\texttt{D\_withIdx\_S}: Lema~\ref{lb:union} más el isomorfismo que quita el índice del hijo]; y ${\downarrow}x=V(S)\times\{q_0\}$. Para $Q=V(T)$, $T=C_n[T_1,\dots,T_n]$, $q_0$ es la raíz y $V(T)\setminus q_0=\bigsqcup_j V(T_j)$, de modo que el segundo sumando es $\prod_j D(V(S)^{\op}\times V(T_j))$ [\texttt{D\_prodP\_append}, \texttt{D\_withIdx\_Q}]. Es la recursión \eqref{eq:rec}, y se concluye por inducción en $n_S+n_T$.
+\end{proof}
+
+\begin{lema}[\texttt{D\_chain}, \texttt{Om\_succ}]\label{lb:cadena}
+Si $Q$ es una cadena con $k$ elementos, $D(V(S)^{\op}\times Q)=\Omega_{V(S)}(k+1)$.
+\end{lema}
+\begin{proof}
+Por inducción en $k$ y en $S$ con la recursión de \texttt{D\_rec\_S} ($q_0$ el mínimo de $Q$ [\texttt{exists\_min}], y $Q\setminus q_0$ es una cadena con $k-1$ elementos [\texttt{length\_filter\_ne}]), que es la misma que satisface $\sh(S,L_k)$: $\Omega_{V(S)}(k+1)=\prod_i\Omega_{V(S_i)}(k+1)+\Omega_{V(S)}(k)$. Para $k=0$ ambos valen $1$.
+\end{proof}
+
+\begin{teo}[Teorema \ref{teo:cotas}]
+Para árboles $S,T$:
+\begin{enumerate}[{\rm (a)}]
+\item $\binom{n_S+n_T}{n_S}\le\Omega_{V(S)}(n_T+1)\le\sh(S,T)$ [\texttt{teo\_cotas\_lower1\_binom}, \texttt{teo\_cotas\_lower1}];
+\item $2^{w_Sw_T}\le d(T)^{w_S}\le\sh(S,T)$, con $d(T)=\sh(T,C)=|\J(V(T))|$ y $w$ el número de vértices maximales [\texttt{teo\_cotas\_two\_pow}, \texttt{teo\_cotas\_lower2}, \texttt{two\_pow\_le\_d}, \texttt{d\_eq\_D}];
+\item para \emph{cualquier} partición $\pi_T$ de $V(T)$ en cadenas y cualquier partición $\pi_S$ de $V(S)$ en cadenas,
+$\sh(S,T)\le\prod_{c'\in\pi_T}\Omega_{V(S)}(|c'|+1)\le\prod_{c\in\pi_S}\prod_{c'\in\pi_T}\binom{|c|+|c'|}{|c|}$ [\texttt{teo\_cotas\_upper}, \texttt{teo\_cotas\_upper\_binom}, \texttt{teo\_cotas\_upper'}]; la partición \texttt{chainP} (cada vértice se une a la cadena de su primer hijo) da una versión incondicional [\texttt{teo\_cotas\_upper\_canonical}];
+\item si $T$ es lineal, la primera desigualdad de (a) y la primera de (c) (con la partición en una sola cadena) son igualdades [\texttt{teo\_cotas\_eq\_linear}].
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(a) El orden lexicográfico de los caminos es una extensión lineal del orden por prefijos [\texttt{lex\_chain}, \texttt{lex\_of\_prefix}]. Con él, $V(S)^{\op}\times V(T)$ gana comparabilidades sin cambiar de elementos; por el Lema~\ref{lb:mono}(ii) y el Lema~\ref{lb:cadena}, $\sh(S,T)\ge D(V(S)^{\op}\times\text{cadena}_{n_T})=\Omega_{V(S)}(n_T+1)$ [\texttt{lower\_of\_linext}, para cualquier extensión lineal]. Para la segunda, $\Omega_{V(S)}(n_T+1)=\sh(S,L_{n_T})=\sh(L_{n_T},S)\ge\Omega_{V(L_{n_T})}(n_S+1)=\sh(L_{n_T},L_{n_S})=\binom{n_S+n_T}{n_S}$ [\texttt{sh\_comm}, \texttt{Om\_L}, \texttt{sh\_L\_L}, \texttt{binom\_symm}].
+
+(b) $\max V(S)\times V(T)$ es un subconjunto inducido de $V(S)^{\op}\times V(T)$ (Lema~\ref{lb:mono}(i)); como dos vértices maximales distintos son incomparables [\texttt{maxV\_incomp}], es la unión disjunta de los bloques $\{m\}\times V(T)$, cada uno isomorfo a $V(C)^{\op}\times V(T)$, con $D=\sh(C,T)=d(T)$ ideales (Lema~\ref{lb:union}). Del mismo modo $\{\text{raíz}\}\times\max V(T)$ es una anticadena inducida de $V(C)^{\op}\times V(T)$ con $2^{w_T}$ ideales.
+
+(c) Sea $\le''$ el orden de $V(T)$ restringido a pares de la misma cadena de $\pi_T$. Quita comparabilidades (Lema~\ref{lb:mono}(ii)), y $V(S)^{\op}\times(V(T),\le'')$ es la unión disjunta de los $V(S)^{\op}\times c$ [\texttt{D\_partition}, Lema~\ref{lb:union}], cada uno con $\Omega_{V(S)}(|c|+1)$ ideales (Lema~\ref{lb:cadena}). Para la segunda, $\Omega_{V(S)}(k+1)=\sh(L_k,S)\le\prod_{c\in\pi_S}\Omega_{V(L_k)}(|c|+1)=\prod_{c\in\pi_S}\binom{k+|c|}{k}$ [\texttt{Om\_le\_binom}], y se reordena el producto doble [\texttt{prodList\_swap}].
+
+(d) $\Omega_{V(S)}(n_{L}+1)=\sh(S,L)$ por definición, y $V(L)$ es una cadena [\texttt{verts\_L\_chain}].
+\end{proof}
+
+Los ejemplos del teorema ($S$ la garra, $T=C$: $\sh=5$ frente a $4$, $4$ y $6$) están comprobados por evaluación (\texttt{example}, \texttt{native\_decide}).
+
+\begin{prop}[Comparación con \cite{HM}, Prop.~3.3]
+Sean $h$ la altura (vértices de una rama más larga) y $|\alpha|$ las longitudes de las ramas [\texttt{height}, \texttt{brs}].
+\begin{enumerate}[{\rm (i)}]
+\item $\binom{h_S+h_T}{h_S}\le\binom{n_S+n_T}{n_S}\le\sh(S,T)$, con la primera desigualdad estricta si $h_S<n_S$ [\texttt{hm\_lower\_le}, \texttt{hm\_lower\_strict}].
+\item Con las particiones canónicas, $\prod_{c\in\pi_S}\prod_{c'\in\pi_T}\binom{|c|+|c'|}{|c|}\le\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|}{|\beta|}$; en particular $\sh(S,T)$ no supera la cota final de \cite{HM} [\texttt{hm\_final\_comparison}, \texttt{sh\_le\_hmFinal}].
+\item Para árboles lineales las tres cotas de \cite{HM} son exactas [\texttt{hm\_eq\_linear}].
+\item La primera cota de \eqref{eq:upper} sola puede ser peor que la intermedia de \cite{HM}: para $S=C$ y $T$ la garra da $6$ frente a $5=\sh(S,T)$, mientras que la versión simétrica da $5$ (\texttt{example}, \texttt{native\_decide}).
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Usamos que $\binom{a+b}{a}$ es creciente en $a$ y en $b$ [\texttt{binom\_mono}]: en $b$ por Pascal, $\binom{n+1}{k}\ge\binom{n}{k}$ [\texttt{binom\_succ\_le}], y en $a$ por simetría.
+(i) $n\ge h$ [\texttt{height\_le\_size}]. Si $h_S<n_S$: $\binom{h_S+h_T}{h_S}\le\binom{h_S+n_T}{h_S}<\binom{h_S+1+n_T}{h_S+1}\le\binom{n_S+n_T}{n_S}$, donde la estricta es Pascal con $\binom{h_S+n_T}{n_T-1}>0$ [\texttt{binom\_pos}].
+(ii) En \texttt{chainP} la cadena $k$-ésima acaba en el $k$-ésimo vértice maximal y está contenida en la rama $k$-ésima, así que la lista de longitudes de las cadenas es puntualmente menor o igual que la de las ramas, y tiene la misma longitud $w$ [\texttt{chainP\_le\_brs}, \texttt{length\_chainP}]. Se concluye por monotonía factor a factor [\texttt{prodList\_le\_LeL}] y $\binom{a+b}{a}=\binom{a+b}{b}$.
+(iii) Las ramas de $L_k$ son una de longitud $k$; la intermedia es la fórmula de Pascal.
+\end{proof}
+
+\begin{prop}[Proposición \ref{prop:imposible}; \texttt{no\_formula}]
+Si $S$ y $S'$ tienen las mismas $(n,h,w)$ y $r\,\sh(S,S)<\sh(S',S')$, no existe $F$ (con valores naturales) función de $(n_S,h_S,w_S,n_T,h_T,w_T)$ con $F\le\sh\le rF$ para todo par, ni $G$ con $\sh\le G\le r\,\sh$.
+\end{prop}
+\begin{proof}
+$F(s,s)\le\sh(S,S)$ y $\sh(S',S')\le rF(s,s)\le r\,\sh(S,S)$; análogo para $G$. Para los árboles del texto, $(n,h,w)=(7,4,4)$, $\sh(S,S)=1\,892\,750$ y $\sh(S',S')=113\,776\,542>60\cdot1\,892\,750$ (\texttt{example}, \texttt{native\_decide}).
+\end{proof}

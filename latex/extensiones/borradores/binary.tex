@@ -1,0 +1,68 @@
+% Borrador: árboles binarios completos. Fragmento para extensiones.tex
+% (usa \sh, \fichero y los entornos prop, lema, teo, obs del preámbulo).
+% Formalizado en lean/ShuffleBinary.lean (Lean 4 sin Mathlib).
+
+\subsection*{Árboles binarios completos}
+
+\paragraph{Índices.} Seguimos la Observación 3.2 de \cite{HM}: $B_0=\eta$, $B_1$ es la corola $C_0$ con un único vértice y $B_{p+1}=C_2[B_p,B_p]$, de modo que $n_{B_p}=2^p-1$; escribimos $\beta(p,q)=\sh(B_p,B_q)$, con $\beta(0,q)=\beta(p,0)=1$. En Lean no hay árbol unidad, y \texttt{B p} es nuestro $B_{p+1}$ (tiene $2^{p+1}-1$ vértices, \texttt{size\_B}); por tanto \texttt{beta p q} es $\beta(p+1,q+1)$. La función \texttt{beta}$\eta$\texttt{} es exactamente nuestra $\beta$, con el borde $\eta$ igual a $1$ y \texttt{beta}$\eta$\texttt{ (p+1) (q+1) = beta p q}. Todos los enunciados de este apartado están en nuestra indexación; entre paréntesis damos el nombre del teorema de Lean, que está en la indexación desplazada salvo los que llevan $\eta$ en el nombre.
+
+\begin{lema}\label{lema:binrec}
+Para todo $p,q\ge0$,
+$$\beta(p+1,q+1)=\beta(p,q+1)^2+\beta(p+1,q)^2 ,$$
+$\beta(p,q)=\beta(q,p)$, y $\beta(p,q)\ge2$ si $p,q\ge1$.
+\end{lema}
+\begin{proof}
+La recursión es \eqref{eq:rec} con $S=C_2[B_p,B_p]$, $T=C_2[B_q,B_q]$: los dos productos tienen dos factores iguales. Si $p=0$ o $q=0$ uno de los sumandos es $1^2$, porque $\sh(\eta,T)=\sh(S,\eta)=1$; así $\beta(1,1)=2$ y $\beta(1,q+1)=\beta(1,q)^2+1$, $\beta(p+1,1)=\beta(p,1)^2+1$ (\texttt{beta}$\eta$\texttt{\_rec}; en Lean \texttt{beta\_rec}, \texttt{beta\_zero\_succ}, \texttt{beta\_succ\_zero}, \texttt{beta\_zero\_zero}). La simetría es un caso de $\sh(S,T)=\sh(T,S)$, pero se sigue también de la recursión por inducción sobre $p$ y, dentro, sobre $q$: los bordes $\beta(1,q)$ y $\beta(q,1)$ satisfacen la misma recursión con el mismo valor inicial, y en el caso general $\beta(p+1,q+1)=\beta(q+1,p)^2+\beta(q,p+1)^2=\beta(q+1,p+1)$ por hipótesis de inducción (\texttt{beta\_symm}). La positividad es inmediata por inducción (\texttt{two\_le\_beta}).
+\end{proof}
+
+\begin{prop}\label{prop:binmax}
+Para $p,q\ge0$,
+$$\beta(p+1,q+1)\ \le\ 2\max\big(\beta(p,q+1),\beta(p+1,q)\big)^2 .$$
+\end{prop}
+\begin{proof}
+$a^2+b^2\le 2\max(a,b)^2$ aplicado a la recursión del Lema \ref{lema:binrec} (\texttt{beta\_le\_two\_mul\_max\_sq}).
+\end{proof}
+
+\begin{prop}\label{prop:binmono}
+Para $p,q\ge0$ se tiene $\beta(p,q)^2\le\beta(p,q+1)$ y $\beta(p,q)^2\le\beta(p+1,q)$; en particular $\beta$ es creciente en cada variable. Además
+$$\beta(p+1,p+1)=2\,\beta(p,p+1)^2\qquad\text{y}\qquad \beta(p,p)^4\ \le\ 2\,\beta(p,p)^4\ \le\ \beta(p+1,p+1).$$
+\end{prop}
+\begin{proof}
+Si $p\ge1$, $\beta(p,q+1)=\beta(p-1,q+1)^2+\beta(p,q)^2\ge\beta(p,q)^2$; si $p=0$ ambos lados valen $1$. La otra desigualdad es la misma por simetría (\texttt{beta\_sq\_le\_succ\_right}, \texttt{beta\_sq\_le\_succ\_left}). Como $x\le x^2$ en $\mathbb N$, $\beta$ crece en cada variable (\texttt{beta\_mono}). Por la recursión y la simetría $\beta(p+1,p+1)=\beta(p,p+1)^2+\beta(p+1,p)^2=2\beta(p,p+1)^2$ (\texttt{beta\_diag\_succ}), y $\beta(p,p+1)\ge\beta(p,p)^2$ da $\beta(p+1,p+1)\ge2\beta(p,p)^4$ (\texttt{two\_mul\_pow\_four\_le\_beta\_diag}, \texttt{beta\_diag\_mono}).
+\end{proof}
+
+\begin{prop}\label{prop:binexp}
+$\beta(p,q)\le 2^{(2^p-1)(2^q-1)}$.
+\end{prop}
+\begin{proof}
+Es $\sh(S,T)\le2^{n_Sn_T}$ con $n_{B_p}=2^p-1$ (\texttt{beta\_le\_two\_pow}, \texttt{beta\_le\_two\_pow'}; la cota general \texttt{sh\_le\_two\_pow} se copia de \fichero{ShuffleTheorems.lean}, y $n_{B_p}$ es \texttt{size\_B}).
+\end{proof}
+
+\begin{teo}\label{teo:binconst}
+El límite $c=\lim_{p\to\infty}\log_2\beta(p,p)/4^p$ existe y
+$$0{,}38799585898\ \le\ \frac{k+\frac13}{4^{12}}\ \le\ c\ \le\ \frac{k+2}{4^{12}}\ \le\ 0{,}38799595833,\qquad k=\lfloor\log_2\beta(12,12)\rfloor=6509490 .$$
+Más precisamente, para todo $p\ge1$,
+$$\frac{\log_2\beta(p,p)+\frac13}{4^p}\ \le\ c\ \le\ \frac{1+\max_{i+j=2p,\ i,j\ge1}\log_2\beta(i,j)}{4^p}.$$
+\end{teo}
+\begin{proof}
+\emph{Cota inferior.} Sea $x_p=\log_2\beta(p,p)$, $p\ge1$. Por la Proposición \ref{prop:binmono}, $x_{p+1}\ge4x_p+1$, es decir $x_{p+1}+\frac13\ge4\big(x_p+\frac13\big)$: la sucesión $\ell_p=(x_p+\frac13)/4^p$ es creciente. En enteros: $X_p=2\beta(p,p)^3$ cumple $X_{p+1}\ge X_p^4$, de donde $X_p^{4^m}\le X_{p+m}$ (\texttt{diag\_lower}).
+
+\emph{Cota superior.} Para $n\ge2$ sea $M_n=\max\{\beta(i,j): i+j=n,\ i,j\ge1\}$ y $y_n=\log_2(2M_n)=1+\log_2M_n$. Si $i+j=n+1$ con $i,j\ge1$, o bien $i,j\ge2$ y la Proposición \ref{prop:binmax} da $\beta(i,j)\le2M_n^2$, o bien $i=1$ (o $j=1$) y $\beta(1,j)=\beta(1,j-1)^2+1\le2\beta(1,j-1)^2\le2M_n^2$. Por tanto $2M_{n+1}\le(2M_n)^2$, es decir $y_{n+1}\le2y_n$, y $y_n/2^n$ es decreciente; iterando, $2\beta(i,j)\le(2M_n)^{2^m}$ si $i+j=n+m$ (\texttt{antidiag\_step}, \texttt{antidiag\_upper}), y en la diagonal $2\beta(p+m,p+m)\le(2M_{2p})^{4^m}$ (\texttt{diag\_upper}).
+
+\emph{Existencia del límite.} Como $\beta(p,p)\le M_{2p}$, $x_p\le y_{2p}-1$ y
+$$\ell_p\ \le\ \frac{y_{2p}}{4^p}\ \le\ \frac{y_2}{4}=\frac12 .$$
+Así $\ell_p$ es creciente y acotada, luego converge, y $x_p/4^p=\ell_p-\frac1{3\cdot4^p}$ tiene el mismo límite $c$. Para cada $p$, $\ell_p\le c$ (crecimiento de $\ell$) y $c=\lim_m x_{p+m}/4^{p+m}\le\lim_m y_{2p+2m}/4^{p+m}\le y_{2p}/4^p$ (decrecimiento de $y_n/2^n$), que es la segunda afirmación.
+
+\emph{Certificado numérico.} Para $p=12$ basta conocer $\lfloor\log_2\beta(12,12)\rfloor=k$ y comprobar que todas las entradas de la antidiagonal $i+j=24$ son $<2^{k+1}$ (numéricamente la diagonal es el máximo de su antidiagonal, aunque no lo usamos): entonces $\ell_{12}\ge(k+\frac13)/4^{12}$ y $y_{24}\le k+2$. Los números tienen unos $6{,}5$ millones de bits. En Lean la lista \texttt{diag n} $=[\beta(1,n+1),\beta(2,n),\dots,\beta(n+1,1)]$ se calcula con la recursión $y_i=x_{i-1}^2+x_i^2$ y bordes $x_{-1}=x_{n+1}=1$ (el borde $\eta$), \texttt{diag\_eq} demuestra que coincide con $\beta$, y las dos comprobaciones \texttt{cert\_lower} ($2^{k}\le\beta(12,12)$) y \texttt{cert\_upper} (toda la antidiagonal está acotada por $2^{k+1}$) las hace el núcleo con aritmética de enteros de GMP (\texttt{decide +kernel}, sin \texttt{native\_decide}). Combinándolas con lo anterior: $2^{(3k+1)4^m}\le2\beta(12+m,12+m)^3$ y $2\beta(12+m,12+m)\le2^{(k+2)4^m}$ para todo $m\ge0$ (\texttt{c\_lower}, \texttt{c\_upper}; en nuestra indexación, \texttt{beta}$\eta$\texttt{\_enclosure}). Tomando $\log_2$, dividiendo por $4^{12+m}$ y haciendo $m\to\infty$ se obtiene el enunciado.
+\end{proof}
+
+\begin{obs}
+Los valores numéricos $\log_2\beta(p,p)/4^p$ son $0{,}387995352$ ($p=10$), $0{,}387995858$ ($p=12$) y $0{,}387995892$ ($p=16$); los dos primeros quedan por debajo del intervalo del Teorema \ref{teo:binconst} (es $x_p/4^p<\ell_p\le c$) y el tercero dentro. El intervalo fija $c=0{,}3879959\ldots$ con un error menor que $10^{-7}$. La anchura del intervalo es $\frac53\cdot4^{-p_0}$ para el $p_0$ certificado; la cota superior pierde porque usa el factor $2$ de la Proposición \ref{prop:binmax} en todos los pasos, mientras que en la antidiagonal impar $\beta(p,p+1)=\beta(p-1,p+1)^2+\beta(p,p)^2$ y el cociente $\big(\beta(p-1,p+1)/\beta(p,p)\big)^2$ se estabiliza numéricamente en torno a $2^{-1{,}87}\approx0{,}27$, lo que da $c\approx(x_p+0{,}566)/4^p$. Con $x_{12}=6509490{,}3216\ldots$ esta estimación da $0{,}387995892$, el valor observado en $p=16$. El certificado se queda en $p_0=12$ porque el núcleo de Lean rechaza con su límite por defecto (variable \texttt{LEAN\_NAT\_MAX\_SIZE}) numerales del tamaño de $\beta(13,13)$, que tiene unos $2{,}6\cdot10^7$ bits.
+\end{obs}
+
+\paragraph{Correspondencia con Lean} (\fichero{lean/ShuffleBinary.lean}, índices de Lean $=$ los nuestros menos uno):
+Lema \ref{lema:binrec}: \texttt{beta\_rec}, \texttt{beta\_zero\_succ}, \texttt{beta\_succ\_zero}, \texttt{beta\_zero\_zero}, \texttt{beta}$\eta$\texttt{\_rec}, \texttt{beta\_symm}, \texttt{two\_le\_beta};
+Proposición \ref{prop:binmax}: \texttt{beta\_le\_two\_mul\_max\_sq};
+Proposición \ref{prop:binmono}: \texttt{beta\_sq\_le\_succ\_right}, \texttt{beta\_sq\_le\_succ\_left}, \texttt{beta\_mono}, \texttt{beta\_diag\_succ}, \texttt{two\_mul\_pow\_four\_le\_beta\_diag}, \texttt{beta\_diag\_mono};
+Proposición \ref{prop:binexp}: \texttt{beta\_le\_two\_pow}, \texttt{beta\_le\_two\_pow'}, \texttt{size\_B};
+Teorema \ref{teo:binconst}: \texttt{diag\_lower}, \texttt{antidiag\_step}, \texttt{antidiag\_upper}, \texttt{diag\_upper}, \texttt{diag\_eq}, \texttt{antidiag\_of\_diag}, \texttt{le\_of\_diag}, \texttt{cert\_lower}, \texttt{cert\_upper}, \texttt{lower\_of\_cert}, \texttt{upper\_of\_cert}, \texttt{c\_lower}, \texttt{c\_upper}, \texttt{beta}$\eta$\texttt{\_enclosure}. La existencia del límite y el paso de las desigualdades enteras a la cota sobre $c$ (tomar logaritmos y pasar al límite) no están formalizados, porque el núcleo de Lean sin Mathlib no tiene números reales; lo formalizado son las desigualdades enteras para todo $m$.

@@ -1,0 +1,186 @@
+% Borrador: demostraciones de lo formalizado en lean/ShuffleSemantics.lean.
+% Fragmento para incluir en extensiones.tex (usa sus macros \sh, \J, \up, \fichero
+% y sus entornos prop/lema/corol/obs); los nombres en \texttt{} son los de Lean.
+
+\subsection*{Semántica de \texttt{rankPoly}, \texttt{upCounts} y de los recuentos de cadenas}
+
+Fijamos la orientación de \fichero{ShuffleLattice.lean}: un conjunto
+\emph{admisible} es un $A\subseteq V(S)\times V(T)$ cerrado hacia abajo en la
+coordenada de $S$ y hacia arriba en la de $T$. Es exactamente el complemento
+$A=(V(S)\times V(T))\setminus B_R$ de los conjuntos $B_R$ del Teorema
+\ref{teo:reticulo}, de modo que, con $N=n_Sn_T$,
+$$h(R)=|B_R|=N-|A|.$$
+La enumeración \texttt{shuffles S T} es una lista de listas de parejas;
+\texttt{lattice\_theorem} dice que sus entradas son, salvo igualdad de conjuntos
+y sin repeticiones, los conjuntos admisibles. Todo lo que sigue está en
+\fichero{lean/ShuffleSemantics.lean}, que copia literalmente las definiciones
+de los tres ficheros anteriores.
+
+\begin{lema}[Coeficientes]\label{lema:coef}
+Para listas de coeficientes $p,q$ y $c_k(p)$ el coeficiente de $q^k$
+(\texttt{coeff}): $c_k(p+q)=c_k(p)+c_k(q)$ (\texttt{coeff\_polyAdd}),
+$c_k(q^n p)=c_{k-n}(p)$ si $n\le k$ y $0$ si no (\texttt{coeff\_shiftBy}), y
+$c_k(pq)=\sum_{i\le k}c_i(p)\,c_{k-i}(q)$ (\texttt{coeff\_polyMul}, con la
+convolución \texttt{conv}).
+\end{lema}
+\begin{proof}
+Inducción sobre las listas siguiendo las definiciones de \texttt{polyAdd},
+\texttt{shiftBy} y \texttt{polyMul}; para el producto,
+$(a+q\,p)\,r=a\,r+q\,(p\,r)$ y la convolución satisface
+$\sum_{i\le k+1}f_ig_{k+1-i}=f_0g_{k+1}+\sum_{i\le k}f_{i+1}g_{k-i}$
+(\texttt{conv\_succ}).
+\end{proof}
+
+\begin{prop}[Coeficientes de $F_{S,T}$; G1]\label{prop:G1}
+Para todo par de árboles y todo $k$:
+\begin{enumerate}
+\item[(i)] el coeficiente de $q^k$ en $F_{T,S}$ es el número de conjuntos
+admisibles $A\subseteq V(S)\times V(T)$ con $|A|=k$
+(\texttt{cntLen\_shuffles});
+\item[(ii)] si $k\le N$, el coeficiente de $q^k$ en $F_{S,T}$ es el número de
+admisibles con $|A|=N-k$, es decir, el número $c_k$ de shuffles de altura $k$
+(\texttt{coeff\_rankPoly\_height}).
+\end{enumerate}
+Aquí $F_{S,T}$ es \texttt{rankPoly S T}, definido por la $q$-recursión
+\eqref{eq:qrec}; así la Proposición \ref{prop:qrec} queda probada en Lean en
+el sentido de que el polinomio definido por la recursión tiene por
+coeficientes los tamaños de los niveles.
+\end{prop}
+\begin{proof}
+Para una lista $L$ de conjuntos sea $G_L(q)=\sum_{A\in L}q^{|A|}$; su
+coeficiente $k$ es \texttt{cntLen L k}. Concatenar listas suma (\texttt{cntLen\_append});
+añadir a cada entrada un mismo bloque $C$ multiplica por $q^{|C|}$
+(\texttt{cntLen\_map\_append}); las etiquetas $v\mapsto i\!:\!v$ no cambian
+longitudes; y el producto de listas (todas las concatenaciones $A\cup B$)
+multiplica las series, por el Lema \ref{lema:coef}
+(\texttt{cntLen\_product}). Por tanto la elección independiente de una entrada
+por hijo da $\prod_iG_{L_i}$ (\texttt{cntLen\_prodS}, \texttt{cntLen\_prodT}).
+
+La enumeración separa dos casos. Si $(r_S,r_T)\in A$, la clausura hacia arriba
+en $T$ obliga a que toda la columna $\{r_S\}\times V(T)$, con $n_T$ elementos
+(\texttt{length\_vertices}), esté en $A$, y el resto es una elección
+independiente de admisibles de $(S_i,T)$. Si $(r_S,r_T)\notin A$, $A$ es una
+elección independiente de admisibles de $(S,T_j)$. Con
+$G_{S,T}=G_{\texttt{shuffles S T}}$ resulta
+$$G_{S,T}(q)=q^{\,n_T}\prod_iG_{S_i,T}(q)+\prod_jG_{S,T_j}(q).$$
+Por otra parte, la definición de \texttt{rankPoly} con los papeles cambiados es
+$F_{T,S}=\prod_jF_{T_j,S}+q^{\,n_T}\prod_iF_{T,S_i}$, la misma recursión.
+Por inducción sobre $n_S+n_T$, $G_{S,T}=F_{T,S}$ coeficiente a coeficiente:
+es (i).
+
+Para que la longitud de una entrada sea el cardinal del conjunto basta que
+las entradas no tengan repeticiones (\texttt{shuffles\_mem\_nodup}): los
+vértices se listan sin repetición (\texttt{vertices\_nodup}), las etiquetas
+son inyectivas y las piezas de hijos distintos (o la columna de la raíz y el
+resto) tienen primeras coordenadas distintas. Además dos listas sin
+repeticiones con los mismos elementos tienen la misma longitud
+(\texttt{length\_eq\_of\_setEq}), así que $|A|$ no depende del representante
+(\texttt{rankPoly\_semantics}).
+
+Para (ii), la ley de inversión \texttt{rankPoly\_reverse} da que
+$F_{S,T}$ es la lista de $F_{T,S}$ leída al revés, y su longitud es $N+1$
+(\texttt{length\_rankPoly}); luego el coeficiente $k$ de $F_{S,T}$ es el
+coeficiente $N-k$ de $F_{T,S}$, que por (i) cuenta los $A$ con $|A|=N-k$,
+es decir, los $B_R$ con $|B_R|=k$.
+\end{proof}
+
+\begin{obs}
+La orientación es la esperada: en la demostración de la Proposición
+\ref{prop:qrec} el caso $(r_S,r_T)\in B$ aporta la fila $V(S)\times\{r_T\}$
+($n_S$ parejas) y el factor $q^{n_S}$; en la orientación complementaria de Lean
+el caso $(r_S,r_T)\in A$ aporta la columna $\{r_S\}\times V(T)$ ($n_T$
+parejas), y el factor $q^{n_T}$ aparece en $F_{T,S}$.
+\end{obs}
+
+\begin{prop}[Los ideales y $|\up A|$; G2]\label{prop:G2}
+Sea \texttt{ideals S} la lista de las primeras coordenadas de las entradas de
+\texttt{shuffles S C}, $C$ el árbol de un vértice. Entonces:
+\begin{enumerate}
+\item[(i)] cada entrada es un ideal de $V(S)$ sin vértices repetidos, todo
+ideal tiene los mismos elementos que exactamente una entrada, la lista no tiene
+repeticiones y tiene $d(S)$ entradas (\texttt{ideals\_sound},
+\texttt{ideals\_complete}, \texttt{ideals\_inj}, \texttt{ideals\_nodup},
+\texttt{ideals\_mem\_nodup}, \texttt{length\_ideals});
+\item[(ii)] la lista \texttt{upCounts S} es una permutación de la lista de los
+números $|\up I|$ (ideales de $V(S)$ que contienen a $I$) cuando $I$ recorre
+\texttt{ideals S} (\texttt{upList\_perm\_upCounts});
+\item[(iii)] en consecuencia
+$\sh(S,St_m)=\sum_{I\in\J(V(S))}|\up I|^m$ con la suma sobre ideales
+genuinos (\texttt{sh\_S\_St\_ideals}).
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Como $V(C)=\{r\}$, un $A\subseteq V(S)\times V(C)$ es admisible si y solo
+si $A=I\times\{r\}$ con $I$ cerrado hacia abajo: la condición en la segunda
+coordenada es vacía (\texttt{vertices\_C}, \texttt{snd\_of\_mem\_shuffles\_C}).
+Las cinco propiedades se trasladan del teorema del retículo para $(S,C)$ y de
+\texttt{shuffles\_mem\_nodup}, y $\sh(S,C)=d(S)$ es \texttt{sh\_C}.
+
+(ii) Desplegando la enumeración para $S=C_m[S_1,\dots,S_m]$ y $T=C$
+(\texttt{ideals\_node}):
+$$\texttt{ideals}(S)=\bigl[\{r\}\cup\textstyle\bigsqcup_i i\cdot I_i\ :\ (I_1,\dots,I_m)\bigr]\ \text{++}\ [\varnothing],$$
+con los $I_i$ recorriendo \texttt{ideals}$(S_i)$ en el orden del producto.
+Para el ideal vacío, $|\up\varnothing|=d(S)$ (\texttt{cntSup\_nil\_ideal}).
+Para $I=\{r\}\cup\bigsqcup_ii\cdot I_i$, ningún ideal que lo contenga es
+vacío, y $\{r\}\cup\bigsqcup_i i\cdot I_i\subseteq\{r\}\cup\bigsqcup_ii\cdot J_i$
+si y solo si $I_i\subseteq J_i$ para todo $i$, porque los vértices de hijos
+distintos empiezan por índices distintos (\texttt{cntSup\_root},
+\texttt{subset\_tag\_append\_iff}). Luego
+$|\up I|=\prod_i|\up I_i|$ (\texttt{cntSup\_productV}), y en el mismo orden en
+que \texttt{prodLists} forma los productos (\texttt{map\_cntSup\_prodV}). Así
+$$\texttt{upList}(S)=\texttt{prodLists}\bigl(\texttt{upList}(S_1),\dots,\texttt{upList}(S_m)\bigr)\ \text{++}\ [d(S)],$$
+(\texttt{upList\_node}) mientras que por definición
+$\texttt{upCounts}(S)=d(S)::\texttt{prodLists}(\texttt{upCounts}(S_i))$.
+Las dos recursiones difieren solo en la posición de la entrada $d(S)$, y
+\texttt{prodLists} respeta permutaciones de cada argumento
+(\texttt{mulAll\_perm\_left}, \texttt{mulAll\_perm\_right},
+\texttt{prodLists\_perm}); por inducción sobre el árbol,
+\texttt{upList S} es una permutación de \texttt{upCounts S}.
+
+(iii) La suma de una lista es invariante por permutaciones
+(\texttt{sumList\_perm}); se aplica a \texttt{sh\_S\_St}.
+\end{proof}
+
+\begin{prop}[Cadenas maximales; G3]\label{prop:G3}
+Para todo par de árboles, \texttt{maxChainCount S T = linExtCount S T}
+(\texttt{maxChainCount\_eq\_linExtCount}): el número de cadenas maximales
+$\varnothing\to V(S)\times V(T)$ del retículo enumerado, con la prueba de
+cobertura de una celda, es el número de extensiones lineales de
+$V(S)\times V(T)^{\op}$.
+\end{prop}
+\begin{proof}
+\texttt{maxChainsAux n A} suma, sobre las entradas $B$ de la enumeración que
+cubren a $A$ ($A\subseteq B$ y $B=A\cup\{p\}$ con $p\notin A$), el número de
+cadenas de longitud $n-1$ desde $B$; \texttt{linExtFrom A'} suma, sobre las
+celdas restantes $p\notin A'$ con $A'\cup\{p\}$ admisible, el número de
+extensiones desde $p::A'$. Probamos por inducción sobre $n$ que si $A$ es una
+entrada, $A'$ tiene sus mismos elementos y quedan $n$ celdas fuera de $A'$,
+ambos números coinciden (\texttt{maxChainsAux\_eq\_linExtFrom}).
+
+Si $n=0$ ambos valen $1$. Si no, sea $\nu(B)$ la primera celda de $B$ que no
+está en $A$ (\texttt{newCell}); si $B$ cubre a $A$, $B=A\cup\{\nu(B)\}$ como
+conjuntos (\texttt{covers\_setEq}). La aplicación $B\mapsto\nu(B)$ es una
+biyección entre las coberturas de $A$ en la enumeración y las celdas
+restantes admisibles (\texttt{newCells\_perm}):
+\emph{está bien definida}, porque $B$ es admisible (\texttt{shuffles\_sound})
+y por tanto también $\nu(B)::A'$, que tiene sus mismos elementos;
+\emph{es inyectiva}, porque $\nu(B_1)=\nu(B_2)$ implica que $B_1$ y $B_2$
+tienen los mismos elementos y entonces son iguales (\texttt{shuffles\_inj});
+\emph{es sobreyectiva}, porque si $p::A'$ es admisible tiene un representante
+$B$ en la enumeración (\texttt{shuffles\_complete}), que cubre a $A$ y cumple
+$\nu(B)=p$ (\texttt{newCell\_spec}). Como ambas listas carecen de repeticiones
+(\texttt{shuffles\_nodup}, \texttt{cells\_nodup}), la imagen es una
+permutación de la otra y las sumas coinciden (\texttt{sumList\_perm}).
+Añadir una celda restante deja exactamente $n-1$ celdas restantes
+(\texttt{length\_remaining\_cons}), y se aplica la hipótesis de inducción a
+cada sumando.
+
+Finalmente, el representante de $\varnothing$ en la enumeración es la lista
+vacía y no hay ninguna celda en $\varnothing$, así que
+\texttt{maxChainCount} y \texttt{linExtCount} son los dos lados del caso
+$A=A'=\varnothing$, $n=N$.
+\end{proof}
+
+Junto con \texttt{linExt\_maxChain} y \texttt{maxChain\_linExt}, la
+Proposición \ref{prop:G3} cierra la Proposición \ref{prop:cadenas} también para
+los recuentos computables, y no solo en ejemplos.
