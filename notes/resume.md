@@ -168,6 +168,27 @@ argument, uniform estimate of `teo:gamma`(iii), binary constant `c`.
 Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
 commit and push.
 
+Round 11 (correlation fully formalised + remarks): two new Lean files, with
+notes `borradores/correlationfull_lean.tex`, `borradores/remarks_lean.tex`:
+`ShuffleCorrelationFull.lean` (3a640b9; `correlacion2disc`, `correlacion2`
+for all finite posets as relations on `{0..p-1}`; `AD_box` on `[K]^j`,
+`marginales`, `dominancia`, `polorden`, `ebar_top`; column-by-column coupling
+`main_ind`/`col_step`/`quant_fiber`/`lim_d`) and `ShuffleRemarks.lean`
+(416f2d9; `kproducto_product_join`, `kproducto_not_image`, `kproducto_join`,
+`kpares` by decide/rfl; `gamma_error` with `e_blocks`, `e_sqrt`, `clog`).
+Integrated into extensiones.tex and extensions_en.tex: abstract Lean-scope
+sentence, new sentence after the proof of `teo:gamma`, Lean-scope paragraph
+(uniform estimate), "Formalización y comprobaciones" of `teo:correlacion2`
+(rewritten), `obs:kproducto`, `obs:kpares`, `obs:kleanret`, §Verificación
+(new paragraphs for both files; Correlation2/Limits/k-fold "not formalised"
+sentences updated), Trabajo futuro (maximal-chains item); lean/README.md,
+roadmap updated; both PDFs rebuilt. Still paper only: `lema:AD` for arbitrary
+lattices, continuous `lema:transporte`, `obs:correlacion2b`, `X^op × Q` form
+and link to trees (`cor:correlacion` via `V(S)`), ideal wording of
+`obs:kpares`, IsSh terms = trees, `t -> 1^-` and volume argument, binary
+constant `c`. Pending: validator audit of the integration diff,
+`bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

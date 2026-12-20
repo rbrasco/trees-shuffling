@@ -143,7 +143,10 @@ meet by reversal (`meetRev_isGLB`) and `prop:kfamilias` (i)/(ii)
 (`word_agree`, `consistent_iff_word`).
 `lean/ShuffleKOrderLinear.lean` (round 9) adds `prop:korden` (v) (`isSh_iff_word`,
 `korden_v_iso`, `words_isLattice`, `graded_by_inv`) and `cover_iff_step`.
-Paper only: `obs:kproducto`, `obs:kpares`, Sh terms = trees.
+`lean/ShuffleRemarks.lean` (round 11) certifies `obs:kproducto`
+(`kproducto_product_join`, `kproducto_not_image`, `kproducto_join`) and
+`obs:kpares` (`kpares`, word-level reading) by `decide`/`rfl`.
+Paper only: Sh terms = trees; the ideal wording of `obs:kpares`.
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -256,7 +259,10 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`prop:cadenasprod`: `linExtCount_ge_prod`, `forest_ge_prod`; `lema:bosques`).
   `lean/ShuffleLimits.lean` (round 10): `fekete`, `gamma` (`γ(S) = n_S^{n_S}`
   in ε–N form over `Rat`, word model; tree link `linExtCount_L_word` cited).
-  Not formalised: the uniform `O(√n log n)` estimate, Kreweras closed forms.
+  `lean/ShuffleRemarks.lean` (round 11): the uniform estimate with explicit
+  error term, `gamma_error` (`m^{mn-E(n)} ≤ e(n) ≤ m^{mn}`, `m ≥ 2`,
+  `n ≥ max(1,D)`, `E(n) = m(⌊√n⌋+2)(2D+1+⌈log_m(mn+1)⌉)`; word model).
+  Not formalised: Kreweras closed forms.
   [x] Proved (round 4): positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
   (`cor:correlacion`; `preg:correlacion` removed) from `teo:correlacion`
   (`e(X^op × Q)/(Nm)! ≥ ∏ u_a^{-m} (e(Q)/m!)^N` for any finite posets, by a
@@ -278,6 +284,14 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   certified non-forest pairs) and `lean/ShuffleLimits.lean` (round 10: the
   step K → ∞, `correlacion2_of_discrete`, with `teo:correlacion2disc` and the
   `lema:polorden` expansion as hypotheses); script `scripts/shuffle_correlation2.py`.
+  `lean/ShuffleCorrelationFull.lean` (round 11): `correlacion2disc` and
+  `correlacion2` fully formalised for all finite posets (encoded as relations
+  on `{0..p-1}`), with `AD_box` (`lema:AD` on `[K]^j`), `marginales`,
+  `dominancia`, `polorden`, `ebar_top`; column-by-column coupling
+  (`main_ind`, `col_step`, `quant_fiber`, `lim_d`) instead of the continuous
+  transport. Not formalised: AD for arbitrary lattices, continuous
+  `lema:transporte`, `obs:correlacion2b`, `X^op × Q` form, link to trees
+  (`cor:correlacion` with `V(S)`).
   [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
   q-version, equality cases (antichain only, in the tested range); the
   polynomial correction exponent `n^{-α}`.

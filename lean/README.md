@@ -394,11 +394,12 @@ weights `W`), `transport_cols`, `seqT_cols` (last step of
 `teo:correlacion2disc`); kernel-`decide` certificates `ext_N_N`,
 `ext_N_K22`, `ext_K22_K22` (via the layered DP `ext_eq_of_run`) and
 `corr_N_N`, `corr_N_K22`, `corr_K22_K22` (the inequality for three pairs of
-non-forests). No `native_decide`. Paper only: Ahlswede–Daykin (`lema:AD`) and
-hence the log-supermodularity in `lema:marginales`, the law of `T`
-(`lema:transporte`(ii)), the probability computation, the expansion of
-`lema:polorden`; so `teo:correlacion2disc` and `teo:correlacion2` themselves.
-The step `K → ∞` (from those two inputs) is in `ShuffleLimits.lean`.
+non-forests). No `native_decide`. Not in this file: Ahlswede–Daykin
+(`lema:AD`) and hence the log-supermodularity in `lema:marginales`, the law
+of `T` (`lema:transporte`(ii)), the probability computation, the expansion of
+`lema:polorden`; `teo:correlacion2disc` and `teo:correlacion2` themselves are
+proved in `ShuffleCorrelationFull.lean` below (coupling organised column by
+column). The step `K → ∞` is in `ShuffleLimits.lean`.
 
 `ShuffleLimits.lean` (no imports, namespace `ShuffleLimits`; copies sections
 A–F of `ShuffleGrowth.lean` verbatim) states limits in ε–N form over core
@@ -417,11 +418,12 @@ eventually; with `e_superadd`, `e_pos` for `e cs m n`), **`gamma`**/
 discrete inequality `teo:correlacion2disc` and the expansion of
 `lema:polorden` as hypotheses). The link `e(S, L_n) = e cs m n` is
 `ShuffleChains2.linExtCount_L_word` (with `chainCs_graded`), cited, not
-re-proved here. `native_decide` only in one `example`. Paper only: the
-expansion of `lema:polorden`, `teo:correlacion2disc`, the `t → 1` step and
-volume argument of `teo:correlacion`, the uniform estimate
-`n_S^{n_S n - O(√n log n)}`, the binary-tree constant `c` (needs
-completeness of `ℝ`).
+re-proved here. `native_decide` only in one `example`. The two hypotheses
+of `correlacion2_of_discrete` (expansion of `lema:polorden`,
+`teo:correlacion2disc`) are proved in `ShuffleCorrelationFull.lean` below; the
+uniform estimate `n_S^{n_S n - O(√n log n)}` is in `ShuffleRemarks.lean`
+below. Paper only: the `t → 1` step and volume argument of
+`teo:correlacion`, the binary-tree constant `c` (needs completeness of `ℝ`).
 
 `ShuffleKLattice.lean`, Part 1: the abstract `GreedySystem` (inv, step with
 `step_mono`, `step_strict`, `step_rank`, `greedy` with `greedy_cover`,
@@ -465,7 +467,7 @@ reversal `meetRev`, `meetRev_isGLB` (`teo:kreticulo`(iii)); `prop:kfamilias`
 `R ↦ (W_λ(R))_λ` = the consistent families, `corol:kmultinomial`). No
 `native_decide`; three `example`s by `rfl`. Paper only (for this file):
 `prop:korden`(v) (in `ShuffleKOrderLinear.lean` below), `obs:kproducto`,
-`obs:kpares`, and the identification of `Sh` terms with trees with k-tuple
+`obs:kpares` (in `ShuffleRemarks.lean` below), and the identification of `Sh` terms with trees with k-tuple
 edges.
 
 `ShuffleKOrderLinear.lean` (copies `ShuffleKOrder.lean` literally and adds a
@@ -484,8 +486,9 @@ with `invK_eq_winv`, `winv_swap`, `rmin_word`, `rmax_word`, `word_ofWord`.
 Also, for any stump-free trees, `cover_iff_step` (covers of `exLe` = the
 ascending exchanges; converse of `step_isCover`). BB94 is not used: inclusion
 comes from `exLe_iff_invW_subset`, the lattice from `exchange_isLattice`. No
-`native_decide`; nine `example`s by `rfl`/`decide`. Paper only:
-`obs:kproducto`, `obs:kpares`, the identification of `Sh` terms with trees.
+`native_decide`; nine `example`s by `rfl`/`decide`. Paper only: the
+identification of `Sh` terms with trees (`obs:kproducto`, `obs:kpares` are in
+`ShuffleRemarks.lean` below).
 
 `ShuffleDendroidal.lean` (copies `ShuffleKOrder.lean` up to `step_isCover`,
 i.e. `ShuffleKLatticeTrees.lean` plus `step_unique`, `step_isCover`, plus `Gall`/`inv_gall`, and
@@ -530,6 +533,49 @@ points (`Equivariant.orbit_iff`, `Equivariant.fix_iff`); conclusions
 Not formalised: the literal identification with `ShuffleBurnside2`'s
 `prop_burnside` (transport of `G` and the quotient along `vmap`/`prn`), and
 the surjectivity of `Aut S → Aut V(S)` for reduced trees ([HM] Cor. 4.5).
+
+`ShuffleCorrelationFull.lean` (no imports; copies `cdf_dom` and the quantile
+lemmas of `ShuffleCorrelation2.lean` and the `K → ∞` step of
+`ShuffleLimits.lean` verbatim) proves `teo:correlacion2disc` and
+`teo:correlacion2` for all finite posets. A poset on `{0,…,p-1}` is a
+relation `r` (the order is the one it generates; no hypothesis that `r` is an
+order — a cycle gives `e = 0`); `Om r p K` = `Ω_P(K)`, `lin r p` = `e(P)`
+(order-preserving injections), `ebar r p s` = `ē_s(P)`; `X × Q` is
+`{0,…,nm-1}` with `(x,q) ↔ xm+q` and `prodRel` (generates the product order).
+Results: `two_point`, `AD_box` (`lema:AD` on `[K]^j`, the only lattice used),
+`marginales`, `dominancia` (`lema:marginales`, `lema:dominancia` in counting
+form), `polorden`, `ebar_top` (`lema:polorden`: `Ω_P(K) = Σ_s ē_s(P) C(K,s)`,
+`ē_p = e`), **`correlacion2disc`** (`Ω_X(K)^m e(Q)^n ≤ Ω_{X×Q}(K) (m!)^n`),
+**`correlacion2`** (`e(X)^m e(Q)^n (nm)! ≤ e(X×Q) (m!)^n (n!)^m`,
+`n, m ≥ 1`). Proof differs from the paper: instead of the continuous
+transport `T`, `main_ind` adds one column at a time (rows' prefixes are
+monotone in `q`, so by `dominancia` + `cdf_dom` the next column's laws are
+stochastically increasing); one column is `col_step` (discrete levels
+`(ρ+1)/d` sent to quantiles, `quant_mono_level`, `quant_mono_dist`,
+`quant_fiber` replacing `lema:transporte`(ii); weakly monotone level families
+counted by `Ω_Q(d) ≥ e(Q) C(d,m)`; then `lim_d`, `d → ∞`). `native_decide`
+only in `example`s. Not formalised: `lema:AD` for arbitrary finite
+distributive lattices, `lema:transporte` in continuous form,
+`obs:correlacion2b`, the probabilistic reading, the `X^op × Q` form, and the
+link to the tree encoding (`V(S)`, second form of `cor:correlacion`).
+
+`ShuffleRemarks.lean` (no imports). Part I (copies `ShuffleKOrder.lean`
+verbatim) certifies by `decide`/`rfl`: `obs:kproducto` for `(C_2, L_1, L_1)`,
+`R = a(bc|cb)`, `R' = ba(c|c)` — `kproducto_product_join` (join `(bac, cba)`
+in `M_λ × M_μ`), `kproducto_not_image` (no `Sh` term has those words; not
+consistent), `kproducto_join` (`cba = R_max` is the only upper bound in
+`Sh(S)`, strictly above the product join), via `allSh`/`mem_allSh_iff`,
+`exLe_iff_inv_subset`, `inv_iff_invW`; `obs:kpares` for `(L_1, L_1, C_2)`,
+`R = c(ab|ba)` — `kpares` (word-level reading: no `Sh` term `Q` has as branch
+words the restrictions of `W_λ(R)` to `S_1, S_2`; the wording with ideals of
+`V(S_i)^op × V(S_j)` is not formalised). Part II (copies sections A–F of
+`ShuffleGrowth.lean` and `e_pos` of `ShuffleLimits.lean`): the error term of
+`teo:gamma`(iii) in the word model — `e_blocks`, `e_sqrt`, `clog`/`clog_spec`
+(`⌈log_b x⌉` by search), **`gamma_error`**: for `m ≥ 2`, `n ≥ max(1, D)`,
+`m^{mn - E(n)} ≤ e cs m n ≤ m^{mn}`,
+`E(n) = m (⌊√n⌋ + 2)(2D + 1 + ⌈log_m(mn+1)⌉)` (`errE`), i.e.
+`O(√n log n)`; tree link `linExtCount_L_word` of `ShuffleChains2.lean`, cited.
+`native_decide` only in two `example`s.
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
