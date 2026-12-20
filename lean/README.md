@@ -691,5 +691,14 @@ certifies, with one chain per element of a largest level (kernel `decide`, no
 `native_decide`), that these pairs of linear trees and stars are Sperner:
 `sperner_L2_St3`, `sperner_L2_St4`, `sperner_L2_St5`, `sperner_L3_St3`,
 `sperner_L3_St4`, `sperner_L4_St3`, `sperner_St2_St2`, `sperner_St2_St3`.
-Not formalised: `teo:L2estrella` in general (all `a`), `lema:trinomial`,
-`conj:estrellas`, and the computations of `obs:estrellasnuevas`.
+Not formalised: `conj:estrellas`, and the computations of `obs:estrellasnuevas`.
+
+### `ShuffleStarsGeneral.lean`
+
+`teo:L2estrella` for every `a` (namespace `StarsGen`): `sperner_L2_St`
+(`2 ≤ a`: an antichain of `T a` admissible sets of size `a`, and every antichain
+has at most `T a` elements), `sperner_St1_St`, `sperner_L2_St1`; the lemmas
+`coord_L2_St` (`lema:coordestrellas`(i), `m = 2`), `SCD.prod`
+(`lema:scdproducto`), `scd_singular`, `trinomial`, `antichain_le_of_matchings`
+(order-matchings ⇒ width bound), `unimodal_M`. Paper only: the dual pairs
+`(St_a, L_2)`, the closed form of `T_a` (values for `a ≤ 8` checked).

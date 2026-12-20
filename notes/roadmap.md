@@ -330,7 +330,8 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   `lema:L2`, `prop:hojaraiz`, `lema:tallo`, `prop:tallosL2` ((L_2, C_1^m[T_10])
   not Sperner for 0 <= m <= 13; Sperner computed for 14..22).
   [x] Round 13 (§`sec:estrellas`, `scripts/shuffle_stars.py`, Lean
-  `lean/ShuffleStars.lean`): `teo:L2estrella` ((L_2, St_a) Sperner for all a,
+  `lean/ShuffleStars.lean`; round 14: general Lean proof for all a in
+  `lean/ShuffleStarsGeneral.lean`): `teo:L2estrella` ((L_2, St_a) Sperner for all a,
   width = central trinomial coefficient; hence (St_1, St_a)); `lema:coordestrellas`
   coordinates, `lema:mitadsuperior`; computed (L_m, St_a) a <= 15 and (St_a, St_b)
   up to (St_2, St_10) (`obs:estrellasnuevas`).
