@@ -189,6 +189,31 @@ and link to trees (`cor:correlacion` via `V(S)`), ideal wording of
 constant `c`. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
+Round 12 (shuffles as trees + correlation for trees): two new Lean files, with
+notes `borradores/treemodel_lean.tex`, `borradores/correlationtrees_lean.tex`:
+`ShuffleTreeModel.lean` (ecc36e7; `ShTree ts`, trees with k-tuple edges, 11
+conditions; `bijection ts : Bij (ShOf ts) (ShTree ts)` for any list of trees
+incl. stumps and η, `treeOf_injective`, `treeOf_surjective`, `bijection2`,
+`colour_two`) and `ShuffleCorrelationTrees.lean` (924baba; `lin_op`,
+`correlacion2_op`, `lin_prodRel_op`, `ext_eq_lin`, `relV`,
+`linExtCount_eq_lin`, `linExtCount_C_eq_lin`, `correlacion_trees`;
+`obs:correlacion2b` (i) `correlacion2_m_one`/`_n_one`, `lin_prodRel_swap`,
+(iv) `correlacion2_antichain_X`/`_Q`, 4/3 example). Integrated into
+extensiones.tex and extensions_en.tex: abstract Lean-scope sentence,
+`obs:reticulolean`, `obs:kleanret`, Lean-scope paragraph after `cor:correlacion`
+proofs, "Formalización y comprobaciones" of `teo:correlacion2`, `shkq`
+remark, §Verificación (new paragraphs for both files; KRank, Correlation,
+ChainBounds, KLatticeTrees, Dendroidal, BurnsideDendroidal, CorrelationFull
+sentences updated), Trabajo futuro (maximal-chains item); lean/README.md,
+roadmap updated; both PDFs rebuilt. Still paper only: composites of
+`bijection2` with `reticulo`/exchange order/Burnside actions (independent
+files), hook form of `cor:correlacion`, `obs:correlacion2b` (i) comparison
+with BW, (ii), (iii), (iv) multiplicativity/minimum/strictness, `lema:AD` for
+arbitrary lattices, continuous `lema:transporte`, ideal wording of
+`obs:kpares`, `t -> 1^-` and volume argument, binary constant `c`. Pending:
+validator audit of the integration diff, `bash scripts/check_all.sh`, commit
+and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

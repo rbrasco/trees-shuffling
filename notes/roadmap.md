@@ -29,7 +29,10 @@ pairs, every maximal chain from `R_1` to `R_N` has length `|V(S)|·|V(T)|`.
   `cor:reticulo` (i)-(iii) for stump-free trees (`exLe_iff_br_subset`,
   `isCover_iff_step`, `isCover_iff_add_one`, `step_card`), count
   `card_shuffles_eq_sh` (`S, T ≠ η`). Not stated: maximal-chain length
-  `n_S n_T` as such, `cor:reticulo` (iv); IsSh terms = trees is informal.
+  `n_S n_T` as such, `cor:reticulo` (iv). IsSh terms = trees with
+  pair-labelled edges (round 12): `lean/ShuffleTreeModel.lean`, `bijection`
+  (any k, stumps and η allowed), `bijection2`; the composite with
+  `reticulo` is not written (independent files).
 
 ## 2. Counting  [x]
 
@@ -146,7 +149,11 @@ meet by reversal (`meetRev_isGLB`) and `prop:kfamilias` (i)/(ii)
 `lean/ShuffleRemarks.lean` (round 11) certifies `obs:kproducto`
 (`kproducto_product_join`, `kproducto_not_image`, `kproducto_join`) and
 `obs:kpares` (`kpares`, word-level reading) by `decide`/`rfl`.
-Paper only: Sh terms = trees; the ideal wording of `obs:kpares`.
+`lean/ShuffleTreeModel.lean` (round 12): Sh terms = trees with k-tuple
+edges (`ShTree ts`, 11 conditions; `bijection ts`, any list of trees incl.
+stumps and η; reading choices in `borradores/treemodel_lean.tex`); the
+exchange order is not transported to `ShTree`.
+Paper only: the ideal wording of `obs:kpares`.
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -289,9 +296,14 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   on `{0..p-1}`), with `AD_box` (`lema:AD` on `[K]^j`), `marginales`,
   `dominancia`, `polorden`, `ebar_top`; column-by-column coupling
   (`main_ind`, `col_step`, `quant_fiber`, `lim_d`) instead of the continuous
-  transport. Not formalised: AD for arbitrary lattices, continuous
-  `lema:transporte`, `obs:correlacion2b`, `X^op × Q` form, link to trees
-  (`cor:correlacion` with `V(S)`).
+  transport. `lean/ShuffleCorrelationTrees.lean` (round 12):
+  `correlacion2_op` (`X^op × Q` form), `linExtCount_eq_lin`
+  (`e(S,T) = e(V(S)^op × V(T))`), `correlacion_trees` (second form of
+  `cor:correlacion`), `obs:correlacion2b` (i) equality for m = 1 / n = 1 and
+  symmetry, (iv) antichain equality, 4/3 example. Not formalised: AD for
+  arbitrary lattices, continuous `lema:transporte`, hook form of
+  `cor:correlacion`, `obs:correlacion2b` (i) comparison with BW, (ii), (iii),
+  (iv) multiplicativity / 970-pair minimum / strictness.
   [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
   q-version, equality cases (antichain only, in the tested range); the
   polynomial correction exponent `n^{-α}`.

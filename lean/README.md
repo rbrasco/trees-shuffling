@@ -15,7 +15,9 @@ Run it with the toolchain installed through `elan` (Lean 4.36):
 
 No output means every theorem checked. The counting content of the lattice
 theorem is formalised in `ShuffleLattice.lean` (below); the bijection with
-shuffles as trees is in `ShuffleDendroidal.lean` (below).
+shuffles as terms is in `ShuffleDendroidal.lean`, and the equivalence of
+those terms with the paper's trees with tuple-labelled edges in
+`ShuffleTreeModel.lean` (both below).
 
 `ShuffleTheorems.lean` is a second self-contained core-Lean-4 file:
 
@@ -343,7 +345,8 @@ finite poset `(V, le)` given as a duplicate-free list with a Boolean relation,
 `(St_2,St_2)`, `(St_3,L_2)` (`L k` is `L_{k+1}`). The counting step of
 `prop:qcorrelacion` is in `ShuffleChainBounds.lean` below. Paper only: the
 limit `t → 1`, the volume lemma and the volume argument, hence
-`teo:correlacion` and `cor:correlacion`.
+`teo:correlacion` and the hook form of `cor:correlacion` (its second form is
+`correlacion_trees` in `ShuffleCorrelationTrees.lean` below).
 
 `ShuffleChainBounds.lean` (copies trees, `linExtCount`, `ext` and §A–§D, the
 `Abstract4` section of §G, `choose`, `ext_pre_map` from `ShuffleChains2.lean`
@@ -361,7 +364,8 @@ of `t^k` in `∏_a A_Q(t^{u_a})`, `seriesProd`, is `≤` that of `A_{X×Q}(t)`,
 `coefA`, via `length_fams`, the injection `liftFam` and `length_le_of_inj`),
 `qcorrelacion_trunc` (degrees `≤ N`), `qcorrelacion_tree` (`X = V(S)`,
 `Q = V(T)`). `native_decide` only in three `example`s. Paper only: the limit
-`t → 1`, the volume argument (`teo:correlacion`, `cor:correlacion`); Fekete
+`t → 1`, the volume argument (`teo:correlacion`, hook form of
+`cor:correlacion`); Fekete
 is in `ShuffleLimits.lean` below.
 
 `ShuffleKRank.lean` (copies `ShuffleTheorems.lean` and `ShuffleRank.lean`
@@ -376,7 +380,8 @@ any weight); `shkq_pair`, `rankPolyP_prune`, `shkq_invW_pair`,
 (Gaussian binomial, exact lists, `qbinom`), `shkq_lin_multinomial` (the
 q-multinomial evaluated at every natural `x`, via `tsum_succ`). Four
 `native_decide` examples give the polynomials of `ex:kpolis`, `ex:kcorolas`.
-Paper only (for this file): k-fold shuffles as trees, the identification of
+Paper only (for this file): k-fold shuffles as trees (in
+`ShuffleTreeModel.lean` below), the identification of
 `shkq` with the distributions of `inv` and `κ`, the inversion law, `teo:kN`,
 and the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
 `teo:kgraduado`, `corol:krango`); the lattice property is in
@@ -468,7 +473,7 @@ reversal `meetRev`, `meetRev_isGLB` (`teo:kreticulo`(iii)); `prop:kfamilias`
 `native_decide`; three `example`s by `rfl`. Paper only (for this file):
 `prop:korden`(v) (in `ShuffleKOrderLinear.lean` below), `obs:kproducto`,
 `obs:kpares` (in `ShuffleRemarks.lean` below), and the identification of `Sh` terms with trees with k-tuple
-edges.
+edges (in `ShuffleTreeModel.lean` below).
 
 `ShuffleKOrderLinear.lean` (copies `ShuffleKOrder.lean` literally and adds a
 Part 4) proves `prop:korden`(v) for any list `ts` of linear trees
@@ -486,9 +491,10 @@ with `invK_eq_winv`, `winv_swap`, `rmin_word`, `rmax_word`, `word_ofWord`.
 Also, for any stump-free trees, `cover_iff_step` (covers of `exLe` = the
 ascending exchanges; converse of `step_isCover`). BB94 is not used: inclusion
 comes from `exLe_iff_invW_subset`, the lattice from `exchange_isLattice`. No
-`native_decide`; nine `example`s by `rfl`/`decide`. Paper only: the
-identification of `Sh` terms with trees (`obs:kproducto`, `obs:kpares` are in
-`ShuffleRemarks.lean` below).
+`native_decide`; nine `example`s by `rfl`/`decide`. The identification of
+`Sh` terms with trees is in `ShuffleTreeModel.lean` below (the exchange order
+is not transported to that model); `obs:kproducto`, `obs:kpares` are in
+`ShuffleRemarks.lean` below.
 
 `ShuffleDendroidal.lean` (copies `ShuffleKOrder.lean` up to `step_isCover`,
 i.e. `ShuffleKLatticeTrees.lean` plus `step_unique`, `step_isCover`, plus `Gall`/`inv_gall`, and
@@ -508,8 +514,9 @@ are complements), `exists_enum_sh`, `card_shuffles_eq_sh` (every
 duplicate-free list of the shuffles has length `sh (prn S) (prn T)`), from
 `lattice_theorem`. `lema:dicotomia` is not used. Not stated: the maximal-chain
 length `n_S n_T` as such, `cor:reticulo`(iv), and which pair `step_br_add`
-adds; the identification of `IsSh` terms with trees whose edges are pairs is
-informal (as in `ShuffleKLatticeTrees.lean`). No `native_decide`, no
+adds. The identification of `IsSh` terms with trees whose edges are pairs
+is `bijection2` of `ShuffleTreeModel.lean` below (independent file; the
+composite with `reticulo` is not written). No `native_decide`, no
 examples.
 
 `ShuffleBurnsideDendroidal.lean` (copies all of `ShuffleDendroidal.lean` and
@@ -533,6 +540,33 @@ points (`Equivariant.orbit_iff`, `Equivariant.fix_iff`); conclusions
 Not formalised: the literal identification with `ShuffleBurnside2`'s
 `prop_burnside` (transport of `G` and the quotient along `vmap`/`prn`), and
 the surjectivity of `Aut S → Aut V(S)` for reduced trees ([HM] Cor. 4.5).
+Shuffles are `IsSh` terms (in bijection with trees with pair-labelled edges
+by `ShuffleTreeModel.lean` below); the relabelling is not transported to
+`ShTree`.
+
+`ShuffleTreeModel.lean` (no imports; copies `PT`, `Sh`, `tr`, `descend`,
+`upd`, `IsSh` and the size lemmas of `ShuffleKLatticeTrees.lean` verbatim)
+formalises the paper's definition of k-fold shuffle (for k = 2 the thesis'
+definition) and proves it equivalent to the root-decomposition model. Edges
+of a tree are paths from the root (`PT.above`); a k-tuple is `Tup` =
+`Nat → List Nat` (coordinates `≥ k` are `[]`, the edge of `η`). `ShTree ts`
+is a set of edges `E` and of vertices `V e i` (colour `i`, output `e`,
+inputs `IsIn`) with 11 conditions: `edge_valid`, `root_mem`,
+`root_not_input`, `vert_edge`, `vert_unique`, `vert_colour`,
+`vert_inputs`, `parent`, `parent_unique`, `leaves`, `leaves_all`
+(finiteness and connectedness follow, via `dep`). Main theorem:
+**`bijection ts : Bij (ShOf ts) (ShTree ts)`** for every list of trees
+(stumps and `η` allowed), with `treeOf` (`EdgeOf`, `VertOf`), `shOfTree`,
+`shOfTree_treeOf`, `treeOf_shOfTree`, `treeOf_injective` (`vertOf_inj`),
+`treeOf_surjective` (`ShTree.restr`, `ShTree.root_split`); k = 2:
+`bijection2`, `colour_two` (colour 0 white, 1 black). Reading choices
+(`latex/extensiones/borradores/treemodel_lean.tex`): edges are their labels
+(a subset of `E(S_1) × … × E(S_k)`), so the bijection is with labelled data,
+not isomorphism classes; a vertex is its output edge and colour; input order
+is inherited from `v_i`; the leaf condition is an equality of sets;
+`shOfTree` uses `Classical.choice`. No `native_decide`, no examples. Not
+written: composites with `reticulo`, the exchange order or the Burnside
+actions (other files are independent).
 
 `ShuffleCorrelationFull.lean` (no imports; copies `cdf_dom` and the quantile
 lemmas of `ShuffleCorrelation2.lean` and the `K → ∞` step of
@@ -556,8 +590,30 @@ stochastically increasing); one column is `col_step` (discrete levels
 counted by `Ω_Q(d) ≥ e(Q) C(d,m)`; then `lim_d`, `d → ∞`). `native_decide`
 only in `example`s. Not formalised: `lema:AD` for arbitrary finite
 distributive lattices, `lema:transporte` in continuous form,
-`obs:correlacion2b`, the probabilistic reading, the `X^op × Q` form, and the
-link to the tree encoding (`V(S)`, second form of `cor:correlacion`).
+the probabilistic reading; the `X^op × Q` form, the link to the tree
+encoding and the exact parts of `obs:correlacion2b` are in
+`ShuffleCorrelationTrees.lean` below.
+
+`ShuffleCorrelationTrees.lean` (no imports; copies `ShuffleCorrelationFull.lean`
+and, from `ShuffleChains2.lean`, the trees, `linExtCount`, `ext` and section B
+up to `linExtCount_eq_ext` and `ext_append_indep`, verbatim). `X^op`:
+`opRel`, `lin_op` (`e(X^op) = e(X)`), `prodRel_op`, `lin_prodRel_op`
+(`e(X^op × Q) = e(X × Q^op)`), **`correlacion2_op`** (`teo:correlacion2` for
+`X^op × Q`). `ext_eq_lin` (recursive `ext r xs` = `lin` on positions, for
+duplicate-free `xs`; via `lin_split`). Trees: `relV S` (order of `V(S)` on
+positions of `vertices S`), **`linExtCount_eq_lin`**
+(`e(S,T) = e(V(S)^op × V(T))`, paper orientation), `linExtCount_C_eq_lin`
+(`e(S,C) = e(V(S))`), **`correlacion_trees`** (second form of
+`cor:correlacion`, any two trees). `obs:correlacion2b`: (i)
+`correlacion2_m_one`, `correlacion2_n_one` (equality for `m = 1`, `n = 1`),
+`lin_prodRel_swap` (`e(X×Q) = e(Q×X)`); (iv) `lin_copies`,
+`correlacion2_antichain_X`, `correlacion2_antichain_Q` (equality for an
+antichain); `example` (`native_decide`) for the ratio 4/3 of `L_2 × L_2`.
+Not formalised: the hook-product first form of `cor:correlacion`
+(`hook_formula` of `ShuffleChains2.lean` not copied); in
+`obs:correlacion2b`, (i)'s comparison with `teo:correlacion` (Björner–Wachs),
+(ii), (iii) (conjecture), and in (iv) multiplicativity under disjoint sums,
+the minimum over the 970 pairs and strictness (computations).
 
 `ShuffleRemarks.lean` (no imports). Part I (copies `ShuffleKOrder.lean`
 verbatim) certifies by `decide`/`rfl`: `obs:kproducto` for `(C_2, L_1, L_1)`,
