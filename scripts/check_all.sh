@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.elan/bin:$PATH"
-for s in shuffle_count shuffle_poset nfold_shuffles shuffle_families shuffle_rank shuffle_series shuffle_coarse shuffle_symmetry shuffle_chains shuffle_assoc shuffle_growth shuffle_sperner shuffle_assoc2 shuffle_symmetry2 shuffle_correlation shuffle_krank shuffle_sperner2 shuffle_correlation2 shuffle_klattice shuffle_symmetry3; do
+for s in shuffle_count shuffle_poset nfold_shuffles shuffle_families shuffle_rank shuffle_series shuffle_coarse shuffle_symmetry shuffle_chains shuffle_assoc shuffle_growth shuffle_sperner shuffle_assoc2 shuffle_symmetry2 shuffle_correlation shuffle_krank shuffle_sperner2 shuffle_correlation2 shuffle_klattice shuffle_symmetry3 shuffle_assoc3; do
   echo "######## scripts/$s.py"
   python3 "scripts/$s.py"
 done
