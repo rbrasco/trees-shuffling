@@ -1,0 +1,217 @@
+% Borrador: simetría del polinomio de rangos, segunda parte (truncaciones, tallos,
+% orugas y arañas). Continúa el apartado \ref{sec:simetriarangos} de
+% latex/extensiones/extensiones.tex (Lema \ref{lema:simconm} -- Observación
+% \ref{obs:simevid}) y usa su notación y sus macros (\J, \op, \fichero; entornos
+% lema, prop, teo, corol, obs, conj, defi). Entre corchetes, los nombres de
+% lean/ShuffleSymmetry2.lean (core Lean 4, sin Mathlib, sin sorry; auditoría de
+% axiomas: nonstandard=[]). Cálculos: scripts/shuffle_symmetry2.py (unos 15 s;
+% con --hash13, la búsqueda con hash hasta 13 vértices, unos 10 s más).
+%
+% Qué está demostrado y qué no:
+%   DEMOSTRADO   lema:local, cor:truncacion (formalizado salvo lema:local),
+%                teo:primeradif, cor:criterio, prop:tallo, lema:ganchos,
+%                teo:tallos, cor:mismacopa (formalizado), prop:escobas,
+%                teo:orugas, teo:aranas, prop:c3, prop:Yaranas (formalizada),
+%                teo:mixto, cor:orugasaranas.
+%   SIN DEMOSTRAR  la Conjetura \ref{conj:simetria} en general; en particular
+%                ``F_{S,T} simétrico y n_S\ne n_T => S y T lineales'' fuera de
+%                las familias anteriores.
+%   EVIDENCIA    hasta 13 vértices (obs:simevid2).
+
+\subsection*{Simetría del polinomio de rangos, II}
+
+Seguimos con la Conjetura \ref{conj:simetria}. Los resultados de este apartado se apoyan en una observación de localidad: los coeficientes bajos de $F_{S,T}$ solo dependen de la parte de arriba de $S$ y de la parte de abajo de $T$, y la primera diferencia entre ambas partes se puede leer en un coeficiente concreto. Con ello se demuestra la conjetura cuando $S$ y $T$ son orugas o arañas (Corolario \ref{cor:orugasaranas}), lo que incluye los pares de la Observación \ref{obs:simevid} en que la primera diferencia está más arriba, y se obtienen condiciones necesarias nuevas para árboles cualesquiera. La conjetura general sigue abierta.
+
+\paragraph{Notación.} Escribimos $P_{S,T}=V(S)^{\op}\times V(T)$ y $c_k(S,T)$ para el coeficiente de $q^k$ en $F_{S,T}$, que es el número de ideales de $P_{S,T}$ de tamaño $k$. Para un vértice $v$ de $S$, $S_v$ es el subárbol de sus descendientes ($v$ incluido) y $|S_v|$ su número de vértices; la \emph{profundidad} de $v$ es el número de vértices del camino de la raíz a $v$ (la raíz tiene profundidad $1$). Para $j\ge1$ ponemos
+$$\gamma_j(S)=|\{v\in V(S):|S_v|=j\}|,\qquad \delta_j(S)=|\{v\in V(S):v\text{ tiene profundidad }j\}|,$$
+de modo que $\gamma_1(S)=w_S$, $\gamma_2(S)=a_S$, $\delta_1(S)=1$ y $\delta_2(S)=r_S$ en la notación del Corolario \ref{cor:simnec}. Para $m\ge1$, $S^{(m)}=\{v:|S_v|\le m\}$ es un subconjunto cerrado hacia arriba de $V(S)$, es decir, un bosque cuyas componentes son subárboles $S_v$ (la \emph{copa} de nivel $m$), y $S_{(m)}=\{v:\text{profundidad de }v\le m\}$ es un subárbol que contiene a la raíz (el \emph{tronco} de nivel $m$). Los isomorfismos entre copas o troncos son isomorfismos de conjuntos ordenados; conservan $|S_v|$ y la profundidad, respectivamente. Dos vértices distintos con $|S_v|=|S_{v'}|$ son incomparables, así que sus subárboles son disjuntos, y cada uno contiene un vértice maximal; por tanto
+\begin{equation}\label{eq:gammaw}
+0\le\gamma_j(S)\le w_S\qquad(j\ge1).
+\end{equation}
+Una \emph{cadena colgante} de $S$ es un camino $v_1<\dots<v_l$ que acaba en un vértice maximal $v_l$ y en el que $v_1,\dots,v_{l-1}$ tienen un único hijo. Si $\gamma_j(S)=w_S$, los $w_S$ subárboles de tamaño $j$ contienen un vértice maximal cada uno, luego son cadenas: todo vértice maximal es el extremo de una cadena colgante con al menos $j$ vértices, y entonces $\gamma_i(S)=w_S$ para todo $i\le j$.
+
+Una \emph{oruga} es un árbol cuyos vértices no maximales forman una cadena (la \emph{espina}); una \emph{araña} es un árbol en el que todo vértice distinto de la raíz tiene a lo sumo un hijo, es decir, la raíz con varias cadenas (las \emph{patas}) encima. Los árboles lineales y las estrellas son a la vez orugas y arañas; las escobas $C_1^{k}[St_m]$ (un camino con $m$ hojas encima del último vértice) son orugas.
+
+En Lean la raíz tiene profundidad $0$: \texttt{trunc m T} es $T_{(m+1)}$, \texttt{level k T} es $\delta_{k+1}(T)$, \texttt{chain n} es $L_{n+1}$ y \texttt{stem a X} es $C_1^a[X]$, el árbol $X$ con un camino de $a$ vértices añadido por debajo de su raíz.
+
+\subsubsection*{Localidad}
+
+\begin{lema}[Ideales pequeños]\label{lema:local}
+Sea $x=(v,u)\in P_{S,T}$. Su ideal principal es ${\downarrow}x=V(S_v)\times[r_T,u]$, de tamaño $|S_v|\cdot d$ si $u$ tiene profundidad $d$. Sea $P_{\le m}=\{x\in P_{S,T}:|{\downarrow}x|\le m\}$, que es un ideal de $P_{S,T}$.
+\begin{enumerate}[{\rm (i)}]
+\item Los ideales de $P_{S,T}$ de tamaño $\le m$ son exactamente los ideales de $P_{\le m}$ de tamaño $\le m$.
+\item $c_m(S,T)=\iota_m(P_{\le m-1})+\sum_{ij=m}\gamma_i(S)\,\delta_j(T)$, donde $\iota_m(Q)$ es el número de ideales de tamaño $m$ de $Q$.
+\item $P_{\le m}\subseteq S^{(m)}\times T_{(m)}$, y si $\varphi:S^{(m)}\to S'^{(m)}$ y $\psi:T_{(m)}\to T'_{(m)}$ son isomorfismos, $(v,u)\mapsto(\varphi v,\psi u)$ es un isomorfismo de $P_{\le m}(S,T)$ en $P_{\le m}(S',T')$. En particular $c_j(S,T)=c_j(S',T')$ para $j\le m$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+En $P_{S,T}$, $(v',u')\le(v,u)$ si y solo si $v'\ge v$ en $V(S)$ y $u'\le u$ en $V(T)$, lo que da la descripción de ${\downarrow}x$. Si $y\le x$ entonces ${\downarrow}y\subseteq{\downarrow}x$, luego $P_{\le m}$ es un ideal.
+
+(i) Un ideal $I$ contiene ${\downarrow}x$ para cada $x\in I$; si $|I|\le m$, entonces $I\subseteq P_{\le m}$, y los subconjuntos de un ideal $Q$ de $P$ que son ideales de $P$ son los ideales de $Q$.
+
+(ii) Sea $I$ un ideal con $|I|=m$. Si contiene un $x$ con $|{\downarrow}x|=m$, entonces $I={\downarrow}x$; si no, $I\subseteq P_{\le m-1}$. Las dos clases son disjuntas, la segunda tiene $\iota_m(P_{\le m-1})$ elementos por (i), y la primera está en biyección con los $x=(v,u)$ tales que $|S_v|\cdot d=m$.
+
+(iii) Si $|S_v|\cdot d\le m$, entonces $|S_v|\le m$ y $d\le m$. Como $S^{(m)}$ es cerrado hacia arriba, $S_v\subseteq S^{(m)}$ para $v\in S^{(m)}$ y $|S_v|$ es el número de elementos de $S^{(m)}$ que están por encima de $v$, que $\varphi$ conserva; del mismo modo $\psi$ conserva la profundidad. Así la aplicación del enunciado conserva la condición $|S_v|\cdot d\le m$, es biyectiva, y conserva y refleja el orden producto. La última afirmación se sigue de (i).
+\end{proof}
+
+\begin{corol}[Truncación]\label{cor:truncacion}
+Para todo $m\ge1$,
+\begin{enumerate}[{\rm (i)}]
+\item $c_j(S,T)=c_j(S,T_{(m)})$ para $j\le m$ \quad[\texttt{eqBelow\_trunc}];
+\item $c_{m+1}(S,T)=c_{m+1}(S,T_{(m)})+w_S\,\delta_{m+1}(T)$ \quad[\texttt{coeff\_trunc\_next}];
+\item $F_{S,T}\equiv\prod_C F_{C,T}\pmod{q^{m+1}}$, donde $C$ recorre las componentes de la copa $S^{(m)}$; en particular $F_{C_1[S'],T}\equiv F_{S',T}\pmod{q^{n_S}}$ \quad[\texttt{eqBelow\_root}, \texttt{eqBelow\_single}].
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) Es el Lema \ref{lema:local}(iii) con $T'=T_{(m)}$, cuyo tronco de nivel $m$ es él mismo, y $S'=S$.
+
+(ii) Por (i) aplicado al nivel $m+1$, $c_{m+1}(S,T)=c_{m+1}(S,T_{(m+1)})$. Los ideales de tamaño $m+1$ de $P_{S,T_{(m+1)}}$ que no son ideales de $P_{S,T_{(m)}}$ contienen un elemento $(v,u)$ con $u$ de profundidad $m+1$, cuyo ideal principal tiene tamaño $|S_v|(m+1)\ge m+1$; luego son los ideales principales de los $(v,u)$ con $v$ maximal en $S$ y $u$ de profundidad $m+1$, que son $w_S\,\delta_{m+1}(T)$.
+
+(iii) Si $n_S\le m$ no hay nada que probar. Si no, en la recursión \eqref{eq:qrec} el segundo sumando es múltiplo de $q^{n_S}$, luego $F_{S,T}\equiv\prod_iF_{S_i,T}\pmod{q^{m+1}}$, y se itera sobre los $S_i$ con $n_{S_i}>m$.
+\end{proof}
+
+En Lean, (i) y (ii) se demuestran directamente a partir de la $q$-recursión, por inducción en $m+n_S$, con un cálculo general de la primera diferencia de un producto de polinomios de término constante $1$ (\texttt{coeff\_polyProd\_diff}); el Lema \ref{lema:local} no está formalizado.
+
+\subsubsection*{La primera diferencia}
+
+\begin{teo}[Primera diferencia]\label{teo:primeradif}
+Sean $S$, $T$ árboles, $w=w_S$, y $m\ge2$ tal que $S^{(m-1)}\cong T^{(m-1)}$ y $S_{(m-1)}\cong T_{(m-1)}$. Entonces $c_j(S,T)=c_j(T,S)$ para $j<m$ y
+$$c_m(S,T)-c_m(T,S)=\big(\gamma_m(S)-\gamma_m(T)\big)-w\,\big(\delta_m(S)-\delta_m(T)\big).$$
+\end{teo}
+\begin{proof}
+Sean $\varphi:S^{(m-1)}\to T^{(m-1)}$ y $\psi:S_{(m-1)}\to T_{(m-1)}$ isomorfismos. Por el Lema \ref{lema:local}(iii), con $(S',T')=(T,S)$ y los isomorfismos $\varphi$ y $\psi^{-1}$, $P_{\le m-1}(S,T)\cong P_{\le m-1}(T,S)$. Por el Lema \ref{lema:local}(i), $c_j(S,T)=c_j(T,S)$ para $j<m$, y por (ii)
+$$c_m(S,T)-c_m(T,S)=\sum_{ij=m}\big(\gamma_i(S)\delta_j(T)-\gamma_i(T)\delta_j(S)\big).$$
+Los isomorfismos conservan $|S_v|$ y la profundidad, así que $\gamma_i(S)=\gamma_i(T)$ y $\delta_j(S)=\delta_j(T)$ para $i,j<m$, y los sumandos con $i,j<m$ se anulan. Quedan $(i,j)=(m,1)$ y $(1,m)$, que dan la fórmula, pues $\delta_1=1$ y $\gamma_1(S)=\gamma_1(T)=w$.
+\end{proof}
+
+\begin{corol}\label{cor:criterio}
+Sean $S\not\cong T$ y $m$ el menor entero tal que $S^{(m)}\not\cong T^{(m)}$ o $S_{(m)}\not\cong T_{(m)}$ (existe, pues $S^{(m)}=S$ si $m\ge n_S$). Si $F_{S,T}$ es simétrico, entonces $m\ge2$ y
+$$\gamma_m(S)-\gamma_m(T)=w\,\big(\delta_m(S)-\delta_m(T)\big).$$
+\end{corol}
+\begin{proof}
+Por el Corolario \ref{cor:simnec}, $w_S=w_T$, es decir, $S^{(1)}\cong T^{(1)}$; y $S_{(1)}\cong T_{(1)}$ siempre. Se aplica el Teorema \ref{teo:primeradif} y el Lema \ref{lema:simconm}.
+\end{proof}
+
+Para $m=2$ es la condición $a_S-a_T=w(r_S-r_T)$ del Corolario \ref{cor:simnec}(ii). El Corolario \ref{cor:criterio} da una sola ecuación por nivel; cuando las copas o los troncos dejan de ser isomorfos sin que cambien los recuentos $\gamma_m$, $\delta_m$, no dice nada más, y esa es la dificultad del caso general. En las familias de más abajo los recuentos determinan las copas y los troncos.
+
+\subsubsection*{Tallos}
+
+El \emph{tallo} de $T$ es el camino $u_1<\dots<u_{k}$ que empieza en la raíz, en el que $u_1,\dots,u_{k-1}$ tienen un único hijo y $u_k$ no; escribimos $k_T=k$ y $\rho_T$ para el número de hijos de $u_k$ (si $T$ no es lineal, $\rho_T\ge2$). Así $T_{(k_T)}\cong L_{k_T}$ y $\delta_{k_T+1}(T)=\rho_T$. Sea $H_S(q)=\prod_{v\in V(S)}(1-q^{|S_v|})^{-1}$, la serie de las particiones del bosque $V(S)$: el coeficiente de $q^j$ es el número de aplicaciones monótonas $f:V(S)\to\mathbb N$ con $\sum_vf(v)=j$ (con $g(v)=f(v)-f(\text{padre de }v)\ge0$, la suma es $\sum_vg(v)|S_v|$).
+
+\begin{prop}\label{prop:tallo}
+Si $T$ no es lineal, $c_j(S,T)=[q^j]H_S$ para $j\le k_T$ y $c_{k_T+1}(S,T)=[q^{k_T+1}]H_S+(\rho_T-1)w_S$.
+\end{prop}
+\begin{proof}
+Por el Corolario \ref{cor:truncacion}, $c_j(S,T)=c_j(S,L_{k_T})$ para $j\le k_T$ y $c_{k_T+1}(S,T)=c_{k_T+1}(S,L_{k_T})+w_S\rho_T$; también $c_{k+1}(S,L_{k+1})=c_{k+1}(S,L_k)+w_S$. Basta, pues, ver que $c_j(S,L_K)=[q^j]H_S$ para $j\le K$. Los ideales de $P_{S,L_K}$ son las familias monótonas $v\mapsto\{u:(v,u)\in I\}$ de ideales de la cadena $V(L_K)$, es decir, las aplicaciones monótonas $f:V(S)\to\{0,\dots,K\}$, con $|I|=\sum_vf(v)$; si la suma es $j\le K$, la cota $f\le K$ es automática.
+\end{proof}
+
+\begin{lema}\label{lema:ganchos}
+Para $k\ge0$: $H_S\equiv H_T\pmod{q^{k+1}}$ si y solo si $\gamma_j(S)=\gamma_j(T)$ para $j\le k$, y en ese caso $[q^{k+1}](H_S-H_T)=\gamma_{k+1}(S)-\gamma_{k+1}(T)$.
+\end{lema}
+\begin{proof}
+$H_S/H_T=\prod_{j\ge1}(1-q^j)^{\gamma_j(T)-\gamma_j(S)}$. Si $i$ es el menor índice con $\gamma_i(S)\ne\gamma_i(T)$, entonces $H_S/H_T=1+(\gamma_i(S)-\gamma_i(T))q^i+O(q^{i+1})$ y, como $H_T=1+O(q)$, $H_S-H_T=(\gamma_i(S)-\gamma_i(T))q^i+O(q^{i+1})$.
+\end{proof}
+
+\begin{teo}[Tallos]\label{teo:tallos}
+Sean $S$, $T$ no lineales con $F_{S,T}$ simétrico, y $w=w_S=w_T$.
+\begin{enumerate}[{\rm (i)}]
+\item Si $k_S=k_T=k$, entonces $\gamma_j(S)=\gamma_j(T)$ para $j\le k$ y $\gamma_{k+1}(S)-\gamma_{k+1}(T)=(\rho_S-\rho_T)\,w$. En particular $|\rho_S-\rho_T|\le1$, y si $\rho_S=\rho_T+1$ entonces $\gamma_{k+1}(S)=w$ y $\gamma_{k+1}(T)=0$.
+\item Si $k_S<k_T$, entonces $\rho_S=2$, todo vértice maximal de $S$ es el extremo de una cadena colgante con al menos $k_S+1$ vértices, y todo vértice maximal de $T$ es el extremo de una cadena colgante maximal con exactamente $k_S$ vértices (el vértice inmediatamente debajo tiene al menos dos hijos).
+\end{enumerate}
+\end{teo}
+\begin{proof}
+Por el Lema \ref{lema:simconm}, $c_j(S,T)=c_j(T,S)$ para todo $j$.
+
+(i) Por la Proposición \ref{prop:tallo} aplicada a $(S,T)$ y a $(T,S)$, $[q^j]H_S=[q^j]H_T$ para $j\le k$ y $[q^{k+1}]H_S+(\rho_T-1)w=[q^{k+1}]H_T+(\rho_S-1)w$; se concluye con el Lema \ref{lema:ganchos} y \eqref{eq:gammaw}.
+
+(ii) Ahora $c_j(S,T)=[q^j]H_S$ para $j\le k_S+1\le k_T$, mientras que $c_j(T,S)=[q^j]H_T$ para $j\le k_S$ y $c_{k_S+1}(T,S)=[q^{k_S+1}]H_T+(\rho_S-1)w$. Por el Lema \ref{lema:ganchos}, $\gamma_j(S)=\gamma_j(T)$ para $j\le k_S$ y $\gamma_{k_S+1}(S)-\gamma_{k_S+1}(T)=(\rho_S-1)w\ge w$. Por \eqref{eq:gammaw}, $\rho_S=2$, $\gamma_{k_S+1}(S)=w$ y $\gamma_{k_S+1}(T)=0$. Lo primero da las cadenas colgantes de $S$ y, con ello, $\gamma_j(T)=\gamma_j(S)=w$ para $j\le k_S$: todo vértice maximal de $T$ es el extremo de una cadena colgante con al menos $k_S$ vértices. Si el vértice $x$ inmediatamente debajo de los $k_S$ últimos tuviera un único hijo, sería $|T_x|=k_S+1$, contra $\gamma_{k_S+1}(T)=0$; y $x$ existe porque $T$ no es lineal.
+\end{proof}
+
+Para $k=1$ se recupera el Corolario \ref{cor:simnec}(ii)--(iii). La forma en coeficientes de (i) y (ii), sin la serie $H_S$, está en Lean como \texttt{palindromic\_stem\_coeff}: si $S_{(a+1)}\cong T_{(a+1)}\cong L_{a+1}$ y $F_{S,T}$ es simétrico, entonces $c_{a+2}(S,L_{a+1})+w_S\,\delta_{a+2}(T)=c_{a+2}(T,L_{a+1})+w_T\,\delta_{a+2}(S)$.
+
+\begin{corol}[Misma copa, tallos distintos]\label{cor:mismacopa}
+Sea $X$ un árbol cuya raíz tiene al menos dos hijos y sean $a<b$. Entonces $F_{C_1^a[X],C_1^b[X]}$ no es simétrico; $c_j(S,T)=c_j(T,S)$ para $j\le a+1$ y $c_{a+2}(S,T)-c_{a+2}(T,S)=-w_X(r_X-1)$, con $S=C_1^a[X]$, $T=C_1^b[X]$. \quad[\texttt{not\_palindromic\_stem}]
+\end{corol}
+\begin{proof}
+Las copas de $S$ y $T$ coinciden hasta el nivel $n_X+a\ge a+2$ (los vértices del tallo de $S$ tienen $|S_v|>n_X$), y los troncos hasta el nivel $a+1$, que son $L_{a+1}$; a profundidad $a+2$ hay $r_X$ vértices en $S$ y uno en $T$, mientras que $\gamma_{a+2}(S)=\gamma_{a+2}(T)$ (si $a+2>n_X$, el valor $a+2$ lo toma un vértice del tallo en ambos árboles, pues $a+2\le n_X+a<n_X+b$). El Teorema \ref{teo:primeradif} con $m=a+2$ da la diferencia. La prueba en Lean usa solo el Corolario \ref{cor:truncacion}: $c_{a+2}(S,T)=c_{a+2}(S,L_{a+1})+w$ y $c_{a+2}(T,S)=c_{a+2}(T,L_{a+1})+w\,r_X$, y $c_{a+2}(T,L_{a+1})=c_{a+2}(S,L_{a+1})$ por (iii) aplicado $b-a$ veces (\texttt{eqBelow\_stem}).
+\end{proof}
+
+Con $X=St_2$, $a=4$, $b=5$ es el ejemplo de la Observación \ref{obs:simevid} ($n_S=7$, $n_T=8$, primera diferencia en $c_6$).
+
+\begin{prop}[Escobas]\label{prop:escobas}
+Sean $k,m\ge1$, $S=C_1^k[St_m]$ y $T$ un árbol con $F_{S,T}$ simétrico. Entonces $T\cong S$, o bien la raíz de $T$ tiene dos hijos, $w_T=m$ y todo vértice maximal de $T$ es el extremo de una cadena colgante con al menos dos vértices.
+\end{prop}
+\begin{proof}
+Es $k_S=k+1\ge2$, $\rho_S=m$, $w_S=m$, y los valores $|S_v|$ son $1$ ($m$ veces) y $m+1,\dots,m+k+1$; en particular $\gamma_j(S)\le1$ para $j\ge2$ y $\gamma_2(S)=0$ si $m\ge2$. Si $m=1$, $S$ es lineal y $T\cong S$ por el Teorema \ref{teo:simcasos}(i); sea $m\ge2$, y por tanto $T$ no lineal. Si $k_T>k_S$, el Teorema \ref{teo:tallos}(ii) exigiría cadenas colgantes de al menos $k_S+1\ge3$ vértices en $S$, cuyas hojas cuelgan directamente del vértice de grado $m$. Si $k_T=k_S$, el Teorema \ref{teo:tallos}(i) da $\gamma_{k_S+1}(S)-\gamma_{k_S+1}(T)=(m-\rho_T)m$: si $\rho_T<m$ el segundo miembro es al menos $m\ge2$ y el primero a lo sumo $1$; si $\rho_T>m$, entonces $\gamma_{k_S+1}(T)\ge m=w_T$, luego $\gamma_2(T)=m$, contra $\gamma_2(T)=\gamma_2(S)=0$. Así $\rho_T=m$, y como $w_T=m$, por encima de cada uno de los $m$ hijos del último vértice del tallo de $T$ hay una cadena; $\gamma_2(T)=0$ obliga a que todas tengan un vértice, y $T\cong S$. Si $k_T<k_S$, el Teorema \ref{teo:tallos}(ii), con los papeles cambiados, da $\rho_T=2$ y cadenas colgantes de exactamente $k_T$ vértices en $S$, luego $k_T=1$, y cadenas colgantes de al menos dos vértices en $T$.
+\end{proof}
+
+El caso excepcional ocurre: $Y=C_1[St_2]$ y $C_2[L_2,L_c]$, $c\ge2$, cumplen todas las condiciones anteriores, y hace falta la Proposición \ref{prop:Yaranas} para descartarlos.
+
+\subsubsection*{Orugas y arañas}
+
+\begin{teo}[Orugas]\label{teo:orugas}
+Si $S$ y $T$ son orugas, $F_{S,T}$ es simétrico si y solo si $S\cong T$ o ambos son lineales.
+\end{teo}
+\begin{proof}
+Si uno es lineal es el Teorema \ref{teo:simcasos}(i). Supongamos que no lo son, que $F_{S,T}$ es simétrico y que $S\not\cong T$, y sea $w=w_S=w_T\ge2$. En una oruga, los vértices con $|S_v|\ge2$ son los de la espina, cuyos valores $|S_v|$ son distintos; luego $\gamma_j(S)\in\{0,1\}$ para $j\ge2$. Además, dentro de las orugas los recuentos determinan copas y troncos:
+\begin{itemize}
+\item $S^{(m)}$ es la unión disjunta de $S_{v}$, con $v$ el vértice más bajo de la espina con $|S_v|\le m$, y de vértices aislados (las hojas que cuelgan de vértices más bajos de la espina). $S_v$ es la oruga cuya espina tiene, de arriba abajo, los valores $|S_\cdot|$ que forman el conjunto $\{j\le m:j\ge2,\ \gamma_j(S)=1\}$, y el número de hojas que cuelgan de cada vértice de la espina es la diferencia de valores consecutivos menos uno (o el valor menos uno, en el vértice más alto). Así $S^{(m)}$ queda determinado, salvo isomorfismo, por $w$ y $\gamma_2(S),\dots,\gamma_m(S)$.
+\item En $S_{(m)}$, para cada $j<m$ todos los vértices de profundidad $j$ salvo a lo sumo uno (el de la espina) son hojas, y el de la espina tiene $\delta_{j+1}(S)$ hijos. Así $S_{(m)}$ queda determinado por $\delta_2(S),\dots,\delta_m(S)$.
+\end{itemize}
+Sea $m$ como en el Corolario \ref{cor:criterio}. Entonces $\gamma_j$ y $\delta_j$ coinciden en $S$ y $T$ para $j<m$ y $\gamma_m(S)-\gamma_m(T)=w(\delta_m(S)-\delta_m(T))$. El primer miembro está en $\{-1,0,1\}$ y el segundo es múltiplo de $w\ge2$, luego ambos son nulos; por los dos puntos anteriores, $S^{(m)}\cong T^{(m)}$ y $S_{(m)}\cong T_{(m)}$, en contra de la elección de $m$.
+\end{proof}
+
+\begin{teo}[Arañas]\label{teo:aranas}
+Si $S$ y $T$ son arañas, $F_{S,T}$ es simétrico si y solo si $S\cong T$ o ambos son lineales.
+\end{teo}
+\begin{proof}
+Supongamos $F_{S,T}$ simétrico, $S$ y $T$ no lineales (si uno lo es, Teorema \ref{teo:simcasos}(i)) y, por el Lema \ref{lema:simconm}, $n_S\le n_T$. Sean $a_1,\dots,a_r$ las longitudes de las patas de $S$ (número de vértices) y $N_j(S)=|\{i:a_i\ge j\}|$. Como $r=w_S\ge2$, cada pata tiene a lo sumo $n_S-2$ vértices, y para $1\le j<n_S$ se tiene $\gamma_j(S)=N_j(S)$ y $\delta_{j+1}(S)=N_j(S)$; lo mismo para $T$ con $j<n_T$. Para $m<n_S$, $S^{(m)}$ es la unión disjunta de las cadenas $L_{\min(a_i,m)}$ y $S_{(m)}$ es la araña con patas $L_{\min(a_i,m-1)}$, de modo que ambas quedan determinadas por $N_1(S),\dots,N_m(S)$.
+
+Probamos por inducción que $N_j(S)=N_j(T)$ para $j<n_S$. Para $j=1$ es $w_S=w_T$. Si vale para $j<m$, con $2\le m<n_S$, entonces $S^{(m-1)}\cong T^{(m-1)}$ y $S_{(m-1)}\cong T_{(m-1)}$, y el Teorema \ref{teo:primeradif} y el Lema \ref{lema:simconm} dan $\gamma_m(S)-\gamma_m(T)=w(\delta_m(S)-\delta_m(T))$; pero $\delta_m=N_{m-1}$ coincide en ambos, luego $N_m(S)=\gamma_m(S)=\gamma_m(T)=N_m(T)$. Finalmente $N_{n_S-1}(T)=N_{n_S-1}(S)=0$, así que las patas de $T$ tienen a lo sumo $n_S-2$ vértices y $N_j(T)=N_j(S)$ para todo $j$: las patas tienen las mismas longitudes y $S\cong T$.
+\end{proof}
+
+Para el caso mixto hace falta el tercer coeficiente. Para un árbol $S$ sean $b_S$ y $\ell_S$ los números de vértices $v$ con $S_v\cong St_2$ y con $S_v\cong L_3$, y $g_S=\delta_3(S)$ el número de nietos de la raíz.
+
+\begin{prop}\label{prop:c3}
+Con $w=w_S$,
+$$c_3(S,T)=\tbinom w3+a_S(w-1)+b_S+\ell_S+\Big(2\tbinom w2+a_S\Big)r_T+w\Big(\tbinom{r_T}2+g_T\Big).$$
+\end{prop}
+\begin{proof}
+Un ideal $I$ de $P_{S,T}$ es una familia monótona $v\mapsto I^v=\{u:(v,u)\in I\}$ de ideales de $V(T)$ (crece al subir en $S$), y $|I|=\sum_v|I^v|$; el soporte $U=\{v:I^v\ne\emptyset\}$ es cerrado hacia arriba y cada $I^v$, $v\in U$, contiene la raíz de $T$. Si $|I|=3$: o bien $|U|=3$ y todos los $I^v$ son $\{r_T\}$, y $U$ es un conjunto cerrado hacia arriba de tamaño $3$ (tres hojas, una cadena colgante de dos vértices y otra hoja, o un $S_v\cong St_2$ o $L_3$); o bien $|U|=2$, con un $I^v$ de tamaño $2$ (la raíz de $T$ y uno de sus $r_T$ hijos) en un vértice que no esté por debajo del otro: dos hojas, en cualquier orden, o una cadena colgante $v<l$ de dos vértices con el ideal grande en $l$; o bien $U$ es una hoja e $I^v$ un ideal de $V(T)$ de tamaño $3$, de los que hay $\binom{r_T}2+g_T$.
+\end{proof}
+
+\begin{prop}\label{prop:Yaranas}
+Sea $Y=C_1[St_2]$ (cuatro vértices). Para todo $c\ge1$, $F_{Y,C_2[L_2,L_c]}$ no es simétrico. Para $c\ge3$ coinciden $c_0,\dots,c_3$ ($1,2,5,11$); la primera diferencia es $c_4$ ($21$ frente a $20$) si $c=3$ y $c_5$ si $c\ge4$ ($38$ frente a $34$ si $c=4$, y $38$ frente a $35$ si $c\ge5$). \quad[\texttt{not\_palindromic\_Y\_spi}]
+\end{prop}
+\begin{proof}
+Sea $T_c=C_2[L_2,L_c]$. Por el Lema \ref{lema:local}(iii), $c_5(Y,T_c)$ solo depende del tronco $(T_c)_{(5)}=C_2[L_2,L_{\min(c,4)}]$ y $c_5(T_c,Y)$ de la copa $T_c^{(5)}=L_2\sqcup L_{\min(c,5)}$ (pues $|V(T_c)|=c+3>5$). Así ambos coeficientes son constantes para $c\ge5$; del mismo modo $c_0,\dots,c_4$ solo dependen de $(T_c)_{(4)}$ y $T_c^{(4)}$, constantes para $c\ge4$. Basta, pues, calcular los casos $c\le5$, lo que se hace con la $q$-recursión (\fichero{scripts/shuffle_symmetry2.py} lo comprueba además hasta $c=12$). En Lean, la estabilización es el Corolario \ref{cor:truncacion}(i) y (iii) (\texttt{coeff\_Y\_spi\_stable}, \texttt{coeff\_spi\_Y\_stable}), y los cálculos ($F$ completo para $c\le4$ y los dos valores $38$ y $35$) se hacen en el núcleo con \texttt{decide +kernel} sobre una versión estructural de la recursión (\texttt{rankPolyF}, \texttt{rankPolyF\_eq}), sin \texttt{native\_decide}.
+\end{proof}
+
+Es el ejemplo de la Observación \ref{obs:simevid} con primera diferencia en $c_5$ ($c=4$).
+
+\begin{teo}[Caso mixto]\label{teo:mixto}
+Si $S$ es una oruga y $T$ una araña, $F_{S,T}$ es simétrico si y solo si $S\cong T$ o ambos son lineales.
+\end{teo}
+\begin{proof}
+Si $S$ también es araña, o $T$ también es oruga, es uno de los teoremas anteriores; supongamos que no, que $F_{S,T}$ es simétrico y sea $w=w_S=w_T$. Como $T$ no es oruga, tiene al menos dos patas con dos o más vértices, y $a_T=\gamma_2(T)\ge2$, mientras que $a_S\le1$; además $r_T=w$. El Corolario \ref{cor:simnec}(ii) da $w(w-r_S)=a_T-a_S\in[1,w]$, luego $r_S=w-1$, $a_T=w$ (todas las patas de $T$ tienen al menos dos vértices) y $a_S=0$. La raíz de $S$ tiene $w-1$ hijos y $w$ vértices maximales por encima; como $S$ es una oruga, a lo sumo uno de sus hijos no es maximal, luego exactamente uno, $x$, no lo es, los otros $w-2$ son hojas, y $S_x$ es una oruga con dos hojas y $a_{S_x}=0$: $S_x=C_1^{j}[St_2]$ con $j\ge0$, y $S=C_{w-1}[C,\dots,C,C_1^j[St_2]]$. Sea $\lambda$ el número de patas de $T$ con al menos tres vértices. Con la Proposición \ref{prop:c3} ($b_S=1$, $\ell_S=0$, $g_T=w$, $b_T=0$, $\ell_T=\lambda$, $g_S=1$ si $j\ge1$ y $g_S=2$ si $j=0$) se obtiene
+$$c_3(S,T)-c_3(T,S)=1+w^2-\lambda-w\,g_S .$$
+Si $j\ge1$ vale $1+w^2-w-\lambda\ge(w-1)^2>0$. Si $j=0$ vale $(w-1)^2-\lambda$, con $0\le\lambda\le w$, que solo se anula si $w=2$ y $\lambda=1$: $S=Y$ y $T=C_2[L_2,L_c]$ con $c\ge3$, excluido por la Proposición \ref{prop:Yaranas}.
+\end{proof}
+
+\begin{corol}\label{cor:orugasaranas}
+La Conjetura \ref{conj:simetria} es cierta cuando cada uno de los árboles $S$, $T$ es una oruga o una araña. En particular, en esa clase la simetría de $F_{S,T}$ con $n_S\ne n_T$ obliga a que ambos árboles sean lineales.
+\end{corol}
+
+La clase incluye los árboles lineales, las estrellas, las escobas y los ejemplos de la Observación \ref{obs:simevid} con primera diferencia más alta: $C_1^4[St_2]$ frente a $C_1^5[St_2]$ y $C_2[C,L_5]$ frente a $C_2[C,L_6]$ ($c_6$), e $Y$ frente a $C_2[L_2,L_4]$ ($c_5$).
+
+\subsubsection*{Evidencia y lo que queda}
+
+\begin{obs}[Evidencia]\label{obs:simevid2}
+\begin{enumerate}[{\rm (i)}]
+\item La Conjetura \ref{conj:simetria} es cierta para todos los pares de árboles con a lo sumo $13$ vértices cada uno: para los $20\,299$ árboles ($412\,049\,401$ pares ordenados) se evalúa $F_{S,T}(x_0)-F_{T,S}(x_0)$ módulo $2^{61}-1$ como en la Observación \ref{obs:simevid}, y el valor solo se anula para $S=T$ y para los $78$ pares no ordenados de árboles lineales distintos (un programa en C de unos $10$ s y $3{,}3$ GB, generado y ejecutado por \fichero{scripts/shuffle_symmetry2.py} con el argumento \texttt{--hash13}; se ha comprobado que reproduce los valores exactos en todos los pares con a lo sumo $6$ vértices).
+\item El Teorema \ref{teo:primeradif} se ha comprobado con aritmética exacta en todos los pares ordenados de árboles distintos con a lo sumo $9$ vértices ($235\,710$ pares; el guion lo hace hasta $8$), y el Corolario \ref{cor:truncacion}, la Proposición \ref{prop:tallo} y la Proposición \ref{prop:c3} hasta $7$ u $8$ vértices.
+\item La media de las alturas no da un orden: el signo de $F'_{S,T}(1)/F_{S,T}(1)-n_Sn_T/2$ define un torneo entre los árboles no lineales que no es transitivo. Por ejemplo, la desviación es positiva ($1/2986$, $71/3780$ y $241/2655$) para los pares $(C_1[St_3],C_1^2[St_2])$, $(C_1^2[St_2],C_2[C,Y])$ y $(C_2[C,Y],C_1[St_3])$. Un argumento basado solo en la media tendría que ser, por tanto, de otra naturaleza que una comparación con un potencial.
+\end{enumerate}
+\end{obs}
+
+\paragraph{Lo que queda abierto.} La Conjetura \ref{conj:simetria} en general, y con ella la pregunta de si la simetría con $n_S\ne n_T$ obliga a que ambos árboles sean lineales. El Corolario \ref{cor:criterio} reduce cada paso a una ecuación entre recuentos; el obstáculo aparece cuando, en un nivel $m$, las copas o los troncos de $S$ y $T$ dejan de ser isomorfos con los mismos $\gamma_m$ y $\delta_m$ (por ejemplo, un $St_{m-1}$ nuevo en la copa de uno y una cadena alargada en la del otro). Haría falta una versión de segundo orden del Teorema \ref{teo:primeradif}, que compare $\iota_{m+1}(P_{\le m})$ para copas o troncos no isomorfos. Dos familias concretas que quedan fuera de este apartado son las escobas $C_1^{k}[St_m]$ frente a los árboles excepcionales de la Proposición \ref{prop:escobas} que no son arañas, y los pares $C_1^{k-1}[C_2[L_a,L_b]]$ ($a,b\ge k+1$) frente a $C_1^{k'-1}[C_2[L_k,L_k]]$ ($k'>k\ge2$), que cumplen las condiciones del Teorema \ref{teo:tallos}(ii); para $k=1$ son una araña y una escoba, y los cubre el Teorema \ref{teo:mixto}.
