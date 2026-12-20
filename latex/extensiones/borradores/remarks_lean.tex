@@ -1,0 +1,28 @@
+% Borrador: formalización en Lean de las Observaciones obs:kproducto y obs:kpares
+% y del término de error de teo:gamma(iii).
+% Fichero: lean/ShuffleRemarks.lean (core Lean 4.36, sin Mathlib, sin sorry ni
+% axiomas nuevos; native_decide solo en dos example del final). Independiente:
+% copia literalmente lean/ShuffleKOrder.lean (Parte I) y las secciones A--F de
+% lean/ShuffleGrowth.lean, más e_pos de lean/ShuffleLimits.lean (Parte II).
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleRemarks.lean
+%   -> theorems=411 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleRemarks.lean, unos 4 segundos.
+%
+% Qué cambia respecto del texto: en sec:kgraduado y en §Verificación, las
+% Observaciones obs:kproducto y obs:kpares dejan de ser solo del papel; en el
+% apartado de cadenas maximales, la estimación n_S^{n_S n - O(sqrt n log n)}
+% del Teorema teo:gamma(iii) queda formalizada en el modelo de palabras.
+
+\paragraph{Observación \ref{obs:kproducto}.} Con $\mathbf S=(C_2,L_1,L_1)$, $R=a(bc|cb)$, $R'=ba(c|c)$ y las dos ramas $\lambda,\mu$ (las dos entradas de $a$), \texttt{kproducto\_product\_join} prueba que en $M_\lambda\times M_\mu$ (palabras de cadenas con la inclusión de inversiones) el supremo de $(abc,acb)$ y $(bac,bac)$ es $(bac,cba)$: es cota superior y está por debajo de toda cota superior (la única inversión no dada, $(a,c)$ en $\mu$, sale por transitividad en palabras sin repeticiones). \texttt{kproducto\_not\_image} prueba que ningún término \texttt{Sh} tiene esas palabras (la primera letra de una palabra de rama no depende de la rama) y que la familia no es consistente. \texttt{kproducto\_join} prueba que en $\Sh(\mathbf S)$ la única cota superior de $R$ y $R'$ es $cba=R_{\max}$, luego $R\vee R'=cba$, cuyas palabras $(cba,cba)$ están estrictamente por encima de $(bac,cba)$. Así la imagen de $\Sh(\mathbf S)$ en $\prod_\lambda M_\lambda$ no es un subretículo. Todo por cálculo en el núcleo (\texttt{decide}): la enumeración \texttt{allSh} (con \texttt{mem\_allSh\_iff}) reduce ``toda cota superior'' a una comprobación finita, a través de \texttt{exLe\_iff\_inv\_subset} e \texttt{inv\_iff\_invW}.
+
+\paragraph{Observación \ref{obs:kpares}.} Con $\mathbf S=(L_1,L_1,C_2)$ y $R=c(ab|ba)$, \texttt{kpares} prueba que $R$ es un shuffle, que sus dos ramas coinciden sobre $S_1,S_2$, que $a$ precede a $b$ en una palabra de rama y lo sigue en la otra, y que no existe ningún término \texttt{Sh} $Q$ (en particular, ningún shuffle de $(S_1,S_2)$) cuya palabra en cada rama restringida sea la restricción de $W_\lambda(R)$ a las letras de $S_1,S_2$. Es la lectura formal de ``no hay restricción a $(S_1,S_2)$''; la formulación con ideales de $V(S_i)^{\op}\times V(S_j)$ no se formaliza.
+
+\paragraph{Término de error del Teorema \ref{teo:gamma}(iii).} En el modelo de palabras ($m=n_S$, $D=\Delta_S$, $h(v)=\Delta_S-\delta(v)$; la identificación con $e(S,L_n)$ está en \fichero{lean/ShuffleChains2.lean}):
+\begin{itemize}
+\item \texttt{e\_blocks}: para $k\ge1$ y $n\ge D$, $m^{mn}\le m^{m(2D+1)k}(mk+1)^{(m-1)\lfloor n/k\rfloor}e(S,L_n)$ (\texttt{growth\_lower\_pow} con $N=\lfloor n/k\rfloor-2D$ bloques y un resto $kD+(n\bmod k)\ge D$, absorbido por \texttt{e\_superadd} y \texttt{e\_pos});
+\item \texttt{e\_sqrt}, con $k=\lfloor\sqrt n\rfloor$ (\texttt{Nat.sqrt}): $m^{mn}\le m^{m(2D+1)\lfloor\sqrt n\rfloor}(mn+1)^{(m-1)(\lfloor\sqrt n\rfloor+2)}e(S,L_n)$ para $n\ge\max(1,D)$;
+\item \texttt{gamma\_error}: para $m\ge2$ y $n\ge\max(1,D)$,
+$$n_S^{\,n_Sn-E(n)}\ \le\ e(S,L_n)\ \le\ n_S^{\,n_Sn},\qquad E(n)=n_S\bigl(\lfloor\sqrt n\rfloor+2\bigr)\bigl(2\Delta_S+1+\lceil\log_{n_S}(n_Sn+1)\rceil\bigr),$$
+con $\lceil\log_b x\rceil$ definido por búsqueda (\texttt{clog}, \texttt{clog\_spec}: el menor $\ell$ con $x\le b^\ell$). Así $E(n)=O(\sqrt n\log n)$ con constante que depende solo de $n_S$ y $\Delta_S$.
+\end{itemize}
+La cota es trivial mientras $E(n)\ge n_Sn$ (para $St_2$, hasta $n$ entre $100$ y $1000$: $E(1000)=1089<3000$).
