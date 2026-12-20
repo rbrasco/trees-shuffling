@@ -137,3 +137,4 @@ dmypy.json
 
 # personal notes and drafts, not part of the project
 notes/email_*.md
+wip/
