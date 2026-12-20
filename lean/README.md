@@ -52,4 +52,85 @@ the ideals `A` of `V(S)`), and for the lattice of admissible sets: covers add
 exactly one cell (`covers_iff`), and maximal chains correspond to linear
 extensions of `V(S)^op × V(T)` (`linExt_maxChain`, `maxChain_linExt`). The
 equality of the two computable counts `maxChainCount`/`linExtCount` is
-checked on instances only.
+proved in `ShuffleSemantics.lean` (below).
+
+The following files are self-contained as well (each copies, literally, the
+definitions it needs from the files above; wherever `L n` appears it has
+`n+1` vertices, so `L 1` is the paper's `L_2`). None uses `sorry` or axioms beyond
+`propext`, `Classical.choice`, `Quot.sound`; `native_decide` occurs only in
+`example`s.
+
+`ShuffleSemantics.lean` connects the recursive definitions to the lattice.
+`cntLen_shuffles` proves that coefficient `k` of `rankPoly T S` is the number
+of admissible sets (Lean orientation: down-closed in `S`, up-closed in `T`) of
+size `k`, and `coeff_rankPoly_height` that coefficient `k` of `rankPoly S T`
+is the number of shuffles of height `k` (paper, Prop. `prop:qrec`).
+`ideals S` enumerates the ideals of `V(S)` (`ideals_sound`, `ideals_complete`,
+`length_ideals`), `upList_perm_upCounts` shows that `upCounts S` is, as a
+multiset, the list of `|↑A|`, hence `sh_S_St_ideals`; and
+`maxChainCount_eq_linExtCount` proves that the computable count of maximal
+chains of the enumerated lattice equals the count of linear extensions.
+
+`ShuffleBinary.lean` treats complete binary trees (Lean `B p` is the paper's
+`B_{p+1}`, `beta p q` is `β(p+1,q+1)`, `betaη` is the paper's `β`): the
+recursion and symmetry, the inequalities `beta_sq_le_succ_right`,
+`beta_diag_succ`, `beta_diag_mono`, `beta_le_two_mul_max_sq`,
+`beta_le_two_pow`, the monotone integer sequences `diag_lower` and
+`antidiag_step`, the kernel-checked certificates `cert_lower`, `cert_upper`
+(numbers of about 6.5 million bits, `decide +kernel`) and the final enclosure
+`betaη_enclosure`. Taking logarithms and the limit is done on paper (no reals).
+
+`ShuffleBounds.lean` formalises §"Conteo": `sh_eq_D` (`sh(S,T)` is the number
+of ideals of `V(S)^op × V(T)`), the monotonicity lemma (`lema_mono_induced`,
+`D_le_of_embed`, `lema_mono_fewer`, for finite preorders), the bounds
+`teo_cotas_lower1`, `teo_cotas_lower1_binom`, `teo_cotas_lower2`,
+`teo_cotas_two_pow`, `teo_cotas_upper`/`teo_cotas_upper'` (for every chain
+partition), `teo_cotas_upper_canonical`, `teo_cotas_eq_linear`, the comparisons
+with Hoffbeck–Moerdijk `hm_lower_le`, `hm_lower_strict` (strict when
+`h_S < n_S`), `hm_final_comparison` (for the particular partitions `chainP`,
+each vertex joining its first child's chain), `sh_le_hmFinal`, `hm_eq_linear`,
+and the abstract argument `no_formula` (natural-valued `F`).
+
+`ShuffleCoarse.lean` disproves the former conjecture that
+`n, w, d` (number of vertices, width, number of ideals) of both trees
+determine `sh(S,T)` up to a bounded factor: the amplification lemma
+(`sh_rep_L`, `sh_rep_L1`, `size_rep`, `width_rep`, `height_rep`, `d_rep`,
+`stats_rep_congr`), the gadgets `P, Q, P', Q'`, the bounds `ratio_PQ_pow`,
+`ratio_PQ_lin` (and primed versions), and `no_coarse_formula`,
+`no_coarse_formula_h` (with heights too) and `no_coarse_approx`
+(no natural-valued `F` with `a·F ≤ q·sh ≤ b·F`, `a, q > 0`).
+
+`ShuffleSymmetry.lean` studies when `rankPoly S T` is palindromic:
+`palindromic_iff_comm`, sufficiency (`palindromic_self`,
+`palindromic_chain_chain` via `gauss_rec2`, `gauss_comm`), the low
+coefficients `coeff_rankPoly_one` (`c₁ = w_S`) and `coeff_rankPoly_two`
+(`c₂ = d₂(S) + w_S r_T`, `d2_eq`), the necessary conditions
+`palindromic_leaves`, `palindromic_ones`, `palindromic_rootDeg`,
+`palindromic_ones_eq`, and the classification when one tree is linear
+(`palindromic_chain_iff`) or a star with `m ≥ 2` (`palindromic_star_iff`).
+The general converse is a conjecture (checked up to 12 vertices per tree by
+`scripts/shuffle_symmetry.py`).
+
+`ShuffleChains.lean` proves `linExtCount_St_L1 : linExtCount (St a) (L 1) =
+2^a * (a! * a!)`, i.e. `e(St_a, L_2) = 2^a (a!)^2` maximal chains, via
+`linExtFrom_unique`, `linExtFrom_St_L1` and the arithmetic `E3_closed`,
+`E3_back`, `E2_back`, `E2_closed`. The symmetry `e(S,T) = e(T,S)`, the walk
+model and the Kreweras formula are not formalised.
+
+`ShuffleAssoc.lean` works on trees with leaves (`PTree`, `C m` the corolla
+with `m` leaves) and compares `shk [S, T, U]` with the two bracketing counts
+`Lcount`, `Rcount` (`Σ_{R'} sh(R', U)`, `Σ_{R'} sh(S, R')`): the recursions
+`shk_rec3`, `Lcount_rec`, `Lcount_eq_lam2`; `Lcount_le_shk` and
+`Lcount_eq_shk_iff` (for `S, T ≠ η` and `U` without stumps, equality iff `U`
+is linear); `Rcount_eq_Lcount_rev`, `Rcount_eq_shk_iff`; `Lcount_prune`;
+three corollas (`shk_C`, `Lcount_C`, `Rcount_C`, `C_Lcount_eq_shk_iff`,
+`C_Rcount_eq_shk_iff`, `C_Lcount_eq_Rcount_iff`); `assoc_of_leaf`,
+`assoc_of_lin`, `minimal_noassoc`, `noassoc_L1_L1_C2` (6 vs 8) and
+`stump_breaks_le`. That `Lcount` counts the triple shuffles consistent on
+`(S,T)` (for trees without stumps) is proved on paper only (paper, Prop.
+`prop:iterado`) and checked by enumeration in `scripts/shuffle_assoc.py`; the
+identification with maximal dendrices of the iterated products is shown on
+paper only for `(L_1, L_1, C_2)`.
+
+All files are compiled by `scripts/check_all.sh`, and
+`scripts/lean_axiom_audit.sh` checks the axioms of every theorem.

@@ -30,6 +30,17 @@ pairs, every maximal chain from `R_1` to `R_N` has length `|V(S)|·|V(T)|`.
   Hoffbeck–Moerdijk Prop. 3.3 (`extensiones.tex` §2).
 - [x] Impossibility of tight bounds in `(n, h, w)`; the invariant
   `d(S) = sh(S, L_1)` (`extensiones.tex` §2).
+- [x] The former conjecture "`c_1 F ≤ sh ≤ c_2 F` with `F` a function of
+  `n, w, d` of both trees" is false, even adding `h` and with `T = L_2`
+  fixed: amplification `A ↦ C_k[A,…,A]` of two 7-vertex trees with equal
+  statistics (`extensiones.tex`, §"Conteo", subsection "Tampoco con el número de ideales", Teorema `teo:noF`;
+  `scripts/shuffle_coarse.py`; Lean `lean/ShuffleCoarse.lean`,
+  `no_coarse_formula`, `no_coarse_formula_h`, `no_coarse_approx`).
+  Open: growth of the worst ratio as a function of the number of vertices.
+- [x] Lean formalisation of the counting section: `lean/ShuffleBounds.lean`
+  (`sh_eq_D`, monotonicity lemma, all bounds of `teo:cotas` for every chain
+  partition, HM comparisons; `hm_final_comparison` is for the particular
+  partition `chainP`).
 - [x] Closed forms for new families: tree against star
   `sh(S, St_m) = Σ_{A ∈ J(V(S))} |↑A|^m`, two stars, and the general
   "tree order polynomial" formula (`extensiones.tex` §3,
@@ -37,7 +48,9 @@ pairs, every maximal chain from `R_1` to `R_N` has length `|V(S)|·|V(T)|`.
   Lean: `sh_S_St`, `sh_L_St` in `lean/ShuffleFamilies.lean`.
 - [x] Asymptotics for complete binary trees: `log₂ β(p,p) ~ c·4^p`, i.e. the
   count is `2^{Θ(|V(S)|·|V(T)|)}` for bushy trees
-  (`extensiones.tex` §3, `scripts/shuffle_families.py`). The recursion is `sh_B_B` in Lean.
+  (`extensiones.tex` §3, `scripts/shuffle_families.py`). The recursion is `sh_B_B` in Lean;
+  the enclosure of `c` (certificates at `p = 12`) is `lean/ShuffleBinary.lean`.
+  Open: a closed form for `c = 0.38799589…`.
 
 ## 3. Shuffles up to symmetry  [x]
 
@@ -46,6 +59,21 @@ number of non-planar shuffles, which is what `Ω` (as opposed to `Ω_p`) sees.
 (`extensiones.tex` §4, `scripts/shuffle_poset.py`.)
 
 ## 4. n-fold shuffles and non-associativity  [x]
+
+Update: `extensiones.tex` §"Shuffles de varios árboles" now also has, for
+`λ_L = Σ_{R'∈Sh(S,T)} sh(R',U)` and `λ_R`: the three-term recursions
+(`Lcount_rec`, `shk_rec3`) and a shuffle-free recursion (`lam2`); `λ_L ≤ sh`
+for `U` without stumps, with equality iff `S = η`, `T = η` or `U` linear
+(`Lcount_eq_shk_iff`); three corollas (`2^m+2^n+2^p`, `2+2^m+2^n`,
+`2+2^n+2^p`); minimality of `(L_1, L_1, C_2)`; the stump remark corrected
+(for `(L_1, L_1, C_2[C_0,C_0])`: 35 triple shuffles, all vacuously
+consistent, 33 with maximal paths, 27 distinct iterated, sum 28). Lean:
+`lean/ShuffleAssoc.lean`; script `scripts/shuffle_assoc.py`.
+[ ] Open: conjecture `conj:asoc` (shape multisets of the two bracketings agree
+iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 5750
+small triples); description of the triples with `λ_L = λ_R`; identification
+with maximal dendrices beyond the `(L_1,L_1,C_2)` example.
+
 
 Define `k`-fold shuffles, prove the recursion
 `sh(S_1,…,S_k) = Σ_i ∏_j sh(S_1,…,S_i^{(j)},…,S_k)`, show that the iterated
@@ -96,18 +124,38 @@ the dual of that of `S⊗T`). Consequences and checks, all in
 - [x] The lattice is in general neither rank-symmetric nor rank-unimodal:
   smallest counterexamples have `n_S + n_T = 8` (`L_2` against two 6-vertex
   trees; 8 non-unimodal pairs among all 85² pairs with ≤ 7 vertices).
-- [x] Symmetric `F` occurs only for `S = T` or both trees linear
-  (exhaustive, ≤ 7 vertices); general characterisation open.
+- [~] Symmetric `F`: proved that `F` palindromic ⇔ `F_{S,T} = F_{T,S}`,
+  sufficiency (`S = T`, both linear), `c_1 = w_S`,
+  `c_2 = C(w_S,2) + a_S + w_S r_T`, the resulting necessary conditions, and
+  the full classification when one tree is linear or a star `St_m`, `m ≥ 2`
+  (`extensiones.tex` §"Simetría"; Lean `lean/ShuffleSymmetry.lean`,
+  `palindromic_chain_iff`, `palindromic_star_iff`). General conjecture
+  (`conj:simetria`: only `S ≅ T` or both linear) checked exactly up to 9
+  vertices per tree and by a rigorous modular test up to 12
+  (`scripts/shuffle_symmetry.py`). Open in general.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the
   chain/linear-extension correspondence (`linExt_maxChain`,
-  `maxChain_linExt`).
+  `maxChain_linExt`); `lean/ShuffleSemantics.lean` proves
+  `maxChainCount_eq_linExtCount`.
+- [x] New chain results (`extensiones.tex` §"Cadenas maximales",
+  `scripts/shuffle_chains.py`): `e(S,T) = e(T,S)`, Knuth's hook formula for
+  `e(S,C)`, product lower bounds, existence of `γ(S) = lim e(S,L_n)^{1/n}`
+  with `e(S,C) ≤ γ(S) ≤ n_S^{n_S}`; walk model `e(St_a, L_n) = |Exc_a(n)|`,
+  hence Catalan (`a = 1`) and Kreweras (`a = 2`); `e(St_a, L_2) = 2^a (a!)^2`
+  (Lean `lean/ShuffleChains.lean`, `linExtCount_St_L1`).
+  [ ] Open: `γ(S) = n_S^{n_S}`?; lower bound
+  `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}`?; formalising the walk model.
 - [x] Sperner property holds on all 160 small cases checked; stated as an
   open question.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
-  sequence is checked by `#eval`.
+  sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that
+  the coefficients of `rankPoly` are the level sizes
+  (`coeff_rankPoly_height`) and that `upCounts` lists `|↑A|` over the ideals
+  (`upList_perm_upCounts`).
+- [ ] Unimodality: no characterisation; Sperner property open.
 
 ## 7b. Shuffle series (Ahmad, Dolores-Cuenca, Shabbir)  [x]
 
@@ -133,4 +181,4 @@ to be told if their theory is implemented here.
   Note: the thesis' Ejemplo 4.6 uses S = L_2 with two leaves on top and
   T = the 2-corolla with a vertex on each leaf; the figure follows the thesis.
 - [x] Figures integrated in `extensiones.tex` (section "El retículo dibujado");
-  the document compiles to 16 pages with no warnings.
+  the document compiles (42 pages after integrating the 2026-12 results) with no warnings.
