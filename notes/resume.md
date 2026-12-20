@@ -14,6 +14,17 @@ paper we have not read). Round 2 is done; pending: validator audit of the
 Sperner diff, `bash scripts/check_all.sh`, push. If JKS95 becomes available,
 check whether it contains (C, T*) explicitly.
 
+Round 3 (symmetry2 + assoc2): drafts `latex/extensiones/borradores/symmetry2.tex`
+(Lean `ShuffleSymmetry2.lean`, script `shuffle_symmetry2.py`) and `assoc2.tex`
+(Lean `ShuffleAssoc2.lean`, script `shuffle_assoc2.py`) committed (6b39e1d,
+845ba3a), validated (round-3 findings S1-S4, A1-A4) and integrated into
+extensiones.tex: new subsection `sec:primeradif` after `obs:simevid` (evidence
+now up to 13 vertices), new subsections `sec:aislamiento`, `sec:familia`,
+`sec:abierto` after `sec:coinciden` (Pregunta moved there as
+`preg:coinciden`), §Verificación, Computación, Trabajo futuro, abstract, "Lo
+nuevo"; lean/README.md and roadmap updated. Pending: validator audit of the
+integration diff, `bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

@@ -109,7 +109,9 @@ coefficients `coeff_rankPoly_one` (`c₁ = w_S`) and `coeff_rankPoly_two`
 `palindromic_ones_eq`, and the classification when one tree is linear
 (`palindromic_chain_iff`) or a star with `m ≥ 2` (`palindromic_star_iff`).
 The general converse is a conjecture (checked up to 12 vertices per tree by
-`scripts/shuffle_symmetry.py`).
+`scripts/shuffle_symmetry.py`, up to 13 by `scripts/shuffle_symmetry2.py
+--hash13`); it is proved on paper for caterpillars and spiders (paper,
+`cor:orugasaranas`), see `ShuffleSymmetry2.lean` below for the formal part.
 
 `ShuffleChains.lean` proves `linExtCount_St_L1 : linExtCount (St a) (L 1) =
 2^a * (a! * a!)`, i.e. `e(St_a, L_2) = 2^a (a!)^2` maximal chains, via
@@ -192,6 +194,45 @@ a chain cover, bounds every antichain by `cs.length`). Instances:
 All finite checks are kernel `decide` (`decide +kernel`), no `native_decide`.
 Not formalised: the splitting lemma in general, exact widths of the
 counterexamples, the exhaustive searches, and `prop:spernerfam` (i)–(ii).
+
+`ShuffleSymmetry2.lean` continues `ShuffleSymmetry.lean` (copied literally)
+with the coefficient-level part of paper §`sec:primeradif`. `EqBelow n p q`
+(`p ≡ q mod q^n`) is preserved by sums, products and shifts
+(`eqBelow_polyMul`, `eqBelow_polyProd_map`, `eqBelow_shiftBy`), and
+`coeff_polyProd_diff` gives the first differing coefficient of two products of
+polynomials with constant term 1. With `trunc m T = T_{(m+1)}` and
+`level k T = δ_{k+1}(T)` (root at depth 0): `eqBelow_trunc`,
+`coeff_trunc_next` (paper `cor:truncacion` (i)–(ii)); of (iii) only the root
+step `eqBelow_root`, `eqBelow_single` and its iteration along a stem
+`eqBelow_stem` (`stem a X = C_1^a[X]`), not the product over the components
+of a top part; `palindromic_stem_coeff` (coefficient form of `teo:tallos`);
+`not_palindromic_stem`, `not_palindromic_stem_lt` (non-palindromicity in
+`cor:mismacopa`, not the coefficient equalities or the value of the
+difference); `not_palindromic_Y_spi` (`prop:Yaranas`, non-palindromicity for
+every `c ≥ 1`, `spi b = C_2[L_2, L_{b+1}]`: full `F` for `c ≤ 4`, and for
+`c ≥ 5` the values `c_5 = 38`, `35` (`coeff_Y_spi3`, `coeff_spi4_Y`) with
+`coeff_Y_spi_stable`, `coeff_spi_Y_stable`; the values 21/20 and 34 are not
+stated). Kernel computations use the fuel-based `rankPolyF` (`rankPolyF_eq`)
+and `decide +kernel`, no `native_decide`. Paper only: the small-ideals lemma,
+the first-difference theorem and criterion, the stem/hook-series lemmas,
+brooms, `c_3`, caterpillars, spiders and the mixed case.
+
+`ShuffleAssoc2.lean` continues `ShuffleAssoc.lean` (copied literally):
+`lam2_nil_pos`, `Lcount_pos`; monotonicity `lam2_mono_cons`,
+`Lcount_mono_cons`, `Lam_mono_cons`; strict growth `Lcount_lt_cons_leaf`,
+`Lcount_addLeaves_lt`, `Lcount_addLeaves_inj`, `Lcount_C_inj`
+(`addLeaves j ss = S^{+j}`); isolation `prune_addLeaves`,
+`assoc_addLeaves_unique`, `assoc_C_right_unique`, `assoc_C_left_unique`,
+`CTC_assoc_iff` (`|L(C_m,T,C_p)| = |R(C_m,T,C_p)| ↔ m = p`, `T ≠ η`); the
+family `assoc_family` (`λ_L = λ_R` for `S_k = C_2[L_k, η]`, `T = U = C_2`),
+`assoc_family_value` (`λ_R = 2 · sumSq (k+2)`; the closed form
+`(k+2)(k+3)(2k+5)/3` is paper only), `Sk_ne_C2` (`S_k ≠ C_2` as terms and not
+linear, `k ≥ 1`), with auxiliary values `sh_C2_Lk`, `sh_Lk_C1`, `sh_Sk_C1`,
+`sh_Sk_C2`, `sh_B2_Sk`, `sh_B2_Lk`, `shk_Lk_C2_C1_succ`, `shk_Sk_C2_C1`,
+`family_key`. Paper only: everything about shapes and sizes of triple
+shuffles (`prop:iterado`, hence `corol:conjcorolas` beyond its numerical
+content `CTC_assoc_iff`; `lema:corola`; `teo:familiaformas`) and the searches
+(`scripts/shuffle_assoc2.py`).
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.

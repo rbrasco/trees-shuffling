@@ -74,9 +74,22 @@ for `U` without stumps, with equality iff `S = η`, `T = η` or `U` linear
 (for `(L_1, L_1, C_2[C_0,C_0])`: 35 triple shuffles, all vacuously
 consistent, 33 with maximal paths, 27 distinct iterated, sum 28). Lean:
 `lean/ShuffleAssoc.lean`; script `scripts/shuffle_assoc.py`.
+[x] New (§`sec:aislamiento`–`sec:abierto`): monotonicity and strict growth of
+`λ_L` when adding root leaves to `S`; isolation of the coincidences
+`λ_L = λ_R` (`teo:aislamiento`); `conj:asoc` for `S`, `U` corollas
+(`corol:conjcorolas`, uses `prop:iterado`, paper only); the infinite family
+`(C_2[L_k,η], C_2, C_2)` with `λ_L = λ_R = (k+2)(k+3)(2k+5)/3`
+(`teo:familia`), whose size distributions differ (`teo:familiaformas`, paper
+only: minimum size `k+7`, 4 in L vs 2 in R). Lean `lean/ShuffleAssoc2.lean`;
+script `scripts/shuffle_assoc2.py` (≈5.4M triples, 22 non-trivial
+coincidences, all with different size distributions).
 [ ] Open: conjecture `conj:asoc` (shape multisets of the two bracketings agree
 iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 1322
-small triples (5750 in an exploratory run, not in the repo)); description of the triples with `λ_L = λ_R`; identification
+small triples (5750 in an exploratory run, not in the repo), and on the 22
+coincidences of the search) and its strengthening `conj:tamanos` (size
+polynomials differ); description of the triples with `λ_L = λ_R`
+(`preg:coinciden`; the corolla pattern of the eight small examples does not
+persist, e.g. 616 for `(C_1[C_2[L_2,η]], L_1, C_1[C_2[L_1,η]])`); identification
 with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
 Heuts–Moerdijk Prop. 4.30, which states that the comparison map is a normal
 mono, proof left as an exercise). The example `ex:noasoc` is Heuts–Moerdijk
@@ -139,8 +152,22 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`extensiones.tex` §"Simetría"; Lean `lean/ShuffleSymmetry.lean`,
   `palindromic_chain_iff`, `palindromic_star_iff`). General conjecture
   (`conj:simetria`: only `V(S) ≅ V(T)` or both linear) checked exactly up to 9
-  vertices per tree and by a rigorous modular test up to 12
-  (`scripts/shuffle_symmetry.py`). Open in general.
+  vertices per tree and by a rigorous modular test up to 13
+  (`scripts/shuffle_symmetry.py` up to 12; `scripts/shuffle_symmetry2.py
+  --hash13`, a generated C program, up to 13). Open in general.
+  [x] New (§`sec:primeradif`): small ideals only see the top of `S` and the
+  bottom of `T` (`lema:local`, `cor:truncacion`); first-difference theorem
+  `teo:primeradif` and criterion `cor:criterio`; stems (`teo:tallos`), same
+  top with different stems (`cor:mismacopa`), brooms (`prop:escobas`, `m ≥ 2`),
+  `c_3` (`prop:c3`), `Y` vs `C_2[L_2,L_c]` (`prop:Yaranas`); the conjecture
+  holds for caterpillars, spiders and mixed pairs (`teo:orugas`,
+  `teo:aranas`, `teo:mixto`, `cor:orugasaranas`); mean rank gives no order.
+  Lean `lean/ShuffleSymmetry2.lean` (truncation, root step, stems,
+  non-palindromicity in `cor:mismacopa` and `prop:Yaranas`; the poset-level
+  results are paper only). [ ] Open: smallest open families (brooms against
+  the exceptional non-spider trees of `prop:escobas`;
+  `C_1^{k-1}[C_2[L_a,L_b]]` vs `C_1^{k'-1}[C_2[L_k,L_k]]`, `k' > k ≥ 2`); a
+  second-order first-difference theorem.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the
