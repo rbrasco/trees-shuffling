@@ -25,6 +25,22 @@ now up to 13 vertices), new subsections `sec:aislamiento`, `sec:familia`,
 nuevo"; lean/README.md and roadmap updated. Pending: validator audit of the
 integration diff, `bash scripts/check_all.sh`, commit and push.
 
+Round 4 (correlation + k-fold grading): drafts `borradores/correlation.tex`
+(Lean `ShuffleCorrelation.lean`, script `shuffle_correlation.py`) and
+`borradores/krank.tex` (Lean `ShuffleKRank.lean`, script `shuffle_krank.py`)
+validated (findings C1-C7, K1-K5) and integrated into extensiones.tex:
+correlation in §`sec:cadenas` (`lema:volumen`, `teo:correlacion` for any
+finite posets, `cor:correlacion` answers the former `preg:correlacion`,
+`obs:correlacion2`, `prop:qcorrelacion`; credited as the product extension of
+Björner–Wachs / Reiner with the Chan–Pak proof; `teo:cadenasprod` demoted to
+`prop:cadenasprod`); new subsection `sec:kgraduado` before `sec:parentesis`
+(`conj:kreticulo`); abstract, "Lo nuevo", §Verificación, Computación,
+Trabajo futuro, lean/README.md, roadmap updated; new bibitems BW89, CPP23,
+CP23, Sta86, BB94, Gre88. Pending: validator audit of the integration diff,
+`bash scripts/check_all.sh`, commit and push. Untracked Sperner draft
+`borradores/sperner2.tex` (+ `ShuffleSperner2.lean`, `shuffle_sperner2.py`)
+not integrated yet.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

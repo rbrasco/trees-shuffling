@@ -164,7 +164,7 @@ word model (`chainCs S` = all strict ancestor–descendant pairs, ancestor
 first), and `linExtCount_L_growth`
 (`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+Δ_S)})`, `k, N ≥ 1`, with Δ_S = `depthMax S` the maximal depth).
 Not formalised: Fekete and the limits, the Kreweras closed forms, and
-`e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Thm. `teo:cadenasprod`).
+`e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Prop. `prop:cadenasprod`).
 
 `ShuffleBurnside.lean` formalises Prop. `prop:burnside` on the admissible-set
 side: Burnside's lemma in counting form for a finite group given as a list
@@ -234,5 +234,39 @@ shuffles (`prop:iterado`, hence `corol:conjcorolas` beyond its numerical
 content `CTC_assoc_iff`; `lema:corola`; `teo:familiaformas`) and the searches
 (`scripts/shuffle_assoc2.py`).
 
+`ShuffleCorrelation.lean` (copies the tree/vertex/`ext`/`Qr`/`cells`/`hookProd`
+block of `ShuffleChains2.lean` literally) formalises the injection behind the
+positive correlation of paper §`sec:cadenas` (`prop:qcorrelacion`): for any
+finite poset `(V, le)` given as a duplicate-free list with a Boolean relation,
+`lift V le g v q = Σ_{a ∈ V, a ≤ v} g a q`; `lift_mono` (order-preserving rows
+`g a` give an order-preserving map on the product), `lift_row_strict`,
+`lift_col_strict`, `lift_weight` (`Σ_v lift g v q = Σ_a |{v : a ≤ v}| g a q`),
+`lift_inj` (Möbius inversion); tree instances `lift_mono_tree`,
+`lift_weight_tree`, `lift_inj_tree`; `hookProd_eq` is `rfl` (by definition
+`hookProd S = ∏_a |{v : a ≤ v}|`). Four `native_decide` examples check
+`(n_S n_T)! ≤ e(S,T) (∏h_v)^{n_T} (∏h_w)^{n_S}` for `(L_2,L_2)`, `(St_2,L_3)`,
+`(St_2,St_2)`, `(St_3,L_2)` (`L k` is `L_{k+1}`). Paper only: the counting step
+of `prop:qcorrelacion`, the limit `t → 1`, the volume lemma and the volume
+argument, hence `teo:correlacion` and `cor:correlacion`.
+
+`ShuffleKRank.lean` (copies `ShuffleTheorems.lean` and `ShuffleRank.lean`
+definitions literally) is the polynomial side of paper §`sec:kgraduado`:
+`shkq w` (with `shkqAux`) is the k-fold recursion `shk` weighted by `w` on the
+list of earlier non-unit trees; weights `invW` (number of vertices) and
+`kapW` (`Σ_l n_l ∏_{l'<l} ℓ_{l'}`, `leaves`). `sum_shkq` (q = 1 gives `shk`,
+any weight); `shkq_pair`, `rankPolyP_prune`, `shkq_invW_pair`,
+`shkq_kapW_pair` (k = 2 gives `rankPoly` of the pruned trees);
+`coeff0_shkq_invW`, `coeff0_shkq_kapW` (constant coefficient 1);
+`invW_eq_kapW_lin`, `shkq_congr_lin`, `shkq_kapW_lin`, `shkq_lin_pair`
+(Gaussian binomial, exact lists, `qbinom`), `shkq_lin_multinomial` (the
+q-multinomial evaluated at every natural `x`, via `tsum_succ`). Four
+`native_decide` examples give the polynomials of `ex:kpolis`, `ex:kcorolas`.
+Paper only: k-fold shuffles as trees, the identification of `shkq` with the
+distributions of `inv` and `κ`, the inversion law, `teo:kN`, and everything
+about the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
+`teo:kgraduado`, `corol:krango`).
+
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
+`example`s (some use `native_decide`) are not named theorems and are not
+covered by the audit.

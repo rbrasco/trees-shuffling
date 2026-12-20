@@ -94,6 +94,17 @@ with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
 Heuts–Moerdijk Prop. 4.30, which states that the comparison map is a normal
 mono, proof left as an exercise). The example `ex:noasoc` is Heuts–Moerdijk
 Ex. 4.27; pinpoints verified in `latex/extensiones/borradores/hem_citations.md`.
+[x] New (round 4, §`sec:kgraduado`): q-recursions for `inv`, `coinv`, `κ` on
+k-fold shuffles (`prop:kqrec`, `corol:kqprop`), two-variable inversion law
+(`prop:kinversion`), constant `N = inv + coinv` iff all arities equal
+(`teo:kN`); exchange order: bounded partial order, exchanges are covers,
+self-dual under reversal, blocks are intervals (`prop:korden`,
+`prop:kbloques`); graded iff all trees linear or `k = 3` with constant
+arities `p`, `p+m-1`, `m` (`teo:kgraduado`, rank `κ`); linear case is the
+Bennett–Birkhoff multinomial lattice. Lean `lean/ShuffleKRank.lean`
+(polynomial side only); script `scripts/shuffle_krank.py`.
+[ ] Open: `conj:kreticulo` (the exchange order is always a lattice; checked
+on 505 + 3027 small orders).
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -182,14 +193,25 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (Lean `lean/ShuffleChains.lean`, `linExtCount_St_L1`).
   [x] Proved: `γ(S) = n_S^{n_S}` (Thm. `teo:gamma`, staircase of words;
   `e(S,L_n) = n_S^{n_S n - O(√n log n)}`) and
-  `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (Thm. `teo:cadenasprod`, induction on
+  `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (Prop. `prop:cadenasprod`, formerly Thm., induction on
   forests); `scripts/shuffle_growth.py`. Lean: `lean/ShuffleGrowth.lean`
   (word model, integer bounds), `lean/ShuffleChains2.lean` (symmetry, hook
   formula, product bounds, supermultiplicativity, walk model, word-model link
   `linExtCount_L_word`, `linExtCount_L_growth`). Not formalised: Fekete and
-  limits, Kreweras closed forms, `teo:cadenasprod`.
-  [ ] Open: positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
-  (`preg:correlacion`); the polynomial correction exponent `n^{-α}`.
+  limits, Kreweras closed forms, `prop:cadenasprod`.
+  [x] Proved (round 4): positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
+  (`cor:correlacion`; `preg:correlacion` removed) from `teo:correlacion`
+  (`e(X^op × Q)/(Nm)! ≥ ∏ u_a^{-m} (e(Q)/m!)^N` for any finite posets, by a
+  change of variables in the order polytope; `lema:volumen` = Stanley 1986)
+  and its q-refinement `prop:qcorrelacion`. Credit: with `|Q| = 1` these are
+  Björner–Wachs (JCTA 1989, Thm 6.3) and Reiner's inequality (Chan–Pak–Panova,
+  SIDMA 2023, Thm 5.1), same proof as Chan–Pak arXiv:2311.02743 Thm 6.4/Cor 6.5.
+  `teo:cadenasprod` demoted to `prop:cadenasprod` (subsumed). Lean
+  `lean/ShuffleCorrelation.lean` (the injection only); script
+  `scripts/shuffle_correlation.py`.
+  [ ] Open: correlation of rows and columns for two arbitrary posets
+  (`obs:correlacion2`(ii); no counterexample in 150 random pairs, nor in all
+  pairs with ≤ 4 elements); the polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked (obs:sperner).
   [x] Answered negatively (Thm. `teo:nosperner`, splitting lemma
   `lema:separa`): `(C, T*)` (12 vertices; probably the distributive lattice of
