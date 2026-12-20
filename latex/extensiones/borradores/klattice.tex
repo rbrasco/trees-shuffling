@@ -1,0 +1,144 @@
+% Borrador: el orden por intercambios de los shuffles k-ples es un retículo.
+% Demuestra la Conjetura \ref{conj:kreticulo} del apartado \ref{sec:kgraduado}
+% de latex/extensiones/extensiones.tex; usa sus convenios, la Definición
+% \ref{defi:kintercambio} y la Proposición \ref{prop:korden};
+% mismas macros y entornos. Entre corchetes, los nombres de
+% lean/ShuffleKLattice.lean (core Lean 4, sin Mathlib, sin sorry; auditoría de
+% axiomas: nonstandard=[]). Cálculos: scripts/shuffle_klattice.py (sale con
+% código 1 si falla alguna comprobación).
+%
+% Qué está demostrado y qué no:
+%   DEMOSTRADO   prop:kfamilias (los shuffles son las familias consistentes de
+%                palabras de las ramas), lema:kperezoso, lema:kclave,
+%                teo:kreticulo (el orden es la inclusión de los conjuntos de
+%                inversiones de las ramas; el supremo de cualquier familia es
+%                el shuffle perezoso; el orden es un retículo), corol:kmultinomial.
+%                Resuelve afirmativamente conj:kreticulo.
+%   FORMALIZADO  el esqueleto lógico (Parte 1 del fichero Lean): de la
+%                monotonía estricta de los intercambios y del Lema clave en
+%                forma abstracta se deducen el orden = inclusión, el supremo
+%                perezoso, el mínimo y la existencia de ínfimos (isLattice).
+%                Un modelo ejecutable de los shuffles k-ples comprueba por
+%                native_decide, solo en ejemplos, todas las hipótesis.
+%                NO formalizado: el Lema clave para árboles en general, la
+%                Proposición prop:kfamilias.
+%   EVIDENCIA    obs:kevidret.
+
+\subsection*{El orden por intercambios es un retículo}
+
+Demostramos aquí la Conjetura \ref{conj:kreticulo}: para árboles sin tocones $S_1,\dots,S_k$, el orden por intercambios de $\Sh(S_1,\dots,S_k)$ es un retículo. La demostración sigue el modelo del orden débil de las permutaciones, que es un retículo cuyos elementos se comparan por inclusión de sus conjuntos de inversiones (\cite{Bj84}, \cite[\S3.2]{BjBr05}); para árboles lineales nuestro orden es el retículo multinomial de \cite{BB94} (Proposición \ref{prop:korden}(v)). El papel del conjunto de inversiones lo hace la familia de los conjuntos $\mathrm{Inv}_\lambda(R)$ de todas las ramas $\lambda$, y el del cierre transitivo de la unión, un \emph{shuffle perezoso} construido de abajo arriba. La comparación por pares de árboles no sirve: para $k\ge3$ la restricción de un shuffle a dos de los árboles no es, en general, un shuffle de esos dos árboles (Observación \ref{obs:kpares}).
+
+\paragraph{Ramas, palabras y estados.} Seguimos los convenios del apartado \ref{sec:kgraduado}. Las ramas de un shuffle $R$ de $\mathbf S=(S_1,\dots,S_k)$ son las tuplas $\lambda=(\lambda_1,\dots,\lambda_k)$ de hojas; para cada $l$, la \emph{cadena} $C_l(\lambda)$ son los vértices de $S_l$ por debajo de $\lambda_l$, ordenados desde la raíz. La \emph{palabra} $W_\lambda(R)$ es la sucesión de vértices de $S_1\sqcup\dots\sqcup S_k$ (las \emph{letras}) de los que son copia los vértices del camino de la raíz de $R$ a la hoja $\lambda$; es un shuffle de las cadenas $C_1(\lambda),\dots,C_k(\lambda)$, es decir, contiene cada letra de cada cadena exactamente una vez, y las de cada cadena en su orden. Escribimos $u\prec_\lambda u'$ si $u$ aparece antes que $u'$ en $W_\lambda(R)$, y para una letra $u$ escribimos $t(u)$ para el índice de su árbol. El conjunto
+$$\mathcal G=\{(\lambda,u,u'):\ u\in C_l(\lambda),\ u'\in C_{l'}(\lambda),\ l<l'\}$$
+es el mismo para todos los shuffles de $\mathbf S$, y
+$$\mathrm{Inv}(R)=\{(\lambda,u,u')\in\mathcal G:\ u'\prec_\lambda u\}=\bigsqcup_\lambda\mathrm{Inv}_\lambda(R)$$
+es el conjunto de las \emph{inversiones de las ramas} de $R$. Para un estado $e=(e_1,\dots,e_k)$ (una tupla de aristas) sea $\Lambda(e)$ el conjunto de las ramas $\lambda$ con $\lambda_l$ por encima de $e_l$ (o igual) para todo $l$, y llamamos \emph{pendientes en $e$} a las letras de $S_1[e_1]\sqcup\dots\sqcup S_k[e_k]$; si $S_i[e_i]\neq\eta$, $v_i(e)$ es su raíz. Recordamos dos hechos inmediatos de la definición de shuffle. Si $x$ es un vértice de $R$ con estado $e$, el subárbol de $R$ por encima de $x$ (con $x$) es un shuffle de $(S_1[e_1],\dots,S_k[e_k])$, de modo que las ramas que pasan por $x$ son exactamente las de $\Lambda(e)$; y para cada $\lambda\in\Lambda(e)$, las letras de $W_\lambda(R)$ desde $x$ (incluida la de $x$) son exactamente las letras pendientes en $e$ de las cadenas de $\lambda$, y las anteriores a $x$ no son pendientes. En particular la letra de $x$ es $v_{i(x)}(e)$.
+
+\paragraph{Las palabras de las ramas determinan el shuffle.} Si $\lambda\neq\mu$ son ramas y $\lambda_l\neq\mu_l$, los caminos de la raíz de $S_l$ a $\lambda_l$ y a $\mu_l$ comparten un tramo inicial y se separan en un vértice $s_l(\lambda,\mu)$ de $S_l$, por entradas distintas; lo llamamos la \emph{letra de separación} de $\lambda$ y $\mu$ en $S_l$. Las letras de separación están en $C_l(\lambda)\cap C_l(\mu)$, luego en las dos palabras, y hay al menos una.
+
+\begin{prop}\label{prop:kfamilias}
+\begin{enumerate}[{\rm (i)}]
+\item Para todo shuffle $R$ y todo par de ramas $\lambda\neq\mu$, las palabras $W_\lambda(R)$ y $W_\mu(R)$ coinciden hasta la primera letra de separación de $\lambda$ y $\mu$ que aparece en ellas, incluida (que es la misma en las dos).
+\item Recíprocamente, toda familia $(W_\lambda)_\lambda$, con $W_\lambda$ un shuffle de las cadenas $C_1(\lambda),\dots,C_k(\lambda)$, que cumple la condición de (i) para todo par de ramas (una familia \emph{consistente}) es la familia de palabras de un único shuffle $R$. En particular $R\mapsto(W_\lambda(R))_\lambda$ y $R\mapsto\mathrm{Inv}(R)$ son inyectivas.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Los caminos de la raíz de $R$ a las hojas $\lambda$ y $\mu$ comparten un tramo inicial y se separan en un vértice $x$, copia de $v\in V(S_i)$, por entradas distintas $a\neq b$ de $v$. Las hojas por encima de la entrada $a$ de $x$ tienen la coordenada $i$ por encima de la entrada $a$ de $v$, luego $\lambda_i$ está por encima de $a$ y $\mu_i$ por encima de $b$: $v=s_i(\lambda,\mu)$. Un vértice $y$ anterior a $x$ en el tramo común, copia de $u\in V(S_l)$, se deja por la misma entrada $c$ en los dos caminos, luego $\lambda_l$ y $\mu_l$ están por encima de la misma entrada $c$ de $u$, y como cada letra aparece una sola vez en cada palabra, $u$ no es la letra de separación en $S_l$. Así las dos palabras empiezan por las letras del tramo común hasta $x$ inclusive, la última de las cuales, $v$, es la primera letra de separación.
+
+(ii) Por inducción sobre $\sum_ln_l$. Si todos los árboles son $\eta$ hay una sola rama, con la palabra vacía, y un solo shuffle. En otro caso todas las palabras son no vacías, y por la condición (aplicada con una letra de separación, que existe) todas empiezan por la misma letra, que es la primera de alguna cadena, es decir, la raíz $r_i$ de algún $S_i\neq\eta$. Para cada entrada $a$ de $r_i$, las ramas con $\lambda_i$ por encima de $a$ son las ramas de $\mathbf S^{(i,a)}$, sus cadenas son las de $\lambda$ sin $r_i$, y la familia de las palabras $W_\lambda$ sin su primera letra cumple la condición (para dos de estas ramas la letra de separación en $S_i$ no es $r_i$, y las demás no cambian); por hipótesis de inducción es la familia de un único shuffle $R_a$ de $\mathbf S^{(i,a)}$, y $R=r_i[R_a]_a$ tiene la familia dada. Es el único: la raíz de un shuffle con esa familia es una copia de $r_i$ (la primera letra de cualquier palabra), y por la descomposición por la raíz los subárboles por encima de sus entradas son shuffles de los $\mathbf S^{(i,a)}$ con las familias anteriores. Finalmente, $\mathrm{Inv}_\lambda(R)$ determina $W_\lambda(R)$: es el orden total de las letras de $\lambda$ que extiende los órdenes de las cadenas y en el que $u'\prec u$ ($t(u)<t(u')$) si y solo si $(\lambda,u,u')\in\mathrm{Inv}(R)$.
+\end{proof}
+
+Así, $R\mapsto(W_\lambda(R))_\lambda$ identifica $\Sh(\mathbf S)$ con un subconjunto del producto $\prod_\lambda M_\lambda$, donde $M_\lambda$ es el conjunto de los shuffles de las cadenas de $\lambda$ con el orden débil (inclusión de inversiones), que es el retículo multinomial \cite{BB94}. El Teorema \ref{teo:kreticulo}(i) dirá que el orden por intercambios es el orden inducido; pero $\Sh(\mathbf S)$ no es un subretículo del producto (Observación \ref{obs:kproducto}).
+
+\paragraph{El shuffle perezoso.} Para $X\subseteq\mathcal G$ ponemos $X_\lambda=\{(u,u'):(\lambda,u,u')\in X\}$ y
+$$U(X)=\{R\in\Sh(\mathbf S):\ X\subseteq\mathrm{Inv}(R)\}.$$
+
+\begin{defi}\label{defi:kperezoso}
+Sea $X\subseteq\mathcal G$ y sea $e$ un estado. Un índice $i$ con $S_i[e_i]\neq\eta$ está \emph{bloqueado por $X$ en $e$} si existen $\lambda\in\Lambda(e)$ y una letra $u'$ pendiente en $e$, con $t(u')>i$, tales que $(v_i(e),u')\in X_\lambda$. El \emph{shuffle perezoso} $G(X)$ se construye desde la raíz: en cada estado $e$ en que algún $S_l[e_l]$ es no trivial, se cruza el menor índice $i$ no trivial y no bloqueado por $X$ en $e$, es decir, se pone una copia de $v_i(e)$ y se continúa en los estados $e[i\leftarrow a]$, $a\in\mathrm{in}(v_i(e))$.
+\end{defi}
+
+El shuffle perezoso está bien definido: el mayor índice no trivial en $e$ nunca está bloqueado, porque no quedan letras pendientes de árboles posteriores. Con $X=\emptyset$ ningún índice está bloqueado y $G(\emptyset)=R_{\min}$. La palabra ``perezoso'' alude a que, en cada estado, se adelanta un árbol posterior solo cuando $X$ obliga a ello.
+
+\begin{lema}\label{lema:kperezoso}
+Sea $X\subseteq\mathcal G$.
+\begin{enumerate}[{\rm (i)}]
+\item $X\subseteq\mathrm{Inv}(G(X))$, es decir, $G(X)\in U(X)$.
+\item Si $R\in U(X)$ y $x$ es un vértice de $R$ con estado $e$, el índice $i(x)$ no está bloqueado por $X$ en $e$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(ii) Para $\lambda\in\Lambda(e)$, la letra $v_{i(x)}(e)$ de $x$ precede en $W_\lambda(R)$ a todas las demás letras pendientes en $e$ de la rama. Si $(v_{i(x)}(e),u')\in X_\lambda$ con $u'$ pendiente, entonces $v_{i(x)}(e)\prec_\lambda u'$ y $(\lambda,v_{i(x)}(e),u')\notin\mathrm{Inv}(R)$, contra $X\subseteq\mathrm{Inv}(R)$.
+
+(i) Sea $(\lambda,u,u')\in X$, con $t(u)=l<l'=t(u')$, y sea $z$ el primer vértice del camino de la raíz de $G(X)$ a $\lambda$ que es copia de $u$ o de $u'$; sea $e$ su estado. Si es copia de $u'$, entonces $u'\prec_\lambda u$ en $G(X)$, como queremos. Si es copia de $u$, entonces $u=v_l(e)$, $u'$ está pendiente en $e$ y $\lambda\in\Lambda(e)$, luego $l$ está bloqueado por $X$ en $e$; pero la construcción eligió $l$ en $e$, y nunca elige un índice bloqueado.
+\end{proof}
+
+\paragraph{El lema clave.} Decimos que un vértice $x$ de un shuffle $R$, con estado $e$, es \emph{$X$-malo} si $i(x)$ no es el índice que elige $G(X)$ en $e$. Un shuffle sin vértices $X$-malos es $G(X)$: por inducción desde la raíz, cada vértice está en el mismo estado y es copia de la misma letra que en $G(X)$. Más en general, si ningún vértice de $R$ por encima de un vértice $y$ (incluido $y$), de estado $e'$, es $X$-malo, el subárbol de $R$ por encima de $y$ es el de $G(X)$ construido a partir del estado $e'$; en particular $y$ es una copia de $v_{l}(e')$, con $l$ el índice que elige $G(X)$ en $e'$.
+
+\begin{lema}[Lema clave]\label{lema:kclave}
+Sea $X=\bigcup_{t\in T}\mathrm{Inv}(R_t)$ la unión de los conjuntos de inversiones de una familia finita (quizá vacía) de shuffles de $\mathbf S$. Si $R\in U(X)$ y $R\neq G(X)$, existe un intercambio ascendente $R^\circ\to R$ con $R^\circ\in U(X)$.
+\end{lema}
+\begin{proof}
+Como $R\neq G(X)$, $R$ tiene vértices $X$-malos; sea $x$ uno sin vértices $X$-malos por encima. Sea $e$ su estado, $j=i(x)$, $w=v_j(e)$ su letra, y sea $l$ el índice que elige $G(X)$ en $e$: el menor índice no trivial no bloqueado por $X$ en $e$. Por el Lema \ref{lema:kperezoso}(ii), $j$ no está bloqueado, y como $j\neq l$, es $l<j$. Escribimos $v_l=v_l(e)$ y, para cada entrada $b$ de $w$, $e^b=e[j\leftarrow b]$.
+
+\emph{Paso 1: en cada $e^b$, el índice que elige $G(X)$ es $l$.} Como $\Lambda(e^b)\subseteq\Lambda(e)$, las letras pendientes en $e^b$ lo son en $e$, $l\neq j$ y $v_l(e^b)=v_l$, el índice $l$, que es no trivial en $e^b$, no está bloqueado en $e^b$. Sea $i<l$ con $S_i[e_i]\neq\eta$; veamos que $i$ está bloqueado en $e^b$ (y como $i\neq j$, $v_i(e^b)=v_i(e)=:v_i$). Como $i$ está bloqueado en $e$, hay $t\in T$, $\lambda\in\Lambda(e)$ y $u'$ pendiente en $e$ con $t(u')>i$ y $u'\prec_\lambda v_i$ en $R_t$. Sea $\mu$ la rama que coincide con $\lambda$ salvo, si $\lambda_j$ no está por encima de la entrada $b$ de $w$, en la coordenada $j$, que sustituimos por una hoja por encima de $b$. Entonces $\mu\in\Lambda(e^b)$ y, si $\mu\neq\lambda$, la única letra de separación de $\lambda$ y $\mu$ es $w$; por la Proposición \ref{prop:kfamilias}(i), $W_\lambda(R_t)$ y $W_\mu(R_t)$ coinciden hasta $w$ inclusive (si $\mu=\lambda$ no hay nada que decir). Hay dos casos.
+\begin{itemize}
+\item Si $v_i\prec_\lambda w$ en $R_t$, entonces $u'$ y $v_i$ están en el tramo común, y $u'\prec_\mu v_i$ en $R_t$. La letra $u'$ está pendiente en $e^b$: si $t(u')\neq j$ su coordenada no ha cambiado, y $t(u')=j$ es imposible, porque las letras de $S_j$ pendientes en $e$ son $w$ y las que están por encima de $w$, y todas ellas van detrás de $w$ en $W_\lambda(R_t)$, mientras que $u'\prec_\lambda v_i\prec_\lambda w$. Así $(v_i,u')\in\mathrm{Inv}_\mu(R_t)\subseteq X_\mu$ e $i$ está bloqueado en $e^b$.
+\item Si $w\prec_\lambda v_i$ en $R_t$: como $l$ no está bloqueado en $e$ y $w$ es pendiente en $e$ con $t(w)=j>l$, $(v_l,w)\notin X_\lambda\supseteq\mathrm{Inv}_\lambda(R_t)$, es decir, $v_l\prec_\lambda w$ en $R_t$. Entonces $v_l$ está en el tramo común y $v_l\prec_\mu w$. Además $w\prec_\mu v_i$: si fuera $v_i\prec_\mu w$, $v_i$ estaría en el tramo común y sería $v_i\prec_\lambda w$. Luego $v_l\prec_\mu v_i$ en $R_t$, con $t(v_l)=l>i$ y $v_l$ pendiente en $e^b$, de modo que $(v_i,v_l)\in X_\mu$ e $i$ está bloqueado en $e^b$.
+\end{itemize}
+Por tanto el menor índice no trivial no bloqueado en $e^b$ es $l$.
+
+\emph{Paso 2: el intercambio.} Los hijos de $x$ no son hojas ($S_l[e_l]\neq\eta$), y por encima de ellos no hay vértices $X$-malos; por la observación previa al lema y el Paso 1, el hijo de $x$ sobre la entrada $b$ es una copia de $v_l(e^b)=v_l$, para todo $b$. Así todas las entradas de $x$ son salidas de copias de un mismo vértice $v_l$ de $S_l$, $l<j$, y el intercambio en $x$ (Definición \ref{defi:kintercambio}) da un shuffle $R^\circ$ cuyo vértice en el estado $e$ es una copia de $v_l$ con copias de $w$ encima; el intercambio en ese vértice de $R^\circ$ es ascendente y devuelve $R$ (la configuración es simétrica). Por la Proposición \ref{prop:korden}(i), $\mathrm{Inv}(R^\circ)=\mathrm{Inv}(R)\setminus\{(\lambda,v_l,w):\lambda\in\Lambda(e)\}$. Como $l$ no está bloqueado en $e$ y $w$ es pendiente en $e$ con $t(w)>l$, ninguna de las ternas quitadas está en $X$, y $R^\circ\in U(X)$.
+\end{proof}
+
+El Paso 1 es el único lugar donde se usa que $X$ es una unión de conjuntos de inversiones (a través de la Proposición \ref{prop:kfamilias}(i)). Para un $X$ arbitrario el enunciado es falso: en $(L_1,L_1,C_2)$, con vértices $a$, $b$, $c$, y $X=\{(\lambda,a,b)\}$ para la rama $\lambda$ por la entrada izquierda de $c$, $U(X)$ tiene dos elementos minimales, $bac$ y $c(ba|ab)$.
+
+\begin{teo}\label{teo:kreticulo}
+Sean $S_1,\dots,S_k$ árboles sin tocones.
+\begin{enumerate}[{\rm (i)}]
+\item Para $R,R'\in\Sh(\mathbf S)$, $R\le R'$ si y solo si $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$. En particular $G(\mathrm{Inv}(R))=R$.
+\item Para toda familia finita $(R_t)_{t\in T}$, el shuffle perezoso $G\big(\bigcup_t\mathrm{Inv}(R_t)\big)$ es el supremo de la familia (para $T=\emptyset$, el mínimo $R_{\min}$).
+\item $\Sh(\mathbf S)$ es un retículo. El ínfimo de $R$ y $R'$ es el supremo del conjunto de sus cotas inferiores comunes y, también, la imagen por la inversión de las coordenadas (Proposición \ref{prop:korden}(iv)) del supremo de las imágenes de $R$ y $R'$ en $\Sh(S_k,\dots,S_1)$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+Sea $X=\bigcup_t\mathrm{Inv}(R_t)$ y $G=G(X)$. \emph{Afirmación: $G\le R$ para todo $R\in U(X)$.} Por inducción sobre $\Phi(R)=|\mathrm{Inv}(R)|$: si $R=G$ es trivial; si no, el Lema \ref{lema:kclave} da $R^\circ\to R$ con $R^\circ\in U(X)$ y $\Phi(R^\circ)<\Phi(R)$ (Proposición \ref{prop:korden}(i)), y por inducción $G\le R^\circ<R$.
+
+(i) Si $R\le R'$, $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$ por la Proposición \ref{prop:korden}(i). Con la familia $\{R\}$: $R\in U(\mathrm{Inv}(R))$, luego $G(\mathrm{Inv}(R))\le R$ por la afirmación; si fueran distintos, por la Proposición \ref{prop:korden}(i) $\mathrm{Inv}(G(\mathrm{Inv}(R)))\subsetneq\mathrm{Inv}(R)$, contra el Lema \ref{lema:kperezoso}(i). Así $G(\mathrm{Inv}(R))=R$, y si $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$, entonces $R'\in U(\mathrm{Inv}(R))$ y $R=G(\mathrm{Inv}(R))\le R'$.
+
+(ii) Por el Lema \ref{lema:kperezoso}(i), $\mathrm{Inv}(R_t)\subseteq X\subseteq\mathrm{Inv}(G)$, luego $R_t\le G$ por (i). Si $R\ge R_t$ para todo $t$, por (i) $X\subseteq\mathrm{Inv}(R)$, y $G\le R$ por la afirmación. Para $T=\emptyset$, $G(\emptyset)=R_{\min}$.
+
+(iii) Por (ii) existen todos los supremos finitos, y en un conjunto ordenado finito con supremos de todos sus subconjuntos (incluido el vacío) el supremo de las cotas inferiores comunes de $R$ y $R'$ es su ínfimo. La segunda descripción se sigue de que la inversión de las coordenadas es un antiisomorfismo.
+\end{proof}
+
+Esto demuestra la Conjetura \ref{conj:kreticulo}. La demostración da además una descripción del supremo, local y de abajo arriba: en cada estado se cruza el primer árbol que ninguno de los $R_t$ obliga a retrasar. Para árboles lineales (una sola rama) el Teorema \ref{teo:kreticulo} es el hecho de que el orden multinomial es un retículo \cite{BB94}; para $k=2$ recupera que el orden por intercambios es el retículo $\J(V(S)^{\op}\times V(T))$ de \cite{HM} (Corolario \ref{cor:reticulo}), salvo la distributividad, que para $k\ge3$ falla ya para árboles lineales: el orden de $(L_1,L_1,L_1)$ es el orden débil de las permutaciones de $\{1,2,3\}$, un hexágono, que no es distributivo.
+
+\begin{ex}
+En el Ejemplo \ref{ex:kcontra}, sean $R=bac$ y $R'=ac(b|b)$. Entonces $X=\mathrm{Inv}(R)\cup\mathrm{Inv}(R')$ contiene $(\lambda,a,b)$ y $(\lambda,b,c)$ para las dos ramas. En la raíz, $1$ está bloqueado (por $(a,b)$) y $2$ también (por $(b,c)$); el perezoso cruza $c$. Sobre cada entrada de $c$, $1$ sigue bloqueado por $(a,b)$, y se cruza $b$ y después $a$: $R\vee R'=c(ba|ba)=R_{\max}$, de acuerdo con el diagrama del Ejemplo \ref{ex:kcontra}.
+\end{ex}
+
+\begin{corol}\label{corol:kmultinomial}
+$R\le R'$ si y solo si $W_\lambda(R)\le W_\lambda(R')$ en el retículo multinomial $M_\lambda$ para toda rama $\lambda$. Es decir, $R\mapsto(W_\lambda(R))_\lambda$ es una inmersión de orden de $\Sh(\mathbf S)$ en $\prod_\lambda M_\lambda$, con imagen las familias consistentes.
+\end{corol}
+\begin{proof}
+Es el Teorema \ref{teo:kreticulo}(i), pues el orden de $M_\lambda$ es la inclusión de $\mathrm{Inv}_\lambda$, junto con la Proposición \ref{prop:kfamilias}.
+\end{proof}
+
+\begin{obs}[La imagen no es un subretículo]\label{obs:kproducto}
+Sean $S_1=C_2$, $S_2=S_3=L_1$, con vértices $a$, $b$, $c$, $R=a(bc|cb)$ y $R'=ba(c|c)$. Las ramas son las dos entradas de $a$; en el producto $M_{\lambda}\times M_{\mu}$ el supremo de $(abc,acb)$ y $(bac,bac)$ es $(bac,cba)$, que no es consistente (las palabras deben empezar por la misma letra). En $\Sh(\mathbf S)$ el supremo es $G(X)$: en la raíz $1$ está bloqueado (por $(a,b)$ en las dos ramas) y $2$ también (por $(b,c)$ en la rama $\mu$), luego se cruza $c$, después $b$ (el $1$ sigue bloqueado por $(a,b)$) y por último $a$: $R\vee R'=cba$, cuyas dos palabras son $cba$, estrictamente mayor que el supremo $(bac,cba)$ en el producto. Así el supremo de $\Sh(\mathbf S)$ no se calcula rama a rama, y por eso la demostración pasa por el shuffle perezoso y no por un cierre transitivo en cada rama.
+\end{obs}
+
+\begin{obs}[Comparación por pares de árboles]\label{obs:kpares}
+Una idea natural sería codificar $R$ por la familia de sus restricciones a cada par de árboles $S_i$, $S_j$, cada una un ideal de $V(S_i)^{\op}\times V(S_j)$ como en el Teorema \ref{teo:reticulo}. Para $k\ge3$ no funciona: en $(L_1,L_1,C_2)$ el shuffle $c(ab|ba)$ cruza $a$ antes que $b$ sobre una entrada de $c$ y después sobre la otra, de modo que la posición relativa de $a$ y $b$ depende de la rama y no hay restricción a $(S_1,S_2)$. Es el mismo fenómeno que impide la graduación (Ejemplo \ref{ex:kcontra}). Lo que sí funciona es la codificación por ramas: $\mathrm{Inv}(R)$ registra, para cada pareja de vértices de árboles distintos, el conjunto de las ramas en que se cruzan en orden invertido.
+\end{obs}
+
+\begin{obs}[Evidencia y comprobaciones]\label{obs:kevidret}
+\fichero{scripts/shuffle_klattice.py} (unos 25 segundos) comprueba: que los shuffles son exactamente las familias consistentes de palabras (Proposición \ref{prop:kfamilias}) por enumeración de todas las familias en siete listas pequeñas; las dos Observaciones \ref{obs:kproducto} y \ref{obs:kpares}; y, en las listas de tres árboles con a lo sumo dos vértices (aridades $\le3$) con a lo sumo $80$ shuffles ($258$ listas) y en otras cuatro con $k=3,4$, que $\mathrm{Inv}$ es inyectiva, que cada intercambio la agranda estrictamente, que el orden es la inclusión, que $G(\mathrm{Inv}(R))=R$, que $G(\mathrm{Inv}(R)\cup\mathrm{Inv}(R'))$ es el supremo para todo par, que el orden es un retículo, y (en los órdenes con a lo sumo $40$ elementos) el Lema \ref{lema:kclave} tal como se demuestra: para todo par, todo $R\in U(X)$ distinto de $G(X)$ tiene un vértice $X$-malo sin vértices $X$-malos encima cuyos hijos son copias de $v_l$, y el intercambio en él queda en $U(X)$. Con el mismo código (no está en el programa, unos $12$ minutos en cinco procesos): en los $4239$ órdenes de ternas de árboles con a lo sumo tres vértices (aridades $\le3$) con a lo sumo $1500$ elementos, los $185$ de cuaternas de árboles con a lo sumo dos vértices (aridades $\le2$) con a lo sumo $3000$ elementos (el mayor, $2664$) y los $6$ de quíntuplas de árboles con un vértice con a lo sumo $3000$ elementos, el orden es la inclusión de los $\mathrm{Inv}$ (todos los pares hasta $600$ elementos, $20\,000$ pares al azar por encima), es un retículo (todos los pares) y el shuffle perezoso es el supremo (todos los pares hasta $200$ elementos, $1000$ al azar por encima).
+\end{obs}
+
+\begin{obs}[Qué está formalizado]\label{obs:kleanret}
+\fichero{lean/ShuffleKLattice.lean} formaliza el esqueleto lógico de la demostración en forma abstracta. Un \texttt{GreedySystem} consta de un conjunto con una aplicación \texttt{inv} a subconjuntos de un conjunto $\mathcal G$, una relación \texttt{step} (un intercambio ascendente) que agranda \texttt{inv} estrictamente (\texttt{step\_mono}, \texttt{step\_strict}) y aumenta un potencial natural (\texttt{step\_rank}), y una función \texttt{greedy} de las listas de elementos que cumple el Lema \ref{lema:kperezoso}(i) para la unión de los \texttt{inv} (\texttt{greedy\_cover}) y el Lema \ref{lema:kclave} (\texttt{greedy\_descent}). De ahí se deducen, para el orden \texttt{le} generado por \texttt{step}: \texttt{greedy\_le} (la afirmación de la demostración del Teorema \ref{teo:kreticulo}), \texttt{greedy\_single}, \texttt{le\_iff\_subset} (el Teorema \ref{teo:kreticulo}(i)), \texttt{greedy\_isLUB} y \texttt{greedy\_nil\_le} ((ii)), \texttt{le\_antisymm}, \texttt{exists\_join}, \texttt{exists\_meet} e \texttt{isLattice} ((iii), para un conjunto finito dado por una lista de todos sus elementos). La segunda parte del fichero es un modelo ejecutable de los shuffles $k$-ples (\texttt{allSh}, \texttt{up}, \texttt{invOf}, \texttt{greedyOf}), y \texttt{checkAll} comprueba en un $\Sh(\mathbf S)$ concreto todas las hipótesis de \texttt{GreedySystem} (el Lema \ref{lema:kclave} para listas de longitud $\le2$) y las conclusiones; ocho \texttt{example} lo ejecutan por \texttt{native\_decide} en $(L_1,L_1,C_2)$, $(C_2,L_1,L_1)$, $(L_1,C_2,L_1)$, $(C_2,C_2,C_2)$, $(C_3,L_1,C_2)$, $(L_2,C_2,L_1)$, $(C_1[L_1,\eta],L_1,C_2)$ y $(L_1,C_2,L_1,L_1)$. No están formalizados el Lema \ref{lema:kclave} para árboles arbitrarios ni la Proposición \ref{prop:kfamilias}: el puente entre las dos partes es la demostración en papel.
+\end{obs}
+
+% Bibliografía nueva (añadir a extensiones.tex al integrar):
+% \bibitem{Bj84} A. Björner, \emph{Orderings of Coxeter groups}, en: Combinatorics and Algebra (Boulder, 1983), Contemp. Math. 34, Amer. Math. Soc., 1984, 175--195.
+% \bibitem{BjBr05} A. Björner, F. Brenti, \emph{Combinatorics of Coxeter Groups}, Graduate Texts in Mathematics 231, Springer, 2005.
