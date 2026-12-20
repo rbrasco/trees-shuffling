@@ -217,11 +217,22 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   `lema:separa`): `(C, T*)` (12 vertices; probably the distributive lattice of
   Jacobson–Kézdy–Seif, Order 12 (1995), not read — credited to them) and the
   new `(L_2, T_10)`, `(L_2, T'_10)` (the latter with unimodal F). Minimum
-  `n_S + n_T = 12` (19 large pairs at 12 unchecked); positive families
+  `n_S + n_T = 12`; positive families
   (`prop:spernerfam`). `scripts/shuffle_sperner.py`; Lean
   `lean/ShuffleSperner.lean` (`not_sperner_*`, `sperner_L2_T6`, `sperner_L2_T6b`,
-  kernel `decide`). Open: `preg:sperner2` (every S has a non-Sperner partner?
-  `(St_a, L_n)` Sperner?).
+  kernel `decide`).
+  [x] Part 2 (§`sec:sperner2`, `scripts/shuffle_sperner2.py`, Lean
+  `lean/ShuffleSperner2.lean`: `not_sperner_L2_T11a`, `not_sperner_L2_T11b`):
+  the 19 large pairs at 12 are Sperner by order-matchings (Stanley, Topics,
+  Prop. 4.4), so the list at 12 is complete (`teo:sperner12`, computed);
+  n_S + n_T = 13: 11181/11185 pairs checked, non-Sperner only (C, T*) and 15
+  (L_2, T) (`obs:sperner13`; 4 huge pairs unchecked). S = L_2: counts 0, 2, 15,
+  54, 158 for n_T <= 9..13 (`obs:L2datos`); proved `lema:separaideal`,
+  `lema:L2`, `prop:hojaraiz`, `lema:tallo`, `prop:tallosL2` ((L_2, C_1^m[T_10])
+  not Sperner for 0 <= m <= 13; Sperner computed for 14..22).
+  Open: `preg:sperner2` (every S has a non-Sperner partner? a pair with
+  n_S, n_T >= 3? `(St_a, L_n)`?), `conj:L2` (spiders, <= 2 leaves; infinitely
+  many T), `conj:estrellas` (linear-or-star pairs).
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that

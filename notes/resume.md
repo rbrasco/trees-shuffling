@@ -37,9 +37,21 @@ Björner–Wachs / Reiner with the Chan–Pak proof; `teo:cadenasprod` demoted t
 (`conj:kreticulo`); abstract, "Lo nuevo", §Verificación, Computación,
 Trabajo futuro, lean/README.md, roadmap updated; new bibitems BW89, CPP23,
 CP23, Sta86, BB94, Gre88. Pending: validator audit of the integration diff,
-`bash scripts/check_all.sh`, commit and push. Untracked Sperner draft
-`borradores/sperner2.tex` (+ `ShuffleSperner2.lean`, `shuffle_sperner2.py`)
-not integrated yet.
+`bash scripts/check_all.sh`, commit and push.
+
+Round 5 (Sperner part 2): draft `borradores/sperner2.tex` (+ Lean
+`ShuffleSperner2.lean`: `not_sperner_L2_T11a`, `not_sperner_L2_T11b`; script
+`shuffle_sperner2.py`, long runs behind `--big12`, `--sweep12`, `--l2n13`,
+`--sweep13 N`, `--stars`) committed (742b15f) and integrated into
+extensiones.tex as new subsection `sec:sperner2` after `prop:spernerfam`
+(`lema:separaideal`, `teo:sperner12`, `tab:sperner12`, `obs:sperner13`,
+`lema:L2`, `prop:hojaraiz`, `lema:tallo`, `prop:tallosL2`, `obs:familiasL2`,
+`obs:L2datos`, `conj:L2`, `obs:estrellas`, `conj:estrellas`; `preg:sperner2`
+moved to its end and merged with the draft's `preg:sperner3`);
+`obs:spernerbusqueda` (no more "19 unchecked"), abstract (one clause), "Lo
+nuevo", §Verificación, Computación, Trabajo futuro, lean/README.md, roadmap
+updated. JKS95 credit unchanged. Pending: validator audit of the integration
+diff, `bash scripts/check_all.sh`, commit and push.
 
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`

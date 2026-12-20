@@ -195,6 +195,18 @@ All finite checks are kernel `decide` (`decide +kernel`), no `native_decide`.
 Not formalised: the splitting lemma in general, exact widths of the
 counterexamples, the exhaustive searches, and `prop:spernerfam` (i)–(ii).
 
+`ShuffleSperner2.lean` (paper, §`sec:sperner2`) copies the definitions and the
+generic checker (`encode` … `level_bound_of_check`, `chainsOK`,
+`antichain_bound_of_chains`) literally from `ShuffleSperner.lean`, changing only
+the namespace, and certifies two more non-Sperner pairs with `n_S + n_T = 13`:
+`not_sperner_L2_T11a` (`(L_2, C_1[T_10])`, the case `m = 1` of
+`prop:tallosL2`: antichain of 35, levels ≤ 34) and `not_sperner_L2_T11b`
+(`(L_2, T_11)`, unimodal rank sequence; antichain of 71 inside the two largest
+levels, levels ≤ 70). Kernel `decide` only, no `native_decide`. Not formalised:
+`lema:separaideal`, `lema:L2`, `lema:tallo`, `prop:hojaraiz`, `prop:tallosL2`
+for `m ≠ 1`, and the computations (`teo:sperner12`, `obs:sperner13`,
+`obs:L2datos`, `obs:estrellas`).
+
 `ShuffleSymmetry2.lean` continues `ShuffleSymmetry.lean` (copied literally)
 with the coefficient-level part of paper §`sec:primeradif`. `EqBelow n p q`
 (`p ≡ q mod q^n`) is preserved by sums, products and shifts
