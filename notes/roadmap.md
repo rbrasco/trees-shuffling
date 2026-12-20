@@ -103,8 +103,16 @@ self-dual under reversal, blocks are intervals (`prop:korden`,
 arities `p`, `p+m-1`, `m` (`teo:kgraduado`, rank `κ`); linear case is the
 Bennett–Birkhoff multinomial lattice. Lean `lean/ShuffleKRank.lean`
 (polynomial side only); script `scripts/shuffle_krank.py`.
-[ ] Open: `conj:kreticulo` (the exchange order is always a lattice; checked
-on 505 + 3027 small orders).
+[x] Proved (round 5): `teo:kreticulo` (former `conj:kreticulo`): the exchange
+order is always a lattice; order = inclusion of branch inversion sets, join =
+lazy shuffle (`prop:kfamilias`, `defi:kperezoso`, `lema:kperezoso`,
+`lema:kclave`, `corol:kmultinomial`, `obs:kproducto`, `obs:kpares`), after
+Björner's inversion-set proof for the weak order. Lean:
+`lean/ShuffleKLattice.lean` (abstract `GreedySystem`; 8 `native_decide`
+examples) and `lean/ShuffleKLatticeTrees.lean` (`exchange_isLattice` for
+actual k-fold shuffles, no `native_decide`); script `scripts/shuffle_klattice.py`.
+Paper only: `prop:kfamilias` (i)/(ii), `prop:korden` (ii)-(v), meet by
+reversal, explicit `R_min`, `obs:kproducto`, `obs:kpares`, Sh terms = trees.
 
 
 Define `k`-fold shuffles, prove the recursion
@@ -209,9 +217,15 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   `teo:cadenasprod` demoted to `prop:cadenasprod` (subsumed). Lean
   `lean/ShuffleCorrelation.lean` (the injection only); script
   `scripts/shuffle_correlation.py`.
-  [ ] Open: correlation of rows and columns for two arbitrary posets
-  (`obs:correlacion2`(ii); no counterexample in 150 random pairs, nor in all
-  pairs with ≤ 4 elements); the polynomial correction exponent `n^{-α}`.
+  [x] Proved (round 5): correlation of rows and columns for two arbitrary
+  finite posets, `teo:correlacion2` (`e(X×Q)/(nm)! ≥ (e(X)/n!)^m (e(Q)/m!)^n`),
+  via the discrete `teo:correlacion2disc` (Shepp 1980 method:
+  Ahlswede–Daykin, Karlin–Rinott marginals, monotone Rosenblatt map, K → ∞).
+  Lean `lean/ShuffleCorrelation2.lean` (combinatorial steps + three
+  certified non-forest pairs); script `scripts/shuffle_correlation2.py`.
+  [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
+  q-version, equality cases (antichain only, in the tested range); the
+  polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked (obs:sperner).
   [x] Answered negatively (Thm. `teo:nosperner`, splitting lemma
   `lema:separa`): `(C, T*)` (12 vertices; probably the distributive lattice of

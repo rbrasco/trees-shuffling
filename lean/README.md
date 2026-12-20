@@ -273,10 +273,54 @@ any weight); `shkq_pair`, `rankPolyP_prune`, `shkq_invW_pair`,
 (Gaussian binomial, exact lists, `qbinom`), `shkq_lin_multinomial` (the
 q-multinomial evaluated at every natural `x`, via `tsum_succ`). Four
 `native_decide` examples give the polynomials of `ex:kpolis`, `ex:kcorolas`.
-Paper only: k-fold shuffles as trees, the identification of `shkq` with the
-distributions of `inv` and `κ`, the inversion law, `teo:kN`, and everything
-about the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
-`teo:kgraduado`, `corol:krango`).
+Paper only (for this file): k-fold shuffles as trees, the identification of
+`shkq` with the distributions of `inv` and `κ`, the inversion law, `teo:kN`,
+and the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
+`teo:kgraduado`, `corol:krango`); the lattice property is in
+`ShuffleKLatticeTrees.lean` below.
+
+`ShuffleCorrelation2.lean` (no imports, namespace `ShuffleCorrelation2`)
+formalises the combinatorial steps of `teo:correlacion2` (rows and columns of
+`X × Q` are positively correlated for any finite posets, paper
+§`sec:cadenas`): `cdf_dom` (`lema:dominancia`: pointwise TP2 gives dominance
+of distribution functions), `mono_max`, `mono_min` (sublattice part of
+`lema:marginales`), `quant_mono_level`, `quant_mono_dist`, `seqT_mono`
+(`lema:transporte`(iii), rational levels `r_k/d`, abstract in the conditional
+weights `W`), `transport_cols`, `seqT_cols` (last step of
+`teo:correlacion2disc`); kernel-`decide` certificates `ext_N_N`,
+`ext_N_K22`, `ext_K22_K22` (via the layered DP `ext_eq_of_run`) and
+`corr_N_N`, `corr_N_K22`, `corr_K22_K22` (the inequality for three pairs of
+non-forests). No `native_decide`. Paper only: Ahlswede–Daykin (`lema:AD`) and
+hence the log-supermodularity in `lema:marginales`, the law of `T`
+(`lema:transporte`(ii)), the probability computation, `lema:polorden`, the
+limit `K → ∞`; so `teo:correlacion2disc` and `teo:correlacion2` themselves.
+
+`ShuffleKLattice.lean`, Part 1: the abstract `GreedySystem` (inv, step with
+`step_mono`, `step_strict`, `step_rank`, `greedy` with `greedy_cover`,
+`greedy_descent`) and its consequences `greedy_le`, `greedy_single`,
+`le_iff_subset`, `greedy_isLUB`, `greedy_nil_le`, `le_antisymm`,
+`exists_join`, `exists_meet`, `isLattice`. Part 2: an executable model of
+k-fold shuffles (`allSh`, `up`, `invOf`, `greedyOf`, `checkAll`); its eight
+`example`s use `native_decide` (compiler-trusted, outside the axiom audit)
+and are superseded by the next file.
+
+`ShuffleKLatticeTrees.lean` (copies Part 1 and the needed Part 2 definitions
+of `ShuffleKLattice.lean` literally) proves `teo:kreticulo` for actual k-fold
+shuffles of any list of stump-free trees: `system ts` is a `GreedySystem`, and
+`exchange_isLattice` (join and meet for `exLe ts`, the closure of the
+ascending exchanges `Step`), `exLe_iff_inv_subset`, `exLe_iff_invW_subset`
+(Thm (i), Cor `corol:kmultinomial` first part), `lazy_inv_self`,
+`lazy_isLUB` (Thm (ii); about Lean's `greedyF`, which equals the paper's
+`G(X)` a posteriori since both are the join), `descent` (`lema:kclave`, Step 1
+= `blocked_restr` + `choice_eq`), `greedyF_cover`, `root_not_blocked`
+(`lema:kperezoso`), `step_inv` (`prop:korden`(i)), `inv_injective`,
+`word_injective`. Faithfulness: `mem_allSh_iff` (`IsSh` = the executable
+generator), `step_iff_up` (`Step` = executable `up`), `inv_iff_invW` (`Inv` =
+the word definition of branch inversions). No `native_decide`, no examples.
+Paper only: `prop:kfamilias` (i)/(ii) as stated (image = consistent
+families), `prop:korden` (ii)–(v), the meet via coordinate reversal, the
+explicit `R_min`, `obs:kproducto`, `obs:kpares`, and the identification of
+`Sh` terms with trees with k-tuple edges.
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.

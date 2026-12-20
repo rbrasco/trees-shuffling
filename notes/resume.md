@@ -53,6 +53,25 @@ nuevo", §Verificación, Computación, Trabajo futuro, lean/README.md, roadmap
 updated. JKS95 credit unchanged. Pending: validator audit of the integration
 diff, `bash scripts/check_all.sh`, commit and push.
 
+Round 5b (correlation for any posets + k-fold lattice): drafts
+`borradores/correlation2.tex` (Lean `ShuffleCorrelation2.lean`, script
+`shuffle_correlation2.py`) and `borradores/klattice.tex` + `klattice_lean.tex`
+(Lean `ShuffleKLattice.lean`, `ShuffleKLatticeTrees.lean`, script
+`shuffle_klattice.py`) validated (validation_round5: C1-C3, W1-W4, K1-K7) and
+integrated into extensiones.tex: `teo:correlacion2`, `teo:correlacion2disc`,
+`lema:AD`, `lema:marginales`, `lema:dominancia`, `lema:transporte`,
+`lema:polorden`, `obs:correlacion2b` at the end of §`sec:cadenas`
+(`obs:correlacion2`(ii) updated; credit Shepp 1980/1982, Karlin–Rinott 1980,
+Rosenblatt 1952, Rüschendorf 1981, Müller–Stoyan 2002 §3.10; not an instance of
+Winkler's universal correlation); `conj:kreticulo` replaced by `teo:kreticulo`
+with `prop:kfamilias`, `defi:kperezoso`, `lema:kperezoso`, `lema:kclave`,
+`corol:kmultinomial`, `obs:kproducto`, `obs:kpares`, `obs:kevidret`,
+`obs:kleanret` in §`sec:kgraduado`; abstract, "Lo nuevo", §Verificación,
+Computación, Trabajo futuro, lean/README.md, roadmap updated; new bibitems
+AD78, She80, She82, KR80, Ros52, Rus81, MS02, Win83, Bri85, Fis92, Bj84,
+BjBr05. Pending: validator audit of the integration diff,
+`bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean
