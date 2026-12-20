@@ -1,0 +1,211 @@
+% Borrador: simetría del polinomio de rangos, cuarta parte: las escobas con tallo
+% largo. Continúa los apartados \ref{sec:primeradif} y \ref{sec:segundadif} de
+% latex/extensiones/extensiones.tex y usa su notación y sus macros (\J, \op,
+% \fichero; entornos lema, prop, teo, corol, obs).
+% Entre corchetes, los nombres de lean/ShuffleSymmetry4.lean (core Lean 4, sin
+% Mathlib, sin sorry; auditoría de axiomas: nonstandard=[]; compila en unos 6 s).
+% Cálculos: scripts/shuffle_symmetry4.py (unos 10 s; código de salida 1 si algo falla).
+%
+% Qué está demostrado y qué no:
+%   DEMOSTRADO   teo:escobas3: para k >= 0 y m >= 2, F_{S,T} con S = C_1^k[St_m]
+%                es simétrico si y solo si V(T) = V(S). Con ello la primera
+%                familia abierta del apartado sec:primeradif queda cerrada (la
+%                segunda lo estaba por teo:aranastallo). La demostración es en
+%                papel salvo un paso: el régimen m <= 7 con kappa >= m
+%                (prop:pequeno) es una búsqueda finita hecha por ordenador
+%                (scripts/shuffle_symmetry4.py), no formalizada.
+%   FORMALIZADO  la estabilización del tallo y la unicidad de k
+%                (palindromic_stem_unique, broom_palindromic_unique,
+%                palindromic_stem_low, palindromic_stem_next,
+%                not_palindromic_stem_of_coeff); los recuentos de ideales de los
+%                seis fondos B1..B6 (ideals_B1..ideals_B6) y las tres
+%                identidades cuadráticas del régimen grande (trunk2_impossible,
+%                trunk5_impossible, trunk6_impossible); dos casos límite cerrados
+%                para todo k (not_palindromic_E1, not_palindromic_E2).
+%   SIN FORMALIZAR  lema:tallo3, prop:reduccion, lema:integral, lema:fondo (la
+%                parte combinatoria), prop:grande (la reducción a las
+%                identidades), prop:pequeno.
+%   SIN DEMOSTRAR  la Conjetura \ref{conj:simetria} en general.
+
+\subsection*{Simetría del polinomio de rangos, IV: escobas}
+
+Seguimos con la Conjetura \ref{conj:simetria} y con la notación de los apartados \ref{sec:primeradif} y \ref{sec:segundadif}: $c_j(S,T)$ es el número de ideales de tamaño $j$ de $P_{S,T}=V(S)^{\op}\times V(T)$, $\Delta_j=c_j(S,T)-c_j(T,S)$, $\nu_i(T)$ es el número de vértices $v$ con $|T_v|=i$, $\delta_j(T)$ el de vértices de profundidad $j$ (la raíz tiene profundidad $1$), $T_{(d)}$ es el tronco de nivel $d$, $w_T=\nu_1(T)$, $H_T=\prod_v(1-q^{|T_v|})^{-1}=\prod_i(1-q^i)^{-\nu_i(T)}$ y $h_j(T)=[q^j]H_T$. Además $I_T=F_{C,T}=\sum_jI_j(T)q^j$ es la serie de los ideales de $V(T)$ ($I_j(T)$ es el número de ideales con $j$ elementos) y $P_\ell=\prod_{i=1}^{\ell}(1-q^i)^{-1}$, de coeficientes $P_\ell(j)$. Escribimos $S_k=C_1^k[St_m]$ para la escoba (un camino de $k+1$ vértices con $m$ vértices maximales encima del último).
+
+El resultado principal cierra la primera de las dos familias abiertas del apartado \ref{sec:primeradif}:
+
+\begin{teo}[Escobas]\label{teo:escobas3}
+Sean $k\ge0$ y $m\ge2$. Para todo árbol $T$, $F_{S_k,T}$ es simétrico si y solo si $V(T)\cong V(S_k)$.
+\end{teo}
+
+Para $k\le2$ es el Corolario \ref{cor:escobas12}; lo nuevo es $k\ge3$. La idea es la siguiente. Por la Proposición \ref{prop:escobas} y la Proposición \ref{prop:escobas2}(i), basta tratar los árboles $T$ de una clase $\mathcal T_m$ muy concreta (la raíz tiene dos hijos, cada uno con un solo hijo, y todas las cadenas colgantes tienen al menos tres vértices). Para ellos, la simetría con $S_k$ obliga a que una serie $D_T$ que solo depende de $T$ empiece exactamente en $q^{k+2}$, con coeficientes prescritos en $q^{k+2}$, $q^{k+3}$ y $q^{k+4}$ (Proposición \ref{prop:reduccion}); para ello hace falta una fórmula para $c_{K+s}(T,S_k)$ con $s\le3$ (Lema \ref{lema:tallo3}), que generaliza el Teorema \ref{teo:tallo2}. En particular, para cada $T$ a lo sumo un $k$ es posible. Si $m$ es grande respecto de $k$, un argumento de integralidad obliga a que $I_T$ coincida con $P_\ell$ hasta orden $k+1$, lo que solo ocurre para seis ``fondos'' de $T$ (Lema \ref{lema:fondo}) y con $k\le5$; en cada uno, los dos coeficientes siguientes dan identidades cuadráticas sin solución (Proposición \ref{prop:grande}). El caso restante, $m\le7$ con $k+2\ge m$, es una búsqueda finita (Proposición \ref{prop:pequeno}).
+
+\subsubsection*{Los coeficientes $c_{K+s}$ frente a una escoba}
+
+\begin{lema}\label{lema:tallo3}
+Sean $K\ge1$, $\rho\ge1$ e $Y=C_1^{K-1}[St_\rho]$ (es decir, $Y_{(K)}\cong L_K$, hay $\rho$ vértices de profundidad $K+1$ y todos son maximales). Para un árbol $X$ y $r\ge0$ sea
+$$N_r(X)=\sum_{v\text{ maximal en }X}h_r\big(V(X)\setminus\{v\}\big),$$
+donde $h_r(Q)$ es el número de aplicaciones monótonas $Q\to\mathbb N$ (crecientes hacia arriba) de suma $r$. Entonces, para $1\le s\le K+1$,
+$$c_{K+s}(X,Y)=h_{K+s}(X)+\sum_{i=1}^{s}\Big(\tbinom\rho i-1\Big)N_{s-i}(X).$$
+\end{lema}
+\begin{proof}
+Como en el Teorema \ref{teo:tallo2}, los ideales de $P_{X,Y}$ de tamaño $n$ son las aplicaciones monótonas $f:V(X)\to\J(V(Y))$ con $\sum_v|f(v)|=n$. Los ideales de $V(Y)$ son los segmentos iniciales $J_0\subset\dots\subset J_K$ del tallo ($|J_t|=t$) y los conjuntos $J_K\cup B$ con $B$ un subconjunto no vacío de los $\rho$ vértices maximales, de tamaño $K+|B|$. Sea $n=K+s$ con $1\le s\le K+1$. Dos vértices con $|f(v)|>K$ sumarían al menos $2K+2>n$, y el conjunto de esos vértices es cerrado hacia arriba; así, o bien $|f(v)|\le K$ para todo $v$, y entonces $f(v)=J_{|f(v)|}$ y $f$ es lo mismo que una aplicación monótona $g:V(X)\to\{0,\dots,K\}$ de suma $n$, o bien hay exactamente un $v$, maximal, con $f(v)=J_K\cup B$, $|B|=i\ge1$, y en el resto $f$ es una aplicación monótona $V(X)\setminus\{v\}\to\{0,\dots,K\}$ de suma $s-i\le K$ (la compatibilidad con $f(v)$ es automática). Hay $\binom\rho i$ conjuntos $B$, luego el segundo caso aporta $\sum_i\binom\rho iN_{s-i}(X)$. Del mismo modo, las aplicaciones monótonas $V(X)\to\mathbb N$ de suma $n$ que toman algún valor mayor que $K$ lo toman en un único vértice, maximal, con valor $K+i$, $1\le i\le s$, y son $\sum_{i=1}^sN_{s-i}(X)$; así el primer caso aporta $h_n(X)-\sum_{i=1}^{s}N_{s-i}(X)$.
+\end{proof}
+
+Con $N_0(X)=w_X$ y $N_1(X)=w_X(w_X-1)+a_X$, los casos $s=1,2$ son el Teorema \ref{teo:tallo2} con $g=0$.
+
+\paragraph{La clase $\mathcal T_m$.} Para $m\ge3$ sea $\mathcal T_m$ el conjunto de los árboles $T$ con $w_T=m$ que no son arañas, cuya raíz tiene dos hijos $x_1,x_2$, cada uno con un único hijo $y_1,y_2$, y en los que todo vértice maximal es el extremo de una cadena colgante con al menos tres vértices. Así $\nu_1(T)=\nu_2(T)=\nu_3(T)=m$ y $T_{(3)}$ es el árbol de cinco vértices $C_2[L_2,L_2]$. Para un vértice maximal $v$ sea $\chi(v)$ el número de vértices de la cadena colgante más larga que acaba en $v$ (se baja desde $v$ mientras el vértice anterior tenga un único hijo; el último vértice de la cadena es hijo de un vértice con al menos dos hijos), y sea $\ell_T=\min_v\chi(v)\ge3$ (no confundir con el $\ell_T$ de la Proposición \ref{prop:c3}, que es $\nu_3$ aquí). Por \emph{las cadenas colgantes de $T$} entendemos estas cadenas maximales, una por vértice maximal. Un vértice con al menos dos hijos tiene encima, por cada hijo, una cadena colgante entera, de al menos tres vértices, luego
+\begin{equation}\label{eq:siete}
+\text{si }v\text{ no es de una cadena colgante, }|T_v|\ge7;\quad\text{y para }4\le i\le6,\ \nu_i(T)=|\{v\text{ maximal}:\chi(v)\ge i\}|.
+\end{equation}
+
+\begin{lema}\label{lema:clase}
+Sean $k\ge2$, $m\ge2$ y $T$ un árbol tal que $F_{S_k,T}$ es simétrico, $V(T)\not\cong V(S_k)$ y $T$ no es una araña. Entonces $m\ge3$ y $T\in\mathcal T_m$.
+\end{lema}
+\begin{proof}
+Por la Proposición \ref{prop:escobas}, $T$ es excepcional: la raíz tiene dos hijos, $w_T=m$ y todo vértice maximal es hijo único; como no es una araña, $m\ge3$. Por la Proposición \ref{prop:escobas2}(i), $\Delta_3=0$ obliga a $\delta_3(T)=2$ y $\nu_3(T)=m$ (el $\ell_T$ de allí). Los hijos de la raíz no son maximales, así que cada uno tiene exactamente un hijo; y los $m$ vértices con $T_v\cong L_3$ son disjuntos y contienen un vértice maximal cada uno, de modo que todo vértice maximal es el extremo de una cadena colgante de al menos tres vértices.
+\end{proof}
+
+\begin{corol}\label{corol:Es}
+Si $T\in\mathcal T_m$, $k\ge1$ y $0\le s\le\min(3,k+2)$, entonces $c_{k+1+s}(T,S_k)=h_{k+1+s}(T)+E_s(m)$, con $E_0=0$ y
+$$E_s(m)=\sum_{i=1}^{s}\Big(\tbinom mi-1\Big)N_{s-i},\qquad N_0=m,\quad N_1=m^2,\quad N_2=m\Big(\tbinom{m+1}2+m\Big);$$
+es decir, $E_1=m(m-1)$, $E_2=m^2(m-1)+m\big(\binom m2-1\big)$ y $E_3=(m-1)N_2+\big(\binom m2-1\big)m^2+\big(\binom m3-1\big)m$.
+\end{corol}
+\begin{proof}
+Para $s=0$ es la Proposición \ref{prop:tallo} (el tallo de $S_k$ tiene $k+1$ vértices); para $s\ge1$ es el Lema \ref{lema:tallo3} con $K=k+1$ y $\rho=m$. Queda calcular $N_r=N_r(T)$, $r\le2$. Para un conjunto ordenado $Q$ con $w$ elementos maximales y $a$ elementos cuyo único elemento por encima inmediato es maximal, $h_0=1$, $h_1=w$ y $h_2=\binom{w+1}2+a$ (un maximal con valor $2$, dos maximales con valor $1$, o $x$ y su único hijo, maximal, con valor $1$). Si $v$ es maximal en $T$, su padre $p$ solo tiene a $v$ por hijo y el padre de $p$ solo tiene a $p$ (cadenas de al menos tres vértices); en $V(T)\setminus\{v\}$, $p$ pasa a ser maximal y deja de contar en $a$, y el padre de $p$ empieza a contar: $w=m$ y $a=m$. Así $h_1=m$, $h_2=\binom{m+1}2+m$, y $N_r=m\,h_r$.
+\end{proof}
+
+\subsubsection*{La serie estable y la reducción}
+
+Sea $T$ un árbol con $w_T=m\ge2$. Por el Lema \ref{lema:local}(iii) (o por \texttt{eqBelow\_stem}), $c_j(S_k,T)$ no depende de $k$ en cuanto $m+k+1\ge j$: las copas $S_k^{(j)}$ coinciden. Escribimos
+$$\mathcal A_j(T)=c_j(S_j,T),\qquad D_j(T)=\mathcal A_j(T)-h_j(T),$$
+de modo que $c_j(S_k,T)=\mathcal A_j(T)$ para $j\le m+k+1$. Tres propiedades de localidad, todas del Corolario \ref{cor:truncacion}: (a) $\mathcal A_j(T)$ solo depende de $T_{(j)}$, y $\mathcal A_j(T)=\mathcal A_j(T_{(j-1)})+m\,\delta_j(T)$; (b) $h_j(T)$ solo depende de $\nu_1(T),\dots,\nu_j(T)$, y $h_j(T)=[q^j]\prod_{i<j}(1-q^i)^{-\nu_i(T)}+\nu_j(T)$; (c) para $j\le m$, $\mathcal A_j(T)=[q^j]I_T^m$, pues la copa de nivel $m$ de $S_j$ son $m$ vértices aislados.
+
+\begin{prop}\label{prop:reduccion}
+Sean $k\ge3$, $T\in\mathcal T_m$ y $F_{S_k,T}$ simétrico. Entonces
+$$D_j(T)=0\ (j\le k+1),\qquad D_{k+1+s}(T)=E_s(m)\ (s=1,2,3).$$
+En particular $k=\kappa(T)-2$, donde $\kappa(T)$ es el menor $j$ con $D_j(T)\ne0$: para cada $T$ hay a lo sumo un $k$ posible.
+\end{prop}
+\begin{proof}
+Por el Lema \ref{lema:simconm}, $c_j(S_k,T)=c_j(T,S_k)$ para todo $j$. Para $j\le k+4\le m+k+1$ el primer miembro es $\mathcal A_j(T)$, y el segundo es $h_j(T)$ si $j\le k+1$ y $h_j(T)+E_{j-k-1}(m)$ si $k+2\le j\le k+4$ (Corolario \ref{corol:Es}; $s\le3\le k+2$). Como $E_1(m)=m(m-1)\neq0$, $\kappa(T)=k+2$.
+\end{proof}
+
+La unicidad de $k$ vale para cualquier árbol en el lugar de $St_m$ cuya raíz tenga al menos dos hijos, y está en Lean: si $F_{C_1^k[X],U}$ y $F_{C_1^{k'}[X],U}$ son simétricos, entonces $k=k'$ [\texttt{palindromic\_stem\_unique}, \texttt{broom\_palindromic\_unique}]; la prueba formal usa solo los casos $s\le1$ de la Proposición \ref{prop:reduccion}, que también están formalizados [\texttt{palindromic\_stem\_low}, \texttt{palindromic\_stem\_next}].
+
+En lo que sigue fijamos $k\ge3$, $T\in\mathcal T_m$ y suponemos que $T$ cumple las condiciones de la Proposición \ref{prop:reduccion}; escribimos $\kappa=k+2\ge5$ y llegaremos a una contradicción. Distinguimos el \emph{régimen grande}, $m\ge\kappa+1$, y el \emph{régimen pequeño}, $m\le\kappa$.
+
+\subsubsection*{Integralidad}
+
+\begin{lema}\label{lema:integral}
+Sean $T\in\mathcal T_m$ y $5\le K\le m+1$ tales que $D_j(T)=0$ para $j<K$, y sea $\ell=\min(\ell_T,K-1)$. Entonces $\nu_i(T)=m$ para $i\le\ell$ y $\nu_i(T)=0$ para $\ell<i<K$; $I_T\equiv P_\ell\pmod{q^K}$; y $\chi(v)=\ell$ para todo vértice maximal $v$ si $\ell<K-1$, y $\chi(v)\ge K-1$ si $\ell=K-1$.
+\end{lema}
+\begin{proof}
+Para $j<K$ es $j\le m$, luego $[q^j]I_T^m=\mathcal A_j(T)=h_j(T)$: $I_T^m\equiv H_T\pmod{q^K}$, y como ambas series empiezan por $1$, $I_T\equiv H_T^{1/m}=\prod_i(1-q^i)^{-\nu_i/m}$ en $\mathbb Q[[q]]$. Probamos por inducción sobre $i=4,\dots,K-1$ que $\nu_i\in\{0,m\}$ (para $i\le3$, $\nu_i=m$). Si vale para los índices menores que $i$, el producto de los factores con índice menor que $i$ tiene coeficientes enteros, y el coeficiente de $q^i$ en $\prod_{i'\le i}(1-q^{i'})^{-\nu_{i'}/m}$ es el de ese producto más $\nu_i/m$; como $[q^i]I_T$ es entero, $\nu_i/m$ es entero, y $0\le\nu_i\le m$ por \eqref{eq:nuw}. Ahora bien, $\nu_i=m$ si y solo si $i\le\ell_T$: si $i\le\ell_T$, los $m$ segmentos finales de $i$ vértices de las cadenas colgantes son $m$ vértices con $|T_v|=i$; si $i>\ell_T$ y $\nu_i=m$, los $m$ subárboles $T_v$ de tamaño $i$ son disjuntos y contienen cada uno un único vértice maximal, así que son cadenas, y todo vértice maximal $u$ tendría $\chi(u)\ge i$, en contra de $\ell_T<i$. Así $\nu_i=m$ para $i\le\ell$ y $\nu_i=0$ para $\ell<i<K$, y $I_T\equiv P_\ell\pmod{q^K}$. Si $\ell<K-1$, entonces $\ell=\ell_T$ y $\nu_{\ell+1}=0$: ningún $\chi(u)$ es mayor que $\ell$. Si $\ell=K-1$, $\ell_T\ge K-1$.
+\end{proof}
+
+\subsubsection*{Los fondos posibles}
+
+Sean
+\begin{gather*}
+B_1=C_2[L_3,L_3],\quad B_2=C_2[L_3,C_1[St_2]],\quad B_3=C_2[L_3,C_1^2[St_2]],\\
+B_4=C_2[L_4,L_4],\quad B_5=C_2\big[L_3,C_1^2[C_2[L_2,L_2]]\big],\quad B_6=C_2[L_5,C_1^3[St_2]].
+\end{gather*}
+Sus series de ideales empiezan así [\texttt{ideals\_B1}, \dots, \texttt{ideals\_B6}, cálculos en el núcleo de Lean]:
+\begin{center}
+\begin{tabular}{c|c|c|c|c}
+$B$ & profundidad & $I_B$ hasta el término indicado & $K,\ \ell$ & $P_\ell(K)-I_K(B),\ P_\ell(K+1)-I_{K+1}(B)$\\\hline
+$B_1$ & $4$ & $1,1,2,3,4,3,2$ & $5,\ 3$ & $2,\ 5$\\
+$B_2$ & $4$ & $1,1,2,3,5,5,4$ & $5,\ 4$ & $1,\ 5$\\
+$B_3$ & $5$ & $1,1,2,3,4,5,5,4$ & $6,\ 3$ & $2,\ 4$\\
+$B_4$ & $5$ & $1,1,2,3,4,5,4,3$ & $6,\ 3$ & $3,\ 5$\\
+$B_5$ & $6$ & $1,1,2,3,4,5,7,8,8$ & $7,\ 3$ & $0,\ 2$\\
+$B_6$ & $6$ & $1,1,2,3,4,5,7,7,6$ & $7,\ 3$ & $1,\ 4$
+\end{tabular}
+\end{center}
+($P_3=1+q+2q^2+3q^3+4q^4+5q^5+7q^6+8q^7+10q^8+\cdots$ y $P_4=1+q+2q^2+3q^3+5q^4+6q^5+9q^6+\cdots$.)
+
+\begin{lema}\label{lema:fondo}
+Sean $T\in\mathcal T_m$, $K\ge5$ y $3\le\ell\le K-1$ tales que $I_T\equiv P_\ell\pmod{q^K}$ y $\chi(v)=\ell$ para todo vértice maximal $v$ si $\ell<K-1$, y $\chi(v)\ge K-1$ si $\ell=K-1$. Entonces $K\le7$ y $T_{(K-1)}$ es $B_1$ ($K=5$, $\ell=3$), $B_2$ ($K=5$, $\ell=4$), $B_3$ o $B_4$ ($K=6$, $\ell=3$), o $B_5$ o $B_6$ ($K=7$, $\ell=3$).
+\end{lema}
+\begin{proof}
+Usamos dos hechos. Primero, para $d\ge1$, $I_{d+1}(T)=I_{d+1}(T_{(d)})+\delta_{d+1}(T)$, pues un ideal de tamaño $d+1$ que contiene un vértice de profundidad $d+1$ es el camino desde la raíz hasta él; así la condición $I_{d+1}(T)=P_\ell(d+1)$, $d+1<K$, fija el número de vértices de profundidad $d+1$. Segundo, un vértice sin hijos es el final de una cadena colgante, cuya longitud ya se ve en el tronco. Los recuentos de ideales que siguen se obtienen directamente (por ejemplo, en un tronco formado por dos caminos de $a$ y $b$ vértices bajo la raíz hay tantos ideales de tamaño $n\ge1$ como pares $(s,t)$ con $s+t=n-1$, $s\le a$, $t\le b$).
+
+$T_{(3)}=C_2[L_2,L_2]$ tiene $2$ ideales de tamaño $4$, luego $\delta_4=P_\ell(4)-2$, que es $2$ si $\ell=3$ y $3$ si $\ell\ge4$. Ningún $y_i$ es maximal (sería el final de una cadena de dos vértices).
+
+\emph{Caso $\ell\ge4$.} Uno de los $y_i$, digamos $y_2$, tiene dos hijos y $y_1$ uno, $z_1$: $T_{(4)}=B_2$. Si $K=5$ hemos terminado. Si $K\ge6$, $I_5(B_2)=5$ y $P_\ell(5)\in\{6,7\}$, así que $\delta_5\le2$; pero los dos hijos de $y_2$ no son maximales (cadena de un vértice) y $z_1$ tampoco (cadena $x_1y_1z_1$ de tres vértices, menos que $\ell$), luego $\delta_5\ge3$: imposible.
+
+\emph{Caso $\ell=3$.} Entonces $\ell<K-1$ y todas las cadenas colgantes tienen exactamente tres vértices. Cada $y_i$ tiene un hijo $z_i$: $T_{(4)}=B_1$, con $I_5(B_1)=3$, luego $\delta_5=2$ si $K\ge6$. Si $z_1$ tiene dos hijos, $z_2$ no tiene ninguno (o al revés), y $T_{(5)}=B_3$; si cada $z_i$ tiene un hijo $w_i$, $T_{(5)}=B_4$. Si $K\ge7$: en $B_4$, $I_6=4$ y $\delta_6=3$; ningún $w_i$ es maximal (cadena de cuatro vértices), así que uno de ellos tiene un hijo y el otro dos, y $T_{(6)}=B_6$. En $B_3$, $I_6=5$ y $\delta_6=2$; los dos hijos de $z_2$ (o $z_1$) no son maximales, así que tienen un hijo cada uno y $T_{(6)}=B_5$. Si $K\ge8$: en $B_5$, $I_7=8=P_3(7)$ y $\delta_7=0$, de modo que los dos vértices de profundidad $6$ serían maximales, extremos de cadenas de dos vértices; en $B_6$, $I_7=7$ y $\delta_7=1$, pero los dos hijos del vértice ramificado de profundidad $5$ no son maximales y necesitan al menos un hijo cada uno. Ambos casos son imposibles, luego $K\le7$.
+\end{proof}
+
+\subsubsection*{El régimen grande}
+
+\begin{prop}\label{prop:grande}
+Si $m\ge\kappa+1$, no hay ningún $T\in\mathcal T_m$ que cumpla las condiciones de la Proposición \ref{prop:reduccion} con $\kappa=k+2$.
+\end{prop}
+\begin{proof}
+Por el Lema \ref{lema:integral} con $K=\kappa$ (es $\kappa\le m+1$) y el Lema \ref{lema:fondo}, $\kappa\le7$ y $B=T_{(\kappa-1)}$ es uno de los $B_i$, con el $\ell$ correspondiente; además $\nu_i=m$ para $i\le\ell$ y $\nu_i=0$ para $\ell<i<\kappa$, de modo que
+$$H_T=P_\ell^{\,m}\prod_{i\ge\kappa}(1-q^i)^{-\nu_i}\equiv P_\ell^{\,m}\big(1+\nu_\kappa q^\kappa+\nu_{\kappa+1}q^{\kappa+1}\big)\pmod{q^{\kappa+2}}.$$
+Escribimos $I_T\equiv P_\ell\,(1+\alpha q^\kappa+\beta q^{\kappa+1})\pmod{q^{\kappa+2}}$, es decir, $\alpha=I_\kappa(T)-P_\ell(\kappa)$ y $\beta=I_{\kappa+1}(T)-P_\ell(\kappa+1)-\alpha$. Como $\kappa+1\le m$, $\mathcal A_j=[q^j]I_T^m$ para $j\le\kappa+1$, e $I_T^m\equiv P_\ell^{\,m}(1+m\alpha q^\kappa+m\beta q^{\kappa+1})$. Así
+$$D_\kappa=m\alpha-\nu_\kappa,\qquad D_{\kappa+1}=m\beta-\nu_{\kappa+1}+m\,D_\kappa,$$
+y las condiciones $D_\kappa=E_1=m(m-1)$, $D_{\kappa+1}=E_2=mE_1+m(\binom m2-1)$ dan, con $0\le\nu_\kappa,\nu_{\kappa+1}\le m$,
+\begin{equation}\label{eq:alphabeta}
+\alpha=m-1+\varepsilon_1,\qquad\beta=\tbinom m2-1+\varepsilon_2,\qquad\varepsilon_1,\varepsilon_2\in\{0,1\}.
+\end{equation}
+Sean $F$ el conjunto de vértices de profundidad $\kappa-1$, $c_u$ el número de hijos de $u\in F$, $z_0$ el número de $u\in F$ sin hijos, $\lambda_0$ el número de vértices maximales de profundidad $\le\kappa-2$, $z_1$ el de vértices maximales de profundidad $\kappa$, y para $u\in F$ sea $e(u)=\sum_{x}(\deg x-1)$, la suma sobre los vértices $x$ del camino de la raíz a $u$ distintos de $u$. Como en el Lema \ref{lema:fondo}, $I_\kappa(T)=I_\kappa(B)+\delta_\kappa$, y los ideales de tamaño $\kappa+1$ que no están en $B$ son: los caminos hasta un vértice de profundidad $\kappa+1$; los caminos hasta un $u\in F$ más dos hijos de $u$; y los caminos hasta un vértice $v$ de profundidad $\kappa$, hijo de $u$, más un vértice de profundidad $\le\kappa-1$ fuera del camino cuyo padre está en él ($e(u)$ posibilidades). Así
+\begin{gather}
+\delta_\kappa=\alpha+n_0,\qquad n_0=P_\ell(\kappa)-I_\kappa(B),\label{eq:b}\\
+\sum_{u\in F}\Big[\tbinom{c_u}2+c_u\,e(u)\Big]+\delta_{\kappa+1}=n_1+\alpha+\beta,\qquad n_1=P_\ell(\kappa+1)-I_{\kappa+1}(B).\label{eq:c}
+\end{gather}
+Encima de cada vértice de profundidad $\kappa$ hay al menos un vértice maximal, así que $m\ge\lambda_0+z_0+\delta_\kappa=\lambda_0+z_0+m-1+\varepsilon_1+n_0$, es decir,
+\begin{equation}\label{eq:hojas}
+n_0+\varepsilon_1+\lambda_0+z_0\le1.
+\end{equation}
+Para $B_1$, $B_3$ y $B_4$ es $n_0\ge2$ (tabla), y \eqref{eq:hojas} es imposible. En los otros tres casos \eqref{eq:hojas} es una igualdad con $\varepsilon_1=z_0=0$: todo $u\in F$ tiene hijos, $m=\lambda_0+\delta_\kappa$ y encima de cada vértice $v$ de profundidad $\kappa$ hay exactamente un vértice maximal, es decir, $T_v$ es una cadena; por tanto $\delta_{\kappa+1}=\delta_\kappa-z_1$.
+
+\emph{$B_2$} ($\kappa=5$, $\ell=4$, $n_0=1$, $n_1=5$, $\lambda_0=0$). $F=\{z_1,p,p'\}$, con $z_1$ el tercer vértice de la pata $L_3$ y $p,p'$ los hijos de $y_2$; $e(z_1)=1$, $e(p)=e(p')=2$. Con $a=c_{z_1}$, $b=c_p$, $c=c_{p'}\ge1$, $a+b+c=\delta_5=m$ y $\sum\binom{c_u}2=\binom m2-(ab+ac+bc)$, la ecuación \eqref{eq:c} queda $\binom m2-(ab+ac+bc)+a+2b+2c+m-z_1=5+(m-1)+\binom m2-1+\varepsilon_2$, es decir,
+$$ab+ac+bc+3+z_1+\varepsilon_2=a+2b+2c,$$
+que no tiene soluciones con $a,b,c\ge1$: escribiendo $a=1+x$, $b=1+y$, $c=1+w$, el primer miembro menos el segundo es $xy+xw+yw+x+1+z_1+\varepsilon_2>0$ [\texttt{trunk2\_impossible}].
+
+\emph{$B_5$} ($\kappa=7$, $\ell=3$, $n_0=0$, $n_1=2$, $\lambda_0=1$). $F=\{q,q'\}$, los vértices de profundidad $6$ encima de los dos hijos $p,p'$ de $z_2$; $e(q)=e(q')=2$; $b=c_q$, $c=c_{q'}\ge1$, $b+c=m-1$. La ecuación \eqref{eq:c} es $\binom{m-1}2-bc+2(m-1)+(m-1-z_1)=2+(m-1)+\binom m2-1+\varepsilon_2$, es decir, $bc+z_1+\varepsilon_2=m-2=b+c-1$, o $(b-1)(c-1)+z_1+\varepsilon_2=0$. Así $b=1$ o $c=1$, digamos $b=1$, y $z_1=0$. Pero si $q$ tiene un único hijo $v$, como $T_v$ es una cadena, $T_p$ es una cadena colgante (el padre de $p$ tiene dos hijos), que debe tener exactamente tres vértices: $v$ es maximal y $z_1\ge1$ [\texttt{trunk5\_impossible}].
+
+\emph{$B_6$} ($\kappa=7$, $\ell=3$, $n_0=1$, $n_1=4$, $\lambda_0=0$). $F=\{w,p,p'\}$, con $w$ el último vértice de la pata $L_5$ y $p,p'$ los dos hijos del vértice de profundidad $5$ de la otra pata; $e(w)=1$, $e(p)=e(p')=2$; $a=c_w$, $b=c_p$, $c=c_{p'}$, $a+b+c=m$. Si $a=1$, $T_{x_1}$ sería una cadena colgante de más de tres vértices; luego $a\ge2$. Ningún vértice $v$ de profundidad $7$ es maximal: sería el final de una cadena de tres vértices, y su padre ($w$, con al menos dos hijos, o $p$, cuyo padre tiene dos hijos) no lo permite; así $z_1=0$. La ecuación \eqref{eq:c} es $\binom m2-(ab+ac+bc)+a+2b+2c+m=4+(m-1)+\binom m2-1+\varepsilon_2$, es decir,
+$$ab+ac+bc+2+\varepsilon_2=a+2b+2c,$$
+sin soluciones con $a\ge2$, $b,c\ge1$: con $a=2+x$, $b=1+y$, $c=1+w$ la diferencia es $xy+xw+yw+x+y+w+1+\varepsilon_2>0$ [\texttt{trunk6\_impossible}].
+\end{proof}
+
+\begin{corol}\label{corol:medio}
+Si $m\ge8$ y $\kappa\ge m$, no hay ningún $T\in\mathcal T_m$ que cumpla las condiciones de la Proposición \ref{prop:reduccion}.
+\end{corol}
+\begin{proof}
+Es $D_j(T)=0$ para $j<8\le\kappa$, y $8\le m+1$; el Lema \ref{lema:integral} con $K=8$ y el Lema \ref{lema:fondo} darían $8\le7$.
+\end{proof}
+
+\subsubsection*{El régimen pequeño}
+
+\begin{prop}\label{prop:pequeno}
+Si $3\le m\le7$ y $\kappa\ge\max(m,5)$, no hay ningún $T\in\mathcal T_m$ que cumpla las condiciones de la Proposición \ref{prop:reduccion}.
+\end{prop}
+\begin{proof}
+Es una búsqueda finita, nivel a nivel, en la que se construye a la vez el tronco $T_{(d)}$ y los recuentos $\nu_4,\dots,\nu_d$ (\fichero{scripts/shuffle_symmetry4.py}). Un \emph{estado} de nivel $d$ es un árbol $t$ de profundidad $d$ (candidato a $T_{(d)}$), una lista $\nu_1=\nu_2=\nu_3=m,\nu_4,\dots,\nu_d\in[0,m]$ y, o bien la marca ``$\kappa>d$'' (si $D_j=0$ para $4\le j\le d$), o bien un valor $\kappa\le d$ (si $D_j=0$ para $j<\kappa$ y $D_j=E_{j-\kappa+1}(m)$ para $\kappa\le j\le d$). El estado inicial es $t=T_{(3)}=C_2[L_2,L_2]$, $d=3$, ``$\kappa>3$''. Por la localidad (a) y (b), $D_{d+1}(T)=\mathcal A_{d+1}(t)+m\,\delta_{d+1}-[q^{d+1}]\prod_{i\le d}(1-q^i)^{-\nu_i}-\nu_{d+1}$, de modo que, fijado el valor $\tau$ que debe tomar $D_{d+1}$ ($0$ o $E_1(m)$ si $\kappa>d$, el segundo solo si $d+1\ge\max(m,5)$; $E_{d+2-\kappa}(m)$ si no), cada $\nu_{d+1}\in[0,m]$ determina $\delta_{d+1}$, y se reparten los $\delta_{d+1}$ nuevos vértices entre los de profundidad $d$ de todas las maneras posibles. Se descartan los estados que violan alguna de estas condiciones necesarias para $T\in\mathcal T_m$: (i) todo vértice de $t$ sin hijos y de profundidad $\le d$ es el final de una cadena colgante (entera en $t$) de al menos tres vértices; (ii) el número de esos vértices más el de vértices de profundidad $d+1$ es a lo sumo $m$; (iii) para $i\ge4$, $\nu_i$ es al menos el número de cadenas colgantes enteras de $t$ con al menos $i$ vértices; (iv) para $4\le i\le6$, por \eqref{eq:siete}, $\nu_4\ge\nu_5\ge\nu_6$ y $\nu_i\le m$ menos el número de cadenas colgantes enteras con menos de $i$ vértices. Un estado con $\kappa$ asignado se abandona en cuanto $D_{\kappa+2}=E_3$ se ha comprobado (un \emph{superviviente}).
+
+Para $m=3,4,5,6,7$ los estados con ``$\kappa>d$'' desaparecen en el nivel $d=8,5,6,7,7$ respectivamente (no hay $T\in\mathcal T_m$ con $D_j=0$ para todo $j\le8,5,6,7,7$, respectivamente), de modo que la búsqueda es exhaustiva, y no hay ningún superviviente.
+\end{proof}
+
+La búsqueda es pequeña (unos segundos en total); sin la condición (iv) quedan supervivientes espurios para $m=4$ (con $\nu_4=0<\nu_5$), y sin la restricción $\kappa\ge m$, que corresponde al régimen grande, la búsqueda tarda más pero tampoco encuentra supervivientes con $s\le2$ para $m=6,7$ (cálculo aparte), de acuerdo con la Proposición \ref{prop:grande}.
+
+\subsubsection*{Demostración del Teorema \ref{teo:escobas3}}
+
+El ``si'' es la Proposición \ref{prop:simsuf}. Para $k\le2$ es el Corolario \ref{cor:escobas12}. Sean $k\ge3$, $F_{S_k,T}$ simétrico y $V(T)\not\cong V(S_k)$. Si $T$ es una araña, el Teorema \ref{teo:mixto} (una escoba es una oruga) da una contradicción. Si no, por el Lema \ref{lema:clase}, $m\ge3$ y $T\in\mathcal T_m$, y por la Proposición \ref{prop:reduccion} $T$ cumple sus condiciones con $\kappa=k+2\ge5$. Si $m\ge\kappa+1$, la Proposición \ref{prop:grande} lo impide; si $m\le\kappa$ y $m\ge8$, el Corolario \ref{corol:medio}; si $m\le\kappa$ y $m\le7$, la Proposición \ref{prop:pequeno}. \qed
+
+\medskip
+
+Con el Teorema \ref{teo:aranastallo}, las dos familias abiertas del apartado \ref{sec:primeradif} quedan cerradas: la Conjetura \ref{conj:simetria} es cierta cuando uno de los árboles es una escoba, y cuando ambos tienen a lo sumo un vértice con dos o más hijos.
+
+\begin{obs}[La primera diferencia]\label{obs:cercanos}
+La demostración localiza la primera diferencia: si $k+2<\kappa(T)$ es $\Delta_{k+2}=-E_1(m)$; si $k+2>\kappa(T)$ es $\Delta_{\kappa}=D_\kappa(T)$; y si $k+2=\kappa(T)$, está en $c_{\kappa}$, $c_{\kappa+1}$ o (solo en el régimen pequeño) $c_{\kappa+2}$. Como $\kappa(T)\le8$ siempre (régimen pequeño con $m=3$), la primera diferencia está en $c_j$ con $j\le\min(k+4,10)$. Los dos últimos casos ocurren, con árboles de más de $21$ vértices (fuera del alcance de la Observación \ref{obs:simevid3}): para $E_1=C_2\big[L_6,C_1[C_2[L_4,C_2[L_4,L_4]]]\big]$ ($22$ vértices, $m=4$) y $k=3$ la primera diferencia es $c_7=c_{k+4}$ ($1465$ frente a $1442$), y para $E_2=C_2\big[C_1^4[C_3[L_3,L_3,L_3]],C_1^3[C_2[L_3,C_2[L_3,L_3]]]\big]$ ($29$ vértices, $m=6$) es $c_5$, $c_6$, $c_8$ y $c_7$ para $k=3$, $k=4$, $k=5$ y $k\ge6$ ($13111$ frente a $13128$ en $c_8$ para $k=5$). En Lean, la no simetría de $(S_k,E_1)$ y de $(S_k,E_2)$ para todo $k\ge3$ está demostrada con unos pocos cálculos en el núcleo (\texttt{rankPolyT}) y la estabilización del tallo [\texttt{not\_palindromic\_E1}, \texttt{not\_palindromic\_E2}, \texttt{not\_palindromic\_stem\_of\_coeff}]: si la primera diferencia de $(C_1^k[X],U)$ está en $c_j$ con $j\le k+1$, ningún $(C_1^{k'}[X],U)$ con $k'\ge k$ es simétrico (\texttt{coeff\_stem\_left\_stable}, \texttt{coeff\_stem\_right\_stable}; es el argumento de la Observación \ref{obs:simevid3}).
+\end{obs}
+
+\begin{obs}[Comprobaciones]\label{obs:simevid4}
+\fichero{scripts/shuffle_symmetry4.py} (unos $10$ segundos) comprueba: el Lema \ref{lema:tallo3} para todos los árboles $X$ con a lo sumo $7$ vértices, $1\le\rho\le3$, $1\le K\le4$ y $1\le s\le K+1$ ($3570$ coeficientes), y los valores de $E_s(m)$ del Corolario \ref{corol:Es} en los árboles de $\mathcal T_m$ con a lo sumo $16$ vértices y $3\le k\le6$; el Lema \ref{lema:fondo} (la enumeración nivel a nivel con las condiciones sobre las cadenas da exactamente $B_1,\dots,B_6$ y nada para $K=8$) y los valores de la tabla; la búsqueda de la Proposición \ref{prop:pequeno}; y, como control, que para los árboles de $\mathcal T_m$ con a lo sumo $17$ vértices y $3\le k\le7$ el polinomio $F_{S_k,T}$ no es simétrico, con la primera diferencia en $c_j$, $j\le k+4$. Las identidades de los casos $B_2$, $B_5$, $B_6$ y los recuentos de la tabla están además en Lean (\fichero{lean/ShuffleSymmetry4.lean}).
+\end{obs}
+
+\paragraph{Lo que queda abierto.} La Conjetura \ref{conj:simetria} en general. La demostración del Teorema \ref{teo:escobas3} usa de forma esencial que $S$ es una escoba: el Lema \ref{lema:tallo3} necesita que el tronco de $S$ sea un camino largo con una estrella encima, y la integralidad del Lema \ref{lema:integral} que la copa de $S$ sean $m$ vértices aislados. La estrategia (una serie estable $D_T$ que solo depende de $T$, más integralidad cuando $w$ es grande y una búsqueda finita cuando es pequeño) debería servir para otras familias con tallo largo, como $C_1^k[X]$ con $X$ fijo. Falta también formalizar la parte combinatoria (Lemas \ref{lema:tallo3}, \ref{lema:fondo} y la Proposición \ref{prop:pequeno}); el marco de Lean, basado en la $q$-recursión y no en los ideales, no la cubre.
