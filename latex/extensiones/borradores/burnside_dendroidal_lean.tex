@@ -1,0 +1,28 @@
+% Borrador: formalización en Lean del lado dendroidal de la Proposición
+% prop:burnside (la acción sobre los shuffles como árboles).
+% Fichero: lean/ShuffleBurnsideDendroidal.lean (core Lean 4.36, sin Mathlib, sin
+% sorry ni axiomas nuevos; native_decide solo en los ejemplos de §8).
+% Independiente: copia literalmente todo lean/ShuffleDendroidal.lean y §1--§4' de
+% lean/ShuffleBurnside2.lean.
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleBurnsideDendroidal.lean
+%   -> theorems=685 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleBurnsideDendroidal.lean, unos 9 segundos.
+%
+% Qué cambia respecto del comentario tras la Proposición prop:burnside: la frase
+% "No está formalizado el lado dendroidal (la acción sobre los shuffles como
+% árboles y la reducción a árboles reducidos)" puede pasar a "No está formalizada
+% la reducción a árboles reducidos (que Aut S -> Aut V(S) es sobreyectiva si S es
+% reducido)".
+
+\subsection*{Formalización en Lean del lado dendroidal de la Proposición \ref{prop:burnside}}
+
+\fichero{lean/ShuffleBurnsideDendroidal.lean} trabaja con árboles con hojas (\texttt{PT}, se admiten tocones), los $2$-shuffles $R$ como árboles (\texttt{Sh}, \texttt{IsSh [S, T] R}) y los vértices como caminos desde la raíz (\texttt{vlist}), como \fichero{ShuffleDendroidal.lean}. Las aristas son los caminos \texttt{elist}; $\Aut S$ (\texttt{autT}) es el grupo de las permutaciones de las aristas que conservan la relación <<estar por debajo>> y la propiedad <<ser la salida de un vértice>>, es decir, los automorfismos de $S$ en $\Omega$ (fijan la raíz y envían las entradas de cada vértice biyectivamente a las de su imagen: \texttt{IsAut.nil}, \texttt{snoc}, \texttt{arity}); $\Aut V(S)$ (\texttt{autVP}) es el grupo de automorfismos del conjunto ordenado de vértices, como \texttt{autV} en \fichero{ShuffleBurnside2.lean}. Se demuestra:
+\begin{itemize}
+\item \texttt{tact}: la acción de $(\alpha,\beta)\in\Aut S\times\Aut T$ sobre los shuffles reetiquetando las aristas, $(e,f)\mapsto(\alpha e,\beta f)$, definida por recursión sobre $R$ (\texttt{rel}); envía shuffles a shuffles (\texttt{tact\_isSh}), las copias de $(\alpha,\beta)R$ son las imágenes de las de $R$ (\texttt{copy\_rel}) y es una acción (\texttt{tact\_one}, \texttt{tact\_mul});
+\item la equivariancia $B_{(\alpha,\beta)R}=(\alpha\times\beta)(B_R)$ (\texttt{br\_tact});
+\item \texttt{vact}: la acción de $G=\Aut V(S)\times\Aut V(T)$ sobre los shuffles a través del Teorema \ref{teo:reticulo} (\texttt{br\_vact}, \texttt{vact\_one}, \texttt{vact\_mul}), y \texttt{tact\_eq\_vact}: $\Aut S\times\Aut T$ actúa a través de su imagen en $G$;
+\item el transporte por la biyección $R\mapsto B_R$ de \texttt{reticulo}: las órbitas y los puntos fijos de los shuffles corresponden a los de $\J(P)$, $P=V(S)^{\op}\times V(T)$ (\texttt{orbit\_iff}, \texttt{fix\_iff}); en consecuencia \texttt{fix\_shuffles\_dendroidal}, $|\mathrm{Fix}(\gamma)|=|\J(P/\langle\gamma\rangle)|$ para los shuffles fijos por $\gamma\in G$, y \texttt{prop\_burnside\_dendroidal}: una lista con exactamente un shuffle de cada $G$-órbita tiene longitud $\frac{1}{|\Aut V(S)|\,|\Aut V(T)|}\sum_{\gamma\in G}|\J(P/\langle\gamma\rangle)|$. Lo mismo para la acción por reetiquetado de $\Aut S\times\Aut T$, sumando sobre $\Aut S\times\Aut T$ (\texttt{burnside\_relabel}, \texttt{fix\_relabel}).
+\end{itemize}
+Como comprobación, con \texttt{native\_decide} en ejemplos: $\Aut St_2$ y $\Aut C_2[C_1,C_2]$ tienen dos elementos, la imagen del segundo en $\Aut V$ es trivial, y el reetiquetado tiene $22$ órbitas sobre los $50$ shuffles de $St_2$ y $St_2$ y $50$ sobre los de $C_2[C_1,C_2]$ y $C_2[C_1,C_2]$, como en el texto.
+
+\paragraph{Diferencias y lo que falta.} El número de órbitas se enuncia mediante una lista de representantes (un shuffle por órbita), porque los shuffles no forman un tipo finito. Los vértices se codifican por sus caminos en $S$ (con hojas), no por la codificación de \fichero{ShuffleBurnside2.lean} \S5 en el árbol podado; ambas son isomorfas como conjuntos ordenados (\texttt{vmap\_mem}, \texttt{vmap\_surj}, \texttt{vmap\_prefix}, \texttt{vmap\_inj} en \fichero{ShuffleDendroidal.lean}), pero no se ha escrito el transporte de $G$ y del cociente que identificaría literalmente el lado derecho de \texttt{prop\_burnside\_dendroidal} con el de \texttt{prop\_burnside}. Tampoco está formalizado que $\Aut S\to\Aut V(S)$ sea sobreyectiva para árboles reducidos (Corolario 4.5 de \cite{HM}), que es lo que hace coincidir \texttt{burnside\_relabel} con la fórmula del enunciado.
