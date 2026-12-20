@@ -163,15 +163,23 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   limits, Kreweras closed forms, `teo:cadenasprod`.
   [ ] Open: positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
   (`preg:correlacion`); the polynomial correction exponent `n^{-α}`.
-- [x] Sperner property holds on all 160 small cases checked; stated as an
-  open question.
+- [x] Sperner property holds on all 160 small cases checked (obs:sperner).
+  [x] Answered negatively (Thm. `teo:nosperner`, splitting lemma
+  `lema:separa`): `(C, T*)` (12 vertices; probably the distributive lattice of
+  Jacobson–Kézdy–Seif, Order 12 (1995), not read — credited to them) and the
+  new `(L_2, T_10)`, `(L_2, T'_10)` (the latter with unimodal F). Minimum
+  `n_S + n_T = 12` (19 large pairs at 12 unchecked); positive families
+  (`prop:spernerfam`). `scripts/shuffle_sperner.py`; Lean
+  `lean/ShuffleSperner.lean` (`not_sperner_*`, `sperner_L2_T6`, `sperner_L2_T6b`,
+  kernel `decide`). Open: `preg:sperner2` (every S has a non-Sperner partner?
+  `(St_a, L_n)` Sperner?).
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that
   the coefficients of `rankPoly` are the level sizes
   (`coeff_rankPoly_height`) and that `upCounts` lists `|↑A|` over the ideals
   (`upList_perm_upCounts`).
-- [ ] Unimodality: no characterisation; Sperner property open.
+- [ ] Unimodality: no characterisation; no characterisation of Sperner pairs either.
 
 ## 7b. Shuffle series (Ahmad, Dolores-Cuenca, Shabbir)  [x]
 

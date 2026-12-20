@@ -176,5 +176,22 @@ lemma. The general count `|Fix g| = |J(P/⟨g⟩)|` is checked on those examples
 only, and the dendroidal side (shuffles as trees, reduction to reduced trees)
 is not formalised.
 
+`ShuffleSperner.lean` answers the Sperner question (paper, §`sec:sperner`)
+negatively. It copies `Tree`…`SetEq` literally from `ShuffleLattice.lean`; its
+admissible sets are the complements of the paper's ideals `B_R` (the dual
+lattice: complementation preserves antichains and maps levels to levels).
+Generic part: `encode` (rows as Boolean vectors), `encode_inj`,
+`length_eq_total`, `encode_mem_cands` (encodings lie in the finite list
+`cands`), and the two certificates `level_bound_of_check` (`levelOK VS VT m`
+bounds every level by `m`) and `antichain_bound_of_chains` (`chainsOK VS VT cs`,
+a chain cover, bounds every antichain by `cs.length`). Instances:
+`not_sperner_C_Tstar` (antichain of 22, levels ≤ 21), `not_sperner_L2_T10`
+(35 vs ≤ 34), `not_sperner_L2_T10b` (`T'₁₀`, unimodal; 80 vs ≤ 79), and
+`sperner_L2_T6`, `sperner_L2_T6b` (the non-unimodal pairs of
+`prop:nounimodal`: a level of 9, resp. 8, and every antichain ≤ 9, resp. 8).
+All finite checks are kernel `decide` (`decide +kernel`), no `native_decide`.
+Not formalised: the splitting lemma in general, exact widths of the
+counterexamples, the exhaustive searches, and `prop:spernerfam` (i)–(ii).
+
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
