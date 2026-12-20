@@ -138,3 +138,13 @@ dmypy.json
 # personal notes and drafts, not part of the project
 notes/email_*.md
 wip/
+
+# LaTeX build products
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+__latexindent_temp.tex
