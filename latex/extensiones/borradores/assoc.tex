@@ -1,0 +1,250 @@
+% Borrador: shuffles triples y los dos paréntesis del producto tensorial.
+% Compilable por separado (mismo preámbulo que latex/extensiones/extensiones.tex);
+% el contenido entre \begin{document} y la bibliografía está pensado para la
+% Sección "Shuffles de varios árboles y no asociatividad".
+% Lean: lean/ShuffleAssoc.lean (espacio de nombres Tree.PTree).
+% Cálculo: scripts/shuffle_assoc.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
+\usepackage{booktabs}
+\usepackage[margin=1.2in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\parskip=5pt
+\parindent=15pt
+\numberwithin{equation}{section}
+\newtheorem{teo}{Teorema}[section]
+\newtheorem{prop}[teo]{Proposición}
+\newtheorem{corol}[teo]{Corolario}
+\newtheorem{lema}[teo]{Lema}
+\theoremstyle{definition}
+\newtheorem{defi}[teo]{Definición}
+\newtheorem{ex}[teo]{Ejemplo}
+\newtheorem{obs}[teo]{Observación}
+\newtheorem{conj}[teo]{Conjetura}
+\newtheorem{preg}[teo]{Pregunta}
+\newcommand{\fichero}[1]{\path{#1}}
+\newcommand{\sh}{\operatorname{sh}}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\Lft}{\mathcal{L}}
+\newcommand{\Rgt}{\mathcal{R}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\begin{document}
+
+\section{Shuffles triples y los dos paréntesis}\label{sec:assoc}
+
+En toda esta sección los árboles llevan sus aristas externas (Observación \ref{obs:hojas}) y, salvo que se diga lo contrario, son \emph{abiertos}: todo vértice tiene al menos una entrada (no hay tocones). En un árbol abierto, por encima de cada vértice hay al menos una hoja, y los subárboles $S_i$ de $S=C_m[S_1,\dots,S_m]$ son abiertos. Escribimos $\Sh(S_1,\dots,S_k)$ para el conjunto de shuffles $k$-ples, de modo que $\sh(S_1,\dots,S_k)=|\Sh(S_1,\dots,S_k)|$ (en Lean, \lean{shk}); usaremos la descripción recursiva de la demostración de la Proposición \ref{prop:reck}: si no todos los $S_i$ son $\eta$, un shuffle $X$ tiene como vértice raíz la raíz $r_i$ de algún $S_i=C_{m_i}[S_i^{(1)},\dots,S_i^{(m_i)}]$, y por encima de su $j$-ésima entrada hay un shuffle de $(S_1,\dots,S_i^{(j)},\dots,S_k)$, elegidos independientemente. Cada vértice $x$ de $X$ es de la forma $(e_1,\dots,v,\dots,e_k)$ con $v$ vértice de algún $S_i$; decimos que $X$ \emph{cruza} $v$ en $x$.
+
+\subsection{Ramas y consistencia}
+
+Una \emph{rama} de $X\in\Sh(S_1,\dots,S_k)$ es el camino de la raíz a una hoja $\ell=(\ell_1,\dots,\ell_k)$ de $X$; recordemos que las hojas de $X$ son todas las $k$-tuplas de hojas.
+
+\begin{lema}\label{lema:ramas}
+Sea $X\in\Sh(S_1,\dots,S_k)$ y $\ell=(\ell_1,\dots,\ell_k)$ una hoja. La rama de $X$ hasta $\ell$ cruza exactamente, y una sola vez cada uno, los vértices de cada $S_i$ situados en el camino de $\ell_i$ a la raíz de $S_i$, y los de cada $S_i$ en el orden de ese camino (de la raíz hacia arriba). En particular, si los $S_i$ son abiertos, para cualesquiera $v\in V(S_i)$ y $w\in V(S_j)$ hay una rama que cruza ambos.
+\end{lema}
+\begin{proof}
+Por inducción sobre $\sum_i|V(S_i)|$. Si todos los $S_i$ son $\eta$, $X=\eta$ y no hay vértices. En otro caso la raíz de $X$ cruza la raíz $r_i$ de algún $S_i$, que está en el camino de cualquier hoja $\ell_i$; la rama continúa por la entrada $j$ de $r_i$ tal que $\ell_i$ es hoja de $S_i^{(j)}$, y por encima hay un shuffle de $(S_1,\dots,S_i^{(j)},\dots,S_k)$, al que se aplica la hipótesis de inducción. Para la última afirmación basta tomar hojas $\ell_i$ por encima de $v$ y $\ell_j$ por encima de $w$, que existen por ser los árboles abiertos.
+\end{proof}
+
+\begin{defi}\label{def:consistente}
+Sea $X\in\Sh(S,T,U)$. Para $v\in V(S)$, $w\in V(T)$ y una rama $\beta$ que cruza ambos, escribimos $v<_\beta w$ si $\beta$ cruza $v$ antes que $w$. Decimos que $X$ es \emph{consistente en $(S,T)$} si para todo par $(v,w)$ el orden de $v$ y $w$ es el mismo en todas las ramas que cruzan ambos. Denotamos por $\Lft(S,T,U)$ el conjunto de los shuffles triples consistentes en $(S,T)$ y por $\Rgt(S,T,U)$ el de los consistentes en $(T,U)$. La misma definición tiene sentido para shuffles binarios $R\in\Sh(S,T)$, y en ese caso escribimos $c(R)=\{(v,w): v<_\beta w \text{ para alguna rama } \beta\}$.
+\end{defi}
+
+\begin{lema}\label{lema:determinacion}
+Sean $S$ y $T$ árboles.
+\begin{enumerate}[(a)]
+\item Todo $R\in\Sh(S,T)$ es consistente.
+\item Si $S$ y $T$ son abiertos, $R\in\Sh(S,T)$ está determinado por $c(R)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+Ambas por inducción sobre $|V(S)|+|V(T)|$; si $S=\eta$ o $T=\eta$ hay un único shuffle y no hay pares. Sean $S=C_m[S_1,\dots,S_m]$, $T=C_n[T_1,\dots,T_n]$ con raíces $r_S$, $r_T$, y supongamos que la raíz de $R$ cruza $r_S$, de modo que $R=r_S[R_1,\dots,R_m]$ con $R_i\in\Sh(S_i,T)$ (el otro caso es simétrico). Por el Lema \ref{lema:ramas}, las ramas que cruzan un $v\in V(S_i)$ son las que entran en $R_i$, y en ellas el orden de $v$ y de cualquier $w$ es el que tienen en $R_i$; los pares $(r_S,w)$ tienen $r_S$ primero en todas las ramas. Esto da (a) y además
+$$c(R)=\bigl(\{r_S\}\times V(T)\bigr)\sqcup\bigsqcup_i c(R_i).$$
+(b) Si $S$ y $T$ son abiertos, toda rama cruza $r_S$ y $r_T$ (Lema \ref{lema:ramas}), luego la raíz de $R$ cruza $r_S$ si y solo si $(r_S,r_T)\in c(R)$. Así $c(R)$ determina la raíz, y entonces, por la fórmula anterior, cada $c(R_i)=c(R)\cap(V(S_i)\times V(T))$; por inducción ($S_i$ y $T$ son abiertos) determina cada $R_i$.
+\end{proof}
+
+El apartado (b) es también consecuencia del Teorema \ref{teo:reticulo} (para árboles abiertos, $c(R)$ es el complementario de $B_R$); la demostración directa anterior basta aquí.
+
+\subsection{Shuffles iterados}
+
+Sea $R'\in\Sh(S,T)$; sus aristas son pares $(e,f)\in E(S)\times E(T)$. Un shuffle $R''\in\Sh(R',U)$ tiene aristas $((e,f),g)$, y sus vértices son de la forma $(x,g)$ con $x$ vértice de $R'$ (que a su vez es $(v,f)$ o $(e,w)$) o $((e,f),u)$ con $u\in V(U)$. Reetiquetando $((e,f),g)\mapsto(e,f,g)$ se obtiene un shuffle triple $\Phi_L(R',R'')\in\Sh(S,T,U)$: los vértices tienen la forma exigida, con las entradas y salidas correctas, la raíz es la terna de raíces y las hojas son las ternas de hojas. Del mismo modo se define $\Phi_R:\bigsqcup_{R'\in\Sh(T,U)}\Sh(S,R')\to\Sh(S,T,U)$.
+
+\begin{prop}\label{prop:identificacion}
+Si $S$, $T$ y $U$ son abiertos, $\Phi_L:\bigsqcup_{R'\in\Sh(S,T)}\Sh(R',U)\to\Sh(S,T,U)$ es inyectiva y su imagen es $\Lft(S,T,U)$. En particular
+$$|\Lft(S,T,U)|=\sum_{R'\in\Sh(S,T)}\sh(R',U),\qquad |\Rgt(S,T,U)|=\sum_{R'\in\Sh(T,U)}\sh(S,R').$$
+\end{prop}
+\begin{proof}
+\emph{(i) Ramas.} Sea $X=\Phi_L(R',R'')$ y $\ell=(\ell',\ell_U)$ una hoja, con $\ell'=(\ell_S,\ell_T)$ hoja de $R'$. Por el Lema \ref{lema:ramas} aplicado a $R''\in\Sh(R',U)$, los vértices de tipo $R'$ de la rama de $X$ hasta $\ell$ son, en orden, los de la rama de $R'$ hasta $\ell'$. Por tanto, para $v\in V(S)$ y $w\in V(T)$, $v<_\beta w$ en $X$ si y solo si $v$ precede a $w$ en la rama de $R'$ hasta $\ell'$. Como toda hoja $\ell'$ de $R'$ se completa a una hoja $(\ell',\ell_U)$ de $X$ ($U$ tiene hojas), el conjunto de pares $(v,w)$ con $v<_\beta w$ para alguna rama $\beta$ de $X$ es exactamente $c(R')$.
+
+\emph{(ii) La imagen está en $\Lft$.} Por (i) y el Lema \ref{lema:determinacion}(a), $X$ es consistente en $(S,T)$.
+
+\emph{(iii) Inyectividad.} Si $\Phi_L(R'_1,R''_1)=\Phi_L(R'_2,R''_2)=X$, por (i) $c(R'_1)=c(R'_2)$, y por el Lema \ref{lema:determinacion}(b) ($S$ y $T$ abiertos) $R'_1=R'_2=R'$. Entonces $R''_1$ y $R''_2$ se obtienen de $X$ deshaciendo el reetiquetado $(e,f,g)\mapsto((e,f),g)$, y son iguales.
+
+\emph{(iv) Todo $X\in\Lft(S,T,U)$ está en la imagen.} Por inducción sobre $|V(S)|+|V(T)|+|V(U)|$. Si $S=T=\eta$, $\Sh(\eta,\eta,U)$ tiene un único elemento, $\Phi_L(\eta,U)$. Si $U=\eta$, $X$ es un shuffle de $S$ y $T$ (reetiquetado) y $X=\Phi_L(X,X)$, pues $\Sh(X,\eta)=\{X\}$. En otro caso, miramos la raíz de $X$.
+\begin{itemize}
+\item Si cruza la raíz $r_S$ de $S=C_m[S_1,\dots,S_m]$, $X=r_S[X_1,\dots,X_m]$ con $X_i\in\Sh(S_i,T,U)$ consistente en $(S_i,T)$ (sus ramas son ramas de $X$). Por inducción $X_i=\Phi_L(R'_i,R''_i)$, y $X=\Phi_L(R',R'')$ con $R'=r_S[R'_1,\dots,R'_m]\in\Sh(S,T)$ y $R''$ el shuffle de $R'$ y $U$ que cruza primero la raíz de $R'$ y tiene encima los $R''_i$. Igual si la raíz cruza la de $T$.
+\item Si cruza la raíz $r_U$ de $U=C_p[U_1,\dots,U_p]$, $X=r_U[X_1,\dots,X_p]$ con $X_k\in\Sh(S,T,U_k)$ consistente en $(S,T)$, y por inducción $X_k=\Phi_L(R'_k,R''_k)$. Para cada par $(v,w)$, por el Lema \ref{lema:ramas} (aplicado a $R'_k$, con $S,T$ abiertos) y (i), cada $X_k$ tiene una rama que cruza $v$ y $w$, y en ella el orden es el de $c(R'_k)$; como $X$ es consistente, $c(R'_k)$ no depende de $k$, y por el Lema \ref{lema:determinacion}(b) todos los $R'_k$ son un mismo $R'$. Entonces $X=\Phi_L(R',r_U[R''_1,\dots,R''_p])$.
+\end{itemize}
+La fórmula para $|\Lft|$ se sigue de que $\Phi_L$ es una biyección sobre $\Lft(S,T,U)$; la de $|\Rgt|$ es la simétrica.
+\end{proof}
+
+Según \cite[§6.3]{HHM} y \cite[Apéndice A]{HiM}, $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ es la unión de los $\Omega[R']\otimes\Omega[U]$, $R'\in\Sh(S,T)$, y por tanto de los $\Omega[R'']$ con $R''\in\Sh(R',U)$, y la aplicación de comparación con el producto triple lleva $\Omega[R'']$ a $\Omega[\Phi_L(R',R'')]$. Admitiendo esa descripción, la Proposición \ref{prop:identificacion} dice que los árboles maximales de $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ son los elementos de $\Lft(S,T,U)$. \emph{Esta identificación categórica no se demuestra aquí ni está formalizada}: todo lo que sigue son enunciados sobre los números
+$$\sh(S,T,U),\qquad \lambda_L(S,T,U):=\sum_{R'\in\Sh(S,T)}\sh(R',U),\qquad \lambda_R(S,T,U):=\sum_{R'\in\Sh(T,U)}\sh(S,R'),$$
+que en Lean son \lean{shk [S, T, U]}, \lean{Lcount S T U} y \lean{Rcount S T U}, con \lean{shuffles S T} una enumeración de $\Sh(S,T)$ (Lema \lean{length\_shuffles}: tiene $\sh(S,T)$ elementos). Para árboles abiertos, $\lambda_L=|\Lft|$ y $\lambda_R=|\Rgt|$.
+
+\begin{obs}[Tocones]\label{obs:tocones}
+Sin la hipótesis de árboles abiertos la Proposición \ref{prop:identificacion} es falsa, en los dos sentidos. Para $(L_1,L_1,U)$ con $U=C_2[C_0,C_0]$ hay $35$ shuffles triples, $33$ consistentes en $(S,T)$ y solo $27$ en la imagen de $\Phi_L$, mientras que $\lambda_L=28$: $\Phi_L$ no es inyectiva (si la raíz de $R''$ cruza un tocón de $U$, el árbol resultante no recuerda $R'$) ni suprayectiva sobre los consistentes (una rama que termina en un tocón no cruza todos los vértices de $S$ y $T$). Con $U=C_0$ incluso $\lambda_L(L_1,L_1,C_0)=6>5=\sh(L_1,L_1,C_0)$ (Lean: \lean{stump\_breaks\_le}). Las cifras se comprueban en \fichero{scripts/shuffle_assoc.py}.
+\end{obs}
+
+\subsection{Recursiones}
+
+\begin{prop}\label{prop:recL}
+Sean $S=C_m[S_1,\dots,S_m]$, $T=C_n[T_1,\dots,T_n]$ y $U=C_p[U_1,\dots,U_p]$ árboles cualesquiera. Entonces
+\begin{align*}
+\sh(S,T,U)&=\prod_{i=1}^m\sh(S_i,T,U)+\prod_{j=1}^n\sh(S,T_j,U)+\prod_{k=1}^p\sh(S,T,U_k),\\
+\lambda_L(S,T,U)&=\prod_{i=1}^m\lambda_L(S_i,T,U)+\prod_{j=1}^n\lambda_L(S,T_j,U)+\Lambda(S,T;U_1,\dots,U_p),
+\end{align*}
+donde $\Lambda(S,T;U_1,\dots,U_p)=\sum_{R'\in\Sh(S,T)}\prod_{k}\sh(R',U_k)$. Además $\lambda_L(\eta,T,U)=\sh(T,U)$, $\lambda_L(S,\eta,U)=\sh(S,U)$, $\lambda_L(S,T,\eta)=\sh(S,T)$, y lo mismo para $\sh(S,T,U)$.
+\end{prop}
+La única diferencia está en el último término: $\prod_k\sum_{R'}$ en el producto triple frente a $\sum_{R'}\prod_k$ en el paréntesis izquierdo. Es la traducción de la Proposición \ref{prop:identificacion}: cuando la raíz cruza la de $U$, en el producto triple cada una de las $p$ ramas elige su shuffle de $(S,T)$ independientemente; en $(S\otimes T)\otimes U$ todas deben elegir el mismo. (Lean: \lean{shk\_rec3}, \lean{Lcount\_rec}, \lean{Lam}, \lean{Lcount\_leaf\_left}, \lean{Lcount\_leaf\_mid}, \lean{Lcount\_leaf\_right}, \lean{shk\_leaf\_first}, \lean{shk\_leaf\_mid}, \lean{shk\_leaf\_last}.)
+\begin{proof}
+La primera es la Proposición \ref{prop:reck}. Para la segunda, como $R'\ne\eta$, la recursión \eqref{eq:rec} aplicada a $R'=x[R'_1,\dots,R'_q]$ y $U$ da $\sh(R',U)=\prod_l\sh(R'_l,U)+\prod_k\sh(R',U_k)$. Sumamos sobre $R'$. Los $R'$ con raíz $r_S$ corresponden biyectivamente a las familias $(R'_1,\dots,R'_m)\in\prod_i\Sh(S_i,T)$, luego
+$$\sum_{R'\text{ con raíz }r_S}\ \prod_{i}\sh(R'_i,U)=\prod_i\sum_{R'_i\in\Sh(S_i,T)}\sh(R'_i,U)=\prod_i\lambda_L(S_i,T,U),$$
+y del mismo modo para la raíz $r_T$; los segundos sumandos dan $\Lambda$. Los casos con $\eta$: $\Sh(\eta,T)=\{T\}$, $\Sh(S,\eta)=\{S\}$ y $\sh(R',\eta)=1$; para el producto triple, quitar un $\eta$ no cambia los shuffles (Proposición \ref{prop:reck}) y se aplica el Teorema \lean{shk\_pair}.
+\end{proof}
+
+La Proposición \ref{prop:recL} todavía usa $\Lambda$, una suma sobre $\Sh(S,T)$. Para tener una recursión que no enumere shuffles, sea $\sh^\circ(R',A)$ el número de shuffles de $R'$ y $A$ cuya raíz cruza la de $R'$, es decir $\prod_l\sh(R'_l,A)$ si $R'=x[R'_1,\dots,R'_q]$ y $0$ si $R'=\eta$, y para listas de árboles $\mathcal A$, $\mathcal B$ sea
+$$\lambda(S,T;\mathcal A;\mathcal B)=\sum_{R'\in\Sh(S,T)}\ \prod_{A\in\mathcal A}\sh^\circ(R',A)\prod_{B\in\mathcal B}\sh(R',B).$$
+
+\begin{prop}\label{prop:lambda}
+$\lambda$ satisface la recursión siguiente, que la determina:
+\begin{enumerate}[(1)]
+\item $\lambda(S,T;\mathcal A;\eta,\mathcal B)=\lambda(S,T;\mathcal A;\mathcal B)$;
+\item $\lambda(S,T;\mathcal A;B,\mathcal B)=\lambda(S,T;B,\mathcal A;\mathcal B)+\lambda(S,T;\mathcal A;B_1,\dots,B_q,\mathcal B)$ si $B=C_q[B_1,\dots,B_q]$;
+\item $\lambda(\eta,\eta;\mathcal A;\varnothing)=1$ si $\mathcal A=\varnothing$ y $0$ en otro caso;
+\item si $S$ o $T$ no es $\eta$, $\lambda(S,T;\mathcal A;\varnothing)=\prod_i\lambda(S_i,T;\varnothing;\mathcal A)+\prod_j\lambda(S,T_j;\varnothing;\mathcal A)$, donde el primer producto se omite si $S=\eta$ y el segundo si $T=\eta$.
+\end{enumerate}
+En particular $\lambda_L(S,T,U)=\lambda(S,T;\varnothing;U)$, $\lambda_R(S,T,U)=\lambda(U,T;\varnothing;S)$ y $\Lambda(S,T;U_1,\dots,U_p)=\lambda(S,T;\varnothing;U_1,\dots,U_p)$. (Lean: \lean{lam2}, \lean{lam2\_eq}, \lean{Lcount\_eq\_lam2}, \lean{Rcount\_eq\_lam2}, \lean{Lam\_eq\_lam2}.)
+\end{prop}
+La recursión termina porque cada paso disminuye lexicográficamente $\bigl(|V(S)|+|V(T)|,\ \sum_{B\in\mathcal B}|V(B)|,\ |\mathcal B|\bigr)$. Es la análoga de la recursión de $\sh(S_1,\dots,S_k)$: un árbol $B$ de la lista libre $\mathcal B$ o bien espera a que se cruce la raíz de $R'$ (pasa a $\mathcal A$) o bien cruza antes su raíz (se sustituye por sus entradas); cuando $\mathcal B$ se vacía se cruza la raíz de $R'$, que es la de $S$ o la de $T$, y por encima de cada entrada los árboles de $\mathcal A$ vuelven a estar libres.
+\begin{proof}
+(1) porque $\sh(R',\eta)=1$. (2) porque $\sh(R',B)=\sh^\circ(R',B)+\prod_k\sh(R',B_k)$, que es \eqref{eq:rec} si $R'\ne\eta$ y $1=0+1$ si $R'=\eta$; basta desarrollar el producto. (3) porque $\Sh(\eta,\eta)=\{\eta\}$ y $\sh^\circ(\eta,A)=0$. (4) Si la raíz de $R'$ cruza $r_S$, $R'=r_S[R'_1,\dots,R'_m]$ y $\prod_A\sh^\circ(R',A)=\prod_A\prod_i\sh(R'_i,A)=\prod_i\prod_A\sh(R'_i,A)$; al sumar sobre las familias independientes $(R'_i)\in\prod_i\Sh(S_i,T)$ queda $\prod_i\lambda(S_i,T;\varnothing;\mathcal A)$. Igual con $r_T$.
+\end{proof}
+
+\subsection{Comparación con el producto triple}
+
+\begin{lema}\label{lema:sumaprod}
+Sean $x_{R,k}\ge 0$ números naturales, $R$ en un conjunto finito $\mathcal S$ y $1\le k\le p$. Si $p\ge 1$,
+$$\sum_{R\in\mathcal S}\prod_{k=1}^p x_{R,k}\ \le\ \prod_{k=1}^p\sum_{R\in\mathcal S}x_{R,k},$$
+y la desigualdad es estricta si $p\ge 2$, $|\mathcal S|\ge 2$ y todos los $x_{R,k}\ge 1$.
+\end{lema}
+\begin{proof}
+El lado derecho es $\sum\prod_k x_{R_k,k}$ sobre todas las $p$-tuplas $(R_1,\dots,R_p)\in\mathcal S^p$; el izquierdo es la suma sobre las tuplas diagonales. Con las hipótesis adicionales, una tupla con $R_1\ne R_2$ aporta al menos $1$. (Lean: \lean{sum\_prod\_le}, \lean{sum\_mul\_le}, \lean{sum\_mul\_lt}.) Para $p=0$ el enunciado es falso: el lado izquierdo es $|\mathcal S|$ y el derecho $1$; ese es el origen de la Observación \ref{obs:tocones}.
+\end{proof}
+
+\begin{teo}\label{teo:comparacion}
+Sean $S$, $T$ árboles y $U$ un árbol abierto.
+\begin{enumerate}[(a)]
+\item $\lambda_L(S,T,U)\le\sh(S,T,U)$.
+\item Si $S=\eta$, $T=\eta$ o $U$ es lineal, $\lambda_L(S,T,U)=\sh(S,T,U)$.
+\item Si $S\ne\eta$, $T\ne\eta$ y $U$ no es lineal, $\lambda_L(S,T,U)<\sh(S,T,U)$.
+\end{enumerate}
+En consecuencia, para árboles abiertos, $(S\otimes T)\otimes U$ ve todos los shuffles triples, $\Lft(S,T,U)=\Sh(S,T,U)$, si y solo si $S=\eta$, $T=\eta$ o $U$ es lineal. (Lean: \lean{Lcount\_le\_shk}, \lean{Lcount\_eq\_shk\_of\_leaf}, \lean{Lcount\_eq\_shk\_of\_lin}, \lean{Lcount\_lt\_shk}, \lean{Lcount\_eq\_shk\_iff}.)
+\end{teo}
+\begin{proof}
+Por inducción sobre $|V(S)|+|V(T)|+|V(U)|$. Si alguno de los tres es $\eta$, las dos cantidades coinciden por los casos base de la Proposición \ref{prop:recL}. En otro caso escribimos $U=C_p[U_1,\dots,U_p]$, con $p\ge1$ por ser $U$ abierto, y comparamos término a término las dos recursiones de la Proposición \ref{prop:recL}. Los dos primeros términos cumplen $\prod_i\lambda_L(S_i,T,U)\le\prod_i\sh(S_i,T,U)$ y lo mismo con $T_j$, por inducción. Para el tercero, por el Lema \ref{lema:sumaprod} (con $p\ge1$) y la inducción (los $U_k$ son abiertos),
+$$\Lambda(S,T;U_1,\dots,U_p)\le\prod_k\lambda_L(S,T,U_k)\le\prod_k\sh(S,T,U_k).\qquad(\ast)$$
+Esto prueba (a). Para (b), si $U$ es lineal, $p=1$ y $U_1$ es lineal: la primera desigualdad de $(\ast)$ es una igualdad y las demás lo son por inducción. Para (c), si $p\ge2$, la primera desigualdad de $(\ast)$ es estricta por el Lema \ref{lema:sumaprod}: $|\Sh(S,T)|=\sh(S,T)\ge2$ porque los dos sumandos de \eqref{eq:rec} son $\ge1$, y todos los $\sh(R',U_k)\ge1$. Si $p=1$, $U_1$ es abierto, no es $\eta$ y no es lineal, y la segunda desigualdad es estricta por inducción.
+
+Para la consecuencia, por la Proposición \ref{prop:identificacion}, $\Lft(S,T,U)\subseteq\Sh(S,T,U)$ tiene $\lambda_L(S,T,U)$ elementos.
+\end{proof}
+
+También se puede exhibir el shuffle que falta en (c) para árboles abiertos: como $U$ no es lineal tiene dos hojas distintas $\ell,\ell'$; el shuffle triple que cruza primero todos los vértices de $U$ y coloca sobre $\ell$ y sobre $\ell'$ dos shuffles distintos de $S$ y $T$ (existen porque $\sh(S,T)\ge2$) no es consistente en $(S,T)$, por el Lema \ref{lema:determinacion}(b).
+
+\begin{corol}\label{corol:simetria}
+$\lambda_R(S,T,U)=\lambda_L(U,T,S)$ y $\sh(S,T,U)=\sh(U,T,S)$. Por tanto, si $S$ es abierto, $\lambda_R(S,T,U)\le\sh(S,T,U)$, y si además $T,U\ne\eta$, hay igualdad si y solo si $S$ es lineal. (Lean: \lean{Rcount\_eq\_Lcount\_rev}, \lean{shk\_rev}, \lean{Rcount\_le\_shk}, \lean{Rcount\_eq\_shk\_iff}, \lean{Rcount\_eq\_shk\_of\_leaf}.)
+\end{corol}
+\begin{proof}
+Intercambiar las coordenadas $(e,f)\mapsto(f,e)$ es una biyección $\Sh(T,U)\to\Sh(U,T)$ que conserva la forma de los árboles, y $\sh(S,R')=\sh(R',S)$ (Lean: \lean{shuffles\_sumEq}, \lean{sh\_comm}). La simetría de $\sh(S,T,U)$ se sigue por inducción de la recursión de la Proposición \ref{prop:recL}, que es simétrica. El resto es el Teorema \ref{teo:comparacion} aplicado a $(U,T,S)$.
+\end{proof}
+
+\begin{prop}\label{prop:hojasU}
+$\lambda_L(S,T,U)$ solo depende de $U$ a través del conjunto ordenado $V(U)$ (Lean: \lean{Lcount\_prune}); simétricamente $\lambda_R(S,T,U)$ solo depende de $V(S)$ (\lean{Rcount\_prune}). En cambio depende de las aristas externas de $S$ y $T$ (Corolario \ref{corol:corolas}). En particular, para todo $p\ge1$,
+$$\lambda_L(S,T,C_p)=\sh(S,T,L_1)=\sum_{R'\in\Sh(S,T)}|\J(V(R'))|\qquad(\text{Lean: }\lean{Lcount\_C\_right}).$$
+\end{prop}
+\begin{proof}
+$\sh(R',U)$ solo depende de $V(R')$ y $V(U)$ (Corolario 4.5 de \cite{HM}; \lean{sh\_prune}). Como $V(C_p)=V(L_1)$, $\lambda_L(S,T,C_p)=\lambda_L(S,T,L_1)$, que vale $\sh(S,T,L_1)$ por el Teorema \ref{teo:comparacion}(b), y $\sh(R',L_1)=|\J(V(R'))|$.
+\end{proof}
+
+\subsection{Tres corolas y minimalidad}
+
+\begin{corol}\label{corol:corolas}
+Para corolas $C_m$, $C_n$, $C_p$,
+$$\sh(C_m,C_n,C_p)=2^m+2^n+2^p,\qquad \lambda_L(C_m,C_n,C_p)=2+2^m+2^n,\qquad \lambda_R(C_m,C_n,C_p)=2+2^n+2^p.$$
+Por tanto, para $m,n,p\ge1$: $(C_m\otimes C_n)\otimes C_p$ tiene todos los shuffles triples si y solo si $p=1$; $C_m\otimes(C_n\otimes C_p)$ los tiene si y solo si $m=1$; y los dos paréntesis tienen el mismo número de árboles maximales si y solo si $m=p$. (Lean: \lean{shk\_C}, \lean{Lcount\_C}, \lean{Rcount\_C}, \lean{C\_Lcount\_eq\_shk\_iff}, \lean{C\_Rcount\_eq\_shk\_iff}, \lean{C\_Lcount\_eq\_Rcount\_iff}.)
+\end{corol}
+\begin{proof}
+Si la raíz de un shuffle triple cruza $C_m$, encima hay $m$ shuffles independientes de $(\eta,C_n,C_p)$, es decir, de $C_n$ y $C_p$, y $\sh(C_n,C_p)=1+1=2$; así se obtienen los tres sumandos $2^m$, $2^n$ y $2^p$. Los shuffles de $C_m$ y $C_n$ son $R'_1=C_m[C_n,\dots,C_n]$ y $R'_2=C_n[C_m,\dots,C_m]$, y por \eqref{eq:rec}, $\sh(R'_1,C_p)=\sh(C_n,C_p)^m+\sh(R'_1,\eta)^p=2^m+1$; igualmente $\sh(R'_2,C_p)=2^n+1$. La fórmula para $\lambda_R$ se sigue del Corolario \ref{corol:simetria}, y las consecuencias de la inyectividad de $k\mapsto 2^k$ (también son casos particulares del Teorema \ref{teo:comparacion} y del Corolario \ref{corol:simetria}).
+\end{proof}
+
+Así, la afirmación ``para tres corolas, el paréntesis izquierdo ve todos los shuffles si y solo si $p=1$'' es cierta. Obsérvese que $\lambda_L(C_m,C_n,C_p)$ no depende de $p$ (Proposición \ref{prop:hojasU}). Las fórmulas son válidas como identidades numéricas para $m,n,p\ge0$, pero con $p=0$ dan $\lambda_L>\sh$ (Observación \ref{obs:tocones}).
+
+\begin{prop}\label{prop:minimal}
+\begin{enumerate}[(a)]
+\item Si alguno de $S,T,U$ es $\eta$, $\lambda_L(S,T,U)=\lambda_R(S,T,U)=\sh(S,T,U)$ (Lean: \lean{assoc\_of\_leaf}).
+\item Si $S$ y $U$ son lineales, $\lambda_L=\lambda_R=\sh$ (\lean{assoc\_of\_lin}); si $S=U$, $\lambda_L(S,T,S)=\lambda_R(S,T,S)$ (\lean{Lcount\_eq\_Rcount\_self}).
+\item Si $\lambda_L(S,T,U)\ne\lambda_R(S,T,U)$, entonces $|V(S)|+|V(T)|+|V(U)|\ge3$, y si vale $3$ la terna es $(C_m,C_n,C_p)$ con $m\ne p$ (\lean{minimal\_noassoc}).
+\end{enumerate}
+En particular, entre las ternas de árboles abiertos, las de menor número de vértices con $\lambda_L\ne\lambda_R$ son las $(C_m,C_n,C_p)$ con $m\ne p$, y entre ellas las de menos hojas son $(L_1,L_1,C_2)$ y $(C_2,L_1,L_1)$, con $6\ne8$ (\lean{noassoc\_L1\_L1\_C2}).
+\end{prop}
+\begin{proof}
+(a) Por los casos base de la Proposición \ref{prop:recL} y el Corolario \ref{corol:simetria}. (b) Por el Teorema \ref{teo:comparacion}(b), el Corolario \ref{corol:simetria} y $\lambda_R(S,T,S)=\lambda_L(S,T,S)$. (c) Por (a) ninguno de los tres es $\eta$, luego cada uno tiene al menos un vértice; con tres vértices en total, cada uno tiene exactamente uno y es una corola, y se aplica el Corolario \ref{corol:corolas}. Con $m,n,p\ge1$ y $m\ne p$, $m+n+p\ge4$, con igualdad exactamente para $(1,1,2)$ y $(2,1,1)$.
+\end{proof}
+
+Si $m=p$, los dos paréntesis de $(C_m,C_n,C_m)$ son isomorfos por la simetría $X\otimes Y\cong Y\otimes X$ del producto tensorial: $(X\otimes Y)\otimes X\cong X\otimes(X\otimes Y)\cong X\otimes(Y\otimes X)$. Si $m\ne p$ no lo son, porque el número de dendrices maximales no degeneradas es un invariante de isomorfía (usando la identificación de los árboles maximales descrita tras la Proposición \ref{prop:identificacion}). La no asociatividad del producto tensorial es conocida (\cite[§6.3]{HHM}, \cite[Apéndice A.4]{HiM}); lo anterior solo precisa cuáles son los ejemplos más pequeños.
+
+\subsection{¿Cuándo coinciden los dos paréntesis?}
+
+Las condiciones suficientes de la Proposición \ref{prop:minimal} ($\eta$ entre los tres, $S\cong U$, o $S$ y $U$ lineales) no son necesarias para la igualdad de los números. Entre todas las ternas de árboles abiertos con a lo sumo tres vértices y a lo sumo tres entradas por vértice ($140\,608$ ternas) hay exactamente ocho con $\lambda_L=\lambda_R$ que no cumplen ninguna de ellas: las cuatro de la tabla y sus inversas $(U,T,S)$.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh$ & $\lambda_L$ & $\lambda_R$\\
+\midrule
+$(C_2[L_1,\eta],\ C_2,\ C_2)$ & 38 & 28 & 28\\
+$(C_2[L_2,\eta],\ C_2,\ C_2)$ & 88 & 60 & 60\\
+$(C_1[C_2[C_3,\eta]],\ C_2,\ C_2)$ & 82 & 60 & 60\\
+$(C_2[C_2[C_3,\eta],\eta],\ C_3,\ C_3)$ & 332 & 200 & 200\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+En todas ellas los dos paréntesis se distinguen por un invariante más fino: el número de árboles maximales con un número dado de vértices (la dimensión de la dendrice). Por ejemplo, para $(C_2[L_1,\eta],C_2,C_2)$ los árboles maximales tienen entre $8$ y $11$ vértices, y su distribución es $(4,6,8,10)$ en $\Lft$ y $(2,4,12,10)$ en $\Rgt$; de nuevo, admitiendo la identificación, los dos productos no son isomorfos.
+
+\begin{conj}\label{conj:asoc}
+Para árboles abiertos $S$, $T$, $U$, los multiconjuntos de formas (árboles salvo isomorfismo) de los elementos de $\Lft(S,T,U)$ y de $\Rgt(S,T,U)$ coinciden si y solo si alguno de los tres es $\eta$, $S\cong U$, o $S$ y $U$ son lineales.
+\end{conj}
+
+\emph{Evidencia.} Comprobado para todas las ternas de árboles abiertos con a lo sumo tres vértices y tres entradas por vértice, con $\sh(S,T,U)\le3000$, que no cumplen ninguna de las tres condiciones ($5750$ ternas): en todas los multiconjuntos difieren (en \fichero{scripts/shuffle_assoc.py}, las $1322$ con $\sh\le300$). La implicación ``si'' es inmediata: con $\eta$ o con $S$, $U$ lineales, $\Lft=\Rgt=\Sh(S,T,U)$; si $S\cong U$, el intercambio de coordenadas $(e,f,g)\mapsto(g,f,e)$ lleva $\Lft(S,T,S)$ a $\Rgt(S,T,S)$ conservando las formas. Combinada con la identificación categórica, la conjetura diría que $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]\cong\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ solo en esos casos.
+
+\begin{preg}
+¿Hay una descripción de las ternas con $\lambda_L=\lambda_R$? En los ocho ejemplos anteriores $T$ y uno de los árboles exteriores son la misma corola.
+\end{preg}
+
+\subsection{Correspondencia con Lean}
+
+El fichero \fichero{lean/ShuffleAssoc.lean} (Lean 4 sin Mathlib, sin \texttt{sorry} ni axiomas nuevos; \fichero{scripts/lean_axiom_audit.sh} da \texttt{nonstandard=[]}) define \lean{shuffles}, \lean{Lcount}, \lean{Rcount}, \lean{Lam}, \lean{lam2} sobre los árboles con hojas \lean{PTree} y demuestra, para árboles arbitrarios: Proposiciones \ref{prop:recL} y \ref{prop:lambda}, el Teorema \ref{teo:comparacion} (con \lean{IsOpen}, \lean{IsLin}), los Corolarios \ref{corol:simetria} y \ref{corol:corolas}, las Proposiciones \ref{prop:hojasU} y \ref{prop:minimal}, y la desigualdad que falla con tocones. No formaliza los Lemas \ref{lema:ramas} y \ref{lema:determinacion} ni la Proposición \ref{prop:identificacion} (la relación entre $\lambda_L$ y los shuffles consistentes), y menos aún la identificación con las dendrices maximales de los productos iterados: estas se comprueban por enumeración en \fichero{scripts/shuffle_assoc.py} sobre $1827$ ternas de árboles abiertos pequeños.
+
+\begin{thebibliography}{9}
+\bibitem{HM} E. Hoffbeck, I. Moerdijk, \emph{Shuffles of trees}, European J. Combin. 71 (2018), 55--72.
+\bibitem{HeM} G. Heuts, I. Moerdijk, \emph{Simplicial and Dendroidal Homotopy Theory}, Ergebnisse der Mathematik 75, Springer, 2022.
+\bibitem{HHM} G. Heuts, V. Hinich, I. Moerdijk, \emph{On the equivalence between Lurie's model and the dendroidal model for infinity-operads}, Adv. Math. 302 (2016), 869--1043.
+\bibitem{HiM} V. Hinich, I. Moerdijk, \emph{On the equivalence of Lurie's $\infty$-operads and dendroidal $\infty$-operads}, J. Topol. 17 (2024), e70003.
+\end{thebibliography}
+
+\end{document}
