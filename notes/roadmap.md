@@ -70,8 +70,8 @@ for `U` without stumps, with equality iff `S = η`, `T = η` or `U` linear
 consistent, 33 with maximal paths, 27 distinct iterated, sum 28). Lean:
 `lean/ShuffleAssoc.lean`; script `scripts/shuffle_assoc.py`.
 [ ] Open: conjecture `conj:asoc` (shape multisets of the two bracketings agree
-iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 5750
-small triples); description of the triples with `λ_L = λ_R`; identification
+iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 1322
+small triples (5750 in an exploratory run, not in the repo)); description of the triples with `λ_L = λ_R`; identification
 with maximal dendrices beyond the `(L_1,L_1,C_2)` example.
 
 
@@ -130,7 +130,7 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   the full classification when one tree is linear or a star `St_m`, `m ≥ 2`
   (`extensiones.tex` §"Simetría"; Lean `lean/ShuffleSymmetry.lean`,
   `palindromic_chain_iff`, `palindromic_star_iff`). General conjecture
-  (`conj:simetria`: only `S ≅ T` or both linear) checked exactly up to 9
+  (`conj:simetria`: only `V(S) ≅ V(T)` or both linear) checked exactly up to 9
   vertices per tree and by a rigorous modular test up to 12
   (`scripts/shuffle_symmetry.py`). Open in general.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
