@@ -521,7 +521,7 @@ relabelling action `tact` of `Aut S × Aut T` on shuffles (`tact_isSh`,
 `reticulo` (`br_vact`, `vact_one`, `vact_mul`) and `tact_eq_vact` (tree
 automorphisms act through their image in `G`); transport of orbits and fixed
 points (`Equivariant.orbit_iff`, `Equivariant.fix_iff`); conclusions
-`prop_burnside_dendroidal` (a list with one shuffle per `G`-orbit has length
+`prop_burnside_dendroidal` (there is a list with one shuffle per `G`-orbit, of length
 `(Σ_{g ∈ G} |J(P/⟨g⟩)|) / (|Aut V(S)| |Aut V(T)|)`, `P = V(S)^op × V(T)`),
 `fix_shuffles_dendroidal`, and for the relabelling action `burnside_relabel`,
 `fix_relabel`. `native_decide` only in the `example`s of §8 (`|Aut St_2| = 2`,
