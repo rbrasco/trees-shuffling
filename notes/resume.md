@@ -111,7 +111,6 @@ the script's "beyond depth 7,4,5,6,6"; lema:clase parenthetical; "Lo que queda
 abierto" of sec:primeradif/sec:segundadif and the sec:segundadif intro
 updated. Abstract, "Lo nuevo", §Verificación, Computación, Trabajo futuro,
 lean/README.md, roadmap updated; both PDFs rebuilt. Not done (lean/ is
-read-only for the writer): R7-8 in the Lean docstrings of ShuffleSymmetry4.lean
 ("first asymmetric" for E2/cert_E1_k3). Still open: `conj:simetria` in
 general. Pending: validator audit of the integration diff, English title
 footnote hash, `bash scripts/check_all.sh`, commit and push.
