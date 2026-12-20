@@ -83,12 +83,25 @@ consistent, 33 with maximal paths, 27 distinct iterated, sum 28). Lean:
 only: minimum size `k+7`, 4 in L vs 2 in R). Lean `lean/ShuffleAssoc2.lean`;
 script `scripts/shuffle_assoc2.py` (≈5.4M triples, 22 non-trivial
 coincidences, all with different size distributions).
+[x] New (§`sec:assoc3`–`sec:assoc3abierto`): for `U = C_p`, `L(S,T,C_p)` is
+the fixed-point set of any transitive group of leaf permutations of `C_p`
+(`teo:fijos`), hence a sublattice of the exchange order (`corol:subreticulo`;
+not convex, `obs:noconvexo`), and mod-`p` congruences of all invariant
+statistics (`corol:congruencias`); for `(S, C_n, C_p)`, formulas for `P_L`,
+`P_R` (`teo:formulas`, `corol:trespartes`) and separation criteria
+(`teo:criterios`, `corol:aridades`, `corol:L1`). Lean
+`lean/ShuffleAssoc3.lean` (`Lcount_CC`, `Rcount_CC`, `assoc_CC_iff`,
+`Phi_mod`, `Rcount_CC_mod`, `shk_C_mod`, `fermat2/3/5/7`); script
+`scripts/shuffle_assoc3.py` (88 coincidences; the 273 of the exploratory run
+are not all reproduced independently).
 [ ] Open: conjecture `conj:asoc` (shape multisets of the two bracketings agree
 iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 1322
 small triples (5750 in an exploratory run, not in the repo), and on the 22
 coincidences of the search) and its strengthening `conj:tamanos` (size
 polynomials differ); description of the triples with `λ_L = λ_R`
-(`preg:coinciden`; the corolla pattern of the eight small examples does not
+(`preg:coinciden`; `conj:tamanos` open in general and in the class
+`(S, C_n, C_p)`, notably `n = p`; is `L(S,T,U)` always a sublattice, and is
+there an analogue of `teo:fijos` for non-corolla `U`?; the corolla pattern of the eight small examples does not
 persist, e.g. 616 for `(C_1[C_2[L_2,η]], L_1, C_1[C_2[L_1,η]])`); identification
 with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
 Heuts–Moerdijk Prop. 4.30, which states that the comparison map is a normal
@@ -183,10 +196,18 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   `teo:aranas`, `teo:mixto`, `cor:orugasaranas`); mean rank gives no order.
   Lean `lean/ShuffleSymmetry2.lean` (truncation, root step, stems,
   non-palindromicity in `cor:mismacopa` and `prop:Yaranas`; the poset-level
-  results are paper only). [ ] Open: smallest open families (brooms against
-  the exceptional non-spider trees of `prop:escobas`;
-  `C_1^{k-1}[C_2[L_a,L_b]]` vs `C_1^{k'-1}[C_2[L_k,L_k]]`, `k' > k ≥ 2`); a
-  second-order first-difference theorem.
+  results are paper only).
+  [x] New (§`sec:segundadif`): second stem coefficient (`teo:tallo2`),
+  second-order difference (`teo:segunda`, `cor:segunda`), chain tops
+  (`lema:multicadenas`); the family `C_1^{k-1}[C_2[L_a,L_b]]` vs
+  `C_1^{k'-1}[C_2[L_k,L_k]]` closed (`prop:famBlejos`, `lema:E`,
+  `prop:famBcerca`), hence the conjecture for stemmed spiders
+  (`teo:aranastallo`); brooms `C_1^k[St_m]` closed for `k ≤ 2`
+  (`prop:escobas2`, `cor:escobas12`), checked up to 21 vertices for all `k`.
+  Lean `lean/ShuffleSymmetry3.lean` (`rankPolyT`, `eqBelow_rankPolyT`,
+  `not_palindromic_famB2`, `not_palindromic_famB3`); script
+  `scripts/shuffle_symmetry3.py`. [ ] Open: `conj:simetria` in general;
+  brooms `C_1^k[St_m]`, `k ≥ 3`, against the exceptional non-spider trees.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the
@@ -228,8 +249,9 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked (obs:sperner).
   [x] Answered negatively (Thm. `teo:nosperner`, splitting lemma
-  `lema:separa`): `(C, T*)` (12 vertices; probably the distributive lattice of
-  Jacobson–Kézdy–Seif, Order 12 (1995), not read — credited to them) and the
+  `lema:separa`): `(C, T*)` (12 vertices; not ours: `T* = T_3` of Vince–Wang,
+  Order 24 (2007), whose antichain for m = 3 is our `A_{y;7,8}`; probably also
+  the distributive lattice of Jacobson–Kézdy–Seif, Order 12 (1995), not read) and the
   new `(L_2, T_10)`, `(L_2, T'_10)` (the latter with unimodal F). Minimum
   `n_S + n_T = 12`; positive families
   (`prop:spernerfam`). `scripts/shuffle_sperner.py`; Lean

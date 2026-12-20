@@ -72,6 +72,28 @@ AD78, She80, She82, KR80, Ros52, Rus81, MS02, Win83, Bri85, Fis92, Bj84,
 BjBr05. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
+Round 6 (symmetry3 + assoc3 + literature): drafts `borradores/symmetry3.tex`
+(Lean `ShuffleSymmetry3.lean`, script `shuffle_symmetry3.py`; commit 242e3fa)
+and `borradores/assoc3.tex` (Lean `ShuffleAssoc3.lean`, script
+`shuffle_assoc3.py`; commit fa50d6b) validated (validation_round6: A1-A6,
+B1-B4, C1-C4) and integrated into extensiones.tex: new subsection
+`sec:segundadif` after `sec:primeradif` (`teo:tallo2`, `teo:segunda`,
+`cor:segunda`, `lema:multicadenas`, `lema:espinas`, `teo:aranastallo`,
+`prop:famBlejos`, `lema:E`, `prop:famBcerca`, `prop:escobas2`,
+`cor:escobas12`, `obs:simevid3`); new subsections `sec:assoc3`, `sec:clase`,
+`sec:criterios`, `sec:assoc3abierto` after `sec:abierto` (`teo:fijos`,
+`corol:subreticulo`, `corol:congruencias`, `teo:formulas`,
+`corol:trespartes`, `teo:criterios`, ...). Literature (literature_round6):
+`(C, T*)` credited to Vince–Wang 2007 (T* = T_3, antichain A_{y;7,8}; Fig. 1
+caption says 11 vertices, drawing has 12), JKS95 "probably"; Winkler /
+Brightwell / Fishburn sentence rewritten from abstracts and zbMATH. Exploratory
+counts not reproduced in full are labelled (273/242/31, 349/275, 77 616).
+Abstract, "Lo nuevo", §Verificación, Computación, Trabajo futuro,
+lean/README.md, roadmap updated. Still open: `conj:simetria` in general
+(brooms k >= 3), `conj:tamanos` in general (also n = p), sublattice for
+non-corolla U. Pending: validator audit of the integration diff,
+`bash scripts/check_all.sh`, commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

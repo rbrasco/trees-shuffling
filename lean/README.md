@@ -111,7 +111,9 @@ coefficients `coeff_rankPoly_one` (`c₁ = w_S`) and `coeff_rankPoly_two`
 The general converse is a conjecture (checked up to 12 vertices per tree by
 `scripts/shuffle_symmetry.py`, up to 13 by `scripts/shuffle_symmetry2.py
 --hash13`); it is proved on paper for caterpillars and spiders (paper,
-`cor:orugasaranas`), see `ShuffleSymmetry2.lean` below for the formal part.
+`cor:orugasaranas`) and for trees with at most one branching vertex (paper,
+`teo:aranastallo`), see `ShuffleSymmetry2.lean` and `ShuffleSymmetry3.lean`
+below for the formal part.
 
 `ShuffleChains.lean` proves `linExtCount_St_L1 : linExtCount (St a) (L 1) =
 2^a * (a! * a!)`, i.e. `e(St_a, L_2) = 2^a (a!)^2` maximal chains, via
@@ -229,6 +231,27 @@ and `decide +kernel`, no `native_decide`. Paper only: the small-ideals lemma,
 the first-difference theorem and criterion, the stem/hook-series lemmas,
 brooms, `c_3`, caterpillars, spiders and the mixed case.
 
+`ShuffleSymmetry3.lean` copies `ShuffleSymmetry2.lean` literally up to
+`not_palindromic_Y_spi` and formalises two parts of paper §`sec:segundadif`.
+`rankPolyT K k S T` is the `q`-recursion truncated modulo `q^K` after every
+sum and product (fuel `k`); `eqBelow_rankPolyT` proves `rankPolyT K k S T ≡
+F_{S,T} (mod q^K)` when `k ≥ |V(S)| + |V(T)|` (`coeff_rankPolyT`
+coefficientwise). It is structurally recursive, so the kernel evaluates it
+(`decide +kernel`). With `legs a b = C_2[L_{a+1}, L_{b+1}]`, `famS a b =
+C_1[legs a b]`, `famT c = C_1^c[C_2[L_2, L_2]]`, the leg-length stabilisation
+is `chain_stable`, `famS_congr`, `trunc_famS`, `trunc_chain_le`,
+`coeff_famS_left`, `coeff_famS_right`. `not_palindromic_famB2`: `F_{S,T}` is
+not palindromic for `S = C_1[C_2[L_A, L_B]]`, `A, B ≥ 3`, `T =
+C_1^c[C_2[L_2, L_2]]`, `c ≥ 2` (the whole family of `prop:famBlejos` /
+`prop:famBcerca` for `k = 2`); `not_palindromic_famB3`: the same for `S =
+C_1^2[C_2[L_6, L_B]]` and its mirror, `B ≥ 7`, against `C_1^3[C_2[L_3, L_3]]`
+(the `k = 3` case not covered by `prop:famBcerca`(iii)). Non-palindromicity
+only, not the values of the first difference. `native_decide` only in the
+final `example`s. Paper only: `teo:tallo2`, `teo:segunda`, `cor:segunda`,
+`lema:multicadenas`, `lema:espinas`, `lema:E`, `prop:famBlejos` and
+`prop:famBcerca` beyond these two cases, `teo:aranastallo`, `prop:escobas2`,
+`cor:escobas12`, and the evidence (`scripts/shuffle_symmetry3.py`).
+
 `ShuffleAssoc2.lean` continues `ShuffleAssoc.lean` (copied literally):
 `lam2_nil_pos`, `Lcount_pos`; monotonicity `lam2_mono_cons`,
 `Lcount_mono_cons`, `Lam_mono_cons`; strict growth `Lcount_lt_cons_leaf`,
@@ -245,6 +268,21 @@ linear, `k ≥ 1`), with auxiliary values `sh_C2_Lk`, `sh_Lk_C1`, `sh_Sk_C1`,
 shuffles (`prop:iterado`, hence `corol:conjcorolas` beyond its numerical
 content `CTC_assoc_iff`; `lema:corola`; `teo:familiaformas`) and the searches
 (`scripts/shuffle_assoc2.py`).
+
+`ShuffleAssoc3.lean` copies `ShuffleAssoc2.lean` literally up to `sh_CC_C`
+and proves the numerical part of paper §§`sec:assoc3`–`sec:criterios`:
+`J`, `sh_C_eq_J` (`sh(A, C_q) = J(A)`, the number of ideals); `Phi`,
+`sh_B_eq_Phi` (`sh(A, C_k[C_q,…,C_q]) = Φ_k(A)`); `Psi`, `Lcount_CC`,
+`Rcount_CC`, `assoc_CC_iff` (`λ_L(S, C_n, C_p) = Ψ_n(S)`, `λ_R = Φ_n(S) +
+Φ_p(S)`: `teo:formulas` at `x = 1`, for all trees); `Theta`, `Phi_mod`
+(`Φ_p ≡ Θ mod p`), `Rcount_CC_mod`, `shk_C_mod` (`sh(S, T, C_p) ≡ λ_L(S, T,
+C_p) mod p`), all under the hypothesis `∀ a, a^p ≡ a (mod p)`, proved for
+`p = 2, 3, 5, 7` by `fermat2`, `fermat3`, `fermat5`, `fermat7`; instances
+`shk_C_mod2`, `shk_C_mod3`, `shk_C_mod5`, `shk_C_mod7`. Paper only: the
+`Aut(C_p)` action, `teo:fijos`, `corol:subreticulo`, the size polynomials
+(`lema:Fcorola`, `corol:trespartes`), `teo:criterios` and corollaries, and
+the searches (`scripts/shuffle_assoc3.py`). `native_decide` only in the
+`example`s.
 
 `ShuffleCorrelation.lean` (copies the tree/vertex/`ext`/`Qr`/`cells`/`hookProd`
 block of `ShuffleChains2.lean` literally) formalises the injection behind the
