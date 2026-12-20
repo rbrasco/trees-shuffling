@@ -1,0 +1,22 @@
+% Borrador: formalización en Lean de la Proposición \ref{prop:korden}(v).
+% Fichero: lean/ShuffleKOrderLinear.lean (core Lean 4.36, sin Mathlib, sin sorry ni
+% axiomas nuevos; native_decide no aparece; nueve example por rfl/decide, tres copiados).
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleKOrderLinear.lean
+%   -> theorems=355 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleKOrderLinear.lean, unos 3 segundos.
+% Afecta a la Observación kleanret y al párrafo "No formalizado" de la sección
+% Verificación (extensiones.tex), que dicen que (v) queda en papel.
+
+\subsection*{Formalización en Lean de la Proposición \ref{prop:korden}(v)}
+
+\fichero{lean/ShuffleKOrderLinear.lean} es independiente: copia literalmente \fichero{lean/ShuffleKOrder.lean} (Partes 1--3) y añade una Parte 4. Los enunciados son para cualquier lista \texttt{ts} de árboles lineales (\texttt{hlin : $\forall$ t $\in$ ts, $\exists$ n, t = lin n}, con \texttt{lin n} $=L_n$); $n_l$ es \texttt{(tr ts l).size}.
+
+\begin{itemize}
+\item \emph{Los shuffles son palabras.} \texttt{ofWord (i :: w)} es una copia de la raíz del árbol $i$ con \texttt{ofWord w} encima; \texttt{IsWord ts w}: $w$ tiene $n_l$ letras $l$ para todo $l$. \texttt{isSh\_iff\_word}: $R$ es un shuffle $k$-ple si y solo si $R=$ \texttt{ofWord w} con \texttt{IsWord ts w}; \texttt{ofWord\_injective}.
+\item \emph{Los intercambios.} \texttt{step\_ofWord\_iff}: un intercambio ascendente lleva $u\,ij\,v$ a $u\,ji\,v$ con $i<j$, y solo eso.
+\item \emph{El orden es el retículo multinomial.} \texttt{lab w} marca cada letra con su número de apariciones anteriores (la $p$-ésima aparición de $l$ es la letra $(l,0^p)$, el vértice de altura $p$ de $L_{n_l}$; \texttt{lab\_append}, \texttt{lab\_fst}); \texttt{WInv w u u'}: $t(u)<t(u')$ y $u'$ aparece antes que $u$ (el conjunto de inversiones de \cite{BB94}); \texttt{WLe}: inclusión. \texttt{korden\_v\_iso}: \texttt{toSh : Words ts $\to$ ShOf ts} es biyectiva y \texttt{exLe ts (toSh w) (toSh w') $\leftrightarrow$ WLe w w'}. \texttt{words\_isLattice}: las palabras con ese orden forman un retículo.
+\item \emph{Graduado por $\mathrm{inv}$.} \texttt{invK} es $\mathrm{inv}$ de la Definición \ref{defi:kstat}, definida para árboles cualesquiera vértice a vértice ($\mathrm{inv}(x)=\sum_{l<i}n_l(e)$); \texttt{invK\_eq\_winv}: para árboles lineales es el número de inversiones \texttt{winv} de la palabra. \texttt{IsCover} es la relación de cobertura y \texttt{CChain ts a b n} una cadena saturada de longitud $n$. \texttt{graded\_by\_inv}: $\mathrm{inv}(R_{\min})=0$, $\mathrm{inv}(R_{\max})=\sum_{i<j}n_in_j$ (\texttt{pairSum}), cada cobertura aumenta $\mathrm{inv}$ exactamente en $1$, existe una cadena saturada de $R_{\min}$ a $R_{\max}$ y todas tienen longitud $\sum_{i<j}n_in_j$.
+\end{itemize}
+
+\paragraph{Diferencias con el papel.}
+El papel identifica el orden con el orden débil de las permutaciones del multiconjunto y remite a \cite{BB94} para que es un retículo graduado; aquí no se usa \cite{BB94}: la inclusión de inversiones sale del Teorema \ref{teo:kreticulo}(i) (\texttt{exLe\_iff\_invW\_subset}), porque para árboles lineales la palabra $W_\lambda(R)$ de la única rama es \texttt{lab w} (\texttt{word\_ofWord}); la propiedad de retículo sale de \texttt{exchange\_isLattice}; y la graduación, de \texttt{winv\_swap} ($\mathrm{inv}$ sube en $1$ en cada transposición) y de \texttt{cover\_iff\_step} (para árboles sin tocones cualesquiera, las coberturas son exactamente los intercambios ascendentes, que completa \texttt{step\_isCover}). $R_{\min}$ y $R_{\max}$ son las palabras creciente y decreciente (\texttt{rmin\_word}, \texttt{rmax\_word}). Las letras de las palabras son índices $0,\dots,k-1$, no $1,\dots,k$.
