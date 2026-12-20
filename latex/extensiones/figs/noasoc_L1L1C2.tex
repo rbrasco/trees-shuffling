@@ -1,0 +1,96 @@
+% fig:noasoc. The 8 triple shuffles of (L_1, L_1, C_2) (ex:noasoc): a, b, c
+% are the vertices of S = L_1, T = L_1, U = C_2. The first six are consistent
+% in (S,T) and are the maximal trees of (S (x) T) (x) U; the last two (c at the
+% root, a and b in different orders on the two branches, dashed box) are not.
+% All eight are maximal trees of S (x) (T (x) U). Checked with
+% scripts/nfold_shuffles.py via scripts/figs/figure_data.py; written by scripts/figs/noasoc_tikz.py.
+\begin{tikzpicture}[line width=0.4pt,
+  vx/.style={circle,draw,fill=white,inner sep=0.6pt,minimum size=11pt,font=\scriptsize}]
+\draw (0,-0.4)--(0,0);
+\draw (0,0)--(0,0.5);
+\draw (0,0.5)--(0,1);
+\draw (0,1)--(-0.25,1.35);
+\draw (0,1)--(0.25,1.35);
+\node[vx] at (0,0) {$a$};
+\node[vx] at (0,0.5) {$b$};
+\node[vx] at (0,1) {$c$};
+\draw (1.4,-0.4)--(1.4,0);
+\draw (1.4,0)--(1.4,0.5);
+\draw (1.4,0.5)--(1.15,1);
+\draw (1.15,1)--(1.15,1.35);
+\draw (1.4,0.5)--(1.65,1);
+\draw (1.65,1)--(1.65,1.35);
+\node[vx] at (1.4,0) {$a$};
+\node[vx] at (1.4,0.5) {$c$};
+\node[vx] at (1.15,1) {$b$};
+\node[vx] at (1.65,1) {$b$};
+\draw (2.8,-0.4)--(2.8,0);
+\draw (2.8,0)--(2.8,0.5);
+\draw (2.8,0.5)--(2.8,1);
+\draw (2.8,1)--(2.55,1.35);
+\draw (2.8,1)--(3.05,1.35);
+\node[vx] at (2.8,0) {$b$};
+\node[vx] at (2.8,0.5) {$a$};
+\node[vx] at (2.8,1) {$c$};
+\draw (4.2,-0.4)--(4.2,0);
+\draw (4.2,0)--(4.2,0.5);
+\draw (4.2,0.5)--(3.95,1);
+\draw (3.95,1)--(3.95,1.35);
+\draw (4.2,0.5)--(4.45,1);
+\draw (4.45,1)--(4.45,1.35);
+\node[vx] at (4.2,0) {$b$};
+\node[vx] at (4.2,0.5) {$c$};
+\node[vx] at (3.95,1) {$a$};
+\node[vx] at (4.45,1) {$a$};
+\draw (5.6,-0.4)--(5.6,0);
+\draw (5.6,0)--(5.35,0.5);
+\draw (5.35,0.5)--(5.35,1);
+\draw (5.35,1)--(5.35,1.35);
+\draw (5.6,0)--(5.85,0.5);
+\draw (5.85,0.5)--(5.85,1);
+\draw (5.85,1)--(5.85,1.35);
+\node[vx] at (5.6,0) {$c$};
+\node[vx] at (5.35,0.5) {$a$};
+\node[vx] at (5.35,1) {$b$};
+\node[vx] at (5.85,0.5) {$a$};
+\node[vx] at (5.85,1) {$b$};
+\draw (7,-0.4)--(7,0);
+\draw (7,0)--(6.75,0.5);
+\draw (6.75,0.5)--(6.75,1);
+\draw (6.75,1)--(6.75,1.35);
+\draw (7,0)--(7.25,0.5);
+\draw (7.25,0.5)--(7.25,1);
+\draw (7.25,1)--(7.25,1.35);
+\node[vx] at (7,0) {$c$};
+\node[vx] at (6.75,0.5) {$b$};
+\node[vx] at (6.75,1) {$a$};
+\node[vx] at (7.25,0.5) {$b$};
+\node[vx] at (7.25,1) {$a$};
+\draw (8.9,-0.4)--(8.9,0);
+\draw (8.9,0)--(8.65,0.5);
+\draw (8.65,0.5)--(8.65,1);
+\draw (8.65,1)--(8.65,1.35);
+\draw (8.9,0)--(9.15,0.5);
+\draw (9.15,0.5)--(9.15,1);
+\draw (9.15,1)--(9.15,1.35);
+\node[vx] at (8.9,0) {$c$};
+\node[vx] at (8.65,0.5) {$a$};
+\node[vx] at (8.65,1) {$b$};
+\node[vx] at (9.15,0.5) {$b$};
+\node[vx] at (9.15,1) {$a$};
+\draw (10.3,-0.4)--(10.3,0);
+\draw (10.3,0)--(10.05,0.5);
+\draw (10.05,0.5)--(10.05,1);
+\draw (10.05,1)--(10.05,1.35);
+\draw (10.3,0)--(10.55,0.5);
+\draw (10.55,0.5)--(10.55,1);
+\draw (10.55,1)--(10.55,1.35);
+\node[vx] at (10.3,0) {$c$};
+\node[vx] at (10.05,0.5) {$b$};
+\node[vx] at (10.05,1) {$a$};
+\node[vx] at (10.55,0.5) {$a$};
+\node[vx] at (10.55,1) {$b$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-0.45,2.05)--(7.45,2.05) node[midway,above=4pt,font=\scriptsize] {$(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$: $6$};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-0.45,-0.6)--(10.75,-0.6) node[midway,below=4pt,font=\scriptsize] {$\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$: $8$};
+\draw[black!50,dashed,rounded corners=3pt] (8.3,-0.45) rectangle (10.9,1.9);
+\end{tikzpicture}

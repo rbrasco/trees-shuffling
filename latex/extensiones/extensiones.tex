@@ -108,6 +108,20 @@ Recíprocamente, supongamos que $R'$ cubre a $R$; por el hecho general, $B_{R'}=
 (iv) Por (ii), la relación ``se obtiene por un solo intercambio'' es la relación de cobertura de $\J(V(S)^{\op}\times V(T))$, y en un conjunto ordenado finito el orden es el cierre reflexivo y transitivo de la relación de cobertura. La clase \emph{ShuffleLattice} poda antes los tocones (Observación 4.10 de \cite{TFG}), de modo que la afirmación sobre el esqueleto se refiere a árboles sin tocones.
 \end{proof}
 
+La Figura \ref{fig:diccionario} muestra el diccionario del Teorema \ref{teo:reticulo} en el primer ejemplo del trabajo, cuyos seis shuffles están dibujados en la Figura \ref{fig:hasse6}, y la Figura \ref{fig:intercambio} uno de sus intercambios.
+
+\begin{figure}[htb]
+\centering
+\begin{minipage}[b]{0.57\textwidth}\centering
+\figuraguardada{figs/diccionario_ejemplo6.tex}
+\caption{El Teorema \ref{teo:reticulo} en el primer ejemplo del trabajo: $S=L_2$, con vértices $v_1<v_2$, y $T$ la corola con un vértice sobre una de sus dos entradas, con vértices $w_1<w_2$. $P=V(S)^{\op}\times V(T)$ es la cuadrícula de columnas $w_1,w_2$ y filas $v_2$ (abajo) y $v_1$; sus ideales son los conjuntos de casillas cerrados hacia la izquierda y hacia abajo. Cada nodo de $\J(P)$ es el conjunto $B_{R_k}$ (en gris) del shuffle $R_k$ de la Figura \ref{fig:hasse6}.}\label{fig:diccionario}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.39\textwidth}\centering
+\figuraguardada{figs/intercambio_ejemplo6.tex}
+\caption{El intercambio de $R_1$ a $R_2$ (arista gruesa de la Figura \ref{fig:diccionario}). La copia de $v_2$ bajo la de $w_1$ (recuadro) se sustituye por una copia de $w_1$ con una copia de $v_2$ sobre cada una de sus dos entradas, y $B$ gana la casilla $(v_2,w_1)$ (Corolario \ref{cor:reticulo}(ii)).}\label{fig:intercambio}
+\end{minipage}
+\end{figure}
+
 \begin{obs}
 La verificación computacional de (iv) está en \fichero{scripts/shuffle_poset.py}: para pares de árboles aleatorios, la enumeración directa de ideales de orden produce los mismos árboles y el mismo diagrama de Hasse que el algoritmo de búsqueda en anchura del trabajo. La enumeración directa no necesita el paso de deduplicación de aquél.
 \end{obs}
@@ -1426,7 +1440,7 @@ F_{C,J}&=1+q\,\big(1+q+q^2(1+q)^3\big)\big(1+q+q^2+q^3(1+q)^2\big)\\
 
 (ii) El polinomio $F_{L_2,T_{10}}$ se obtiene con \eqref{eq:qrec}, igual que en la Proposición \ref{prop:nounimodal} (y se comprueba enumerando los $369$ ideales); su coeficiente máximo es $34$. Sea $s$ la raíz de $L_2$, que es el elemento máximo de $V(L_2)^{\op}$, y sea $z=(s,a)\in P=P_{L_2,T_{10}}$. Como $a$ es maximal en $T_{10}$, ${\uparrow}z=\{z\}$; y ${\downarrow}z=V(L_2)\times\{\rho,a\}$, de cuatro elementos, con $P\setminus{\downarrow}z=V(L_2)^{\op}\times V(T_1)=P_{L_2,T_1}$ (el orden inducido en $V(T_1)\subseteq V(T_{10})$ es el de $T_1$). Por el Lema \ref{lema:separa}(i), los ideales que contienen a $z$ tienen función generatriz $X=q^4F_{L_2,T_1}$, donde, de nuevo por \eqref{eq:qrec},
 \begin{align*}F_{L_2,T_1}={}&1+q+2q^2+2q^3+3q^4+5q^5+9q^6+11q^7+12q^8+11q^9\\&+11q^{10}+11q^{11}+12q^{12}+10q^{13}+7q^{14}+3q^{15}+q^{16}.\end{align*}
-Hay, pues, $[q^{12}]X=[q^8]F_{L_2,T_1}=12$ ideales de tamaño $12$ que contienen a $z$, y $[q^{14}]F_{L_2,T_{10}}-[q^{10}]F_{L_2,T_1}=34-11=23$ ideales de tamaño $14$ que no lo contienen. La anticadena $\mathcal A_{z;12,14}$ tiene $35>34$ elementos.
+Hay, pues, $[q^{12}]X=[q^8]F_{L_2,T_1}=12$ ideales de tamaño $12$ que contienen a $z$, y $[q^{14}]F_{L_2,T_{10}}-[q^{10}]F_{L_2,T_1}=34-11=23$ ideales de tamaño $14$ que no lo contienen. La anticadena $\mathcal A_{z;12,14}$ tiene $35>34$ elementos (Figura \ref{fig:nivelesL2T10}).
 
 La afirmación sobre $(T^\ast,C)$ y $(T_{10},L_2)$ es la dualidad recordada al principio del apartado.
 \end{proof}
@@ -1459,6 +1473,12 @@ La afirmación sobre $(T^\ast,C)$ y $(T_{10},L_2)$ es la dualidad recordada al p
 \end{scope}
 \end{tikzpicture}
 \caption{Los árboles del Teorema \ref{teo:nosperner} (sin las aristas externas, que no afectan al retículo). Quitando $y$ de $T^\ast$ queda el árbol $J$ de Jacobson, Kézdy y Seif; $T^\ast$ es el árbol $T_3$ de Vince y Wang \cite{VW07}.}\label{fig:nosperner}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/niveles_L2T10.tex}
+\caption{Tamaños de los niveles del retículo de shuffles de $L_2$ y $T_{10}$ (coeficientes de $F_{L_2,T_{10}}$; $k$ es el tamaño del ideal) y la anticadena $\mathcal A_{z;12,14}$ de la demostración del Teorema \ref{teo:nosperner}(ii), formada por los $12$ ideales de tamaño $12$ que contienen a $z$ y los $23$ de tamaño $14$ que no lo contienen (partes coloreadas). Suman $35$, más que el nivel mayor ($34$, línea discontinua). Se ve también la falta de unimodalidad: $34,34,33,34$ en $k=11,\dots,14$.}\label{fig:nivelesL2T10}
 \end{figure}
 
 \begin{obs}\label{obs:nosperner}
@@ -1699,8 +1719,9 @@ Para $a\ge2$, el cubo $[0,2]^a$ tiene una descomposición en cadenas simétricas
 \begin{proof}
 Para $a=2$ sirven las cadenas $00<10<20<21<22$, $01<02<12$ y $\{11\}$; para $a=3$,
 \begin{gather*}
-000<100<200<210<220<221<222,\quad 001<101<201<211<212,\quad 010<110<120<121<122,\\
-002<102<202,\quad 011<012<112,\quad 020<021<022,\quad \{111\}.
+000<100<200<210<220<221<222,\quad 001<101<201<211<212,\\
+010<110<120<121<122,\quad 002<102<202,\quad 011<012<112,\\
+020<021<022,\quad \{111\}.
 \end{gather*}
 Todo $a\ge2$ es suma de doses y treses, y el Lema \ref{lema:scdproducto} aplicado a $[0,2]^a=\prod[0,2]^{a_i}$ conserva la cadena $\{(1,\dots,1)\}$.
 \end{proof}
@@ -1722,7 +1743,10 @@ El enunciado es óptimo: para $i=1$ falla (el vector nulo no tiene imagen posibl
 
 \begin{teo}\label{teo:L2estrella}
 Para todo $a\ge1$ los pares $(L_2,St_a)$, $(St_a,L_2)$, $(St_1,St_a)$ y $(St_a,St_1)$ son de Sperner. Para $a\ge2$ el retículo es unimodal por rangos, el nivel $a+2$ es un nivel mayor y la anchura es el coeficiente trinomial central
-$$T_a=[q^a](1+q+q^2)^a=\sum_{j\ge0}\binom a{2j}\binom{2j}j\qquad(3,7,19,51,141,393,1107,\dots\ \text{para }a=2,3,4,\dots).$$
+\begin{multline*}
+T_a=[q^a](1+q+q^2)^a=\sum_{j\ge0}\binom a{2j}\binom{2j}j\\
+(3,7,19,51,141,393,1107,\dots\ \text{para }a=2,3,4,\dots).
+\end{multline*}
 Para $a=1$ el retículo es $L(2,2)$, de anchura $2$.
 \end{teo}
 \begin{proof}
@@ -1740,6 +1764,14 @@ donde $B_d$ y $Q_d$ son los niveles de $B$ y de $Q$. En particular $N_k=\{2\}\ti
 \end{itemize}
 Si $a\ge3$, $2i\ge a$ implica $i\ge2$, así que los tres casos cubren todo. Por el criterio de los emparejamientos de orden, $M$ es unimodal por rangos y de Sperner, con anchura $|N_{a+2}|=T_a$. La fórmula de $T_a$ es el recuento de los vectores de $Q_a$ con $2j$ coordenadas distintas de $1$, la mitad de ellas iguales a $2$.
 \end{proof}
+
+La Figura \ref{fig:estrella22} dibuja la demostración para $a=2$: las dos capas de $M_{2,2}$, el nivel mayor $N_4$ y las tres cadenas que forman los emparejamientos de orden.
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/estrella_M22.tex}
+\caption{El retículo $M_{2,2}\cong\J(P_{L_2,St_2})$ del Lema \ref{lema:coordestrellas}, que es el de los $14$ shuffles de la Figura \ref{fig:hasse14} ($V(St_2)=V(C_2[C_1,C_1])$). El elemento $(r,x_1x_2)$ está a altura $r+x_1+x_2$ (números de la izquierda); a la izquierda está la capa $r=1$ y a la derecha la capa $r=2$, y las líneas grises son las demás relaciones de cobertura. Las tres cadenas gruesas son las órbitas de los emparejamientos de orden de la demostración del Teorema \ref{teo:L2estrella} (con las descomposiciones en cadenas simétricas de \texttt{scripts/shuffle\_stars.py}); cada una corta al nivel mayor $N_4$, de $T_2=3$ elementos.}\label{fig:estrella22}
+\end{figure}
 
 \begin{obs}\label{obs:L2estrellacomentario}
 \begin{enumerate}[{\rm (i)}]
@@ -2002,8 +2034,14 @@ $$\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])\ \cong\ X'\sqcup_{Z'}Y',$$
 donde $X'=\Omega[S]\otimes\Omega[D]$, $Y'=\Omega[S]\otimes\Omega[D']$ y $Z'=\Omega[S]\otimes\Omega[D\cap D']$,
 con $\sh(L_1,D)=3$ y $\sh(L_1,D')=d(\text{garra})=5$ dendrices maximales no degenerados, ninguno en la intersección (usan colores con segunda coordenada $(t_1,u)$, respectivamente $(t_0,u_1)$). En total, $3+5=8$.
 
-El producto triple $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ tiene $\sh(L_1,L_1,C_2)=8$ shuffles triples: $a$ o $b$ en la raíz ($2+2$) y $c$ en la raíz con una de las dos ordenaciones de $a,b$ en cada rama ($2^2$). De acuerdo con la Proposición \ref{prop:iterado}, los $6$ del primer paréntesis son los consistentes en $(S,T)$: se excluyen los dos con $c$ en la raíz y ordenaciones distintas en las dos ramas. Simétricamente, $(C_2,L_1,L_1)$ da $8$ y $6$.
+El producto triple $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ tiene $\sh(L_1,L_1,C_2)=8$ shuffles triples: $a$ o $b$ en la raíz ($2+2$) y $c$ en la raíz con una de las dos ordenaciones de $a,b$ en cada rama ($2^2$). De acuerdo con la Proposición \ref{prop:iterado}, los $6$ del primer paréntesis son los consistentes en $(S,T)$: se excluyen los dos con $c$ en la raíz y ordenaciones distintas en las dos ramas (Figura \ref{fig:noasoc}). Simétricamente, $(C_2,L_1,L_1)$ da $8$ y $6$.
 \end{ex}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/noasoc_L1L1C2.tex}
+\caption{Los $8$ shuffles triples de $(L_1,L_1,C_2)$ del Ejemplo \ref{ex:noasoc}; $a$, $b$ y $c$ son los vértices de $S$, $T$ y $U$. Los seis primeros son consistentes en $(S,T)$ y son los dendrices maximales de $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$; los dos del recuadro, con $c$ en la raíz y $a$, $b$ en órdenes distintos en las dos ramas, no lo son. Los ocho son los de $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$.}\label{fig:noasoc}
+\end{figure}
 
 \begin{table}[htb]
 \centering

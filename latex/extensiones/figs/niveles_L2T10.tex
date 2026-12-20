@@ -1,0 +1,83 @@
+% fig:nivelesL2T10. Level sizes of the lattice of (L_2, T_10)
+% (coefficients of F_{L_2,T_10}, teo:nosperner(ii)) and the antichain
+% A_{z;12,14}: the 12 ideals of size 12 containing z = (s,a) and the 23 of size
+% 14 not containing it; 35 > 34 = largest level. Numbers checked by
+% scripts/figs/figure_data.py (enumeration of the 369 ideals).
+\definecolor{anticA}{RGB}{33,145,140}
+\definecolor{anticB}{RGB}{59,82,139}
+\begin{tikzpicture}[x=0.42cm,y=0.075cm,line width=0.4pt]
+\draw[densely dashed,black!60] (-0.6,34) -- (24.7,34);
+\fill[black!22] (-0.33,0) rectangle (0.33,1);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (0,1) {1};
+\node[font=\tiny,below] at (0,0) {0};
+\fill[black!22] (0.67,0) rectangle (1.33,1);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (1,1) {1};
+\node[font=\tiny,below] at (1,0) {1};
+\fill[black!22] (1.67,0) rectangle (2.33,3);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (2,3) {3};
+\node[font=\tiny,below] at (2,0) {2};
+\fill[black!22] (2.67,0) rectangle (3.33,4);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (3,4) {4};
+\node[font=\tiny,below] at (3,0) {3};
+\fill[black!22] (3.67,0) rectangle (4.33,6);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (4,6) {6};
+\node[font=\tiny,below] at (4,0) {4};
+\fill[black!22] (4.67,0) rectangle (5.33,7);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (5,7) {7};
+\node[font=\tiny,below] at (5,0) {5};
+\fill[black!22] (5.67,0) rectangle (6.33,11);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (6,11) {11};
+\node[font=\tiny,below] at (6,0) {6};
+\fill[black!22] (6.67,0) rectangle (7.33,17);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (7,17) {17};
+\node[font=\tiny,below] at (7,0) {7};
+\fill[black!22] (7.67,0) rectangle (8.33,24);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (8,24) {24};
+\node[font=\tiny,below] at (8,0) {8};
+\fill[black!22] (8.67,0) rectangle (9.33,29);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (9,29) {29};
+\node[font=\tiny,below] at (9,0) {9};
+\fill[black!22] (9.67,0) rectangle (10.33,33);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (10,33) {33};
+\node[font=\tiny,below] at (10,0) {10};
+\fill[black!22] (10.67,0) rectangle (11.33,34);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (11,34) {34};
+\node[font=\tiny,below] at (11,0) {11};
+\fill[anticA] (11.67,0) rectangle (12.33,12);
+\fill[black!22] (11.67,12) rectangle (12.33,34);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (12,34) {34};
+\node[font=\tiny,below] at (12,0) {12};
+\fill[black!22] (12.67,0) rectangle (13.33,33);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (13,33) {33};
+\node[font=\tiny,below] at (13,0) {13};
+\fill[anticB] (13.67,0) rectangle (14.33,23);
+\fill[black!22] (13.67,23) rectangle (14.33,34);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (14,34) {34};
+\node[font=\tiny,below] at (14,0) {14};
+\fill[black!22] (14.67,0) rectangle (15.33,33);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (15,33) {33};
+\node[font=\tiny,below] at (15,0) {15};
+\fill[black!22] (15.67,0) rectangle (16.33,29);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (16,29) {29};
+\node[font=\tiny,below] at (16,0) {16};
+\fill[black!22] (16.67,0) rectangle (17.33,20);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (17,20) {20};
+\node[font=\tiny,below] at (17,0) {17};
+\fill[black!22] (17.67,0) rectangle (18.33,11);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (18,11) {11};
+\node[font=\tiny,below] at (18,0) {18};
+\fill[black!22] (18.67,0) rectangle (19.33,4);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (19,4) {4};
+\node[font=\tiny,below] at (19,0) {19};
+\fill[black!22] (19.67,0) rectangle (20.33,1);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (20,1) {1};
+\node[font=\tiny,below] at (20,0) {20};
+\fill[anticA] (23.6,0) rectangle (24.4,12);
+\fill[anticB] (23.6,12) rectangle (24.4,35);
+\node[font=\tiny,above,inner sep=0.6pt,fill=white] at (24,35) {35};
+\node[font=\tiny,white] at (24,6) {12};
+\node[font=\tiny,white] at (24,23.5) {23};
+\node[font=\scriptsize,below] at (24,0) {$\mathcal A_{z;12,14}$};
+\draw[->] (-0.6,0) -- (21.2,0) node[right,font=\small] {$k$};
+\draw (23.2,0) -- (24.8,0);
+\end{tikzpicture}

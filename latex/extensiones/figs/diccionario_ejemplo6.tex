@@ -1,0 +1,50 @@
+% fig:diccionario. First example of the thesis (fig:hasse6): S = L_2 with
+% vertices v_1 < v_2, T = C_2[eta, C_1] with vertices w_1 < w_2. Left: the
+% trees and P = V(S)^op x V(T) as a grid (columns w_1, w_2; rows v_2 at the
+% bottom, v_1 on top), so that ideals are the sets of cells closed to the left
+% and downward. Right: J(P), each node the ideal B_R of the shuffle R_k
+% (thesis numbering), same layout as fig:hasse6. Data: scripts/figs/figure_data.py.
+\begin{tikzpicture}[line width=0.4pt,
+  wv/.style={circle,draw,fill=white,inner sep=1.4pt},
+  bv/.style={circle,draw,fill=black,inner sep=1.4pt},
+  lab/.style={font=\scriptsize,inner sep=1pt}]
+% the trees
+\begin{scope}[xshift=-5.6cm,yshift=1.3cm]
+  \draw (0,-0.45)--(0,1.25);
+  \node[wv] at (0,0) {}; \node[lab,left=2pt] at (0,0) {$v_1$};
+  \node[wv] at (0,0.7) {}; \node[lab,left=2pt] at (0,0.7) {$v_2$};
+  \node at (0,-0.8) {$S$};
+\end{scope}
+\begin{scope}[xshift=-4.5cm,yshift=1.3cm]
+  \draw (0,-0.45)--(0,0)--(-0.35,0.55);
+  \draw (0,0)--(0.3,0.7)--(0.3,1.25);
+  \node[bv] at (0,0) {}; \node[lab,left=2pt] at (0,0) {$w_1$};
+  \node[bv] at (0.3,0.7) {}; \node[lab,right=2pt] at (0.3,0.7) {$w_2$};
+  \node at (0,-0.8) {$T$};
+\end{scope}
+% P as a grid
+\begin{scope}[xshift=-3.0cm,yshift=1.45cm]
+  \draw[step=0.7] (0,0) grid (1.4,1.4);
+  \node[lab,below] at (0.35,0) {$w_1$}; \node[lab,below] at (1.05,0) {$w_2$};
+  \node[lab,left] at (0,0.35) {$v_2$}; \node[lab,left] at (0,1.05) {$v_1$};
+  \node[font=\small] at (0.7,1.75) {$P$};
+\end{scope}
+% J(P)
+\def\s{0.22}
+\def\ideal#1#2#3#4{% name, x, y, list of cells {col/row}
+  \begin{scope}[shift={(#2-\s,#3-\s)}]
+    \foreach \c/\r in {#4} {\fill[black!45] (\c*\s,\r*\s) rectangle ++(\s,\s);}
+    \draw[step=\s] (0,0) grid (2*\s,2*\s);
+  \end{scope}
+  \node[lab,anchor=west] at (#2+\s+0.03,#3) {$R_{#1}$};}
+\draw[line width=1.2pt,black!70] (0,0.3)--(0,0.9);
+\draw[black!45] (0,1.5)--(-0.7,2.1) (0,1.5)--(0.7,2.1)
+  (-0.7,2.7)--(0,3.3) (0.7,2.7)--(0,3.3) (0,3.9)--(0,4.5);
+\ideal{1}{0}{0}{}
+\ideal{2}{0}{1.2}{0/0}
+\ideal{4}{-0.7}{2.4}{0/0,1/0}
+\ideal{3}{0.7}{2.4}{0/0,0/1}
+\ideal{5}{0}{3.6}{0/0,1/0,0/1}
+\ideal{6}{0}{4.8}{0/0,1/0,0/1,1/1}
+\node[font=\small] at (0,5.4) {$\J(P)$};
+\end{tikzpicture}

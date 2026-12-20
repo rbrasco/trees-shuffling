@@ -1,0 +1,71 @@
+% fig:estrella22. The coordinate model M_{2,2} of J(P_{L_2,St_2})
+% (lema:coordestrellas; the 14 shuffles of fig:hasse14): (r,x_1x_2) with
+% x_1, x_2 <= r <= 2, rank r + x_1 + x_2 (bottom to top). Layer r = 1 on the
+% left, layer r = 2 on the right; grey lines are the 21 covers. The band is the
+% largest level N_4 (T_2 = 3 elements); the three thick chains are the orbits
+% of the order matchings in the proof of teo:L2estrella, as built by
+% scripts/shuffle_stars.py (printed and checked by scripts/figs/figure_data.py).
+\definecolor{chA}{RGB}{59,82,139}
+\definecolor{chB}{RGB}{33,145,140}
+\definecolor{chC}{RGB}{190,120,20}
+\begin{tikzpicture}[line width=0.4pt,
+  el/.style={font=\scriptsize,inner sep=1.2pt,fill=white,rounded corners=2pt}]
+\fill[black!8,rounded corners=3pt] (-1.1,2.95) rectangle (4.9,3.45);
+\node[font=\scriptsize,anchor=west] at (4.95,3.2) {$N_4$};
+\node[font=\tiny,black!60] at (-1.5,0) {0};
+\node[font=\tiny,black!60] at (-1.5,0.8) {1};
+\node[font=\tiny,black!60] at (-1.5,1.6) {2};
+\node[font=\tiny,black!60] at (-1.5,2.4) {3};
+\node[font=\tiny,black!60] at (-1.5,3.2) {4};
+\node[font=\tiny,black!60] at (-1.5,4) {5};
+\node[font=\tiny,black!60] at (-1.5,4.8) {6};
+\coordinate (n000) at (0,0);
+\coordinate (n100) at (0,0.8);
+\coordinate (n101) at (0.75,1.6);
+\coordinate (n110) at (-0.75,1.6);
+\coordinate (n111) at (0,2.4);
+\coordinate (n200) at (3,1.6);
+\coordinate (n201) at (3.75,2.4);
+\coordinate (n202) at (4.5,3.2);
+\coordinate (n210) at (2.25,2.4);
+\coordinate (n211) at (3,3.2);
+\coordinate (n212) at (3.75,4);
+\coordinate (n220) at (1.5,3.2);
+\coordinate (n221) at (2.25,4);
+\coordinate (n222) at (3,4.8);
+\draw[black!35] (n100)--(n200);
+\draw[black!35] (n100)--(n110);
+\draw[black!35] (n101)--(n111);
+\draw[black!35] (n110)--(n210);
+\draw[black!35] (n200)--(n201);
+\draw[black!35] (n201)--(n211);
+\draw[black!35] (n210)--(n211);
+\draw[black!35] (n211)--(n212);
+\draw[black!35] (n220)--(n221);
+\draw[black!35] (n221)--(n222);
+\draw[chA,line width=1.6pt] (n000)--(n100);
+\draw[chA,line width=1.6pt] (n100)--(n101);
+\draw[chA,line width=1.6pt] (n101)--(n201);
+\draw[chA,line width=1.6pt] (n201)--(n202);
+\draw[chA,line width=1.6pt] (n202)--(n212);
+\draw[chA,line width=1.6pt] (n212)--(n222);
+\draw[chB,line width=1.6pt] (n110)--(n111);
+\draw[chB,line width=1.6pt] (n111)--(n211);
+\draw[chB,line width=1.6pt] (n211)--(n221);
+\draw[chC,line width=1.6pt] (n200)--(n210);
+\draw[chC,line width=1.6pt] (n210)--(n220);
+\node[el] at (n000) {$\hat 0$};
+\node[el] at (n100) {$(1,00)$};
+\node[el] at (n101) {$(1,01)$};
+\node[el] at (n110) {$(1,10)$};
+\node[el] at (n111) {$(1,11)$};
+\node[el] at (n200) {$(2,00)$};
+\node[el] at (n201) {$(2,01)$};
+\node[el] at (n202) {$(2,02)$};
+\node[el] at (n210) {$(2,10)$};
+\node[el] at (n211) {$(2,11)$};
+\node[el] at (n212) {$(2,12)$};
+\node[el] at (n220) {$(2,20)$};
+\node[el] at (n221) {$(2,21)$};
+\node[el] at (n222) {$(2,22)$};
+\end{tikzpicture}

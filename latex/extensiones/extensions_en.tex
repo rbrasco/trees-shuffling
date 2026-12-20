@@ -109,6 +109,20 @@ Conversely, suppose that $R'$ covers $R$; by the general fact, $B_{R'}=B_R\sqcup
 (iv) By (ii), the relation ``is obtained by a single exchange'' is the covering relation of $\J(V(S)^{\op}\times V(T))$, and in a finite poset the order is the reflexive and transitive closure of the covering relation. The class \emph{ShuffleLattice} first prunes the stumps (Remark 4.10 of \cite{TFG}), so that the claim about the skeleton refers to trees without stumps.
 \end{proof}
 
+Figure \ref{fig:diccionario} shows the dictionary of Theorem \ref{teo:reticulo} on the first example of the thesis, whose six shuffles are drawn in Figure \ref{fig:hasse6}, and Figure \ref{fig:intercambio} one of its exchanges.
+
+\begin{figure}[htb]
+\centering
+\begin{minipage}[b]{0.57\textwidth}\centering
+\figuraguardada{figs/diccionario_ejemplo6.tex}
+\caption{Theorem \ref{teo:reticulo} on the first example of the thesis: $S=L_2$, with vertices $v_1<v_2$, and $T$ the corolla with a vertex on one of its two inputs, with vertices $w_1<w_2$. $P=V(S)^{\op}\times V(T)$ is the grid with columns $w_1,w_2$ and rows $v_2$ (bottom) and $v_1$; its ideals are the sets of cells closed to the left and downwards. Each node of $\J(P)$ is the set $B_{R_k}$ (in grey) of the shuffle $R_k$ of Figure \ref{fig:hasse6}.}\label{fig:diccionario}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.39\textwidth}\centering
+\figuraguardada{figs/intercambio_ejemplo6.tex}
+\caption{The exchange from $R_1$ to $R_2$ (thick edge of Figure \ref{fig:diccionario}). The copy of $v_2$ below that of $w_1$ (boxed) is replaced by a copy of $w_1$ with a copy of $v_2$ on each of its two inputs, and $B$ gains the cell $(v_2,w_1)$ (Corollary \ref{cor:reticulo}(ii)).}\label{fig:intercambio}
+\end{minipage}
+\end{figure}
+
 \begin{obs}
 The computational verification of (iv) is in \fichero{scripts/shuffle_poset.py}: for pairs of random trees, the direct enumeration of order ideals produces the same trees and the same Hasse diagram as the breadth-first search algorithm of the thesis. The direct enumeration does not need the deduplication step of the latter.
 \end{obs}
@@ -1425,7 +1439,7 @@ F_{C,J}&=1+q\,\big(1+q+q^2(1+q)^3\big)\big(1+q+q^2+q^3(1+q)^2\big)\\
 
 (ii) The polynomial $F_{L_2,T_{10}}$ is obtained with \eqref{eq:qrec}, as in Proposition \ref{prop:nounimodal} (and is checked by enumerating the $369$ ideals); its maximum coefficient is $34$. Let $s$ be the root of $L_2$, which is the maximum element of $V(L_2)^{\op}$, and let $z=(s,a)\in P=P_{L_2,T_{10}}$. Since $a$ is maximal in $T_{10}$, ${\uparrow}z=\{z\}$; and ${\downarrow}z=V(L_2)\times\{\rho,a\}$, with four elements, with $P\setminus{\downarrow}z=V(L_2)^{\op}\times V(T_1)=P_{L_2,T_1}$ (the order induced on $V(T_1)\subseteq V(T_{10})$ is that of $T_1$). By Lemma \ref{lema:separa}(i), the ideals containing $z$ have generating function $X=q^4F_{L_2,T_1}$, where, again by \eqref{eq:qrec},
 \begin{align*}F_{L_2,T_1}={}&1+q+2q^2+2q^3+3q^4+5q^5+9q^6+11q^7+12q^8+11q^9\\&+11q^{10}+11q^{11}+12q^{12}+10q^{13}+7q^{14}+3q^{15}+q^{16}.\end{align*}
-There are, then, $[q^{12}]X=[q^8]F_{L_2,T_1}=12$ ideals of size $12$ containing $z$, and $[q^{14}]F_{L_2,T_{10}}-[q^{10}]F_{L_2,T_1}=34-11=23$ ideals of size $14$ not containing it. The antichain $\mathcal A_{z;12,14}$ has $35>34$ elements.
+There are, then, $[q^{12}]X=[q^8]F_{L_2,T_1}=12$ ideals of size $12$ containing $z$, and $[q^{14}]F_{L_2,T_{10}}-[q^{10}]F_{L_2,T_1}=34-11=23$ ideals of size $14$ not containing it. The antichain $\mathcal A_{z;12,14}$ has $35>34$ elements (Figure \ref{fig:nivelesL2T10}).
 
 The claim about $(T^\ast,C)$ and $(T_{10},L_2)$ is the duality recalled at the beginning of the section.
 \end{proof}
@@ -1458,6 +1472,12 @@ The claim about $(T^\ast,C)$ and $(T_{10},L_2)$ is the duality recalled at the b
 \end{scope}
 \end{tikzpicture}
 \caption{The trees of Theorem \ref{teo:nosperner} (without the external edges, which do not affect the lattice). Removing $y$ from $T^\ast$ leaves the tree $J$ of Jacobson, Kézdy and Seif; $T^\ast$ is the tree $T_3$ of Vince and Wang \cite{VW07}.}\label{fig:nosperner}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/niveles_L2T10.tex}
+\caption{Level sizes of the shuffle lattice of $L_2$ and $T_{10}$ (coefficients of $F_{L_2,T_{10}}$; $k$ is the size of the ideal) and the antichain $\mathcal A_{z;12,14}$ of the proof of Theorem \ref{teo:nosperner}(ii), formed by the $12$ ideals of size $12$ that contain $z$ and the $23$ of size $14$ that do not (coloured parts). They add up to $35$, more than the largest level ($34$, dashed line). The failure of unimodality is also visible: $34,34,33,34$ at $k=11,\dots,14$.}\label{fig:nivelesL2T10}
 \end{figure}
 
 \begin{obs}\label{obs:nosperner}
@@ -1698,8 +1718,9 @@ For $a\ge2$, the cube $[0,2]^a$ has a symmetric chain decomposition in which $\{
 \begin{proof}
 For $a=2$ take the chains $00<10<20<21<22$, $01<02<12$ and $\{11\}$; for $a=3$,
 \begin{gather*}
-000<100<200<210<220<221<222,\quad 001<101<201<211<212,\quad 010<110<120<121<122,\\
-002<102<202,\quad 011<012<112,\quad 020<021<022,\quad \{111\}.
+000<100<200<210<220<221<222,\quad 001<101<201<211<212,\\
+010<110<120<121<122,\quad 002<102<202,\quad 011<012<112,\\
+020<021<022,\quad \{111\}.
 \end{gather*}
 Every $a\ge2$ is a sum of twos and threes, and Lemma \ref{lema:scdproducto} applied to $[0,2]^a=\prod[0,2]^{a_i}$ keeps the chain $\{(1,\dots,1)\}$.
 \end{proof}
@@ -1721,7 +1742,10 @@ The statement is optimal: it fails for $i=1$ (the zero vector has no possible im
 
 \begin{teo}\label{teo:L2estrella}
 For every $a\ge1$ the pairs $(L_2,St_a)$, $(St_a,L_2)$, $(St_1,St_a)$ and $(St_a,St_1)$ are Sperner. For $a\ge2$ the lattice is rank-unimodal, level $a+2$ is a largest level, and the width is the central trinomial coefficient
-$$T_a=[q^a](1+q+q^2)^a=\sum_{j\ge0}\binom a{2j}\binom{2j}j\qquad(3,7,19,51,141,393,1107,\dots\ \text{for }a=2,3,4,\dots).$$
+\begin{multline*}
+T_a=[q^a](1+q+q^2)^a=\sum_{j\ge0}\binom a{2j}\binom{2j}j\\
+(3,7,19,51,141,393,1107,\dots\ \text{for }a=2,3,4,\dots).
+\end{multline*}
 For $a=1$ the lattice is $L(2,2)$, of width $2$.
 \end{teo}
 \begin{proof}
@@ -1739,6 +1763,14 @@ where $B_d$ and $Q_d$ are the levels of $B$ and $Q$. In particular $N_k=\{2\}\ti
 \end{itemize}
 If $a\ge3$, $2i\ge a$ implies $i\ge2$, so the three cases cover everything. By the order-matching criterion, $M$ is rank-unimodal and Sperner, of width $|N_{a+2}|=T_a$. The formula for $T_a$ counts the vectors of $Q_a$ with $2j$ coordinates different from $1$, half of them equal to $2$.
 \end{proof}
+
+Figure \ref{fig:estrella22} draws the proof for $a=2$: the two layers of $M_{2,2}$, the largest level $N_4$ and the three chains formed by the order matchings.
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/estrella_M22.tex}
+\caption{The lattice $M_{2,2}\cong\J(P_{L_2,St_2})$ of Lemma \ref{lema:coordestrellas}, which is that of the $14$ shuffles of Figure \ref{fig:hasse14} ($V(St_2)=V(C_2[C_1,C_1])$). The element $(r,x_1x_2)$ is at height $r+x_1+x_2$ (numbers on the left); the layer $r=1$ is on the left and the layer $r=2$ on the right, and the grey lines are the other covering relations. The three thick chains are the orbits of the order matchings of the proof of Theorem \ref{teo:L2estrella} (with the symmetric chain decompositions of \texttt{scripts/shuffle\_stars.py}); each meets the largest level $N_4$, of $T_2=3$ elements.}\label{fig:estrella22}
+\end{figure}
 
 \begin{obs}\label{obs:L2estrellacomentario}
 \begin{enumerate}[{\rm (i)}]
@@ -2001,8 +2033,14 @@ $$\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])\ \cong\ X'\sqcup_{Z'}Y',$$
 where $X'=\Omega[S]\otimes\Omega[D]$, $Y'=\Omega[S]\otimes\Omega[D']$ and $Z'=\Omega[S]\otimes\Omega[D\cap D']$,
 with $\sh(L_1,D)=3$ and $\sh(L_1,D')=d(\text{claw})=5$ maximal nondegenerate dendrices, none in the intersection (they use colours with second coordinate $(t_1,u)$, respectively $(t_0,u_1)$). In total, $3+5=8$.
 
-The triple product $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ has $\sh(L_1,L_1,C_2)=8$ triple shuffles: $a$ or $b$ at the root ($2+2$) and $c$ at the root with one of the two orderings of $a,b$ on each branch ($2^2$). In accordance with Proposition \ref{prop:iterado}, the $6$ of the first bracketing are those consistent in $(S,T)$: the two with $c$ at the root and different orderings on the two branches are excluded. Symmetrically, $(C_2,L_1,L_1)$ gives $8$ and $6$.
+The triple product $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ has $\sh(L_1,L_1,C_2)=8$ triple shuffles: $a$ or $b$ at the root ($2+2$) and $c$ at the root with one of the two orderings of $a,b$ on each branch ($2^2$). In accordance with Proposition \ref{prop:iterado}, the $6$ of the first bracketing are those consistent in $(S,T)$: the two with $c$ at the root and different orderings on the two branches are excluded (Figure \ref{fig:noasoc}). Symmetrically, $(C_2,L_1,L_1)$ gives $8$ and $6$.
 \end{ex}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/noasoc_L1L1C2.tex}
+\caption{The $8$ triple shuffles of $(L_1,L_1,C_2)$ of Example \ref{ex:noasoc}; $a$, $b$ and $c$ are the vertices of $S$, $T$ and $U$. The first six are consistent in $(S,T)$ and are the maximal dendrices of $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$; the two in the box, with $c$ at the root and $a$, $b$ in different orders on the two branches, are not. All eight are those of $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$.}\label{fig:noasoc}
+\end{figure}
 
 \begin{table}[htb]
 \centering
