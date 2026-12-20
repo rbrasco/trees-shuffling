@@ -329,9 +329,15 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   54, 158 for n_T <= 9..13 (`obs:L2datos`); proved `lema:separaideal`,
   `lema:L2`, `prop:hojaraiz`, `lema:tallo`, `prop:tallosL2` ((L_2, C_1^m[T_10])
   not Sperner for 0 <= m <= 13; Sperner computed for 14..22).
+  [x] Round 13 (§`sec:estrellas`, `scripts/shuffle_stars.py`, Lean
+  `lean/ShuffleStars.lean`): `teo:L2estrella` ((L_2, St_a) Sperner for all a,
+  width = central trinomial coefficient; hence (St_1, St_a)); `lema:coordestrellas`
+  coordinates, `lema:mitadsuperior`; computed (L_m, St_a) a <= 15 and (St_a, St_b)
+  up to (St_2, St_10) (`obs:estrellasnuevas`).
   Open: `preg:sperner2` (every S has a non-Sperner partner? a pair with
-  n_S, n_T >= 3? `(St_a, L_n)`?), `conj:L2` (spiders, <= 2 leaves; infinitely
-  many T), `conj:estrellas` (linear-or-star pairs).
+  n_S, n_T >= 3? `(St_a, L_n)` for n >= 3?), `conj:L2` (spiders, <= 2 leaves;
+  infinitely many T), `conj:estrellas` for (L_m, St_a) with m >= 3, a >= 2 and
+  (St_a, St_b) with 2 <= a <= b.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that

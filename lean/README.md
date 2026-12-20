@@ -683,3 +683,13 @@ literal product over cells, `cellHookProd_eq` its factorisation);
 `correlacion_hooks` is the same in `Nat`; `correlacion_hooks_poset` is the
 mixed form with `V(T)` replaced by any finite poset `Q` (`S` a tree). Derived
 from `correlacion_trees` and `hook_formula`. Forests `S`: paper only.
+
+### `ShuffleStars.lean`
+
+Paper §`sec:estrellas`. Imports `ShuffleSperner` (namespace `Tree`) and
+certifies, with one chain per element of a largest level (kernel `decide`, no
+`native_decide`), that these pairs of linear trees and stars are Sperner:
+`sperner_L2_St3`, `sperner_L2_St4`, `sperner_L2_St5`, `sperner_L3_St3`,
+`sperner_L3_St4`, `sperner_L4_St3`, `sperner_St2_St2`, `sperner_St2_St3`.
+Not formalised: `teo:L2estrella` in general (all `a`), `lema:trinomial`,
+`conj:estrellas`, and the computations of `obs:estrellasnuevas`.
