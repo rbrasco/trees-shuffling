@@ -1,0 +1,34 @@
+% Borrador: los shuffles k-ples como árboles con aristas k-tuplas, en Lean.
+% Fichero: lean/ShuffleTreeModel.lean (core Lean 4.36, sin Mathlib, sin sorry
+% ni axiomas nuevos; no usa native_decide). Independiente: copia literalmente
+% de lean/ShuffleKLatticeTrees.lean PT, Sh, tr, descend, upd, IsSh y los lemas
+% de tamaños.
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleTreeModel.lean
+%   -> axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleTreeModel.lean, unos 2 segundos.
+%
+% Qué cambia: las Observaciones obs:reticulolean y obs:kleanret (y el párrafo
+% de ShuffleDendroidal.lean en la Sección de verificación) dicen que la
+% identificación de los términos IsSh con los árboles cuyas aristas son
+% k-tuplas (parejas si k=2) "es la del texto y no está formalizada". Ahora lo
+% está, para todo k.
+
+\subsection*{Los shuffles como árboles: formalización}
+
+\fichero{lean/ShuffleTreeModel.lean} formaliza la definición de shuffle $k$-ple de la Sección \ref{sec:kfold} (para $k=2$, la del trabajo, recordada en la Notación de la Sección \ref{sec:reticulo}) y demuestra que equivale al modelo por descomposición en la raíz (\texttt{IsSh}) usado en los demás ficheros.
+
+\paragraph{La definición.} Una arista de un árbol plano \texttt{t} es un camino \texttt{p} de índices de entradas leído desde la raíz (\texttt{[]} es la raíz); \texttt{t.above p} es el subárbol por encima, de modo que \texttt{p} es una hoja si \texttt{t.above p = some leaf} y es la salida de un vértice $v$ con entradas \texttt{p ++ [a]}, $a<m$, si \texttt{t.above p = some (node ds)} con $|\texttt{ds}|=m$. Una $k$-tupla es \texttt{e : Nat → List Nat} (las coordenadas $l\ge k$ valen \texttt{[]}, la arista de $\eta$). Un elemento de \texttt{ShTree ts}, para \texttt{ts} $=[S_1,\dots,S_k]$, consta de
+\begin{itemize}
+\item un conjunto de aristas \texttt{E}, de $k$-tuplas de aristas de los $S_l$ (\texttt{edge\_valid});
+\item un conjunto de vértices \texttt{V e i}: el vértice $(e_1,\dots,v_i,\dots,e_k)$ de color $i$ y salida $e$, donde $v_i$ es el vértice de $S_i$ de salida $e_i$ (\texttt{vert\_colour}); sus entradas son las tuplas con $e_i$ sustituida por una entrada de $v_i$ (\texttt{IsIn}), y son aristas (\texttt{vert\_inputs}). Para $k=2$, el color $0$ es blanco, $v\otimes x$, y el $1$ negro, $a\otimes w$;
+\end{itemize}
+tales que la raíz es la tupla de raíces (\texttt{root\_mem}, \texttt{root\_not\_input}), $R$ es un árbol (cada arista es salida de a lo sumo un vértice, \texttt{vert\_unique}, y cada arista distinta de la raíz es entrada de exactamente un vértice, \texttt{parent}, \texttt{parent\_unique}) y las hojas de $R$ (aristas que no son salida de ningún vértice) son exactamente las tuplas de hojas (\texttt{leaves}, \texttt{leaves\_all}). La finitud y la conexión no se piden: se deducen, porque la profundidad \texttt{dep} baja en uno al pasar a la arista de debajo.
+
+\paragraph{El teorema.} \texttt{bijection ts : Bij (ShOf ts) (ShTree ts)}, para toda lista de árboles (con tocones y con $\eta$): \texttt{treeOf} envía un término a sus aristas y vértices (\texttt{EdgeOf}, \texttt{VertOf}), \texttt{shOfTree} es la inversa, y \texttt{shOfTree\_treeOf}, \texttt{treeOf\_shOfTree} son las dos leyes inversas. Se apoya en \texttt{treeOf\_injective} (un término queda determinado por sus vértices, \texttt{vertOf\_inj}) y \texttt{treeOf\_surjective}, que restringe un árbol a la parte situada sobre una entrada de su vértice raíz (\texttt{ShTree.restr}, un árbol de $\mathbf S^{(i,a)}$; \texttt{ShTree.root\_split}: toda arista distinta de la raíz está sobre una entrada del vértice raíz). \texttt{bijection2 S T} es el caso $k=2$; \texttt{colour\_two}: los colores son $0$ y $1$.
+
+\paragraph{Elecciones de lectura.}
+(1) Como en el trabajo, el conjunto de aristas de $R$ es un \emph{subconjunto} de $E(S_1)\times\dots\times E(S_k)$: una arista es su etiqueta, y un shuffle salvo isomorfismo que respeta las etiquetas es el par (aristas, vértices). Por eso \texttt{ShTree} es un dato canónico y la biyección es con conjuntos, no con clases de isomorfía.
+(2) Un vértice se registra por su arista de salida y su color; el vértice $v_i$ de $S_i$ queda determinado por $e_i$.
+(3) Los árboles de Lean son planos; el orden de las entradas de un vértice de $R$ es el de las entradas de $v_i$, sin elección adicional. Como las etiquetas determinan las aristas, la planaridad no añade información.
+(4) La condición sobre las hojas se lee como igualdad de conjuntos (las hojas de $R$ son \emph{todas} las tuplas de hojas, y solo ellas), como en el trabajo.
+(5) \texttt{shOfTree} se define con \texttt{Classical.choice} (los conjuntos son predicados); las pruebas solo usan los axiomas estándar.
