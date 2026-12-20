@@ -69,7 +69,12 @@ Burnside's lemma, orbit quotient is a partial order, fixed ideals = ideals of
 the quotient, table rows as `native_decide` examples) and
 `lean/ShuffleBurnside2.lean` (`|Fix g| = |J(P/⟨g⟩)|` as a general theorem,
 `fixCount_eq_quot`, `fix_quot_bijection`; `prop_burnside` is the paper's
-formula with `P = V(S)^op × V(T)`). Not formalised: the dendroidal side.
+formula with `P = V(S)^op × V(T)`) and `lean/ShuffleBurnsideDendroidal.lean`
+(round 10, dendroidal side: relabelling action `tact` of `Aut S × Aut T` on
+shuffles as trees, `br_tact`, `vact`, `tact_eq_vact`,
+`prop_burnside_dendroidal`, `burnside_relabel`; vertex-path encoding).
+Not formalised: literal identification with `prop_burnside`'s encoding
+(via `vmap`/`prn`), and `Aut S → Aut V(S)` onto for reduced trees ([HM] Cor 4.5).
 
 ## 4. n-fold shuffles and non-associativity  [x]
 
@@ -249,7 +254,9 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   formula, product bounds, supermultiplicativity, walk model, word-model link
   `linExtCount_L_word`, `linExtCount_L_growth`), `lean/ShuffleChainBounds.lean`
   (`prop:cadenasprod`: `linExtCount_ge_prod`, `forest_ge_prod`; `lema:bosques`).
-  Not formalised: Fekete and limits, Kreweras closed forms.
+  `lean/ShuffleLimits.lean` (round 10): `fekete`, `gamma` (`γ(S) = n_S^{n_S}`
+  in ε–N form over `Rat`, word model; tree link `linExtCount_L_word` cited).
+  Not formalised: the uniform `O(√n log n)` estimate, Kreweras closed forms.
   [x] Proved (round 4): positive correlation `e(S,T) ≥ (n_S n_T)!/∏ h_v h_w`
   (`cor:correlacion`; `preg:correlacion` removed) from `teo:correlacion`
   (`e(X^op × Q)/(Nm)! ≥ ∏ u_a^{-m} (e(Q)/m!)^N` for any finite posets, by a
@@ -268,7 +275,9 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   via the discrete `teo:correlacion2disc` (Shepp 1980 method:
   Ahlswede–Daykin, Karlin–Rinott marginals, monotone Rosenblatt map, K → ∞).
   Lean `lean/ShuffleCorrelation2.lean` (combinatorial steps + three
-  certified non-forest pairs); script `scripts/shuffle_correlation2.py`.
+  certified non-forest pairs) and `lean/ShuffleLimits.lean` (round 10: the
+  step K → ∞, `correlacion2_of_discrete`, with `teo:correlacion2disc` and the
+  `lema:polorden` expansion as hypotheses); script `scripts/shuffle_correlation2.py`.
   [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
   q-version, equality cases (antichain only, in the tested range); the
   polynomial correction exponent `n^{-α}`.

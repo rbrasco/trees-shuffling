@@ -148,6 +148,26 @@ both PDFs rebuilt. Still paper only: maximal-chain length `n_S n_T` as such,
 Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
 commit and push.
 
+Round 10 (Burnside on shuffle trees + limits): two new Lean files, with notes
+`borradores/burnside_dendroidal_lean.tex`, `borradores/limits_lean.tex`:
+`ShuffleBurnsideDendroidal.lean` (92cea57; `tact`, `br_tact`, `vact`,
+`tact_eq_vact`, `prop_burnside_dendroidal`, `fix_shuffles_dendroidal`,
+`burnside_relabel`, `fix_relabel`) and `ShuffleLimits.lean` (c3994f8;
+ε–N limits over `Rat`: `fekete`, `gamma`/`gamma_rat`/`gamma_natural`,
+`omegaPoly_bounds`, `lead_le`, `limit_transfer`, `correlacion2_of_discrete`).
+Integrated into extensiones.tex and extensions_en.tex: abstract Lean-scope
+sentence, remark after `prop:burnside`, Lean-scope paragraph after
+"Antecedentes" (teo:gamma/teo:correlacion), "Formalización y comprobaciones"
+of teo:correlacion2, §Verificación (new paragraphs for both files;
+Chains2/Burnside/Burnside2/ChainBounds/Correlation2 "not formalised"
+sentences updated), Trabajo futuro (maximal-chains item); lean/README.md,
+roadmap updated; both PDFs rebuilt. Still paper only: literal identification
+of the two Burnside encodings, `Aut S -> Aut V(S)` onto for reduced trees,
+expansion of `lema:polorden`, `teo:correlacion2disc`, `t -> 1^-` and volume
+argument, uniform estimate of `teo:gamma`(iii), binary constant `c`.
+Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
+commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean

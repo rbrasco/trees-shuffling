@@ -150,8 +150,8 @@ unit steps (meaningful when `f = Σ (d i - x i)`), `e cs m n` those from `0` to
 along the constraints), `binom_step`, `pow_le_multi`
 (`m^(mk) ≤ (mk+1)^(m-1) · multi m k`), their combination `growth_lower_pow`,
 and `growth_natural` (naturally labelled posets). Examples (`native_decide`)
-check 2, 16, 192, Catalan, 24444 and 91. The limit `γ(S) = n_S^{n_S}` (Fekete,
-roots) is done on paper.
+check 2, 16, 192, Catalan, 24444 and 91. The limit `γ(S) = n_S^{n_S}` and
+Fekete's lemma are in `ShuffleLimits.lean` (ε–N form over `Rat`, below).
 
 `ShuffleChains2.lean` copies the word model of `ShuffleGrowth.lean`
 (namespace `ShuffleGrowth`) and the definitions of `ShuffleSemantics.lean`, and
@@ -166,7 +166,8 @@ bounds), `linExtCount_L_supermul`, `linExtCount_L_lower`,
 word model (`chainCs S` = all strict ancestor–descendant pairs, ancestor
 first), and `linExtCount_L_growth`
 (`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+Δ_S)})`, `k, N ≥ 1`, with Δ_S = `depthMax S` the maximal depth).
-Not formalised here: Fekete and the limits, the Kreweras closed forms;
+Not formalised here: limits (Fekete and `γ(S) = n_S^{n_S}` are in
+`ShuffleLimits.lean` below, on the word model), the Kreweras closed forms;
 `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (Prop. `prop:cadenasprod`) is in
 `ShuffleChainBounds.lean` below.
 
@@ -179,9 +180,9 @@ is a partial order (`fixed_shuffle_iff`, `quotient_order`);
 `burnside_shuffles`. The table (22, 42, 108, 20, 35, 66, 99 orbits) is
 evaluated by `native_decide` in `example`s, the orbit counts via the proved
 lemma. In this file the count `|Fix g| = |J(P/⟨g⟩)|` is checked on those
-examples only (it is a general theorem in `ShuffleBurnside2.lean` below), and
-the dendroidal side (shuffles as trees, reduction to reduced trees) is not
-formalised.
+examples only (it is a general theorem in `ShuffleBurnside2.lean` below); the
+dendroidal side (shuffles as trees) is in `ShuffleBurnsideDendroidal.lean`
+below, and the reduction to reduced trees is not formalised.
 
 `ShuffleBurnside2.lean` (copies §1–§5 of `ShuffleBurnside.lean` literally,
 namespace `ShuffleBurnside2`, without `quotIdealCount` and the table) proves
@@ -194,8 +195,8 @@ the quotient (`fix_quot_bijection`), giving `fixCount_eq_quot`;
 For trees: `fixCount_shuffles`, `burnside_shuffles_quot` and `prop_burnside`
 (the formula of `prop:burnside` with the paper's `P = V(S)^op × V(T)`, via
 `quotLe_flip` and `length_ideals_flip`). The quotient is noncomputable, so the
-table stays in `ShuffleBurnside.lean`. No `native_decide`. Paper only: the
-dendroidal side.
+table stays in `ShuffleBurnside.lean`. No `native_decide`. The dendroidal
+side is in `ShuffleBurnsideDendroidal.lean` below.
 
 `ShuffleSperner.lean` answers the Sperner question (paper, §`sec:sperner`)
 negatively. It copies `Tree`…`SetEq` literally from `ShuffleLattice.lean`; its
@@ -360,7 +361,8 @@ of `t^k` in `∏_a A_Q(t^{u_a})`, `seriesProd`, is `≤` that of `A_{X×Q}(t)`,
 `coefA`, via `length_fams`, the injection `liftFam` and `length_le_of_inj`),
 `qcorrelacion_trunc` (degrees `≤ N`), `qcorrelacion_tree` (`X = V(S)`,
 `Q = V(T)`). `native_decide` only in three `example`s. Paper only: the limit
-`t → 1`, the volume argument (`teo:correlacion`, `cor:correlacion`), Fekete.
+`t → 1`, the volume argument (`teo:correlacion`, `cor:correlacion`); Fekete
+is in `ShuffleLimits.lean` below.
 
 `ShuffleKRank.lean` (copies `ShuffleTheorems.lean` and `ShuffleRank.lean`
 definitions literally) is the polynomial side of paper §`sec:kgraduado`:
@@ -394,8 +396,32 @@ weights `W`), `transport_cols`, `seqT_cols` (last step of
 `corr_N_N`, `corr_N_K22`, `corr_K22_K22` (the inequality for three pairs of
 non-forests). No `native_decide`. Paper only: Ahlswede–Daykin (`lema:AD`) and
 hence the log-supermodularity in `lema:marginales`, the law of `T`
-(`lema:transporte`(ii)), the probability computation, `lema:polorden`, the
-limit `K → ∞`; so `teo:correlacion2disc` and `teo:correlacion2` themselves.
+(`lema:transporte`(ii)), the probability computation, the expansion of
+`lema:polorden`; so `teo:correlacion2disc` and `teo:correlacion2` themselves.
+The step `K → ∞` (from those two inputs) is in `ShuffleLimits.lean`.
+
+`ShuffleLimits.lean` (no imports, namespace `ShuffleLimits`; copies sections
+A–F of `ShuffleGrowth.lean` verbatim) states limits in ε–N form over core
+Lean's `Rat` (no reals, roots or limits in core): "`f(n)^{1/n} → γ`" means
+(U) `f(n) ≤ γ^n` for all `n` and (L) for every rational `0 ≤ q < γ` there is
+`N₀` with `q^n ≤ f(n)` for all `n ≥ N₀` (each result also in `ℕ` with
+`q = a/b`, `a^n ≤ b^n f(n)`). Proves `exp_beats_poly` (Bernoulli),
+`eventually_of_blocks`, **`fekete`**/**`fekete_rat`** (supermultiplicative
+`f ≥ 1` from `D` on: `q^k < f(k)` for some `k ≥ 1` gives `q^n ≤ f(n)`
+eventually; with `e_superadd`, `e_pos` for `e cs m n`), **`gamma`**/
+**`gamma_rat`**/`gamma_natural` (`teo:gamma`(iii): (U) `e cs m n ≤ (m^m)^n`,
+(L) for every rational `q < m^m`), `omegaPoly_bounds` (asymptotic part of
+`lema:polorden`: `c_p (K-p)^p ≤ Ω(K) p! ≤ c_p K^p + C K^{p-1}`), `lead_le`,
+`limit_transfer`, **`correlacion2_of_discrete`** (the step `K → ∞` of
+`teo:correlacion2`, hence of the second form of `cor:correlacion`, taking the
+discrete inequality `teo:correlacion2disc` and the expansion of
+`lema:polorden` as hypotheses). The link `e(S, L_n) = e cs m n` is
+`ShuffleChains2.linExtCount_L_word` (with `chainCs_graded`), cited, not
+re-proved here. `native_decide` only in one `example`. Paper only: the
+expansion of `lema:polorden`, `teo:correlacion2disc`, the `t → 1` step and
+volume argument of `teo:correlacion`, the uniform estimate
+`n_S^{n_S n - O(√n log n)}`, the binary-tree constant `c` (needs
+completeness of `ℝ`).
 
 `ShuffleKLattice.lean`, Part 1: the abstract `GreedySystem` (inv, step with
 `step_mono`, `step_strict`, `step_rank`, `greedy` with `greedy_cover`,
@@ -482,6 +508,28 @@ length `n_S n_T` as such, `cor:reticulo`(iv), and which pair `step_br_add`
 adds; the identification of `IsSh` terms with trees whose edges are pairs is
 informal (as in `ShuffleKLatticeTrees.lean`). No `native_decide`, no
 examples.
+
+`ShuffleBurnsideDendroidal.lean` (copies all of `ShuffleDendroidal.lean` and
+§1–§4′ of `ShuffleBurnside2.lean` verbatim; new part in namespace
+`ShuffleBurnsideDendroidal`) proves the dendroidal side of `prop:burnside`.
+Edges are paths (`elist`); `Aut S` = `autT S` (edge permutations preserving
+"lies below" and "is a vertex output", i.e. automorphisms in `Ω`: `IsAut`,
+`IsAut.nil`, `IsAut.snoc`, `IsAut.arity`), `Aut V(S)` = `autVP S`. The
+relabelling action `tact` of `Aut S × Aut T` on shuffles (`tact_isSh`,
+`copy_rel`, `tact_one`, `tact_mul`); equivariance `B_{(α,β)R} = (α×β)(B_R)`
+(`br_tact`); the action `vact` of `G = Aut V(S) × Aut V(T)` through
+`reticulo` (`br_vact`, `vact_one`, `vact_mul`) and `tact_eq_vact` (tree
+automorphisms act through their image in `G`); transport of orbits and fixed
+points (`Equivariant.orbit_iff`, `Equivariant.fix_iff`); conclusions
+`prop_burnside_dendroidal` (a list with one shuffle per `G`-orbit has length
+`(Σ_{g ∈ G} |J(P/⟨g⟩)|) / (|Aut V(S)| |Aut V(T)|)`, `P = V(S)^op × V(T)`),
+`fix_shuffles_dendroidal`, and for the relabelling action `burnside_relabel`,
+`fix_relabel`. `native_decide` only in the `example`s of §8 (`|Aut St_2| = 2`,
+22 relabelling orbits on the 50 shuffles of `St_2, St_2`, 50 for
+`C_2[C_1,C_2]`). Vertices use the path encoding of `ShuffleDendroidal.lean`.
+Not formalised: the literal identification with `ShuffleBurnside2`'s
+`prop_burnside` (transport of `G` and the quotient along `vmap`/`prn`), and
+the surjectivity of `Aut S → Aut V(S)` for reduced trees ([HM] Cor. 4.5).
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
