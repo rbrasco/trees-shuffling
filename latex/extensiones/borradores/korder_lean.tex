@@ -1,0 +1,25 @@
+% Borrador: formalización en Lean de las Proposiciones \ref{prop:korden}(ii)--(iv)
+% y \ref{prop:kfamilias}, y del ínfimo por inversión del Teorema \ref{teo:kreticulo}(iii).
+% Fichero: lean/ShuffleKOrder.lean (core Lean 4.36, sin Mathlib, sin sorry ni
+% axiomas nuevos; native_decide no aparece; tres example por rfl).
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleKOrder.lean
+%   -> theorems=290 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleKOrder.lean, unos 3 segundos.
+% Afecta al párrafo "No formalizado" de la sección Verificación (extensiones.tex).
+
+\subsection*{Formalización en Lean del orden por intercambios}
+
+\fichero{lean/ShuffleKOrder.lean} es independiente: copia literalmente \fichero{lean/ShuffleKLatticeTrees.lean} (definiciones y demostraciones) y añade una Parte 3. Todos los enunciados son para cualquier lista \texttt{ts} de árboles sin tocones (\texttt{hsf : $\forall$ t $\in$ ts, t.SF}), con el orden \texttt{exLe ts}.
+
+\begin{itemize}
+\item \emph{Proposición \ref{prop:korden}(ii).} \texttt{step\_isCover}: si \texttt{Step a b}, entonces $a<b$ y todo $c$ con $a\le c\le b$ es $a$ o $b$. Se apoya en \texttt{step\_unique}: dos intercambios ascendentes $R\to R_1$, $R\to R_2$ con $\mathrm{Inv}(R_2)\subseteq\mathrm{Inv}(R_1)$ dan $R_2=R_1$.
+\item \emph{Proposición \ref{prop:korden}(iii) y Corolario \ref{corol:kqprop}(iii).} \texttt{rmin}/\texttt{rmax} cruzan en cada estado el primer/último árbol no trivial (\texttt{byChoice} con \texttt{firstNT}/\texttt{lastNT}). \texttt{rmin\_le}, \texttt{le\_rmax}: son el mínimo y el máximo. \texttt{inv\_empty\_iff}: $R_{\min}$ es el único shuffle con $\mathrm{Inv}=\emptyset$. \texttt{inv\_rmax\_iff}: $\mathrm{Inv}(R_{\max})=\mathcal G$ (\texttt{Gall}), e \texttt{inv\_full\_iff}: es el único. \texttt{lazy\_nil\_eq\_rmin}: $G(\emptyset)=R_{\min}$. \texttt{rmax\_eq\_rev\_rmin}: $R_{\max}$ es la imagen por inversión de $R_{\min}(S_k,\dots,S_1)$.
+\item \emph{Proposición \ref{prop:korden}(iv).} \texttt{revSh k} cambia cada índice $i$ por $k-1-i$; \texttt{revOf} es la aplicación inducida $\Sh(\mathbf S)\to\Sh(S_k,\dots,S_1)$. \texttt{exLe\_rev\_iff} y \texttt{reverse\_antiIso}: es biyectiva (su inversa es la inversión de vuelta) e invierte el orden.
+\item \emph{Teorema \ref{teo:kreticulo}(iii), segunda descripción.} \texttt{meetRev}: imagen por inversión del supremo (shuffle perezoso) de las imágenes; \texttt{meetRev\_isGLB}: es el ínfimo.
+\item \emph{Proposición \ref{prop:kfamilias}.} (i) \texttt{word\_agree}, y \texttt{word\_chainShuffle}: $W_\lambda(R)$ es un shuffle de las cadenas de $\lambda$. (ii) \texttt{exists\_of\_consistent}, \texttt{existsUnique\_of\_consistent}; juntos, \texttt{consistent\_iff\_word}: las familias de palabras de los shuffles son exactamente las familias consistentes.
+\end{itemize}
+
+\paragraph{Diferencias con el papel.}
+(ii) se demuestra por inducción estructural sobre los dos intercambios, comparando la inversión nueva de cada uno (de raíz, con letra $v_i$, o elevada por una entrada) en lugar de razonar con las ramas que pasan por el vértice; después basta tomar el primer paso de una cadena de $a$ a $c$. (iii) no usa vértices malos ni (iv): el mínimo sale de $\mathrm{Inv}(R_{\min})=\emptyset$ y el máximo de $\mathrm{Inv}(R_{\max})=\mathcal G$, con el Teorema \ref{teo:kreticulo}(i); la relación con (iv) es \texttt{rmax\_eq\_rev\_rmin}. (iv) se formula con $k$ casillas (\texttt{RevRel k ts ts'}: $S'_l=S_{k-1-l}$ y $\eta$ desde $k$), que se conserva al cruzar raíces, y se demuestra sobre los intercambios (\texttt{rev\_step}), no a través de la biyección de estados de la Proposición \ref{prop:kinversion}. En la Proposición \ref{prop:kfamilias}, una letra de separación es \texttt{IsSep}: $(l,p)$ con $\lambda_l=p\,a\,r$ y $\mu_l=p\,b\,s$, $a\neq b$; la condición de (i) es \texttt{Agree}: las dos palabras son $v\,x\,r$ y $v\,x\,r'$ con $x$ de separación y ninguna letra de $v$ de separación; ``shuffle de las cadenas'' es \texttt{ChainShuffle} (sin repeticiones, con las letras de las cadenas, y cada cadena en su orden). La unicidad en (ii) se deduce de \texttt{word\_injective} (es decir, del orden) y no de la descomposición por la raíz.
+
+\paragraph{Sigue sin formalizar.} La Proposición \ref{prop:korden}(v) (árboles lineales, retículo multinomial graduado por $\mathrm{inv}$).
