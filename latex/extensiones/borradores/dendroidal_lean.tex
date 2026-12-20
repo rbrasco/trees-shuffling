@@ -1,0 +1,27 @@
+% Borrador: formalización en Lean de la mitad dendroidal del Teorema \ref{teo:reticulo}
+% y del Corolario \ref{cor:reticulo}(i)--(iii).
+% Fichero: lean/ShuffleDendroidal.lean (core Lean 4.36, sin Mathlib, sin sorry ni
+% axiomas nuevos; native_decide no aparece).
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleDendroidal.lean
+%   -> theorems=422 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleDendroidal.lean, unos 4 segundos.
+% Afecta a la frase "La biyección con los shuffles como árboles (la mitad
+% dendroidal del teorema) no está formalizada" de la sección Verificación.
+
+\subsection*{Formalización en Lean de la mitad dendroidal del Teorema \ref{teo:reticulo}}
+
+\fichero{lean/ShuffleDendroidal.lean} es independiente: copia literalmente \fichero{lean/ShuffleKOrder.lean} hasta \texttt{step\_isCover} (es decir, todo \fichero{lean/ShuffleKLatticeTrees.lean}), más \texttt{Gall} e \texttt{inv\_gall}, y \fichero{lean/ShuffleLattice.lean} hasta \texttt{lattice\_theorem}; lo nuevo está en \texttt{ShuffleDendroidal.Dendro}. Se toma $k=2$ y \texttt{ts = [S, T]}; los shuffles son los términos \texttt{R} con \texttt{IsSh [S, T] R} (descomposición por la raíz, como en \fichero{ShuffleKLatticeTrees.lean}).
+
+\begin{itemize}
+\item \emph{El conjunto $B_R$.} \texttt{Copy R 1 e f}: $R$ tiene un vértice negro $a\otimes w$ con salida $(a,\mathrm{out}(w))$, $a$ la arista de $S$ de camino \texttt{e} y $w$ el vértice de $T$ de camino \texttt{f}. \texttt{BR S T R} es literalmente la definición del papel: los $(v,w)$ (caminos con \texttt{VPath}) tales que hay una copia $a\otimes w$ con $a\sqsubseteq v$ (camino de $a$ prefijo del de $v$). \texttt{IsIdeal S T B}: ideales de $V(S)^{\op}\times V(T)$.
+\item \emph{Teorema \ref{teo:reticulo}.} \texttt{reticulo S T}: $B_R$ es un ideal (\texttt{brt\_isIdeal}), $R\mapsto B_R$ es inyectiva (\texttt{brt\_injective}) y todo ideal es un $B_R$ (\texttt{brt\_surj}). \textbf{Sin hipótesis}: vale para árboles cualesquiera, con tocones o $\eta$. \texttt{root\_black\_iff}: la raíz es negra si y solo si $(r_S,r_T)\in B_R$.
+\item \emph{Relación con $\mathrm{Inv}$ ($k=2$, sin tocones).} \texttt{br\_iff\_inv}: si $\lambda$ es una rama que pasa por $v$ y $w$, $(\lambda,v,w)\in\mathrm{Inv}(R)$ si y solo si $(v,w)\in B_R$; \texttt{br\_iff\_exists\_inv}: $(v,w)\in B_R$ si y solo si $(\lambda,v,w)\in\mathrm{Inv}(R)$ para alguna (equivalentemente, toda) rama; \texttt{inv\_shape}: toda inversión es de esa forma.
+\item \emph{Corolario \ref{cor:reticulo} (sin tocones: \texttt{S.SF}, \texttt{T.SF}).} (i) \texttt{exLe\_iff\_br\_subset}: el orden por intercambios es la inclusión de los $B_R$. (ii) \texttt{isCover\_iff\_step} (para cualquier $k$): las coberturas son los intercambios; \texttt{step\_br\_add}: un intercambio añade exactamente una pareja; \texttt{isCover\_iff\_add\_one}: $R'$ cubre a $R$ si y solo si $B_{R'}=B_R\sqcup\{x\}$. (iii) \texttt{step\_card}: cada intercambio sube $|B_R|$ (\texttt{card}) en uno; \texttt{card\_le\_card}, \texttt{card\_le\_pairs}.
+\item \emph{Recuento ($S,T\neq\eta$, tocones permitidos).} \texttt{prn} poda las hojas y \texttt{vmap} lleva los caminos de vértices de $S$ a la codificación \texttt{Vertex} de \texttt{prn S} (\texttt{vmap\_mem}, \texttt{vmap\_surj}, \texttt{vmap\_inj}, \texttt{vmap\_prefix}: biyección que conserva el orden). Los \texttt{Admissible} de \fichero{ShuffleLattice.lean} (cerrados hacia abajo en $S$ y hacia arriba en $T$) son los complementarios de los ideales (\texttt{toA}, \texttt{toB}, \texttt{toB\_toA}, \texttt{toA\_toB}). \texttt{exists\_enum\_sh} y \texttt{card\_shuffles\_eq\_sh}: toda lista sin repeticiones de los shuffles de $S$ y $T$ tiene longitud \texttt{sh (prn S) (prn T)}, deducido de \texttt{lattice\_theorem}.
+\end{itemize}
+
+\paragraph{Diferencias con el papel.}
+El Lema \ref{lema:dicotomia} no se formaliza ni hace falta: la descomposición de $B_R$ en una raíz negra se obtiene directamente, porque las copias de $w\in V(T_j)$ están por encima de la entrada $j$; el cierre hacia abajo en $T$ se demuestra por inducción sobre el shuffle. En (ii) el paso ``un intercambio añade una pareja'' se calcula sobre el intercambio en la raíz y se eleva por las entradas (\texttt{step\_br\_upper}), sin el lema de ideales de \cite[\S3.4]{Sta12}; la caracterización de las coberturas viene de \texttt{step\_isCover} del caso $k$-ario. La orientación de \fichero{ShuffleLattice.lean} es la complementaria de la del papel.
+
+\paragraph{Hipótesis y lo que queda.}
+La biyección con ideales y el recuento valen con tocones en el modelo \texttt{IsSh}, que es la descomposición por la raíz usada en la demostración del teorema; las partes de orden necesitan árboles sin tocones porque pasan por $\mathrm{Inv}$ y las ramas (\texttt{exLe\_iff\_inv\_subset}). Como en \fichero{ShuffleKLatticeTrees.lean}, la identificación de los términos \texttt{IsSh} con los árboles de aristas emparejadas es la del texto y no se formaliza. El recuento excluye $S=\eta$ o $T=\eta$ (un único shuffle), que \texttt{ShuffleLattice.Tree} no representa. No se enuncian como tales la longitud $n_Sn_T$ de las cadenas maximales (se sigue de \texttt{step\_card} con $B=\emptyset$ y $B=V(S)\times V(T)$), ni (iv), sobre la clase de \cite{TFG}.
