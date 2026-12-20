@@ -1,3 +1,10 @@
+import Shuffle.Families
+import ShuffleLattice
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # The Sperner question for shuffle lattices (Lean 4 core, no Mathlib)
 
@@ -37,109 +44,9 @@ Instances (all finite checks by kernel `decide`; no `native_decide`):
   (resp. 8) elements.
 -/
 
-namespace ShuffleSperner
-
-inductive Tree where
-  | node : List Tree → Tree
+section
 
 namespace Tree
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
-/-! ## Vertices as paths from the root -/
-
-abbrev Vertex := List Nat
-
-/-- Prefix every path of the `k`-th list with `i + k`. -/
-def withIdx : Nat → List (List Vertex) → List Vertex
-  | _, [] => []
-  | i, V :: Vs => V.map (i :: ·) ++ withIdx (i + 1) Vs
-
-/-- The vertices of a tree, as paths of child indices from the root. -/
-def vertices : Tree → List Vertex
-  | node cs => [] :: withIdx 0 (cs.map vertices)
-
-theorem head_of_mem_withIdx : ∀ {i : Nat} {Vs : List (List Vertex)} {v : Vertex},
-    v ∈ withIdx i Vs → ∃ k w, v = k :: w ∧ i ≤ k
-  | i, V :: Vs, v, h => by
-    simp only [withIdx, List.mem_append, List.mem_map] at h
-    rcases h with ⟨w, _, rfl⟩ | h
-    · exact ⟨i, w, rfl, Nat.le_refl _⟩
-    · obtain ⟨k, w, rfl, hk⟩ := head_of_mem_withIdx h
-      exact ⟨k, w, rfl, by omega⟩
-
-theorem ne_nil_of_mem_withIdx {i : Nat} {Vs : List (List Vertex)} {v : Vertex}
-    (h : v ∈ withIdx i Vs) : v ≠ [] := by
-  obtain ⟨k, w, rfl, _⟩ := head_of_mem_withIdx h
-  simp
-
-/-- `i :: s` is a vertex of the forest `V :: Vs` (indexed from `i`) iff `s ∈ V`. -/
-theorem cons_mem_withIdx {i : Nat} {V : List Vertex} {Vs : List (List Vertex)} {s : Vertex} :
-    i :: s ∈ withIdx i (V :: Vs) ↔ s ∈ V := by
-  simp only [withIdx, List.mem_append, List.mem_map]
-  constructor
-  · rintro (⟨w, hw, he⟩ | h)
-    · cases he; exact hw
-    · obtain ⟨k, w, he, hk⟩ := head_of_mem_withIdx h
-      cases he; omega
-  · intro h; exact Or.inl ⟨s, h, rfl⟩
-
-/-- Vertices of two different child subtrees are never comparable. -/
-theorem sep_withIdx {i : Nat} {V : List Vertex} {Vs : List (List Vertex)} :
-    ∀ s ∈ V.map (i :: ·), ∀ s' ∈ withIdx (i + 1) Vs, ¬ s' <+: s ∧ ¬ s <+: s' := by
-  intro s hs s' hs'
-  obtain ⟨w, _, rfl⟩ := List.mem_map.mp hs
-  obtain ⟨k, w', rfl, hk⟩ := head_of_mem_withIdx hs'
-  constructor <;> intro h <;> rw [List.cons_prefix_cons] at h <;> omega
-
-/-! ## Admissible subsets -/
-
-abbrev Shuffle := List (Vertex × Vertex)
-
-/-- `A ⊆ VS × VT`, down-closed in the first coordinate, up-closed in the second. -/
-structure AdmissibleF (VS VT : List Vertex) (A : Shuffle) : Prop where
-  sub  : ∀ p ∈ A, p.1 ∈ VS ∧ p.2 ∈ VT
-  down : ∀ p ∈ A, ∀ s' ∈ VS, s' <+: p.1 → (s', p.2) ∈ A
-  up   : ∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A
-
-/-- The admissible subsets of `V(S) × V(T)`: the "shuffles" of the lattice theorem. -/
-def Admissible (S T : Tree) (A : Shuffle) : Prop :=
-  AdmissibleF (vertices S) (vertices T) A
-
-/-- Equality as sets. -/
-def SetEq (A B : Shuffle) : Prop := ∀ p, p ∈ A ↔ p ∈ B
-
 
 /-! ## New material -/
 
@@ -152,7 +59,7 @@ theorem admissibleF_iff {VS VT : List Vertex} {A : Shuffle} :
        (∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A)) :=
   ⟨fun h => ⟨h.sub, h.down, h.up⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
 
-instance (VS VT : List Vertex) (A : Shuffle) : Decidable (AdmissibleF VS VT A) :=
+instance instDecidableAdmissibleF (VS VT : List Vertex) (A : Shuffle) : Decidable (AdmissibleF VS VT A) :=
   let _ : Decidable (∀ p ∈ A, p.1 ∈ VS ∧ p.2 ∈ VT) := inferInstance
   let _ : Decidable (∀ p ∈ A, ∀ s' ∈ VS, s' <+: p.1 → (s', p.2) ∈ A) := inferInstance
   let _ : Decidable (∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A) := inferInstance
@@ -161,7 +68,7 @@ instance (VS VT : List Vertex) (A : Shuffle) : Decidable (AdmissibleF VS VT A) :
 /-- Incomparability of two sets of pairs (neither contained in the other). -/
 def Incomp (A B : Shuffle) : Prop := ¬ (∀ p ∈ A, p ∈ B) ∧ ¬ (∀ p ∈ B, p ∈ A)
 
-instance : DecidableRel Incomp := fun _ _ => inferInstanceAs (Decidable (_ ∧ _))
+instance instDecidableRelShuffleIncomp : DecidableRel Incomp := fun _ _ => inferInstanceAs (Decidable (_ ∧ _))
 
 /-! ### Auxiliary list facts -/
 
@@ -592,8 +499,6 @@ theorem antichain_bound_of_chains {VS VT : List Vertex} {cs : List (List (List (
 
 /-! ## Instances -/
 
-def C : Tree := node []
-
 theorem vertices_C : vertices C = [[]] := by
   simp [C, vertices, withIdx]
 
@@ -604,8 +509,10 @@ theorem vertices_L2 : vertices L2 = [[], [0]] := by
 
 /-! ### `(C, Tstar)`: `Tstar` is the 11-vertex tree of Jacobson–Kézdy–Seif (two brooms `B_{3,2}`, `B_{2,3}` glued at the root) plus a leaf at the root -/
 def Tstar : Tree := node [node [], node [node [node [], node [], node []]], node [node [node [node [], node []]]]]
+
 theorem vertices_Tstar : vertices Tstar = [[], [0], [1], [1,0], [1,0,0], [1,0,1], [1,0,2], [2], [2,0], [2,0,0], [2,0,0,0], [2,0,0,1]] := by
   simp [Tstar, vertices, withIdx]
+
 -- lattice size 141, levels (paper orientation) [1, 1, 3, 5, 9, 16, 21, 21, 21, 21, 15, 6, 1], width 22
 def antichain_C_Tstar : List Shuffle := [
   [([], [0]), ([], [1,0,0]), ([], [1,0,1]), ([], [1,0,2])],
@@ -657,8 +564,10 @@ theorem not_sperner_C_Tstar :
 
 /-! ### `(L₂, T10)`: the root of `T10` has a leaf and a path of four vertices, the last one with two leaves and a child with one child -/
 def T10 : Tree := node [node [], node [node [node [node [node [], node [], node [node []]]]]]]
+
 theorem vertices_T10 : vertices T10 = [[], [0], [1], [1,0], [1,0,0], [1,0,0,0], [1,0,0,0,0], [1,0,0,0,1], [1,0,0,0,2], [1,0,0,0,2,0]] := by
   simp [T10, vertices, withIdx]
+
 -- lattice size 369, levels (paper orientation) [1, 1, 3, 4, 6, 7, 11, 17, 24, 29, 33, 34, 34, 33, 34, 33, 29, 20, 11, 4, 1], width 35
 def antichain_L2_T10 : List Shuffle := [
   [([], [0]), ([], [1,0,0,0,0]), ([], [1,0,0,0,1]), ([0], [0]), ([0], [1,0,0,0,0]), ([0], [1,0,0,0,1])],
@@ -723,8 +632,10 @@ theorem not_sperner_L2_T10 :
 
 /-! ### `(L₂, T6)`: the first non-unimodal pair of `prop:nounimodal` -/
 def T6 : Tree := node [node [node [], node [node [], node []]]]
+
 theorem vertices_T6 : vertices T6 = [[], [0], [0,0], [0,1], [0,1,0], [0,1,1]] := by
   simp [T6, vertices, withIdx]
+
 -- lattice size 65, levels (paper orientation) [1, 1, 2, 3, 6, 8, 9, 8, 9, 8, 6, 3, 1], width 9
 def level_L2_T6 : List Shuffle := [
   [([], []), ([], [0]), ([], [0,0]), ([], [0,1]), ([], [0,1,0]), ([], [0,1,1])],
@@ -736,6 +647,7 @@ def level_L2_T6 : List Shuffle := [
   [([], [0]), ([], [0,0]), ([], [0,1]), ([], [0,1,0]), ([], [0,1,1]), ([0], [0,1,0])],
   [([], [0]), ([], [0,0]), ([], [0,1]), ([], [0,1,0]), ([], [0,1,1]), ([0], [0,1,1])],
   [([], [0,0]), ([], [0,1]), ([], [0,1,0]), ([], [0,1,1]), ([0], [0,1,0]), ([0], [0,1,1])]]
+
 def chains_L2_T6 : List (List (List (List Bool))) := [
   [[[false, false, false, false, false, false], [false, false, false, false, false, false]], [[false, false, false, false, false, true], [false, false, false, false, false, false]], [[false, false, false, false, false, true], [false, false, false, false, false, true]], [[false, false, false, false, true, true], [false, false, false, false, false, true]], [[false, false, false, false, true, true], [false, false, false, false, true, true]], [[false, false, false, true, true, true], [false, false, false, false, true, true]], [[false, false, false, true, true, true], [false, false, false, true, true, true]], [[false, false, true, true, true, true], [false, false, false, true, true, true]], [[false, false, true, true, true, true], [false, false, true, true, true, true]], [[false, true, true, true, true, true], [false, false, true, true, true, true]], [[false, true, true, true, true, true], [false, true, true, true, true, true]], [[true, true, true, true, true, true], [false, true, true, true, true, true]], [[true, true, true, true, true, true], [true, true, true, true, true, true]]],
   [[[false, false, true, false, true, false], [false, false, false, false, false, false]], [[false, false, true, false, true, false], [false, false, false, false, true, false]], [[false, false, true, false, true, true], [false, false, false, false, true, false]], [[false, false, true, true, true, true], [false, false, false, false, true, true]], [[false, true, true, true, true, true], [false, false, false, false, true, true]], [[false, true, true, true, true, true], [false, false, false, true, true, true]], [[true, true, true, true, true, true], [false, false, false, true, true, true]], [[true, true, true, true, true, true], [false, false, true, true, true, true]]],
@@ -773,8 +685,10 @@ theorem sperner_L2_T6 :
 
 /-! ### `(L₂, T6b)` (`T'` in the paper): the second non-unimodal pair of `prop:nounimodal` -/
 def T6b : Tree := node [node [node [node []], node [node []]]]
+
 theorem vertices_T6b : vertices T6b = [[], [0], [0,0], [0,0,0], [0,1], [0,1,0]] := by
   simp [T6b, vertices, withIdx]
+
 -- lattice size 57, levels (paper orientation) [1, 1, 2, 3, 6, 7, 8, 7, 8, 6, 5, 2, 1], width 8
 def level_L2_T6b : List Shuffle := [
   [([], []), ([], [0]), ([], [0,0]), ([], [0,0,0]), ([], [0,1]), ([], [0,1,0])],
@@ -785,6 +699,7 @@ def level_L2_T6b : List Shuffle := [
   [([], [0]), ([], [0,0]), ([], [0,0,0]), ([], [0,1]), ([], [0,1,0]), ([0], [0,0,0])],
   [([], [0]), ([], [0,0]), ([], [0,0,0]), ([], [0,1]), ([], [0,1,0]), ([0], [0,1,0])],
   [([], [0,0]), ([], [0,0,0]), ([], [0,1]), ([], [0,1,0]), ([0], [0,0,0]), ([0], [0,1,0])]]
+
 def chains_L2_T6b : List (List (List (List Bool))) := [
   [[[false, false, false, true, false, true], [false, false, false, false, false, false]], [[false, false, false, true, false, true], [false, false, false, false, false, true]], [[false, false, false, true, false, true], [false, false, false, true, false, true]], [[false, false, false, true, true, true], [false, false, false, true, false, true]], [[false, false, false, true, true, true], [false, false, false, true, true, true]], [[false, false, true, true, true, true], [false, false, false, true, true, true]], [[false, false, true, true, true, true], [false, false, true, true, true, true]], [[false, true, true, true, true, true], [false, false, true, true, true, true]], [[false, true, true, true, true, true], [false, true, true, true, true, true]], [[true, true, true, true, true, true], [false, true, true, true, true, true]], [[true, true, true, true, true, true], [true, true, true, true, true, true]]],
   [[[false, false, false, false, false, false], [false, false, false, false, false, false]], [[false, false, false, false, false, true], [false, false, false, false, false, false]], [[false, false, false, false, false, true], [false, false, false, false, false, true]], [[false, false, false, false, true, true], [false, false, false, false, false, true]], [[false, false, false, false, true, true], [false, false, false, false, true, true]], [[false, false, false, true, true, true], [false, false, false, false, true, true]], [[false, false, true, true, true, true], [false, false, false, false, true, true]], [[false, true, true, true, true, true], [false, false, false, false, true, true]], [[false, true, true, true, true, true], [false, false, false, true, true, true]], [[true, true, true, true, true, true], [false, false, false, true, true, true]], [[true, true, true, true, true, true], [false, false, true, true, true, true]]],
@@ -821,8 +736,10 @@ theorem sperner_L2_T6b :
 
 /-! ### `(L₂, T10b)` (`T'₁₀` in the paper): not Sperner although `F` is unimodal -/
 def T10b : Tree := node [node [], node [], node [node [node [node [], node [node [], node []]]]]]
+
 theorem vertices_T10b : vertices T10b = [[], [0], [1], [2], [2,0], [2,0,0], [2,0,0,0], [2,0,0,1], [2,0,0,1,0], [2,0,0,1,1]] := by
   simp [T10b, vertices, withIdx]
+
 -- lattice size 755, levels (paper orientation) [1, 1, 4, 7, 11, 16, 25, 36, 49, 60, 71, 77, 79, 77, 74, 65, 50, 31, 15, 5, 1], width 80
 def antichain_L2_T10b : List Shuffle := [
   [([], [0]), ([], [1]), ([], [2,0,0,0]), ([], [2,0,0,1,0]), ([0], [0]), ([0], [1]), ([0], [2,0,0,0])],
@@ -931,4 +848,4 @@ theorem not_sperner_L2_T10b :
   exact level_bound_of_check hS hT h k L hL hd
 
 end Tree
-end ShuffleSperner
+end

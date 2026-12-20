@@ -9,17 +9,52 @@ their vertex poset, the shuffle-count recursion `sh`, and proves:
 - `sh_d`: `sh(S, L_1)` counts root-containing subtrees;
 - the thesis examples (6 and 296) and Hoffbeck–Moerdijk's 14 by evaluation.
 
-Run it with the toolchain installed through `elan` (Lean 4.36):
+Build everything with the toolchain installed through `elan` (Lean 4.36,
+pinned in `lean-toolchain`):
 
-    lean ShuffleCount.lean
+    cd lean && lake build
 
-No output means every theorem checked. The counting content of the lattice
+A successful build means every theorem checked (see "Structure" below). The counting content of the lattice
 theorem is formalised in `ShuffleLattice.lean` (below); the bijection with
 shuffles as terms is in `ShuffleDendroidal.lean`, and the equivalence of
 those terms with the paper's trees with tuple-labelled edges in
 `ShuffleTreeModel.lean` (both below).
 
-`ShuffleTheorems.lean` is a second self-contained core-Lean-4 file:
+## Structure (Lake project)
+
+`lean/` is a Lake project (`lakefile.toml`, `lean-toolchain`; core Lean 4.36,
+no Mathlib). The 38 files `ShuffleX.lean` cited by the paper are its modules
+`ShuffleX`. They used to be standalone, each with literal copies of the
+definitions and lemmas it needed from other files (in its own namespace); those
+copies are gone. Every declaration now has exactly one source: a cited file
+imports the cited files it builds on (e.g. `ShuffleKOrder` imports
+`ShuffleKLatticeTrees`, `ShuffleSymmetry3` imports `ShuffleSymmetry2`) and the
+shared modules in `Shuffle/` (`Shuffle/Count.lean`, `Shuffle/Theorems.lean`,
+`Shuffle/Lattice.lean`, …). A module `Shuffle/X.lean` holds, unchanged, the part
+of `ShuffleX.lean` that other files had copied when importing all of
+`ShuffleX` was not possible (it would bring a clashing variant, e.g. a second
+`Tree.size`); its header lists the files that use it. What remains in a cited
+file is the material written for it, after its imports.
+
+Namespaces. Because the copies are now shared, the per-file namespaces
+(`ShuffleLattice`, `ShuffleSemantics`, `ShuffleGrowth`, `ShuffleDendroidal`,
+…) are dropped: `ShuffleLattice.Tree.lattice_theorem` is now
+`Tree.lattice_theorem`, `ShuffleGrowth.e_upper` is `e_upper`, and so on.
+Unqualified names are unchanged, as are the inner namespaces (`Tree`, `PTree`,
+`KLattice`, `GreedySystem`, `Dendro`, `FinGroup`, `Corr`, …). Exceptions: the
+own material of `ShuffleBounds.lean` and `ShuffleCorrelation2.lean` keeps the
+namespaces `ShuffleBounds` and `ShuffleCorrelation2` (their `Trans` and `Inv`
+would clash with Lean core), and `ShuffleTreeModel.lean` (namespace
+`TreeModel`) shares nothing and is unchanged.
+
+Checks. `scripts/check_all.sh` builds the project and prints the messages of
+each module; `scripts/lean_axiom_audit.sh` reports, for every module, the
+theorems it defines and their axioms (and, for a cited file, also those of
+everything it imports from the project). `scripts/lean_decl_compare.sh`
+compares every declaration (name, type, and the value of each def, up to the
+dropped namespaces) with the standalone files of commit `924baba`.
+
+`ShuffleTheorems.lean` is a second core-Lean-4 file:
 
 - `sh_le_two_pow`: `sh(S,T) ≤ 2^(|V(S)|·|V(T)|)`;
 - `two_pow_le_sh`: `2^(w(S)·w(T)) ≤ sh(S,T)`, `w` the number of maximal vertices;
@@ -56,9 +91,10 @@ extensions of `V(S)^op × V(T)` (`linExt_maxChain`, `maxChain_linExt`). The
 equality of the two computable counts `maxChainCount`/`linExtCount` is
 proved in `ShuffleSemantics.lean` (below).
 
-The following files are self-contained as well (each copies, literally, the
-definitions it needs from the files above; wherever `L n` appears it has
-`n+1` vertices, so `L 1` is the paper's `L_2`). None uses `sorry` or axioms beyond
+The following files build on the ones above (wherever `L n` appears it has
+`n+1` vertices, so `L 1` is the paper's `L_2`). Where a description says that a
+file "copies" material from another one, the material is now imported (see
+"Structure" below). None uses `sorry` or axioms beyond
 `propext`, `Classical.choice`, `Quot.sound`; `native_decide` occurs only in
 `example`s.
 
@@ -156,7 +192,7 @@ check 2, 16, 192, Catalan, 24444 and 91. The limit `γ(S) = n_S^{n_S}` and
 Fekete's lemma are in `ShuffleLimits.lean` (ε–N form over `Rat`, below).
 
 `ShuffleChains2.lean` copies the word model of `ShuffleGrowth.lean`
-(namespace `ShuffleGrowth`) and the definitions of `ShuffleSemantics.lean`, and
+and the definitions of `ShuffleSemantics.lean`, and
 proves, for genuine maximal chains (`linExtCount S T = e(S,T)`, counted on
 `V(S) × V(T)^op`; `L k` has `k+1` vertices): `linExtCount_comm`
 (`e(S,T) = e(T,S)`), `hook_formula`, `hook_formula_div` (Knuth's hook formula
@@ -187,7 +223,7 @@ dendroidal side (shuffles as trees) is in `ShuffleBurnsideDendroidal.lean`
 below, and the reduction to reduced trees is not formalised.
 
 `ShuffleBurnside2.lean` (copies §1–§5 of `ShuffleBurnside.lean` literally,
-namespace `ShuffleBurnside2`, without `quotIdealCount` and the table) proves
+without `quotIdealCount` and the table) proves
 `|Fix g| = |J(P/⟨g⟩)|` in general. For a finite group acting by automorphisms
 on a finite relation (`PosetAction`), `orbit`/`quot`/`quotLe` build the
 paper's quotient `P/⟨g⟩` (orbits of `g^k`, `orbRel_symm`, `orbRel_trans`);
@@ -388,7 +424,7 @@ and the exchange order (`prop:korden`, `prop:kbloques`, `lema:kdelta`,
 `ShuffleKLatticeTrees.lean` and `prop:korden` (i)–(iv) in
 `ShuffleKLatticeTrees.lean`/`ShuffleKOrder.lean` below.
 
-`ShuffleCorrelation2.lean` (no imports, namespace `ShuffleCorrelation2`)
+`ShuffleCorrelation2.lean` (namespace `ShuffleCorrelation2`)
 formalises the combinatorial steps of `teo:correlacion2` (rows and columns of
 `X × Q` are positively correlated for any finite posets, paper
 §`sec:cadenas`): `cdf_dom` (`lema:dominancia`: pointwise TP2 gives dominance
@@ -406,7 +442,7 @@ of `T` (`lema:transporte`(ii)), the probability computation, the expansion of
 proved in `ShuffleCorrelationFull.lean` below (coupling organised column by
 column). The step `K → ∞` is in `ShuffleLimits.lean`.
 
-`ShuffleLimits.lean` (no imports, namespace `ShuffleLimits`; copies sections
+`ShuffleLimits.lean` (copies sections
 A–F of `ShuffleGrowth.lean` verbatim) states limits in ε–N form over core
 Lean's `Rat` (no reals, roots or limits in core): "`f(n)^{1/n} → γ`" means
 (U) `f(n) ≤ γ^n` for all `n` and (L) for every rational `0 ≤ q < γ` there is
@@ -422,7 +458,7 @@ eventually; with `e_superadd`, `e_pos` for `e cs m n`), **`gamma`**/
 `teo:correlacion2`, hence of the second form of `cor:correlacion`, taking the
 discrete inequality `teo:correlacion2disc` and the expansion of
 `lema:polorden` as hypotheses). The link `e(S, L_n) = e cs m n` is
-`ShuffleChains2.linExtCount_L_word` (with `chainCs_graded`), cited, not
+`linExtCount_L_word` (in `ShuffleChains2.lean`) (with `chainCs_graded`), cited, not
 re-proved here. `native_decide` only in one `example`. The two hypotheses
 of `correlacion2_of_discrete` (expansion of `lema:polorden`,
 `teo:correlacion2disc`) are proved in `ShuffleCorrelationFull.lean` below; the
@@ -499,7 +535,7 @@ is not transported to that model); `obs:kproducto`, `obs:kpares` are in
 `ShuffleDendroidal.lean` (copies `ShuffleKOrder.lean` up to `step_isCover`,
 i.e. `ShuffleKLatticeTrees.lean` plus `step_unique`, `step_isCover`, plus `Gall`/`inv_gall`, and
 `ShuffleLattice.lean` up to `lattice_theorem`; new part in
-`ShuffleDendroidal.Dendro`) proves the dendroidal half of `teo:reticulo` with
+namespace `Dendro` of `ShuffleDendroidal.lean`) proves the dendroidal half of `teo:reticulo` with
 `k = 2`, `ts = [S, T]`: `Copy`, `BR S T R` (the paper's `B_R` on vertex paths
 `VPath`), `IsIdeal S T B` (ideals of `V(S)^op × V(T)`); `reticulo S T`
 (`brt_isIdeal`, `brt_injective`, `brt_surj`: `R ↦ B_R` is a bijection from
@@ -544,7 +580,7 @@ Shuffles are `IsSh` terms (in bijection with trees with pair-labelled edges
 by `ShuffleTreeModel.lean` below); the relabelling is not transported to
 `ShTree`.
 
-`ShuffleTreeModel.lean` (no imports; copies `PT`, `Sh`, `tr`, `descend`,
+`ShuffleTreeModel.lean` (standalone, namespace `TreeModel`; copies `PT`, `Sh`, `tr`, `descend`,
 `upd`, `IsSh` and the size lemmas of `ShuffleKLatticeTrees.lean` verbatim)
 formalises the paper's definition of k-fold shuffle (for k = 2 the thesis'
 definition) and proves it equivalent to the root-decomposition model. Edges
@@ -568,7 +604,7 @@ is inherited from `v_i`; the leaf condition is an equality of sets;
 written: composites with `reticulo`, the exchange order or the Burnside
 actions (other files are independent).
 
-`ShuffleCorrelationFull.lean` (no imports; copies `cdf_dom` and the quantile
+`ShuffleCorrelationFull.lean` (copies `cdf_dom` and the quantile
 lemmas of `ShuffleCorrelation2.lean` and the `K → ∞` step of
 `ShuffleLimits.lean` verbatim) proves `teo:correlacion2disc` and
 `teo:correlacion2` for all finite posets. A poset on `{0,…,p-1}` is a
@@ -594,7 +630,7 @@ the probabilistic reading; the `X^op × Q` form, the link to the tree
 encoding and the exact parts of `obs:correlacion2b` are in
 `ShuffleCorrelationTrees.lean` below.
 
-`ShuffleCorrelationTrees.lean` (no imports; copies `ShuffleCorrelationFull.lean`
+`ShuffleCorrelationTrees.lean` (copies `ShuffleCorrelationFull.lean`
 and, from `ShuffleChains2.lean`, the trees, `linExtCount`, `ext` and section B
 up to `linExtCount_eq_ext` and `ext_append_indep`, verbatim). `X^op`:
 `opRel`, `lin_op` (`e(X^op) = e(X)`), `prodRel_op`, `lin_prodRel_op`
@@ -615,7 +651,7 @@ Not formalised: the hook-product first form of `cor:correlacion`
 (ii), (iii) (conjecture), and in (iv) multiplicativity under disjoint sums,
 the minimum over the 970 pairs and strictness (computations).
 
-`ShuffleRemarks.lean` (no imports). Part I (copies `ShuffleKOrder.lean`
+`ShuffleRemarks.lean`. Part I (copies `ShuffleKOrder.lean`
 verbatim) certifies by `decide`/`rfl`: `obs:kproducto` for `(C_2, L_1, L_1)`,
 `R = a(bc|cb)`, `R' = ba(c|c)` — `kproducto_product_join` (join `(bac, cba)`
 in `M_λ × M_μ`), `kproducto_not_image` (no `Sh` term has those words; not
@@ -633,7 +669,8 @@ words the restrictions of `W_λ(R)` to `S_1, S_2`; the wording with ideals of
 `O(√n log n)`; tree link `linExtCount_L_word` of `ShuffleChains2.lean`, cited.
 `native_decide` only in two `example`s.
 
-All files are compiled by `scripts/check_all.sh`, and
-`scripts/lean_axiom_audit.sh` checks the axioms of every theorem.
+All files are compiled by `scripts/check_all.sh` (through `lake build`), and
+`scripts/lean_axiom_audit.sh` checks the axioms of every theorem, module by
+module.
 `example`s (some use `native_decide`) are not named theorems and are not
 covered by the audit.

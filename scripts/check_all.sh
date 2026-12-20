@@ -7,15 +7,24 @@ for s in shuffle_count shuffle_poset nfold_shuffles shuffle_families shuffle_ran
   echo "######## scripts/$s.py"
   python3 "scripts/$s.py"
 done
-if command -v lean >/dev/null 2>&1; then
-  for f in lean/*.lean; do
+if command -v lake >/dev/null 2>&1; then
+  # lean/ is a Lake project: the 38 cited files lean/ShuffleX.lean import the
+  # shared modules lean/Shuffle/*.lean. One build; the messages of each module
+  # (#eval output, warnings) are then printed under its own heading.
+  log=$(mktemp)
+  if ! (cd lean && lake build) > "$log" 2>&1; then cat "$log"; rm -f "$log"; echo "lake build failed"; exit 1; fi
+  for f in lean/Shuffle/*.lean lean/Shuffle*.lean; do
+    m=$(echo "${f#lean/}" | sed 's/[.]lean$//' | tr / .)
     echo "######## $f"
-    if out=$(lean "$f" 2>&1); then echo "$out"; else echo "$out"; echo "lean failed on $f"; exit 1; fi
-    if echo "$out" | grep -q "sorry"; then echo "WARNING: sorry in $f"; exit 1; fi
+    awk -v m="$m" '/^[^ ]+ [[][0-9]+[/][0-9]+[]] (Built|Replayed|Building|Compiling) / { cur = $4; next }
+                   /^(Build completed|error: build failed)/ { cur = ""; next }
+                   cur == m { print }' "$log"
   done
+  if grep -q "sorry" "$log"; then grep "sorry" "$log"; rm -f "$log"; echo "WARNING: sorry in lean/"; exit 1; fi
+  rm -f "$log"
   echo "######## axiom audit (only propext, Classical.choice, Quot.sound allowed)"
   sh scripts/lean_axiom_audit.sh || { echo "axiom audit failed"; exit 1; }
 else
-  echo "lean not found; skipping formal checks"
+  echo "lake not found; skipping formal checks"
 fi
 echo "ALL CHECKS PASSED"

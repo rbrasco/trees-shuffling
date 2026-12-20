@@ -1,3 +1,9 @@
+import Shuffle.Theorems
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Shuffles of trees: exponential bounds and k-fold shuffles (Lean 4 core, no Mathlib)
 
@@ -16,38 +22,12 @@ Proved here:
                    is why `shk` lives on `PTree`.
 -/
 
-inductive Tree where
-  | node : List Tree → Tree
-
 namespace Tree
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
 
 theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
   induction a with
   | nil => simp [sumList]
   | cons x xs ih => simp [sumList, ih]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
 
 /-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
 def sh : Tree → Tree → Nat
@@ -324,6 +304,7 @@ decreasing_by
 /-! ## Sanity values (evaluated, not proved) -/
 
 def L1 : PTree := node [leaf]
+
 def C2 : PTree := node [leaf, leaf]
 
 #eval sh (node [L1]) (node [L1])                    -- README example: 6

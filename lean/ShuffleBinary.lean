@@ -1,3 +1,9 @@
+import ShuffleFamilies
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Shuffles of complete binary trees (Lean 4 core, no Mathlib)
 
@@ -47,107 +53,11 @@ computable antidiagonals `diag n`, proved equal to `beta` in `diag_eq`); no
 `Quot.sound` (`scripts/lean_axiom_audit.sh`).
 -/
 
-namespace ShuffleBinary
-
-inductive Tree where
-  | node : List Tree → Tree
-deriving Repr
+section
 
 namespace Tree
 
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
-/-! ## The exponential upper bound (from `ShuffleTheorems.lean`) -/
-
-theorem prodList_le_two_pow {α : Type} (f g : α → Nat) :
-    ∀ (l : List α), (∀ x ∈ l, f x ≤ 2 ^ g x) →
-      prodList (l.map f) ≤ 2 ^ sumList (l.map g)
-  | [], _ => by simp [prodList, sumList]
-  | x :: xs, h => by
-    simp only [List.map, prodList, sumList, Nat.pow_add]
-    exact Nat.mul_le_mul (h x (List.Mem.head _))
-      (prodList_le_two_pow f g xs fun y hy => h y (List.Mem.tail _ hy))
-
-theorem sumList_map_mul_right (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => f x * k) = sumList (l.map f) * k
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_right f k xs, Nat.add_mul]
-
-theorem sumList_map_mul_left (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => k * f x) = k * sumList (l.map f)
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_left f k xs, Nat.mul_add]
-
-/-- **sh(S,T) ≤ 2^(|V(S)|·|V(T)|)**. -/
-theorem sh_le_two_pow : ∀ (S T : Tree), sh S T ≤ 2 ^ (S.size * T.size)
-  | node ss, node ts => by
-    rw [sh.eq_1]
-    have hA : prodList (ss.map fun s => sh s (node ts))
-        ≤ 2 ^ sumList (ss.map fun s => s.size * (node ts).size) :=
-      prodList_le_two_pow _ _ ss fun s _ => sh_le_two_pow s (node ts)
-    have hB : prodList (ts.map fun t => sh (node ss) t)
-        ≤ 2 ^ sumList (ts.map fun t => (node ss).size * t.size) :=
-      prodList_le_two_pow _ _ ts fun t _ => sh_le_two_pow (node ss) t
-    rw [sumList_map_mul_right] at hA
-    rw [sumList_map_mul_left] at hB
-    simp only [size] at hA hB ⊢
-    generalize sumList (ss.map size) = p at *
-    generalize sumList (ts.map size) = q at *
-    have e : (1 + p) * (1 + q) = (p + q + p * q) + 1 := by
-      rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]; omega
-    rw [e, Nat.pow_succ]
-    have hA' : p * (1 + q) ≤ p + q + p * q := by rw [Nat.mul_add]; omega
-    have hB' : (1 + p) * q ≤ p + q + p * q := by rw [Nat.add_mul]; omega
-    have := Nat.pow_le_pow_right (by decide : 0 < 2) hA'
-    have := Nat.pow_le_pow_right (by decide : 0 < 2) hB'
-    omega
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
 /-! ## Complete binary trees -/
-
-/-- The complete binary tree of depth `p`: `2^(p+1) - 1` vertices (`size_B`).
-The paper's `B_P` is `B (P-1)` for `P ≥ 1`, and its `B_0` is `η`. -/
-def B : Nat → Tree
-  | 0 => node []
-  | p + 1 => node [B p, B p]
-
-/-- β(p, q) = sh(B p, B q) (Lean indexing: the paper's β(p+1, q+1)). -/
-def beta (p q : Nat) : Nat := sh (B p) (B q)
 
 /-- The paper's β, indexed by `B_P` with `2^P - 1` vertices and `B_0 = η`:
 `β(0,Q) = β(P,0) = 1` and `betaη (p+1) (q+1) = beta p q`. -/
@@ -165,15 +75,6 @@ theorem size_B (p : Nat) : (B p).size + 1 = 2 ^ (p + 1) := by
     omega
 
 /-! ### The recursion -/
-
-/-- **β(p+1, q+1) = β(p, q+1)² + β(p+1, q)²** (`sh_B_B` of `ShuffleFamilies`). -/
-theorem sh_B_B (p q : Nat) :
-    sh (B (p + 1)) (B (q + 1)) = sh (B p) (B (q + 1)) ^ 2 + sh (B (p + 1)) (B q) ^ 2 := by
-  have hp : B (p + 1) = node [B p, B p] := rfl
-  have hq : B (q + 1) = node [B q, B q] := rfl
-  rw [hp, hq, sh.eq_1]
-  simp only [List.map_cons, List.map_nil, prodList, Nat.mul_one]
-  rw [← hp, ← hq, Nat.pow_two, Nat.pow_two]
 
 theorem beta_rec (p q : Nat) :
     beta (p + 1) (q + 1) = beta p (q + 1) ^ 2 + beta (p + 1) q ^ 2 :=
@@ -529,7 +430,8 @@ theorem betaη_enclosure (m : Nat) :
 #eval (List.range 6).map fun n => diag n
 #eval (List.range 12).map fun p => ((diag (2 * p)).getD p 0).log2
 example : beta 1 1 = 50 := by rw [beta_rec, beta_zero_succ, beta_succ_zero, beta_zero_zero]
+
 example : (diag 4).getD 2 0 = 20173952 := by decide
 
 end Tree
-end ShuffleBinary
+end

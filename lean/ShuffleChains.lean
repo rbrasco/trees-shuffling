@@ -1,3 +1,9 @@
+import Shuffle.Semantics
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Maximal chains of the shuffle lattice: the star against `L_2` (Lean 4 core, no Mathlib)
 
@@ -30,164 +36,9 @@ No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 `native_decide` only in `example`s.
 -/
 
-namespace ShuffleSemantics
-
-inductive Tree where
-  | node : List Tree → Tree
+section
 
 namespace Tree
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-abbrev Vertex := List Nat
-
-/-- Prefix every path of the `k`-th list with `i + k`. -/
-def withIdx : Nat → List (List Vertex) → List Vertex
-  | _, [] => []
-  | i, V :: Vs => V.map (i :: ·) ++ withIdx (i + 1) Vs
-
-/-- The vertices of a tree, as paths of child indices from the root. -/
-def vertices : Tree → List Vertex
-  | node cs => [] :: withIdx 0 (cs.map vertices)
-
-
-abbrev Shuffle := List (Vertex × Vertex)
-
-/-- `A ⊆ VS × VT`, down-closed in the first coordinate, up-closed in the second. -/
-structure AdmissibleF (VS VT : List Vertex) (A : Shuffle) : Prop where
-  sub  : ∀ p ∈ A, p.1 ∈ VS ∧ p.2 ∈ VT
-  down : ∀ p ∈ A, ∀ s' ∈ VS, s' <+: p.1 → (s', p.2) ∈ A
-  up   : ∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A
-
-/-- The admissible subsets of `V(S) × V(T)`: the "shuffles" of the lattice theorem. -/
-def Admissible (S T : Tree) (A : Shuffle) : Prop :=
-  AdmissibleF (vertices S) (vertices T) A
-
-
-/-- The corolla / single vertex. -/
-def C : Tree := node []
-
-/-- The linear tree with `n+1` vertices. -/
-def L : Nat → Tree
-  | 0 => node []
-  | n + 1 => node [L n]
-
-/-- The star: a root with `m` vertices above it. -/
-def St (m : Nat) : Tree := node (List.replicate m (node []))
-
-abbrev Cell := Vertex × Vertex
-
-def pairs : List Vertex → List Vertex → List Cell
-  | [], _ => []
-  | s :: ss, ts => ts.map (fun t => (s, t)) ++ pairs ss ts
-
-theorem mem_pairs {ss ts : List Vertex} {p : Cell} :
-    p ∈ pairs ss ts ↔ p.1 ∈ ss ∧ p.2 ∈ ts := by
-  induction ss with
-  | nil => simp [pairs]
-  | cons s ss ih =>
-    simp only [pairs, List.mem_append, List.mem_map, ih, List.mem_cons]
-    constructor
-    · rintro (⟨t, ht, rfl⟩ | ⟨h1, h2⟩)
-      · exact ⟨Or.inl rfl, ht⟩
-      · exact ⟨Or.inr h1, h2⟩
-    · rintro ⟨h1 | h1, h2⟩
-      · exact Or.inl ⟨p.2, h2, by rw [← h1]⟩
-      · exact Or.inr ⟨h1, h2⟩
-
-/-- All cells `V(S) × V(T)`: the top element of the lattice. -/
-def cells (S T : Tree) : List Cell := pairs (vertices S) (vertices T)
-
-theorem mem_cells {S T : Tree} {p : Cell} :
-    p ∈ cells S T ↔ p.1 ∈ vertices S ∧ p.2 ∈ vertices T := mem_pairs
-
-
-/-- The cells not yet in `A`. -/
-def remaining (S T : Tree) (A : List Cell) : List Cell :=
-  (cells S T).filter fun c => decide (c ∉ A)
-
-theorem length_filter_mono {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (xs.filter f).length ≤ (xs.filter g).length
-  | [] => Nat.le_refl _
-  | x :: xs => by
-    have ih := length_filter_mono f g h xs
-    by_cases hf : f x = true
-    · have hg := h x hf
-      simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-    · by_cases hg : g x = true
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
-theorem length_filter_lt {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (∃ x ∈ xs, g x = true ∧ f x = false) →
-      (xs.filter f).length < (xs.filter g).length
-  | [], ⟨_, hx, _⟩ => absurd hx List.not_mem_nil
-  | x :: xs, ⟨y, hy, hgy, hfy⟩ => by
-    rcases List.mem_cons.mp hy with hyx | hy
-    · rw [hyx] at hgy hfy
-      have hf : ¬ f x = true := by simp [hfy]
-      simp only [List.filter_cons, hf, hgy, Bool.false_eq_true, ↓reduceIte, List.length_cons]
-      have := length_filter_mono f g h xs; omega
-    · have ih := length_filter_lt f g h xs ⟨y, hy, hgy, hfy⟩
-      by_cases hf : f x = true
-      · have hg := h x hf
-        simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-      · by_cases hg : g x = true
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
-theorem remaining_lt {S T : Tree} {A : List Cell} {p : Cell} (hp : p ∈ cells S T) (hpA : p ∉ A) :
-    (remaining S T (p :: A)).length < (remaining S T A).length :=
-  length_filter_lt _ _
-    (fun c hc => by
-      simp only [decide_eq_true_iff] at hc ⊢
-      exact fun h => hc (List.mem_cons_of_mem _ h))
-    (cells S T) ⟨p, hp, by simp [hpA], by simp⟩
-/-! ### Computable counts -/
-
-/-- Decidable admissibility. -/
-def admissibleB (VS VT : List Vertex) (A : Shuffle) : Bool :=
-  A.all (fun p => decide (p.1 ∈ VS ∧ p.2 ∈ VT)) &&
-  A.all (fun p => VS.all fun s' => decide (s' <+: p.1 → (s', p.2) ∈ A)) &&
-  A.all (fun p => VT.all fun t' => decide (p.2 <+: t' → (p.1, t') ∈ A))
-
-theorem admissibleB_iff {VS VT : List Vertex} {A : Shuffle} :
-    admissibleB VS VT A = true ↔ AdmissibleF VS VT A := by
-  simp only [admissibleB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_iff]
-  exact ⟨fun ⟨⟨h1, h2⟩, h3⟩ => ⟨h1, h2, h3⟩, fun ⟨h1, h2, h3⟩ => ⟨⟨h1, h2⟩, h3⟩⟩
-
-/-- Number of linear extensions extending the admissible set `A` of already
-placed cells, by adding one admissible cell at a time (= number of maximal
-chains from `A` to ⊤, by `covers_iff`). -/
-def linExtFrom (S T : Tree) (A : List Cell) : Nat :=
-  if remaining S T A = [] then 1 else
-  sumList (((remaining S T A).filter fun p => admissibleB (vertices S) (vertices T) (p :: A)).attach.map
-    fun x => linExtFrom S T (x.1 :: A))
-termination_by (remaining S T A).length
-decreasing_by
-  have hp' := List.mem_filter.mp x.2
-  have hpr := List.mem_filter.mp hp'.1
-  exact remaining_lt hpr.1 (by simpa using hpr.2)
-
-/-- The number of linear extensions of `V(S) × V(T)^op` = maximal chains of
-the shuffle lattice. -/
-def linExtCount (S T : Tree) : Nat := linExtFrom S T []
-
-theorem admissible_nil (S T : Tree) : Admissible S T [] where
-  sub := fun _ hp => absurd hp List.not_mem_nil
-  down := fun _ hp => absurd hp List.not_mem_nil
-  up := fun _ hp => absurd hp List.not_mem_nil
-
-
-
 
 /-! # New material -/
 
@@ -327,8 +178,6 @@ theorem linExtFrom_unique (S T : Tree) (P : List Cell → Prop) (F : List Cell �
 
 /-! ## C. The star `St a` against `L 1` (the paper's `L_2`) -/
 
-theorem vertices_C : vertices (node []) = [[]] := by rw [vertices]; rfl
-
 theorem withIdx_rep : ∀ (i a : Nat),
     withIdx i ((List.replicate a (node [])).map vertices) = (List.range' i a).map fun j => [j]
   | _, 0 => rfl
@@ -369,8 +218,11 @@ theorem prefix_singleton {s : Vertex} {i : Nat} : s <+: [i] ↔ s = [] ∨ s = [
 /-- The four kinds of cells (Lean orientation: admissible sets are down-closed in
 `S`, up-closed in `T`, so `r1` comes first). -/
 def r1 : Cell := ([], [0])
+
 def r2 : Cell := ([], [])
+
 def x1 (i : Nat) : Cell := ([i], [0])
+
 def x2 (i : Nat) : Cell := ([i], [])
 
 /-- Admissibility of `p :: A`, for admissible `A`, only needs checking at `p`. -/
@@ -656,6 +508,7 @@ theorem remaining_eq_nil_iff {S T : Tree} {A : List Cell} :
 
 /-- Number of `i < a` with `x1 i ∈ A`, resp. `x2 i ∈ A`. -/
 def k1 (a : Nat) (A : Shuffle) : Nat := cnt (fun i => x1 i ∈ A) a
+
 def k2 (a : Nat) (A : Shuffle) : Nat := cnt (fun i => x2 i ∈ A) a
 
 /-- The predicted number of linear extensions above `A`. -/
@@ -850,10 +703,14 @@ theorem linExtCount_St_L1 (a : Nat) : linExtCount (St a) (L 1) = 2 ^ a * (fact a
 
 example : (List.range 6).map (fun a => E2 a 0) = [1, 2, 16, 288, 9216, 460800] := by
   native_decide
+
 example : linExtCount (St 2) (L 1) = 16 := by native_decide
+
 example : linExtCount (St 3) (L 1) = 288 := by native_decide
+
 example : linExtCount (St 2) (St 2) = 1064 := by native_decide
+
 example : linExtCount (St 2) (L 2) = 192 := by native_decide
 
 end Tree
-end ShuffleSemantics
+end

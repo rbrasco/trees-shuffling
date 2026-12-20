@@ -1,3 +1,10 @@
+import Shuffle.Families
+import ShuffleLattice
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Shuffle counts of special families of trees (Lean 4 core, no Mathlib)
 
@@ -33,80 +40,11 @@ and `native_decide` on examples. Nothing is admitted; the axioms used are only
 `propext`, `Classical.choice`, `Quot.sound`.
 -/
 
-namespace ShuffleFamilies
-
-inductive Tree where
-  | node : List Tree → Tree
-deriving Repr
+section
 
 namespace Tree
 
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
-/-! ## Generic list lemmas -/
-
-theorem prodList_map_congr {α : Type} {l : List α} {f g : α → Nat}
-    (h : ∀ a ∈ l, f a = g a) : prodList (l.map f) = prodList (l.map g) := by
-  rw [List.map_congr_left h]
-
-theorem sumList_map_mul_left (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => k * f x) = k * sumList (l.map f)
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_left f k xs, Nat.mul_add]
-
-theorem prodList_replicate (m x : Nat) : prodList (List.replicate m x) = x ^ m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => simp [List.replicate, prodList, ih, Nat.pow_succ, Nat.mul_comm]
-
 /-! ## The families -/
-
-/-- The corolla / single vertex. -/
-def C : Tree := node []
-
-/-- The linear tree with `n+1` vertices. -/
-def L : Nat → Tree
-  | 0 => node []
-  | n + 1 => node [L n]
-
-/-- The star: a root with `m` vertices above it. -/
-def St (m : Nat) : Tree := node (List.replicate m (node []))
 
 /-- The complete binary tree of depth `p`: `2^(p+1) - 1` vertices. -/
 def B : Nat → Tree
@@ -297,8 +235,11 @@ decreasing_by
 #eval sh (L 3) (St 4)          -- 1 + 16 + 81 + 256 + 625 = 979
 
 example : sh (L 1) (St 2) = 14 := by native_decide
+
 example : sh (L 2) (St 3) = 100 := by native_decide
+
 example : sh (B 1) (B 1) = 50 := by native_decide
+
 example : sh (B 1) (St 2) = 50 := by native_decide
 
 /-! ## C. Maximal chains of the shuffle lattice and linear extensions
@@ -324,82 +265,7 @@ of the poset `P = V(S) × V(T)^op`. Proved below:
 `shuffles S T` directly, using the one-cell covering test of `covers_iff`;
 its agreement with `linExtCount` is only checked by evaluation. -/
 
-/-! ### Vertices, admissibility and `shuffles` (from `ShuffleLattice.lean`) -/
-
-abbrev Vertex := List Nat
-
-def withIdx : Nat → List (List Vertex) → List Vertex
-  | _, [] => []
-  | i, V :: Vs => V.map (i :: ·) ++ withIdx (i + 1) Vs
-
-def vertices : Tree → List Vertex
-  | node cs => [] :: withIdx 0 (cs.map vertices)
-
-abbrev Shuffle := List (Vertex × Vertex)
-
-structure AdmissibleF (VS VT : List Vertex) (A : Shuffle) : Prop where
-  sub  : ∀ p ∈ A, p.1 ∈ VS ∧ p.2 ∈ VT
-  down : ∀ p ∈ A, ∀ s' ∈ VS, s' <+: p.1 → (s', p.2) ∈ A
-  up   : ∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A
-
-def Admissible (S T : Tree) (A : Shuffle) : Prop :=
-  AdmissibleF (vertices S) (vertices T) A
-
-def SetEq (A B : Shuffle) : Prop := ∀ p, p ∈ A ↔ p ∈ B
-
-def column (VT : List Vertex) : Shuffle := VT.map fun t => ([], t)
-def tagS (i : Nat) (A : Shuffle) : Shuffle := A.map fun p => (i :: p.1, p.2)
-def tagT (j : Nat) (A : Shuffle) : Shuffle := A.map fun p => (p.1, j :: p.2)
-
-def product : List Shuffle → List Shuffle → List Shuffle
-  | [], _ => []
-  | A :: L, M => M.map (A ++ ·) ++ product L M
-
-def prodS : Nat → List (List Shuffle) → List Shuffle
-  | _, [] => [[]]
-  | i, L :: Ls => product (L.map (tagS i)) (prodS (i + 1) Ls)
-
-def prodT : Nat → List (List Shuffle) → List Shuffle
-  | _, [] => [[]]
-  | j, L :: Ls => product (L.map (tagT j)) (prodT (j + 1) Ls)
-
-def shuffles : Tree → Tree → List Shuffle
-  | node ss, node ts =>
-    (prodS 0 (ss.map fun s => shuffles s (node ts))).map (fun A => column (vertices (node ts)) ++ A)
-    ++ prodT 0 (ts.map fun t => shuffles (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
 /-! ### Cells -/
-
-abbrev Cell := Vertex × Vertex
-
-def pairs : List Vertex → List Vertex → List Cell
-  | [], _ => []
-  | s :: ss, ts => ts.map (fun t => (s, t)) ++ pairs ss ts
-
-theorem mem_pairs {ss ts : List Vertex} {p : Cell} :
-    p ∈ pairs ss ts ↔ p.1 ∈ ss ∧ p.2 ∈ ts := by
-  induction ss with
-  | nil => simp [pairs]
-  | cons s ss ih =>
-    simp only [pairs, List.mem_append, List.mem_map, ih, List.mem_cons]
-    constructor
-    · rintro (⟨t, ht, rfl⟩ | ⟨h1, h2⟩)
-      · exact ⟨Or.inl rfl, ht⟩
-      · exact ⟨Or.inr h1, h2⟩
-    · rintro ⟨h1 | h1, h2⟩
-      · exact Or.inl ⟨p.2, h2, by rw [← h1]⟩
-      · exact Or.inr ⟨h1, h2⟩
-
-/-- All cells `V(S) × V(T)`: the top element of the lattice. -/
-def cells (S T : Tree) : List Cell := pairs (vertices S) (vertices T)
-
-theorem mem_cells {S T : Tree} {p : Cell} :
-    p ∈ cells S T ↔ p.1 ∈ vertices S ∧ p.2 ∈ vertices T := mem_pairs
 
 theorem admissible_cells (S T : Tree) : Admissible S T (cells S T) where
   sub := fun _ hp => mem_cells.mp hp
@@ -759,36 +625,6 @@ theorem maxChain_linExt {S T : Tree} {c : List Shuffle} (h : IsMaxChain S T c) :
 def remaining (S T : Tree) (A : List Cell) : List Cell :=
   (cells S T).filter fun c => decide (c ∉ A)
 
-theorem length_filter_mono {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (xs.filter f).length ≤ (xs.filter g).length
-  | [] => Nat.le_refl _
-  | x :: xs => by
-    have ih := length_filter_mono f g h xs
-    by_cases hf : f x = true
-    · have hg := h x hf
-      simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-    · by_cases hg : g x = true
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
-theorem length_filter_lt {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (∃ x ∈ xs, g x = true ∧ f x = false) →
-      (xs.filter f).length < (xs.filter g).length
-  | [], ⟨_, hx, _⟩ => absurd hx List.not_mem_nil
-  | x :: xs, ⟨y, hy, hgy, hfy⟩ => by
-    rcases List.mem_cons.mp hy with hyx | hy
-    · rw [hyx] at hgy hfy
-      have hf : ¬ f x = true := by simp [hfy]
-      simp only [List.filter_cons, hf, hgy, Bool.false_eq_true, ↓reduceIte, List.length_cons]
-      have := length_filter_mono f g h xs; omega
-    · have ih := length_filter_lt f g h xs ⟨y, hy, hgy, hfy⟩
-      by_cases hf : f x = true
-      · have hg := h x hf
-        simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-      · by_cases hg : g x = true
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
 theorem remaining_lt {S T : Tree} {A : List Cell} {p : Cell} (hp : p ∈ cells S T) (hpA : p ∉ A) :
     (remaining S T (p :: A)).length < (remaining S T A).length :=
   length_filter_lt _ _
@@ -948,11 +784,16 @@ def maxChainCount (S T : Tree) : Nat := maxChainsAux S T (cells S T).length []
 #eval (shuffles (L 1) (L 1)).length  -- 6 = sh (L 1) (L 1)
 
 example : linExtCount (L 1) (L 1) = 2 := by native_decide
+
 example : linExtCount (L 1) (L 2) = 5 := by native_decide
+
 example : linExtCount (L 2) (L 2) = 42 := by native_decide
+
 example : maxChainCount (L 2) (L 2) = 42 := by native_decide
+
 example : maxChainCount (L 2) (L 3) = linExtCount (L 2) (L 3) := by native_decide
+
 example : maxChainCount (B 1) (B 1) = linExtCount (B 1) (B 1) := by native_decide
 
 end Tree
-end ShuffleFamilies
+end

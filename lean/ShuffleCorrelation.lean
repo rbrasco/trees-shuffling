@@ -1,3 +1,10 @@
+import Shuffle.Correlation
+import ShuffleChains
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Positive correlation of rows and columns in `V(S) × V(T)^op` (Lean 4 core, no Mathlib)
 
@@ -28,226 +35,9 @@ theorem of `latex/extensiones/borradores/correlation.tex`. For a finite poset
   for a few pairs.
 -/
 
-namespace ShuffleCorrelation
-
-inductive Tree where
-  | node : List Tree → Tree
+section
 
 namespace Tree
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-abbrev Vertex := List Nat
-
-/-- Prefix every path of the `k`-th list with `i + k`. -/
-def withIdx : Nat → List (List Vertex) → List Vertex
-  | _, [] => []
-  | i, V :: Vs => V.map (i :: ·) ++ withIdx (i + 1) Vs
-
-/-- The vertices of a tree, as paths of child indices from the root. -/
-def vertices : Tree → List Vertex
-  | node cs => [] :: withIdx 0 (cs.map vertices)
-
-
-def C : Tree := node []
-
-/-- The linear tree with `n+1` vertices. -/
-def L : Nat → Tree
-  | 0 => node []
-  | n + 1 => node [L n]
-
-/-- The star: a root with `m` vertices above it. -/
-def St (m : Nat) : Tree := node (List.replicate m (node []))
-
-abbrev Cell := Vertex × Vertex
-
-def pairs : List Vertex → List Vertex → List Cell
-  | [], _ => []
-  | s :: ss, ts => ts.map (fun t => (s, t)) ++ pairs ss ts
-
-theorem mem_pairs {ss ts : List Vertex} {p : Cell} :
-    p ∈ pairs ss ts ↔ p.1 ∈ ss ∧ p.2 ∈ ts := by
-  induction ss with
-  | nil => simp [pairs]
-  | cons s ss ih =>
-    simp only [pairs, List.mem_append, List.mem_map, ih, List.mem_cons]
-    constructor
-    · rintro (⟨t, ht, rfl⟩ | ⟨h1, h2⟩)
-      · exact ⟨Or.inl rfl, ht⟩
-      · exact ⟨Or.inr h1, h2⟩
-    · rintro ⟨h1 | h1, h2⟩
-      · exact Or.inl ⟨p.2, h2, by rw [← h1]⟩
-      · exact Or.inr ⟨h1, h2⟩
-
-/-- All cells `V(S) × V(T)`: the top element of the lattice. -/
-def cells (S T : Tree) : List Cell := pairs (vertices S) (vertices T)
-
-theorem mem_cells {S T : Tree} {p : Cell} :
-    p ∈ cells S T ↔ p.1 ∈ vertices S ∧ p.2 ∈ vertices T := mem_pairs
-
-
-
-theorem length_filter_mono {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (xs.filter f).length ≤ (xs.filter g).length
-  | [] => Nat.le_refl _
-  | x :: xs => by
-    have ih := length_filter_mono f g h xs
-    by_cases hf : f x = true
-    · have hg := h x hf
-      simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-    · by_cases hg : g x = true
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-      · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
-theorem length_filter_lt {α : Type} (f g : α → Bool) (h : ∀ x, f x = true → g x = true) :
-    ∀ xs : List α, (∃ x ∈ xs, g x = true ∧ f x = false) →
-      (xs.filter f).length < (xs.filter g).length
-  | [], ⟨_, hx, _⟩ => absurd hx List.not_mem_nil
-  | x :: xs, ⟨y, hy, hgy, hfy⟩ => by
-    rcases List.mem_cons.mp hy with hyx | hy
-    · rw [hyx] at hgy hfy
-      have hf : ¬ f x = true := by simp [hfy]
-      simp only [List.filter_cons, hf, hgy, Bool.false_eq_true, ↓reduceIte, List.length_cons]
-      have := length_filter_mono f g h xs; omega
-    · have ih := length_filter_lt f g h xs ⟨y, hy, hgy, hfy⟩
-      by_cases hf : f x = true
-      · have hg := h x hf
-        simp only [List.filter_cons, hf, hg, ↓reduceIte, List.length_cons]; omega
-      · by_cases hg : g x = true
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-        · simp only [List.filter_cons, hf, hg, Bool.false_eq_true, ↓reduceIte]; exact ih
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-
-theorem head_of_mem_withIdx : ∀ {i : Nat} {Vs : List (List Vertex)} {v : Vertex},
-    v ∈ withIdx i Vs → ∃ k w, v = k :: w ∧ i ≤ k
-  | i, V :: Vs, v, h => by
-    simp only [withIdx, List.mem_append, List.mem_map] at h
-    rcases h with ⟨w, _, rfl⟩ | h
-    · exact ⟨i, w, rfl, Nat.le_refl _⟩
-    · obtain ⟨k, w, rfl, hk⟩ := head_of_mem_withIdx h
-      exact ⟨k, w, rfl, by omega⟩
-
-theorem ne_nil_of_mem_withIdx {i : Nat} {Vs : List (List Vertex)} {v : Vertex}
-    (h : v ∈ withIdx i Vs) : v ≠ [] := by
-  obtain ⟨k, w, rfl, _⟩ := head_of_mem_withIdx h
-  simp
-
-theorem nodup_map_of_inj {α β : Type} {f : α → β} (hf : ∀ a b, f a = f b → a = b)
-    {l : List α} (h : l.Nodup) : (l.map f).Nodup := by
-  rw [List.nodup_iff_pairwise_ne, List.pairwise_map]
-  rw [List.nodup_iff_pairwise_ne] at h
-  exact h.imp fun hab he => hab (hf _ _ he)
-
-theorem sumList_map_add {α : Type} (f g : α → Nat) :
-    ∀ l : List α, sumList (l.map fun x => f x + g x) = sumList (l.map f) + sumList (l.map g)
-  | [] => rfl
-  | x :: l => by simp only [List.map_cons, sumList, sumList_map_add f g l]; omega
-
-theorem sumList_map_zero {α : Type} (f : α → Nat) (h : ∀ x, f x = 0) :
-    ∀ l : List α, sumList (l.map f) = 0
-  | [] => rfl
-  | x :: l => by simp only [List.map_cons, sumList, h x, sumList_map_zero f h l]
-
-
-theorem withIdx_nodup : ∀ (i : Nat) (Vs : List (List Vertex)), (∀ V ∈ Vs, V.Nodup) →
-    (withIdx i Vs).Nodup
-  | _, [], _ => List.nodup_nil
-  | i, V :: Vs, h => by
-    rw [withIdx, List.nodup_append]
-    refine ⟨nodup_map_of_inj (fun a b e => (List.cons.inj e).2) (h V List.mem_cons_self),
-      withIdx_nodup (i + 1) Vs (fun W hW => h W (List.mem_cons_of_mem _ hW)), ?_⟩
-    intro a ha b hb hab
-    obtain ⟨w, _, rfl⟩ := List.mem_map.mp ha
-    obtain ⟨k, w', rfl, hk⟩ := head_of_mem_withIdx hb
-    cases hab; omega
-
-/-- Vertices are listed without repetition. -/
-theorem vertices_nodup : ∀ T : Tree, (vertices T).Nodup
-  | node cs => by
-    rw [vertices, List.nodup_cons]
-    refine ⟨fun h => ne_nil_of_mem_withIdx h rfl, withIdx_nodup 0 _ ?_⟩
-    intro V hV
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hV
-    exact vertices_nodup c
-termination_by T => T.size
-decreasing_by exact size_lt_of_mem hc
-
-
-
-def fact : Nat → Nat
-  | 0 => 1
-  | n + 1 => (n + 1) * fact n
-
-theorem fact_pos : ∀ n, 0 < fact n
-  | 0 => Nat.one_pos
-  | n + 1 => Nat.mul_pos (Nat.succ_pos n) (fact_pos n)
-
-section Abstract
-
-variable {α : Type} [DecidableEq α]
-
-/-- `x` is minimal in `xs` for the precedence relation `r` (`r y x`: `y` before `x`). -/
-def isMinB (r : α → α → Bool) (xs : List α) (x : α) : Bool :=
-  xs.all fun y => decide (y = x) || !(r y x)
-
-/-- Remove `x` (all its copies) from `xs`. -/
-def del (x : α) (xs : List α) : List α := xs.filter fun y => decide (y ≠ x)
-
-theorem length_del_lt {x : α} {xs : List α} (h : x ∈ xs) : (del x xs).length < xs.length := by
-  have := length_filter_lt (fun y => decide (y ≠ x)) (fun _ => true) (fun _ _ => rfl) xs
-    ⟨x, h, rfl, by simp⟩
-  rwa [List.filter_eq_self.mpr (fun _ _ => rfl)] at this
-
-/-- The number of linear extensions of `xs` for the precedence `r`. -/
-def ext (r : α → α → Bool) (xs : List α) : Nat :=
-  if xs = [] then 1 else
-  sumList ((xs.filter (isMinB r xs)).attach.map fun x => ext r (del x.1 xs))
-termination_by xs.length
-decreasing_by exact length_del_lt (List.mem_filter.mp x.2).1
-
-end Abstract
-
-def Qr (c d : Cell) : Bool := decide (c.1 <+: d.1) && decide (d.2 <+: c.2)
-
-/-- The prefix order on vertices (`v ≤ v'` in `V(S)`: `v` is an ancestor of `v'`). -/
-def pre (a b : Vertex) : Bool := decide (a <+: b)
-
-def prodList' : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList' xs
-
-/-- `∏_{u ∈ U} |{v ∈ V : u ≤ v}|`: the hook lengths of `U` computed inside `V`. -/
-def hooks (U V : List Vertex) : Nat := prodList' (U.map fun u => (V.filter (pre u)).length)
-
-/-- `∏_{v ∈ V(S)} h_v` with `h_v = |{v' ∈ V(S) : v' ≥ v}|`. -/
-def hookProd (S : Tree) : Nat := hooks (vertices S) (vertices S)
 
 /-! ## New material: the lifting injection -/
 
@@ -459,18 +249,6 @@ end Lift
 
 /-! ### The tree instance -/
 
-theorem pre_refl (a : Vertex) : pre a a = true := by
-  simp [pre]
-
-theorem pre_trans (a b c : Vertex) (h1 : pre a b = true) (h2 : pre b c = true) :
-    pre a c = true := by
-  simp only [pre, decide_eq_true_eq] at *
-  exact List.IsPrefix.trans h1 h2
-
-theorem pre_antisymm (a b : Vertex) (h1 : pre a b = true) (h2 : pre b a = true) : a = b := by
-  simp only [pre, decide_eq_true_eq] at *
-  exact h1.eq_of_length (Nat.le_antisymm h1.length_le h2.length_le)
-
 /-- `∏_v h_v`, written with the up-set sizes that appear in `lift_weight`. -/
 theorem hookProd_eq (S : Tree) :
     hookProd S = prodList' ((vertices S).map fun a => ((vertices S).filter (pre a)).length) :=
@@ -502,12 +280,15 @@ theorem lift_mono_tree {β : Type} (S : Tree) {W : List β} {leQ : β → β →
 
 example : fact 4 ≤ ext Qr (cells (L 1) (L 1)) * hookProd (L 1) ^ 2 * hookProd (L 1) ^ 2 := by
   native_decide
+
 example : fact 9 ≤ ext Qr (cells (St 2) (L 2)) * hookProd (St 2) ^ 3 * hookProd (L 2) ^ 3 := by
   native_decide
+
 example : fact 9 ≤ ext Qr (cells (St 2) (St 2)) * hookProd (St 2) ^ 3 * hookProd (St 2) ^ 3 := by
   native_decide
+
 example : fact 8 ≤ ext Qr (cells (St 3) (L 1)) * hookProd (St 3) ^ 2 * hookProd (L 1) ^ 4 := by
   native_decide
 
 end Tree
-end ShuffleCorrelation
+end

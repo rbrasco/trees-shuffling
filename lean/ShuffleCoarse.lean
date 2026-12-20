@@ -1,3 +1,9 @@
+import ShuffleFamilies
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Coarse statistics do not determine the number of shuffles (Lean 4 core, no Mathlib)
 
@@ -33,124 +39,17 @@ Proved here:
 Nothing is admitted; `native_decide` appears only in examples.
 -/
 
-namespace ShuffleCoarse
+section
 
 set_option linter.unusedSimpArgs false
 
-inductive Tree where
-  | node : List Tree → Tree
-deriving Repr
-
 namespace Tree
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
-theorem prodList_map_congr {α : Type} {l : List α} {f g : α → Nat}
-    (h : ∀ a ∈ l, f a = g a) : prodList (l.map f) = prodList (l.map g) := by
-  rw [List.map_congr_left h]
-
-theorem prodList_replicate (m x : Nat) : prodList (List.replicate m x) = x ^ m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => simp [List.replicate, prodList, ih, Nat.pow_succ, Nat.mul_comm]
-
-/-- The corolla / single vertex. -/
-def C : Tree := node []
-
-/-- The linear tree with `n+1` vertices. -/
-def L : Nat → Tree
-  | 0 => node []
-  | n + 1 => node [L n]
-
-/-- The star: a root with `m` vertices above it. -/
-def St (m : Nat) : Tree := node (List.replicate m (node []))
-
-/-- Number of ideals of `V(S)` (∅ together with the root-containing subtrees). -/
-def d : Tree → Nat
-  | node cs => 1 + prodList (cs.map d)
-
-/-- **sh(S, C) = d(S).** -/
-theorem sh_C : ∀ S : Tree, sh S (node []) = d S
-  | node cs => by
-    rw [sh.eq_1, d]
-    simp only [List.map_nil, prodList]
-    rw [Nat.add_comm]
-    congr 1
-    exact prodList_map_congr fun s hs => sh_C s
-termination_by S => S.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›)
-  all_goals omega
-
-/-- **sh(C, S) = d(S).** -/
-theorem sh_C' : ∀ S : Tree, sh (node []) S = d S
-  | node cs => by
-    rw [sh.eq_1, d]
-    simp only [List.map_nil, prodList]
-    congr 1
-    exact prodList_map_congr fun s hs => sh_C' s
-termination_by S => S.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›)
-  all_goals omega
-
-theorem d_C : d (node []) = 2 := by rw [d]; rfl
-
-theorem d_L (n : Nat) : d (L n) = n + 2 := by
-  induction n with
-  | zero => exact d_C
-  | succ n ih =>
-    show d (node [L n]) = n + 3
-    rw [d]; simp only [List.map_cons, List.map_nil, prodList, Nat.mul_one, ih]; omega
 
 /-! ## New statistics: width and height -/
 
 def maxList : List Nat → Nat
   | [] => 0
   | x :: xs => max x (maxList xs)
-
-/-- Number of maximal vertices of `V(S)`. -/
-def width : Tree → Nat
-  | node [] => 1
-  | node (c :: cs) => width c + sumList (cs.map width)
 
 /-- Number of vertices of a longest chain from the root. -/
 def height : Tree → Nat
@@ -245,19 +144,25 @@ theorem sh_L1 (cs : List Tree) :
 
 /-- Two cherries on a root. -/
 def P : Tree := node [St 2, St 2]
+
 /-- A vertex below a root carrying three vertices and a 2-chain. -/
 def Q : Tree := node [node [C, C, C, L 1]]
+
 /-- A cherry and a 3-chain on a root. -/
 def P' : Tree := node [St 2, L 2]
+
 /-- A vertex and a root with two 2-chains, on a root. -/
 def Q' : Tree := node [C, node [L 1, L 1]]
 
 theorem stats_P : P.size = 7 ∧ width P = 4 ∧ d P = 26 ∧ height P = 3 := by
   simp [P, St, C, L, size, width, height, d, sumList, prodList, maxList, List.replicate]
+
 theorem stats_Q : Q.size = 7 ∧ width Q = 4 ∧ d Q = 26 ∧ height Q = 4 := by
   simp [Q, St, C, L, size, width, height, d, sumList, prodList, maxList, List.replicate]
+
 theorem stats_P' : P'.size = 7 ∧ width P' = 3 ∧ d P' = 21 ∧ height P' = 4 := by
   simp [P', St, C, L, size, width, height, d, sumList, prodList, maxList, List.replicate]
+
 theorem stats_Q' : Q'.size = 7 ∧ width Q' = 3 ∧ d Q' = 21 ∧ height Q' = 4 := by
   simp [Q', St, C, L, size, width, height, d, sumList, prodList, maxList, List.replicate]
 
@@ -456,11 +361,14 @@ theorem no_coarse_approx (F : Nat → Nat → Nat → Nat → Nat → Nat → Na
 /-! ## Examples (evaluated) -/
 
 example : sh (rep 3 P) (L 1) = 1 + 26 ^ 3 + 222 ^ 3 := by native_decide
+
 example : sh (rep 3 Q) (L 1) = 1 + 26 ^ 3 + 213 ^ 3 := by native_decide
+
 example : sh P (L 1) = 222 ∧ sh Q (L 1) = 213 ∧ sh P' (L 1) = 161 ∧ sh Q' (L 1) = 159 := by
   native_decide
+
 example : sh (rep 2 P) (L 3) = 1 + sumList ((List.range 4).map fun j => sh P (L j) ^ 2) := by
   native_decide
 
 end Tree
-end ShuffleCoarse
+end

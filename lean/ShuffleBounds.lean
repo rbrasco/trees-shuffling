@@ -1,3 +1,9 @@
+import Shuffle.Bounds
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Counting bounds for shuffles of trees (Lean 4 core, no Mathlib)
 
@@ -103,16 +109,6 @@ theorem length_filter_add {α : Type} (p : α → Bool) :
     simp only [List.filter_cons]
     cases p x <;> simp <;> omega
 
-theorem nodup_map_of_inj {α β : Type} {f : α → β} (hf : ∀ a b, f a = f b → a = b) :
-    ∀ {l : List α}, l.Nodup → (l.map f).Nodup
-  | [], _ => by simp
-  | a :: l, h => by
-    have h' := List.nodup_cons.mp h
-    simp only [List.map_cons, List.nodup_cons, List.mem_map]
-    refine ⟨?_, nodup_map_of_inj hf h'.2⟩
-    rintro ⟨b, hb, he⟩
-    exact h'.1 (hf _ _ he ▸ hb)
-
 /-! ### Sublists of a list -/
 
 def subs {α : Type} : List α → List (List α)
@@ -182,7 +178,7 @@ variable {α β : Type} [DecidableEq α] [DecidableEq β]
 def IsIdeal (P : FP α) (I : List α) : Prop :=
   ∀ x ∈ I, ∀ y ∈ P.els, P.le y x = true → y ∈ I
 
-instance (P : FP α) (I : List α) : Decidable (IsIdeal P I) := by
+instance instDecidableIsIdeal (P : FP α) (I : List α) : Decidable (IsIdeal P I) := by
   unfold IsIdeal; infer_instance
 
 /-- The order ideals of `P`, each listed as a sublist of `P.els`. -/
@@ -199,6 +195,7 @@ theorem nodup_ideals {P : FP α} (h : P.els.Nodup) : (ideals P).Nodup :=
   nodup_filter _ (nodup_subs h)
 
 def Refl (P : FP α) : Prop := ∀ x ∈ P.els, P.le x x = true
+
 def Trans (P : FP α) : Prop :=
   ∀ x ∈ P.els, ∀ y ∈ P.els, ∀ z ∈ P.els, P.le x y = true → P.le y z = true → P.le x z = true
 
@@ -659,6 +656,7 @@ theorem prodP_trans (S : Tree) {Q : FP β} (h : Trans Q) : Trans (prodP S Q) := 
     (mem_pairs.mp hp'').2 h1.2 h2.2⟩
 
 theorem VP_refl (T : Tree) : Refl (VP T) := fun x _ => by simp [VP, pre]
+
 theorem VP_trans (T : Tree) : Trans (VP T) := fun x _ y _ z _ h1 h2 => by
   simp only [VP, pre, decide_eq_true_eq] at *; exact h1.trans h2
 
@@ -1760,6 +1758,7 @@ theorem length_chainP (T : Tree) : (chainP T).length = (brs T).length := by
 /-! ### The one-sided chain bound can be worse than HM's intermediate bound -/
 
 def C : Tree := node []
+
 def claw : Tree := node [node [], node []]
 
 /-- `S = C` (one vertex), `T` = the claw: the chain bound `∏_{c∈π_T} Ω_{V(S)}(|c|+1) = 6`
@@ -1807,6 +1806,7 @@ theorem no_formula (S S' : Tree) (hs : stats S = stats S') (r : Nat)
 
 /-- `S`: a chain of three vertices crowned by four maximal vertices. -/
 def S7 : Tree := node [node [node [node [], node [], node [], node []]]]
+
 /-- `S'`: a root with three maximal children and a chain of three vertices. -/
 def S7' : Tree := node [node [], node [], node [], node [node [node []]]]
 

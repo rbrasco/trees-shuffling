@@ -1,3 +1,10 @@
+import Shuffle.Families
+import ShuffleLattice
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # The rank polynomial of the shuffle lattice (Lean 4 core, no Mathlib)
 
@@ -23,59 +30,9 @@ Proved here:
                       list identity for non-empty coefficient lists.
 -/
 
-inductive Tree where
-  | node : List Tree → Tree
-
 namespace Tree
 
 /-! ## Trees, sizes and the shuffle count (as in `ShuffleTheorems.lean`) -/
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›; simp [size] at *; omega)
-
-theorem sumList_map_mul_right (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => f x * k) = sumList (l.map f) * k
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_right f k xs, Nat.add_mul]
-
-theorem sumList_map_mul_left (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => k * f x) = k * sumList (l.map f)
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_left f k xs, Nat.mul_add]
 
 theorem sumList_replicate_zero : ∀ n : Nat, sumList (List.replicate n 0) = 0
   | 0 => rfl
@@ -456,11 +413,6 @@ decreasing_by
 /-- The rank polynomial is palindromic in the symmetric case. -/
 theorem rankPoly_self_palindromic (S : Tree) : (rankPoly S S).reverse = rankPoly S S :=
   (rankPoly_reverse S S).symm
-
-/-! ## Sanity values (evaluated, not proved) -/
-
-def C : Tree := node []
-def L1 : Tree := node [node []]
 
 #eval rankPoly C C                                  -- [1, 1]
 #eval rankPoly L1 L1                                -- [1, 1, 2, 1, 1]

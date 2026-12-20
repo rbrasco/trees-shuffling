@@ -48,9 +48,23 @@ theorem environments); each file only sets babel, theorem names and the title.
 - tectonic (or a TeX distribution with xelatex/latexmk).
 - ffmpeg only for the gif/video.
 
+## Lean
+
+`lean/` is a Lake project (toolchain pinned in `lean/lean-toolchain`):
+
+    cd lean && lake build
+
+builds the 38 files cited by the paper (`lean/ShuffleX.lean`) and the shared
+modules they import (`lean/Shuffle/*.lean`); about 4 minutes from scratch on 8
+cores. Build products go to `lean/.lake/` (git-ignored). Single file:
+`cd lean && lake build ShuffleLattice` (or `lake env lean ShuffleLattice.lean`
+once its imports are built). `sh scripts/lean_axiom_audit.sh` audits the
+axioms; `sh scripts/lean_decl_compare.sh` re-checks every declaration against
+the standalone files of commit 924baba (before the Lake refactor).
+
 ## Check everything
 
     bash scripts/check_all.sh
 
-runs every Python check and compiles the Lean files; it should end with
+runs every Python check, builds the Lean project and audits its axioms; it should end with
 "ALL CHECKS PASSED".

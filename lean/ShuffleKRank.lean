@@ -1,3 +1,9 @@
+import ShuffleRank
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # A q-analogue of the k-fold shuffle recursion (Lean 4 core, no Mathlib)
 
@@ -38,167 +44,7 @@ the distribution of the statistics, the exchange order and its grading
 criterion, the two-variable inversion law.
 -/
 
-inductive Tree where
-  | node : List Tree → Tree
-
 namespace Tree
-
-/-! ## Trees, sizes and the shuffle count (as in `ShuffleTheorems.lean`) -/
-
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem sumList_append (a b : List Nat) : sumList (a ++ b) = sumList a + sumList b := by
-  induction a with
-  | nil => simp [sumList]
-  | cons x xs ih => simp [sumList, ih]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›; simp [size] at *; omega)
-
-theorem sumList_map_mul_right (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => f x * k) = sumList (l.map f) * k
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_right f k xs, Nat.add_mul]
-
-theorem sumList_map_mul_left (f : α → Nat) (k : Nat) :
-    ∀ l : List α, sumList (l.map fun x => k * f x) = k * sumList (l.map f)
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul_left f k xs, Nat.mul_add]
-
-theorem sumList_replicate_zero : ∀ n : Nat, sumList (List.replicate n 0) = 0
-  | 0 => rfl
-  | n + 1 => by simp [List.replicate, sumList, sumList_replicate_zero n]
-
-theorem length_pos_of_ne_nil {α : Type} : ∀ {l : List α}, l ≠ [] → 0 < l.length
-  | [], h => absurd rfl h
-  | _ :: _, _ => Nat.succ_pos _
-
-/-! ## Polynomials as coefficient lists -/
-
-/-- Pointwise sum; the shorter list is padded with zeros. -/
-def polyAdd : List Nat → List Nat → List Nat
-  | [], q => q
-  | a :: p, [] => a :: p
-  | a :: p, b :: q => (a + b) :: polyAdd p q
-
-/-- Product: `(a + q·p) · r = a·r + q·(p·r)`. -/
-def polyMul : List Nat → List Nat → List Nat
-  | [], _ => []
-  | a :: p, q => polyAdd (q.map fun x => a * x) (0 :: polyMul p q)
-
-def polyProd : List (List Nat) → List Nat
-  | [] => [1]
-  | p :: ps => polyMul p (polyProd ps)
-
-/-- Multiplication by `q^n`. -/
-def shiftBy (n : Nat) (p : List Nat) : List Nat := List.replicate n 0 ++ p
-
-/-- Evaluation at `q = 1`. -/
-def polySum (p : List Nat) : Nat := sumList p
-
-/-- The rank polynomial of the shuffle lattice of `S` and `T`. -/
-def rankPoly : Tree → Tree → List Nat
-  | node ss, node ts =>
-    polyAdd (polyProd (ss.map fun s => rankPoly s (node ts)))
-            (shiftBy (node ss).size (polyProd (ts.map fun t => rankPoly (node ss) t)))
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›; simp [size] at *; omega)
-
-/-! ## Evaluation at q = 1 -/
-
-theorem polyAdd_nil_right : ∀ p : List Nat, polyAdd p [] = p
-  | [] => rfl
-  | _ :: _ => rfl
-
-theorem sumList_polyAdd : ∀ p q : List Nat, sumList (polyAdd p q) = sumList p + sumList q
-  | [], q => by simp [polyAdd, sumList]
-  | a :: p, [] => by simp [polyAdd, sumList]
-  | a :: p, b :: q => by
-    simp only [polyAdd, sumList, sumList_polyAdd p q]; omega
-
-theorem sumList_map_mul (a : Nat) : ∀ q : List Nat, sumList (q.map fun x => a * x) = a * sumList q
-  | [] => by simp [sumList]
-  | x :: xs => by simp [sumList, sumList_map_mul a xs, Nat.mul_add]
-
-theorem sumList_polyMul : ∀ p q : List Nat, sumList (polyMul p q) = sumList p * sumList q
-  | [], q => by simp [polyMul, sumList]
-  | a :: p, q => by
-    rw [polyMul, sumList_polyAdd, sumList_map_mul, sumList, sumList, sumList_polyMul p q,
-        Nat.add_mul]
-    omega
-
-theorem sumList_polyProd : ∀ ps : List (List Nat), sumList (polyProd ps) = prodList (ps.map sumList)
-  | [] => rfl
-  | p :: ps => by
-    simp only [polyProd, List.map, prodList, sumList_polyMul, sumList_polyProd ps]
-
-theorem sumList_shiftBy (n : Nat) (p : List Nat) : sumList (shiftBy n p) = sumList p := by
-  simp [shiftBy, sumList_append, sumList_replicate_zero]
-
-theorem polySum_eq (p : List Nat) : polySum p = sumList p := rfl
-
-/-- **Evaluating the rank polynomial at q = 1 counts the shuffles.** -/
-theorem sum_rankPoly : ∀ S T : Tree, sumList (rankPoly S T) = sh S T
-  | node ss, node ts => by
-    rw [rankPoly.eq_1, sh.eq_1, sumList_polyAdd, sumList_shiftBy, sumList_polyProd,
-        sumList_polyProd, List.map_map, List.map_map]
-    have h1 : ss.map (sumList ∘ fun s => rankPoly s (node ts)) =
-        ss.map fun s => sh s (node ts) :=
-      List.map_congr_left fun s _ => by
-        show sumList (rankPoly s (node ts)) = _; exact sum_rankPoly s (node ts)
-    have h2 : ts.map (sumList ∘ fun t => rankPoly (node ss) t) =
-        ts.map fun t => sh (node ss) t :=
-      List.map_congr_left fun t _ => by
-        show sumList (rankPoly (node ss) t) = _; exact sum_rankPoly (node ss) t
-    rw [h1, h2]
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  all_goals (have := size_lt_of_mem ‹_›; simp [size] at *; omega)
-
-theorem polySum_rankPoly (S T : Tree) : polySum (rankPoly S T) = sh S T := sum_rankPoly S T
-
-theorem polyAdd_cons_right_ne_nil : ∀ (p : List Nat) (b : Nat) (q : List Nat),
-    polyAdd p (b :: q) ≠ []
-  | [], _, _ => List.cons_ne_nil _ _
-  | _ :: _, _, _ => List.cons_ne_nil _ _
-
-theorem polyMul_ne_nil : ∀ (p q : List Nat), p ≠ [] → polyMul p q ≠ []
-  | [], _, h => absurd rfl h
-  | _ :: _, _, _ => polyAdd_cons_right_ne_nil _ _ _
-
-theorem polyProd_ne_nil : ∀ ps : List (List Nat), (∀ p ∈ ps, p ≠ []) → polyProd ps ≠ []
-  | [], _ => List.cons_ne_nil _ _
-  | p :: _, h => polyMul_ne_nil _ _ (h p (List.Mem.head _))
 
 /-! ## Small polynomial facts -/
 
@@ -229,71 +75,7 @@ theorem polyProd_map_one {α : Type} : ∀ l : List α, polyProd (l.map fun _ =>
   | _ :: l => by
     simp only [List.map_cons, polyProd, polyProd_map_one l]; rfl
 
-/-! ## Trees with leaf edges
-
-For k-fold shuffles the leaf edges matter (crossing a vertex with m leaf
-inputs first spawns m copies of the remaining problem), so here trees carry
-their leaves: `leaf` is a bare edge η, `node cs` a vertex whose inputs are the
-trees `cs`. -/
-
-inductive PTree where
-  | leaf : PTree
-  | node : List PTree → PTree
-
 namespace PTree
-
-/-- Number of vertices. -/
-def size : PTree → Nat
-  | leaf => 0
-  | node cs => 1 + sumList (cs.map size)
-
-theorem size_lt_of_mem {c : PTree} {cs : List PTree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-
-/-- Remove the leaf edges, keeping the vertex poset; η becomes `none`. -/
-def prune : PTree → Option Tree
-  | leaf => none
-  | node cs => some (Tree.node (cs.filterMap prune))
-
-/-! ## k-fold shuffles (copied from `ShuffleTheorems.lean`)
-
-`shk [S_1, …, S_k]` is the number of k-fold shuffles:
-    shk [] = 1,   a unit tree η in the list is dropped,
-    shk ts = Σ_i ∏_{c input of ts_i} shk (ts with ts_i replaced by c).
-`shkAux done todo` sums over the choice of the root vertex among `todo`,
-with `done` the trees already passed over. -/
-
-def total (ts : List PTree) : Nat := sumList (ts.map size)
-
-mutual
-def shk : List PTree → Nat
-  | [] => 1
-  | leaf :: ts => shk ts
-  | node cs :: ts => shkAux [] (node cs :: ts)
-termination_by ts => (total ts, ts.length + 1)
-decreasing_by
-  all_goals simp_wf
-  all_goals simp only [Prod.lex_def, total, List.map, sumList, size]
-  all_goals omega
-
-def shkAux : List PTree → List PTree → Nat
-  | _, [] => 0
-  | done, leaf :: todo => shkAux done todo
-  | done, node cs :: todo =>
-    prodList (cs.map fun c => shk (done ++ c :: todo)) + shkAux (done ++ [node cs]) todo
-termination_by done todo => (total done + total todo, todo.length)
-decreasing_by
-  all_goals simp_wf
-  all_goals simp only [Prod.lex_def]
-  all_goals (try have := size_lt_of_mem ‹_›)
-  all_goals simp only [total, List.map_append, List.map_cons, List.map_nil, sumList_append,
-    sumList, size] at *
-  all_goals omega
-end
 
 /-! ## The q-analogue of the k-fold recursion
 
@@ -864,12 +646,12 @@ theorem shkq_kapW_lin (ns : List Nat) : shkq kapW (ns.map lin) = shkq invW (ns.m
 
 /-! ## Sanity values (evaluated, not proved) -/
 
-def L1 : PTree := node [leaf]
-def C2 : PTree := node [leaf, leaf]
-
 example : shkq invW [L1, L1, C2] = [1, 2, 2, 2, 1] := by native_decide
+
 example : shkq invW [C2, L1, L1] = [1, 3, 3, 1] := by native_decide
+
 example : shkq kapW [L1, L1, C2] = [1, 2, 2, 2, 1] := by native_decide
+
 example : shkq kapW [L1, C2, C2] = [1, 2, 3, 3, 1] := by native_decide
 
 #eval shkq invW [node [L1], node [L1], node [L1]]   -- q-multinomial [6;2,2,2]

@@ -62,7 +62,7 @@ No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 `native_decide` only in `example`s.
 -/
 
-namespace ShuffleGrowth
+section
 
 /-! ## A. Finite sums and products over `i < m` -/
 
@@ -780,4 +780,4 @@ example : e [(0, 1), (0, 2), (2, 3)] 4 2 = 91 := by native_decide
 
 example : multi 3 2 = 90 ∧ multi 2 3 = 20 := by native_decide
 
-end ShuffleGrowth
+end

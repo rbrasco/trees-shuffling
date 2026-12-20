@@ -1,3 +1,9 @@
+import Shuffle.Count
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Counting shuffles of trees, checked in Lean 4 (core only, no Mathlib)
 
@@ -17,10 +23,6 @@ Checked here:
 * `sh_d`      : sh(S, L_1) = 1 + ∏ sh(S_i, L_1)  (root-containing subtrees)
 * the thesis examples 6 and 296, and Hoffbeck–Moerdijk's 14, by evaluation.
 -/
-
-inductive Tree where
-  | node : List Tree → Tree
-deriving Repr
 
 namespace Tree
 
@@ -46,10 +48,6 @@ theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
     c.size < (node cs).size := by
   have := sizeList_ge_of_mem h
   simp [size]; omega
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
 
 /-- Number of shuffles of two trees with at least one vertex each. -/
 def sh (S T : Tree) : Nat :=
@@ -129,11 +127,6 @@ theorem sh_d (ss : List Tree) :
 
 /-! ## Linear trees: sh(L_n, L_m) is a binomial coefficient -/
 
-/-- The linear tree with `n+1` vertices. -/
-def L : Nat → Tree
-  | 0 => node []
-  | n + 1 => node [L n]
-
 def binom : Nat → Nat → Nat
   | _, 0 => 1
   | 0, _ + 1 => 0
@@ -195,14 +188,6 @@ theorem sh_L_L (n : Nat) : ∀ m, sh (L n) (L m) = binom (n + m + 2) (n + 1) := 
       rfl
 
 /-! ## Stars: sh(St_a, St_b) = (1 + 2^b)^a + (1 + 2^a)^b -/
-
-/-- A root vertex with `m` corollas on top of it. -/
-def St (m : Nat) : Tree := node (List.replicate m (node []))
-
-theorem prodList_replicate (m x : Nat) : prodList (List.replicate m x) = x ^ m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => simp [List.replicate, prodList, ih, Nat.pow_succ, Nat.mul_comm]
 
 theorem sh_stump_St (b : Nat) : sh (node []) (St b) = 1 + 2 ^ b := by
   show sh (node []) (node (List.replicate b (node []))) = 1 + 2 ^ b

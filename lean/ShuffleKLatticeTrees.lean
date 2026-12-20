@@ -1,3 +1,9 @@
+import ShuffleKLattice
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # The exchange order on k-fold shuffles of stump-free trees is a lattice
 (Lean 4 core, no Mathlib)
@@ -69,196 +75,6 @@ contained in `Inv R`.
 -/
 
 namespace KLattice
-
-/-! ## Part 1: greedy systems -/
-
-/-- Reflexive-transitive closure of `step`, adding steps on the right. -/
-inductive Le {α : Type} (step : α → α → Prop) : α → α → Prop
-  | refl (a : α) : Le step a a
-  | tail {a b c : α} : Le step a b → step b c → Le step a c
-
-theorem Le.trans {α : Type} {step : α → α → Prop} {a b c : α}
-    (h₁ : Le step a b) (h₂ : Le step b c) : Le step a c := by
-  induction h₂ with
-  | refl => exact h₁
-  | tail _ hs ih => exact Le.tail ih hs
-
-structure GreedySystem (α G : Type) where
-  inv : α → G → Prop
-  step : α → α → Prop
-  rank : α → Nat
-  step_rank : ∀ {a b : α}, step a b → rank a < rank b
-  step_mono : ∀ {a b : α} {g : G}, step a b → inv a g → inv b g
-  step_strict : ∀ {a b : α}, step a b → ∃ g, inv b g ∧ ¬ inv a g
-  greedy : List α → α
-  greedy_cover : ∀ (L : List α) (a : α) (g : G), a ∈ L → inv a g → inv (greedy L) g
-  greedy_descent : ∀ (L : List α) (R : α),
-    (∀ a ∈ L, ∀ g, inv a g → inv R g) → R ≠ greedy L →
-    ∃ R₀, step R₀ R ∧ ∀ a ∈ L, ∀ g, inv a g → inv R₀ g
-
-namespace GreedySystem
-
-variable {α G : Type} (S : GreedySystem α G)
-
-/-- The order: reflexive-transitive closure of the ascending exchanges. -/
-def le (a b : α) : Prop := Le S.step a b
-
-theorem le_mono {a b : α} (h : S.le a b) : ∀ g, S.inv a g → S.inv b g := by
-  intro g hg
-  induction h with
-  | refl => exact hg
-  | tail _ hs ih => exact S.step_mono hs ih
-
-theorem le_strict {a b : α} (h : S.le a b) (hne : a ≠ b) :
-    ∃ g, S.inv b g ∧ ¬ S.inv a g := by
-  cases h with
-  | refl => exact absurd rfl hne
-  | tail h₁ hs =>
-    obtain ⟨g, hb, hc⟩ := S.step_strict hs
-    exact ⟨g, hb, fun ha => hc (S.le_mono h₁ g ha)⟩
-
-theorem le_antisymm {a b : α} (h₁ : S.le a b) (h₂ : S.le b a) : a = b := by
-  apply Classical.byContradiction
-  intro hne
-  obtain ⟨g, hb, ha⟩ := S.le_strict h₁ hne
-  exact ha (S.le_mono h₂ g hb)
-
-/-- Descent: `greedy L` is below every element whose inversion set
-contains the union of those of `L`. Induction on the potential. -/
-theorem greedy_le (L : List α) :
-    ∀ R : α, (∀ a ∈ L, ∀ g, S.inv a g → S.inv R g) → S.le (S.greedy L) R := by
-  have key : ∀ n : Nat, ∀ R : α, S.rank R < n →
-      (∀ a ∈ L, ∀ g, S.inv a g → S.inv R g) → S.le (S.greedy L) R := by
-    intro n
-    induction n with
-    | zero => intro R h; exact absurd h (Nat.not_lt_zero _)
-    | succ n ih =>
-      intro R hR hX
-      by_cases hg : R = S.greedy L
-      · rw [hg]; exact Le.refl _
-      · obtain ⟨R₀, hs, hX₀⟩ := S.greedy_descent L R hX hg
-        have h₀ : S.rank R₀ < n := Nat.lt_of_lt_of_le (S.step_rank hs) (Nat.le_of_lt_succ hR)
-        exact Le.tail (ih R₀ h₀ hX₀) hs
-  intro R hX
-  exact key (S.rank R + 1) R (Nat.lt_succ_self _) hX
-
-theorem greedy_single (a : α) : S.greedy [a] = a := by
-  have h₁ : S.le (S.greedy [a]) a :=
-    S.greedy_le [a] a (fun b hb g hg => by
-      rw [List.mem_singleton] at hb; rw [hb] at hg; exact hg)
-  apply Classical.byContradiction
-  intro hne
-  obtain ⟨g, ha, hn⟩ := S.le_strict h₁ hne
-  exact hn (S.greedy_cover [a] a g (List.mem_singleton.mpr rfl) ha)
-
-/-- The order is inclusion of inversion sets. -/
-theorem le_iff_subset (a b : α) : S.le a b ↔ ∀ g, S.inv a g → S.inv b g := by
-  constructor
-  · exact S.le_mono
-  · intro h
-    have := S.greedy_le [a] b (fun c hc g hg => by
-      rw [List.mem_singleton] at hc; rw [hc] at hg; exact h g hg)
-    rw [S.greedy_single] at this
-    exact this
-
-/-- `greedy L` is the least upper bound of the elements of `L`. -/
-theorem greedy_isLUB (L : List α) :
-    (∀ a ∈ L, S.le a (S.greedy L)) ∧
-    ∀ u, (∀ a ∈ L, S.le a u) → S.le (S.greedy L) u := by
-  constructor
-  · intro a ha
-    exact (S.le_iff_subset a _).mpr (fun g hg => S.greedy_cover L a g ha hg)
-  · intro u hu
-    exact S.greedy_le L u (fun a ha g hg => S.le_mono (hu a ha) g hg)
-
-theorem greedy_nil_le (u : α) : S.le (S.greedy []) u :=
-  (S.greedy_isLUB []).2 u (fun _ h => absurd h (List.not_mem_nil))
-
-theorem exists_join (a b : α) :
-    ∃ j, S.le a j ∧ S.le b j ∧ ∀ u, S.le a u → S.le b u → S.le j u := by
-  refine ⟨S.greedy [a, b], ?_, ?_, ?_⟩
-  · exact (S.greedy_isLUB [a, b]).1 a (by simp)
-  · exact (S.greedy_isLUB [a, b]).1 b (by simp)
-  · intro u ha hb
-    exact (S.greedy_isLUB [a, b]).2 u (fun c hc => by
-      simp at hc
-      rcases hc with hc | hc <;> (rw [hc]; assumption))
-
-/-- Filtering a list by a predicate, classically. -/
-theorem exists_filter (P : α → Prop) :
-    ∀ U : List α, ∃ F : List α, ∀ x, x ∈ F ↔ x ∈ U ∧ P x := by
-  intro U
-  induction U with
-  | nil => exact ⟨[], fun x => by simp⟩
-  | cons y U ih =>
-    obtain ⟨F, hF⟩ := ih
-    by_cases hy : P y
-    · refine ⟨y :: F, fun x => ?_⟩
-      simp only [List.mem_cons, hF]
-      constructor
-      · rintro (rfl | ⟨h₁, h₂⟩)
-        · exact ⟨Or.inl rfl, hy⟩
-        · exact ⟨Or.inr h₁, h₂⟩
-      · rintro ⟨rfl | h₁, h₂⟩
-        · exact Or.inl rfl
-        · exact Or.inr ⟨h₁, h₂⟩
-    · refine ⟨F, fun x => ?_⟩
-      simp only [List.mem_cons, hF]
-      constructor
-      · rintro ⟨h₁, h₂⟩; exact ⟨Or.inr h₁, h₂⟩
-      · rintro ⟨rfl | h₁, h₂⟩
-        · exact absurd h₂ hy
-        · exact ⟨h₁, h₂⟩
-
-/-- With a finite list of all elements, meets exist: the meet of `a` and
-`b` is the join of the list of their common lower bounds. -/
-theorem exists_meet (U : List α) (hU : ∀ x, x ∈ U) (a b : α) :
-    ∃ m, S.le m a ∧ S.le m b ∧ ∀ x, S.le x a → S.le x b → S.le x m := by
-  obtain ⟨F, hF⟩ := exists_filter (fun x => S.le x a ∧ S.le x b) U
-  refine ⟨S.greedy F, ?_, ?_, ?_⟩
-  · exact (S.greedy_isLUB F).2 a (fun c hc => ((hF c).1 hc).2.1)
-  · exact (S.greedy_isLUB F).2 b (fun c hc => ((hF c).1 hc).2.2)
-  · intro x hxa hxb
-    exact (S.greedy_isLUB F).1 x ((hF x).2 ⟨hU x, hxa, hxb⟩)
-
-/-- The exchange order of a finite greedy system is a lattice. -/
-theorem isLattice (U : List α) (hU : ∀ x, x ∈ U) (a b : α) :
-    (∃ j, S.le a j ∧ S.le b j ∧ ∀ u, S.le a u → S.le b u → S.le j u) ∧
-    (∃ m, S.le m a ∧ S.le m b ∧ ∀ x, S.le x a → S.le x b → S.le x m) :=
-  ⟨S.exists_join a b, S.exists_meet U hU a b⟩
-
-end GreedySystem
-
-/-! ## Part 2: k-fold shuffles of stump-free trees -/
-
-/-- Trees with leaves: `leaf` is a bare edge (η), `node cs` a vertex with
-inputs `cs`. Stump-free means `node []` does not occur. -/
-inductive PT where
-  | leaf : PT
-  | node : List PT → PT
-  deriving BEq, Repr, Inhabited
-
-/-- k-fold shuffles: `leaf`, or a copy of the root of the current subtree of
-the `i`-th tree with the shuffles above its inputs. -/
-inductive Sh where
-  | leaf : Sh
-  | node : Nat → List Sh → Sh
-  deriving BEq, Repr, Inhabited
-
-abbrev Letter := Nat × List Nat
-
-mutual
-def PT.size : PT → Nat
-  | .leaf => 0
-  | .node cs => 1 + PT.sizeL cs
-def PT.sizeL : List PT → Nat
-  | [] => 0
-  | c :: cs => c.size + PT.sizeL cs
-end
-
-def prodLists {β : Type} : List (List β) → List (List β)
-  | [] => [[]]
-  | xs :: rest => xs.flatMap (fun x => (prodLists rest).map (x :: ·))
 
 /-! ### Lists of current subtrees -/
 
@@ -1162,10 +978,6 @@ theorem root_not_blocked {ts : List PT} {L : List Sh} {j : Nat} {cs : List Sh}
     (hX : ∀ a ∈ L, ∀ g, Inv ts a g → Inv ts (.node j cs) g) : ¬ Blocked ts L j :=
   fun ⟨a, ha, _, _, hinv⟩ => inv_node_fst_ne (hX a ha _ hinv) rfl
 
-def kidAt : Sh → Nat → Sh
-  | .leaf, _ => .leaf
-  | .node _ ds, b => ds.getD b .leaf
-
 theorem range_map_getD {l : List Sh} {m : Nat} (h : l.length = m) :
     (List.range m).map (fun a => l.getD a .leaf) = l := by
   apply List.ext_getElem?
@@ -1555,38 +1367,6 @@ The following definitions are copied literally from Part 2 of
 current subtree `S_i[e_i]`). `mem_allSh_iff` shows that `allSh ts` lists
 exactly the `R` with `IsSh ts R`. -/
 
-abbrev State := List (List Nat)
-
-def PT.sub : PT → List Nat → PT
-  | t, [] => t
-  | .leaf, _ :: _ => .leaf
-  | .node cs, j :: p => (cs.getD j .leaf).sub p
-
-def PT.isLeaf : PT → Bool
-  | .leaf => true
-  | .node _ => false
-
-def push (e : State) (i j : Nat) : State := e.set i (e.getD i [] ++ [j])
-
-def cur (ts : List PT) (e : State) (i : Nat) : PT := (ts.getD i .leaf).sub (e.getD i [])
-
-/-- All k-fold shuffles above the state `e`. -/
-def gen (ts : List PT) : Nat → State → List Sh
-  | 0, _ => []
-  | fuel + 1, e =>
-    if (List.range ts.length).all (fun i => (cur ts e i).isLeaf) then [.leaf] else
-    (List.range ts.length).flatMap fun i =>
-      match cur ts e i with
-      | .leaf => []
-      | .node cs =>
-        (prodLists ((List.range cs.length).map fun j => gen ts fuel (push e i j))).map (Sh.node i)
-
-def fuelOf (ts : List PT) : Nat := PT.sizeL ts + 2
-
-def init (ts : List PT) : State := List.replicate ts.length []
-
-def allSh (ts : List PT) : List Sh := gen ts (fuelOf ts) (init ts)
-
 /-- The list of current subtrees at the state `e`. -/
 def curs (ts : List PT) (e : State) : List PT := (List.range ts.length).map (cur ts e)
 
@@ -1934,36 +1714,6 @@ end mainW
 `headTree`, `arityOf`, `rootEx`, `up`, `upL` (and `kidAt` above) are copied
 literally from Part 2 of `ShuffleKLattice.lean`. `step_iff_up`: on shuffles,
 `Step R R'` iff `R' ∈ up R`. -/
-
-def headTree : Sh → Option Nat
-  | .leaf => none
-  | .node j _ => some j
-
-def arityOf : Sh → Nat
-  | .leaf => 0
-  | .node _ ds => ds.length
-
-/-- The exchange at the root, if it is ascending. -/
-def rootEx (i : Nat) (cs : List Sh) : List Sh :=
-  match cs with
-  | [] => []
-  | c :: _ =>
-    match headTree c with
-    | none => []
-    | some j =>
-      if i < j ∧ cs.all (fun d => headTree d == some j) then
-        [Sh.node j ((List.range (arityOf c)).map fun b => Sh.node i (cs.map fun d => kidAt d b))]
-      else []
-
-mutual
-/-- All shuffles obtained by one ascending exchange. -/
-def up : Sh → List Sh
-  | .leaf => []
-  | .node i cs => rootEx i cs ++ (upL cs).map (Sh.node i)
-def upL : List Sh → List (List Sh)
-  | [] => []
-  | c :: cs => (up c).map (· :: cs) ++ (upL cs).map (c :: ·)
-end
 
 theorem mem_upL_iff : ∀ (cs cs' : List Sh), cs' ∈ upL cs ↔
     ∃ b c c', cs[b]? = some c ∧ c' ∈ up c ∧ cs' = cs.set b c' := by

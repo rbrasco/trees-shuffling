@@ -1,3 +1,11 @@
+import Shuffle.Bounds
+import Shuffle.Correlation2
+import Shuffle.Limits
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # Rows and columns of `X × Q` are positively correlated: the full proof
 (Lean 4 core, no Mathlib)
@@ -54,14 +62,9 @@ with continuous uniform levels): it is replaced by the discrete one-column state
 
 set_option linter.deprecated false
 
-namespace ShuffleCorrelationFull
+section
 
 /-! ## 0. Finite sums, products, indicators, lists -/
-
-/-- `sumTo f n = ∑_{t < n} f t` (copied from `ShuffleCorrelation2.lean`). -/
-def sumTo (f : Nat → Nat) : Nat → Nat
-  | 0 => 0
-  | n + 1 => sumTo f n + f n
 
 theorem sumTo_congr {f g : Nat → Nat} : ∀ n, (∀ t, t < n → f t = g t) → sumTo f n = sumTo g n
   | 0, _ => rfl
@@ -150,8 +153,11 @@ theorem sumTo_interval (lo hi : Nat) : ∀ d,
 def ind (P : Prop) [Decidable P] : Nat := if P then 1 else 0
 
 theorem ind_le_one (P : Prop) [Decidable P] : ind P ≤ 1 := by unfold ind; split <;> omega
+
 theorem ind_pos {P : Prop} [Decidable P] (h : P) : ind P = 1 := by simp [ind, h]
+
 theorem ind_neg {P : Prop} [Decidable P] (h : ¬ P) : ind P = 0 := by simp [ind, h]
+
 theorem ind_mono {P Q : Prop} [Decidable P] [Decidable Q] (h : P → Q) : ind P ≤ ind Q := by
   unfold ind; split
   · rw [if_pos (h ‹P›)]; exact Nat.le_refl _
@@ -524,16 +530,6 @@ theorem mem_boxes {K : Nat} : ∀ {p : Nat} {v : List Nat}, v ∈ boxes K p ↔ 
         exact ⟨x, h2 x List.mem_cons_self, w,
           mem_boxes.mpr ⟨by simpa using h1, fun y hy => h2 y (List.mem_cons_of_mem _ hy)⟩, rfl⟩
 
-theorem nodup_map_of_inj {α β : Type} {f : α → β} (hf : ∀ a b, f a = f b → a = b) :
-    ∀ {l : List α}, l.Nodup → (l.map f).Nodup
-  | [], _ => List.nodup_nil
-  | x :: xs, h => by
-    obtain ⟨hx, hxs⟩ := List.nodup_cons.mp h
-    refine List.nodup_cons.mpr ⟨?_, nodup_map_of_inj hf hxs⟩
-    intro hm
-    obtain ⟨y, hy, e⟩ := List.mem_map.mp hm
-    exact hx (hf y x e ▸ hy)
-
 theorem nodup_flatMap_of {γ δ : Type} {f : γ → List δ} : ∀ {l : List γ}, l.Nodup →
     (∀ x ∈ l, (f x).Nodup) → (∀ x ∈ l, ∀ y ∈ l, x ≠ y → ∀ z ∈ f x, z ∉ f y) →
     (l.flatMap f).Nodup
@@ -690,7 +686,7 @@ theorem AD_box (K : Nat) : ∀ (j : Nat) (α β γ δ : List Nat → Nat),
 def mono (r : Nat → Nat → Bool) (p : Nat) (f : List Nat) : Prop :=
   ∀ i, i < p → ∀ j, j < p → r i j = true → nth f i ≤ nth f j
 
-instance (r : Nat → Nat → Bool) (p : Nat) (f : List Nat) : Decidable (mono r p f) := by
+instance instDecidableMono (r : Nat → Nat → Bool) (p : Nat) (f : List Nat) : Decidable (mono r p f) := by
   unfold mono; exact inferInstance
 
 theorem mono_zip (r : Nat → Nat → Bool) (p : Nat) (g : Nat → Nat → Nat) (hg0 : g 0 0 = 0)
@@ -768,85 +764,6 @@ theorem dominancia (r : Nat → Nat → Bool) (n K : Nat) (a b : List Nat) (hab 
 
 /-! ## 4. Quantiles (copied from `ShuffleCorrelation2.lean`) and their fibres -/
 
-theorem inner_le (A B : Nat → Nat) (h : ∀ t t', t < t' → A t' * B t ≤ A t * B t') :
-    ∀ s t', s ≤ t' → A t' * sumTo B s ≤ sumTo A s * B t' := by
-  intro s
-  induction s with
-  | zero => intro t' _; simp [sumTo]
-  | succ s ih =>
-    intro t' hs
-    have h1 := ih t' (Nat.le_of_succ_le hs)
-    have h2 := h s t' hs
-    simp only [sumTo, Nat.mul_add, Nat.add_mul]
-    exact Nat.add_le_add h1 h2
-
-/-- TP2 weights give ordered distribution functions (`cdf_dom`). -/
-theorem cdf_dom (A B : Nat → Nat) (h : ∀ t t', t < t' → A t' * B t ≤ A t * B t') :
-    ∀ s K, s ≤ K → sumTo B s * sumTo A K ≤ sumTo A s * sumTo B K := by
-  intro s K hK
-  induction K with
-  | zero =>
-    have : s = 0 := Nat.le_zero.mp hK
-    subst this; simp [sumTo]
-  | succ K ih =>
-    rcases Nat.lt_or_eq_of_le hK with hlt | heq
-    · have h1 := ih (Nat.le_of_lt_succ hlt)
-      have h2 := inner_le A B h s K (Nat.le_of_lt_succ hlt)
-      simp only [sumTo, Nat.mul_add]
-      have h3 : sumTo B s * A K ≤ sumTo A s * B K := by
-        rw [Nat.mul_comm (sumTo B s)]; exact h2
-      exact Nat.add_le_add h1 h3
-    · subst heq; exact Nat.le_of_eq (Nat.mul_comm _ _)
-
-def firstAux (p : Nat → Bool) : Nat → Nat → Nat
-  | t, 0 => t
-  | t, n + 1 => if p t then t else firstAux p (t + 1) n
-
-theorem firstAux_le (p : Nat → Bool) : ∀ n t t0, t ≤ t0 → t0 < t + n → p t0 = true →
-    firstAux p t n ≤ t0 := by
-  intro n
-  induction n with
-  | zero => intro t t0 h1 h2 _; omega
-  | succ n ih =>
-    intro t t0 h1 h2 hp
-    simp only [firstAux]
-    split
-    · exact h1
-    · rename_i hpt
-      rcases Nat.lt_or_eq_of_le h1 with hlt | heq
-      · exact ih (t + 1) t0 hlt (by omega) hp
-      · subst heq; simp [hp] at hpt
-
-theorem le_firstAux (p : Nat → Bool) : ∀ n u, u ≤ firstAux p u n := by
-  intro n
-  induction n with
-  | zero => intro u; simp [firstAux]
-  | succ m ihm =>
-    intro u; simp only [firstAux]; split
-    · exact Nat.le_refl u
-    · exact Nat.le_trans (Nat.le_succ u) (ihm (u + 1))
-
-theorem firstAux_anti (p p' : Nat → Bool) :
-    ∀ n t, (∀ u, t ≤ u → u < t + n → p u = true → p' u = true) →
-      firstAux p' t n ≤ firstAux p t n := by
-  intro n
-  induction n with
-  | zero => intro t _; simp [firstAux]
-  | succ n ih =>
-    intro t hpp
-    have hrest : ∀ u, t + 1 ≤ u → u < t + 1 + n → p u = true → p' u = true :=
-      fun u h1 h2 hp => hpp u (by omega) (by omega) hp
-    simp only [firstAux]
-    by_cases hp : p t = true
-    · simp [hp, hpp t (Nat.le_refl t) (by omega) hp]
-    · have hp0 : p t = false := by simpa using hp
-      rw [hp0]
-      by_cases hp' : p' t = true
-      · simp only [hp', ite_true, Bool.false_eq_true, ite_false]
-        exact Nat.le_trans (Nat.le_succ t) (le_firstAux p n (t + 1))
-      · have hp0' : p' t = false := by simpa using hp'
-        rw [hp0']; simp only [Bool.false_eq_true, ite_false]; exact ih (t + 1) hrest
-
 theorem firstAux_spec (p : Nat → Bool) : ∀ n t, firstAux p t n < t + n → p (firstAux p t n) = true
   | 0, t, h => by simp [firstAux] at h
   | n + 1, t, h => by
@@ -856,44 +773,10 @@ theorem firstAux_spec (p : Nat → Bool) : ∀ n t, firstAux p t n < t + n → p
       simp only [firstAux, hp0, Bool.false_eq_true, ite_false] at h ⊢
       exact firstAux_spec p n (t + 1) (by omega)
 
-/-- The least `t < K` with `r · ∑_{s<K} A ≤ d · ∑_{s≤t} A` (`K` if none): the quantile
-of level `r/d` of the law with weights `A`. -/
-def quant (A : Nat → Nat) (K r d : Nat) : Nat :=
-  firstAux (fun t => decide (r * sumTo A K ≤ d * sumTo A (t + 1))) 0 K
-
-theorem quant_le_of (A : Nat → Nat) (K r d t : Nat) (ht : t < K)
-    (h : r * sumTo A K ≤ d * sumTo A (t + 1)) : quant A K r d ≤ t :=
-  firstAux_le _ K 0 t (Nat.zero_le t) (by omega) (by simpa using h)
-
 theorem quant_spec (A : Nat → Nat) (K r d : Nat) (h : quant A K r d < K) :
     r * sumTo A K ≤ d * sumTo A (quant A K r d + 1) := by
   have := firstAux_spec (fun t => decide (r * sumTo A K ≤ d * sumTo A (t + 1))) K 0 (by unfold quant at h; omega)
   simpa [quant] using this
-
-theorem quant_mono_level (A : Nat → Nat) (K r r' d : Nat) (hr : r ≤ r') :
-    quant A K r d ≤ quant A K r' d := by
-  unfold quant
-  apply firstAux_anti
-  intro t _ _ ht
-  have ht' : r' * sumTo A K ≤ d * sumTo A (t + 1) := by simpa using ht
-  have : r * sumTo A K ≤ r' * sumTo A K := Nat.mul_le_mul_right _ hr
-  simpa using Nat.le_trans this ht'
-
-theorem quant_mono_dist (A B : Nat → Nat) (K r d : Nat) (hB : 0 < sumTo B K)
-    (hdom : ∀ s, s ≤ K → sumTo B s * sumTo A K ≤ sumTo A s * sumTo B K) :
-    quant A K r d ≤ quant B K r d := by
-  unfold quant
-  apply firstAux_anti
-  intro t _ htK ht
-  have hB' : r * sumTo B K ≤ d * sumTo B (t + 1) := by simpa using ht
-  have hd := hdom (t + 1) (by omega)
-  have e1 : r * sumTo A K * sumTo B K ≤ d * sumTo B (t + 1) * sumTo A K := by
-    rw [Nat.mul_assoc, Nat.mul_comm (sumTo A K), ← Nat.mul_assoc]
-    exact Nat.mul_le_mul_right _ hB'
-  have e2 : d * sumTo B (t + 1) * sumTo A K ≤ d * sumTo A (t + 1) * sumTo B K := by
-    rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left _ hd
-  have := Nat.le_of_mul_le_mul_right (Nat.le_trans e1 e2) hB
-  simpa using this
 
 theorem quant_lt (A : Nat → Nat) (K ρ d : Nat) (hρ : ρ < d) (hS : 0 < sumTo A K) :
     quant A K (ρ + 1) d < K := by
@@ -963,92 +846,6 @@ theorem quant_fiber (A : Nat → Nat) (K e x : Nat) (hS : 0 < sumTo A K) (hx : x
 Copied from `ShuffleLimits.lean` (sections B, E, 7): `fact`, `choose`, and the bounds
 `(K-s)^s ≤ C(K,s) s! ≤ K^s`. -/
 
-def fact : Nat → Nat
-  | 0 => 1
-  | n + 1 => (n + 1) * fact n
-
-theorem fact_pos : ∀ n, 0 < fact n
-  | 0 => Nat.one_pos
-  | n + 1 => Nat.mul_pos (Nat.succ_pos n) (fact_pos n)
-
-def choose : Nat → Nat → Nat
-  | _, 0 => 1
-  | 0, _ + 1 => 0
-  | n + 1, i + 1 => choose n i + choose n (i + 1)
-
-theorem choose_eq_zero : ∀ n i, n < i → choose n i = 0
-  | 0, 0, h => absurd h (Nat.lt_irrefl 0)
-  | 0, _ + 1, _ => rfl
-  | _ + 1, 0, h => absurd h (Nat.not_lt_zero _)
-  | n + 1, i + 1, h => by
-    rw [choose, choose_eq_zero n i (by omega), choose_eq_zero n (i + 1) (by omega)]
-
-theorem choose_mul_fact : ∀ n i, i ≤ n → choose n i * fact i * fact (n - i) = fact n
-  | n, 0, _ => by simp [choose, fact]
-  | 0, _ + 1, h => absurd h (by omega)
-  | n + 1, i + 1, h => by
-    rw [choose, show n + 1 - (i + 1) = n - i by omega]
-    by_cases hin : i = n
-    · subst hin
-      rw [choose_eq_zero i (i + 1) (by omega), Nat.add_zero]
-      have hc : choose i i * fact i = fact i := by
-        have := choose_mul_fact i i (Nat.le_refl i)
-        rw [Nat.sub_self, show fact 0 = 1 from rfl, Nat.mul_one] at this
-        exact this
-      rw [Nat.sub_self]
-      show choose i i * ((i + 1) * fact i) * fact 0 = (i + 1) * fact i
-      rw [show fact 0 = 1 from rfl, Nat.mul_one, Nat.mul_left_comm, hc]
-    · have e1 := choose_mul_fact n i (by omega)
-      have e2 := choose_mul_fact n (i + 1) (by omega)
-      obtain ⟨t, ht⟩ : ∃ t, n - i = t + 1 := ⟨n - i - 1, by omega⟩
-      rw [ht, fact] at e1
-      rw [show n - (i + 1) = t by omega, fact] at e2
-      rw [ht, fact, fact]
-      show _ = (n + 1) * fact n
-      rw [show n + 1 = (i + 1) + (t + 1) by omega, Nat.add_mul]
-      calc (choose n i * ((i + 1) * fact i) + choose n (i + 1) * ((i + 1) * fact i)) *
-              ((t + 1) * fact t)
-          = (i + 1) * (choose n i * fact i * ((t + 1) * fact t)) +
-              (t + 1) * (choose n (i + 1) * ((i + 1) * fact i) * fact t) := by grind
-        _ = (i + 1 + (t + 1)) * fact n := by rw [e1, e2, ← Nat.add_mul]
-
-theorem choose_succ_mul (n i : Nat) : choose n (i + 1) * (i + 1) = choose n i * (n - i) := by
-  by_cases h : i < n
-  · have e1 := choose_mul_fact n i (by omega)
-    have e2 := choose_mul_fact n (i + 1) (by omega)
-    obtain ⟨t, ht⟩ : ∃ t, n - i = t + 1 := ⟨n - i - 1, by omega⟩
-    rw [ht, fact] at e1
-    rw [show n - (i + 1) = t by omega, fact] at e2
-    rw [ht]
-    apply Nat.eq_of_mul_eq_mul_right (Nat.mul_pos (fact_pos i) (fact_pos t))
-    rw [← e2] at e1
-    grind
-  · rw [choose_eq_zero n (i + 1) (by omega), show n - i = 0 by omega, Nat.zero_mul, Nat.mul_zero]
-
-/-- `C(K,s) s! ≤ K^s` (falling factorial). -/
-theorem choose_fact_le_pow (K : Nat) : ∀ s, choose K s * fact s ≤ K ^ s
-  | 0 => by simp [choose, fact]
-  | s + 1 => by
-    have ih := choose_fact_le_pow K s
-    have h := choose_succ_mul K s
-    calc choose K (s + 1) * fact (s + 1) = choose K s * fact s * (K - s) := by
-          rw [fact]; grind
-      _ ≤ K ^ s * K := Nat.mul_le_mul ih (Nat.sub_le K s)
-      _ = K ^ (s + 1) := (Nat.pow_succ _ _).symm
-
-/-- `(K - s)^s ≤ C(K,s) s!`. -/
-theorem pow_le_choose_fact (K : Nat) : ∀ s, (K - s) ^ s ≤ choose K s * fact s
-  | 0 => by simp [choose, fact]
-  | s + 1 => by
-    have ih := pow_le_choose_fact K s
-    have h := choose_succ_mul K s
-    calc (K - (s + 1)) ^ (s + 1) = (K - (s + 1)) ^ s * (K - (s + 1)) := Nat.pow_succ _ _
-      _ ≤ (K - s) ^ s * (K - s) :=
-          Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) s) (by omega)
-      _ ≤ choose K s * fact s * (K - s) := Nat.mul_le_mul_right _ ih
-      _ = choose K (s + 1) * fact (s + 1) := by
-          rw [fact]; grind
-
 theorem ind_iff {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) : ind P = ind Q := by
   unfold ind; by_cases hp : P
   · rw [if_pos hp, if_pos (h.mp hp)]
@@ -1057,7 +854,7 @@ theorem ind_iff {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) : ind P =
 /-- `injOn p f`: `f` is injective on `{0, …, p-1}`. -/
 def injOn (p : Nat) (f : List Nat) : Prop := ∀ i, i < p → ∀ j, j < p → nth f i = nth f j → i = j
 
-instance (p : Nat) (f : List Nat) : Decidable (injOn p f) := by unfold injOn; exact inferInstance
+instance instDecidableInjOn (p : Nat) (f : List Nat) : Decidable (injOn p f) := by unfold injOn; exact inferInstance
 
 /-- **`e(P)`**: order-preserving injections `{0, …, p-1} → {0, …, p-1}`, i.e. bijections
 `λ` with `λ i < λ j` whenever `r i j`, `i ≠ j`: the linear extensions of the order
@@ -1160,7 +957,7 @@ theorem PL_bound (r : Nat → Nat → Bool) (p K : Nat) : lin r p * (K - p) ^ p 
 /-- `σ` takes every value `< s` on `{0, …, p-1}`. -/
 def surjOn (s p : Nat) (σ : List Nat) : Prop := ∀ k, k < s → ∃ i, i < p ∧ nth σ i = k
 
-instance (s p : Nat) (σ : List Nat) : Decidable (surjOn s p σ) := by unfold surjOn; exact inferInstance
+instance instDecidableSurjOn (s p : Nat) (σ : List Nat) : Decidable (surjOn s p σ) := by unfold surjOn; exact inferInstance
 
 /-- `ē_s(P)`: order-preserving surjections `{0, …, p-1} → {0, …, s-1}`. -/
 def ebar (r : Nat → Nat → Bool) (p s : Nat) : Nat := bsum s p (fun σ => ind (mono r p σ ∧ surjOn s p σ))
@@ -1354,89 +1151,6 @@ theorem polorden (r : Nat → Nat → Bool) (p K : Nat) :
         exact pairwise_nth_le _ hh3 _ _ (hl3 i hi j hj hr) (by rw [hh1]; exact hl2 _ (nth_mem _ _ (by omega)))
 
 /-! ## 6. Limits (copied from `ShuffleLimits.lean`, section 7) -/
-
-/-- `(L+n)^p ≤ L^p + p n (L+n)^{p-1}`. -/
-theorem pow_add_le (L n : Nat) : ∀ p, (L + n) ^ p ≤ L ^ p + p * n * (L + n) ^ (p - 1)
-  | 0 => by simp
-  | p + 1 => by
-    have ih := pow_add_le L n p
-    have hp : p * n * (L + n) ^ (p - 1) * (L + n) ≤ p * n * (L + n) ^ p := by
-      rcases p with _ | p
-      · simp
-      · rw [Nat.mul_assoc, Nat.add_sub_cancel, ← Nat.pow_succ]; exact Nat.le_refl _
-    have hL : L ^ p * n ≤ n * (L + n) ^ p := by
-      rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_add_right _ _) _)
-    calc (L + n) ^ (p + 1) = (L + n) ^ p * (L + n) := Nat.pow_succ _ _
-      _ ≤ (L ^ p + p * n * (L + n) ^ (p - 1)) * (L + n) := Nat.mul_le_mul_right _ ih
-      _ = L ^ p * L + L ^ p * n + p * n * (L + n) ^ (p - 1) * (L + n) := by grind
-      _ ≤ L ^ p * L + n * (L + n) ^ p + p * n * (L + n) ^ p :=
-          Nat.add_le_add (Nat.add_le_add_left hL _) hp
-      _ = L ^ (p + 1) + (p + 1) * n * (L + n) ^ (p + 1 - 1) := by
-          rw [Nat.pow_succ, Nat.add_sub_cancel]; grind
-
-/-- **Comparison of leading coefficients.** If `U L^p ≤ V (L+n)^p + W (L+n)^{p-1}`
-for all `L ≥ 1` (and `p ≥ 1`), then `U ≤ V`. -/
-theorem lead_le {U V W n p : Nat} (hp : 1 ≤ p)
-    (h : ∀ L, 1 ≤ L → U * L ^ p ≤ V * (L + n) ^ p + W * (L + n) ^ (p - 1)) : U ≤ V := by
-  apply Nat.le_of_not_lt
-  intro hUV
-  let E := V * p * n + W
-  let L := E * (n + 1) ^ (p - 1) + 1
-  have hL : 1 ≤ L := Nat.le_add_left 1 _
-  have h1 := h L hL
-  have h2 := pow_add_le L n p
-  -- `(V+1) L^p ≤ V L^p + E (L+n)^{p-1}`, so `L^p ≤ E (L+n)^{p-1}`
-  have h3 : (V + 1) * L ^ p ≤ V * L ^ p + E * (L + n) ^ (p - 1) := by
-    calc (V + 1) * L ^ p ≤ U * L ^ p := Nat.mul_le_mul_right _ hUV
-      _ ≤ V * (L + n) ^ p + W * (L + n) ^ (p - 1) := h1
-      _ ≤ V * (L ^ p + p * n * (L + n) ^ (p - 1)) + W * (L + n) ^ (p - 1) :=
-          Nat.add_le_add_right (Nat.mul_le_mul_left _ h2) _
-      _ = V * L ^ p + E * (L + n) ^ (p - 1) := by simp only [E]; grind
-  have h4 : L ^ p ≤ E * (L + n) ^ (p - 1) := by
-    rw [Nat.add_mul, Nat.one_mul, Nat.add_comm] at h3; omega
-  -- `(L+n)^{p-1} ≤ ((n+1) L)^{p-1}`
-  have h5 : (L + n) ^ (p - 1) ≤ (n + 1) ^ (p - 1) * L ^ (p - 1) := by
-    rw [← Nat.mul_pow]; apply Nat.pow_le_pow_left
-    have : n ≤ n * L := Nat.le_mul_of_pos_right _ hL
-    grind
-  have h6 : L ^ p = L * L ^ (p - 1) := by
-    rw [← Nat.pow_succ']; congr 1; omega
-  have h7 : L * L ^ (p - 1) ≤ (E * (n + 1) ^ (p - 1)) * L ^ (p - 1) := by
-    rw [← h6, Nat.mul_assoc]; exact Nat.le_trans h4 (Nat.mul_le_mul_left _ h5)
-  have h8 := Nat.le_of_mul_le_mul_right h7 (Nat.pow_pos hL)
-  simp only [L] at h8
-  omega
-
-/-- **The limit step of Theorem `teo:correlacion2`.** Let `p = n m`, `n, m ≥ 1`.
-Suppose (`lema:polorden`, in the form of `omegaPoly_bounds`)
-`Ω_{X×Q}(K) p! ≤ e(X×Q) K^p + C K^{p-1}` for `K ≥ 1` and
-`e(X) (K-n)^n ≤ Ω_X(K) n!`, and (Theorem `teo:correlacion2disc`)
-`Ω_X(K)^m e(Q)^n ≤ Ω_{X×Q}(K) (m!)^n` for all `K`. Then
-`e(X)^m e(Q)^n (nm)! ≤ e(X×Q) (m!)^n (n!)^m`, i.e.
-`e(X×Q)/(nm)! ≥ (e(X)/n!)^m (e(Q)/m!)^n`. -/
-theorem limit_transfer {A B : Nat → Nat} {n m a b c d C : Nat} (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (hA : ∀ K, 1 ≤ K → A K * fact (n * m) ≤ a * K ^ (n * m) + C * K ^ (n * m - 1))
-    (hB : ∀ K, b * (K - n) ^ n ≤ B K * fact n)
-    (hdisc : ∀ K, B K ^ m * d ≤ A K * c) :
-    b ^ m * d * fact (n * m) ≤ a * c * fact n ^ m := by
-  have hp : 1 ≤ n * m := Nat.mul_pos hn hm
-  apply lead_le (n := n) (W := C * c * fact n ^ m) hp
-  intro L hL
-  have hK : 1 ≤ L + n := by omega
-  have hb := hB (L + n)
-  rw [Nat.add_sub_cancel] at hb
-  calc b ^ m * d * fact (n * m) * L ^ (n * m)
-      = (b * L ^ n) ^ m * d * fact (n * m) := by
-        rw [Nat.mul_pow, ← Nat.pow_mul]; grind
-    _ ≤ (B (L + n) * fact n) ^ m * d * fact (n * m) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb m))
-    _ = B (L + n) ^ m * d * (fact n ^ m * fact (n * m)) := by rw [Nat.mul_pow]; grind
-    _ ≤ A (L + n) * c * (fact n ^ m * fact (n * m)) := Nat.mul_le_mul_right _ (hdisc _)
-    _ = c * fact n ^ m * (A (L + n) * fact (n * m)) := by grind
-    _ ≤ c * fact n ^ m * (a * (L + n) ^ (n * m) + C * (L + n) ^ (n * m - 1)) :=
-        Nat.mul_le_mul_left _ (hA _ hK)
-    _ = a * c * fact n ^ m * (L + n) ^ (n * m) + C * c * fact n ^ m * (L + n) ^ (n * m - 1) := by
-        grind
 
 /-- The limit `d → ∞` along multiples of `M`: if `U (Mc - m)^m ≤ V (Mc)^m` for all
 `c ≥ 1`, then `U ≤ V`. -/
@@ -1808,8 +1522,10 @@ theorem correlacion2 (rX rQ : Nat → Nat → Bool) (n m : Nat) (hn : 1 ≤ n) (
 
 /-- The chain `0 < 1`. -/
 def relL2 (i j : Nat) : Bool := i == 0 && j == 1
+
 /-- The poset `N`: `0 < 2`, `1 < 2`, `1 < 3`. -/
 def relN (i j : Nat) : Bool := (i == 0 && j == 2) || (i == 1 && (j == 2 || j == 3))
+
 /-- `K_{2,2}`: `0, 1 < 2, 3`. -/
 def relK22 (i j : Nat) : Bool := i < 2 && 2 ≤ j
 
@@ -1833,4 +1549,4 @@ example : lin relN 4 ^ 2 * lin relL2 2 ^ 4 * fact (4 * 2) ≤
     lin (prodRel 2 relN relL2) (4 * 2) * fact 2 ^ 4 * fact 4 ^ 2 :=
   correlacion2 relN relL2 4 2 (by decide) (by decide)
 
-end ShuffleCorrelationFull
+end

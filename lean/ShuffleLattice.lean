@@ -1,3 +1,10 @@
+import Shuffle.Lattice
+import ShuffleTheorems
+
+-- The definitions and lemmas this file used to copy literally from other files are now
+-- imported (see `lean/README.md`, "Structure"); the header below describes the whole
+-- development, of which only the part not taken from an earlier file is in this file.
+
 /-!
 # The lattice theorem for shuffles of two trees (Lean 4 core, no Mathlib)
 
@@ -26,58 +33,11 @@ Together: `sh S T` is exactly the number of admissible subsets of
 standard three (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-namespace ShuffleLattice
-
-inductive Tree where
-  | node : List Tree → Tree
+section
 
 namespace Tree
 
-def sumList : List Nat → Nat
-  | [] => 0
-  | x :: xs => x + sumList xs
-
-def prodList : List Nat → Nat
-  | [] => 1
-  | x :: xs => x * prodList xs
-
-def size : Tree → Nat
-  | node cs => 1 + sumList (cs.map size)
-
-theorem le_sumList_of_mem {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ sumList l
-  | _ :: _, List.Mem.head _ => by simp [sumList]
-  | _ :: _, List.Mem.tail _ h => by
-    have := le_sumList_of_mem h
-    simp [sumList]; omega
-
-theorem size_lt_of_mem {c : Tree} {cs : List Tree} (h : c ∈ cs) :
-    c.size < (node cs).size := by
-  have : c.size ≤ sumList (cs.map size) :=
-    le_sumList_of_mem (List.mem_map.mpr ⟨c, h, rfl⟩)
-  simp only [size]; omega
-
-/-- The recursion of Hoffbeck–Moerdijk Prop. 3.1 (thesis Prop. 4.4). -/
-def sh : Tree → Tree → Nat
-  | node ss, node ts =>
-    prodList (ss.map fun s => sh s (node ts)) + prodList (ts.map fun t => sh (node ss) t)
-termination_by S T => S.size + T.size
-decreasing_by
-  all_goals simp_wf
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-  · have := size_lt_of_mem ‹_›; simp [size] at *; omega
-
 /-! ## Vertices as paths from the root -/
-
-abbrev Vertex := List Nat
-
-/-- Prefix every path of the `k`-th list with `i + k`. -/
-def withIdx : Nat → List (List Vertex) → List Vertex
-  | _, [] => []
-  | i, V :: Vs => V.map (i :: ·) ++ withIdx (i + 1) Vs
-
-/-- The vertices of a tree, as paths of child indices from the root. -/
-def vertices : Tree → List Vertex
-  | node cs => [] :: withIdx 0 (cs.map vertices)
 
 theorem head_of_mem_withIdx : ∀ {i : Nat} {Vs : List (List Vertex)} {v : Vertex},
     v ∈ withIdx i Vs → ∃ k w, v = k :: w ∧ i ≤ k
@@ -114,18 +74,6 @@ theorem sep_withIdx {i : Nat} {V : List Vertex} {Vs : List (List Vertex)} :
 
 /-! ## Admissible subsets -/
 
-abbrev Shuffle := List (Vertex × Vertex)
-
-/-- `A ⊆ VS × VT`, down-closed in the first coordinate, up-closed in the second. -/
-structure AdmissibleF (VS VT : List Vertex) (A : Shuffle) : Prop where
-  sub  : ∀ p ∈ A, p.1 ∈ VS ∧ p.2 ∈ VT
-  down : ∀ p ∈ A, ∀ s' ∈ VS, s' <+: p.1 → (s', p.2) ∈ A
-  up   : ∀ p ∈ A, ∀ t' ∈ VT, p.2 <+: t' → (p.1, t') ∈ A
-
-/-- The admissible subsets of `V(S) × V(T)`: the "shuffles" of the lattice theorem. -/
-def Admissible (S T : Tree) (A : Shuffle) : Prop :=
-  AdmissibleF (vertices S) (vertices T) A
-
 /-- Equality as sets. -/
 def SetEq (A B : Shuffle) : Prop := ∀ p, p ∈ A ↔ p ∈ B
 
@@ -135,6 +83,7 @@ def SetEq (A B : Shuffle) : Prop := ∀ p, p ∈ A ↔ p ∈ B
 def column (VT : List Vertex) : Shuffle := VT.map fun t => ([], t)
 
 def tagS (i : Nat) (A : Shuffle) : Shuffle := A.map fun p => (i :: p.1, p.2)
+
 def tagT (j : Nat) (A : Shuffle) : Shuffle := A.map fun p => (p.1, j :: p.2)
 
 /-- All concatenations `A ++ B`, `A ∈ L`, `B ∈ M`. -/
@@ -297,7 +246,6 @@ theorem length_shuffles_aux (n : Nat) :
 /-- **(a)** The enumeration has exactly `sh S T` entries. -/
 theorem length_shuffles (S T : Tree) : (shuffles S T).length = sh S T :=
   length_shuffles_aux _ S T rfl
-
 
 /-! ## (b) Soundness: every member of `shuffles S T` is admissible -/
 
@@ -495,7 +443,6 @@ theorem shuffles_sound_aux (n : Nat) :
 theorem shuffles_sound (S T : Tree) : ∀ B ∈ shuffles S T, Admissible S T B :=
   shuffles_sound_aux _ S T rfl
 
-
 /-! ## (c) Completeness: every admissible subset is enumerated -/
 
 /-- Does the path start with `i`? -/
@@ -526,8 +473,10 @@ def untagT (j : Nat) (A : Shuffle) : Shuffle :=
 
 /-- The pairs whose `S` coordinate does not start with `i`. -/
 def restS (i : Nat) (A : Shuffle) : Shuffle := A.filter fun p => !(headIs i p.1)
+
 /-- The pairs whose `T` coordinate does not start with `j`. -/
 def restT (j : Nat) (A : Shuffle) : Shuffle := A.filter fun p => !(headIs j p.2)
+
 /-- The pairs not in the root row of `S`. -/
 def nonroot (A : Shuffle) : Shuffle := A.filter fun p => !(p.1.isEmpty)
 
@@ -1115,6 +1064,7 @@ theorem lattice_theorem (S T : Tree) :
 
 /-- The linear tree with two vertices. -/
 def L1 : Tree := node [node []]
+
 /-- A root with two children. -/
 def C2 : Tree := node [node [], node []]
 
@@ -1128,8 +1078,10 @@ def C2 : Tree := node [node [], node []]
 #eval shuffles L1 L1                                 -- the 6 shuffles as subsets of V(L1)×V(L1)
 
 example : (shuffles L1 L1).length = 6 := by native_decide
+
 example : (shuffles (node [L1]) L1).length = 10 := by native_decide
+
 example : (shuffles C2 (node [L1, L1])).length = 296 := by native_decide
 
 end Tree
-end ShuffleLattice
+end

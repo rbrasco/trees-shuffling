@@ -215,8 +215,11 @@ inductive Sh where
   deriving BEq, Repr, Inhabited
 
 abbrev State := List (List Nat)
+
 abbrev Letter := Nat × List Nat
+
 abbrev Word := List Letter
+
 abbrev Triple := State × Letter × Letter
 
 def PT.sub : PT → List Nat → PT
@@ -372,19 +375,31 @@ def checkAll (ts : List PT) : Bool :=
     descent X g && le a g && le b g && all.all fun u => !(le a u && le b u) || le g u)
 
 def L1 : PT := .node [.leaf]
+
 def L2 : PT := .node [L1]
+
 def C2 : PT := .node [.leaf, .leaf]
+
 def C3 : PT := .node [.leaf, .leaf, .leaf]
+
 def V2 : PT := .node [L1, .leaf]
 
 example : (allSh [L1, L1, C2]).length = 8 := by native_decide
+
 example : checkAll [L1, L1, C2] = true := by native_decide
+
 example : checkAll [C2, L1, L1] = true := by native_decide
+
 example : checkAll [L1, C2, L1] = true := by native_decide
+
 example : checkAll [C2, C2, C2] = true := by native_decide
+
 example : checkAll [C3, L1, C2] = true := by native_decide
+
 example : checkAll [L2, C2, L1] = true := by native_decide
+
 example : checkAll [V2, L1, C2] = true := by native_decide
+
 example : checkAll [L1, C2, L1, L1] = true := by native_decide
 
 end KLattice
