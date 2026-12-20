@@ -19,8 +19,9 @@ For a tree `S` with `m = n_S` vertices and `cs` the pairs `(parent, child)`,
 `V(S) × [n]^op` (Lean orientation of `linExtCount S (L (n-1))`; the paper's
 `V(S)^op × [n]` has the same number) is the word of its first coordinates, and
 the prefixes of a linear extension are exactly the valid states (paper,
-Prop. `prop:cadenasgen`(iv) and Thm. `teo:caminos`).  **This identification is
-paper-only**; it is checked on examples at the end (`native_decide`, against
+Prop. `prop:cadenasgen`(iv) and Thm. `teo:caminos`).  This identification is
+proved in `ShuffleChains2.lean` (`linExtCount_L_word`, with `cs = chainCs S`, all
+ancestor-descendant pairs, and `linExtCount_L_growth`); here it is checked on examples at the end (`native_decide`, against
 the values of the paper `e(St_2,L_n) = 2, 16, 192`, `e(L_2,L_n)` = Catalan,
 `e(St_3,L_3) = 24444`, and `91` for the four-vertex tree root–leaf,
 root–vertex–leaf; there `cs` lists the pairs `(parent, child)`; the pairs

@@ -140,7 +140,7 @@ valid states (`ok cs x`: `x b ≤ x a` for `(a, b) ∈ cs`) from `x` to `d` in `
 unit steps (meaningful when `f = Σ (d i - x i)`), `e cs m n` those from `0` to
 `(n,…,n)`, `multi m k` the unconstrained ones. It proves `paths_concat`,
 `paths_box`, `free_closed`, `multi_closed`, the upper bounds `e_upper`,
-`e_upper_multinomial`, `e_superadd`, the staircase lower bound `growth_lower`
+`e_upper_multinomial`, the supermultiplicativity `e_superadd`, the staircase lower bound `growth_lower`
 (`multi m k ^ N ≤ e cs m (k * (N + D))` for any `h ≤ D` strictly decreasing
 along the constraints), `binom_step`, `pow_le_multi`
 (`m^(mk) ≤ (mk+1)^(m-1) · multi m k`), their combination `growth_lower_pow`,
@@ -160,7 +160,7 @@ bounds), `linExtCount_L_supermul`, `linExtCount_L_lower`,
 `linExtCount_L_word : linExtCount S (L k) = e (chainCs S) n_S (k+1)` with the
 word model (`chainCs S` = all strict ancestor–descendant pairs, ancestor
 first), and `linExtCount_L_growth`
-(`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+D_S)})`, `k, N ≥ 1`).
+(`n_S^(n_S k N) ≤ (n_S k+1)^((n_S-1) N) · e(S, L_{k(N+Δ_S)})`, `k, N ≥ 1`, with Δ_S = `depthMax S` the maximal depth).
 Not formalised: Fekete and the limits, the Kreweras closed forms, and
 `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Thm. `teo:cadenasprod`).
 
