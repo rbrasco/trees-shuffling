@@ -1,0 +1,25 @@
+% Borrador: formalización en Lean de la Proposición prop:cadenasprod (con el
+% Lema lema:bosques) y del recuento de la Proposición prop:qcorrelacion.
+% Fichero: lean/ShuffleChainBounds.lean (core Lean 4.36, sin Mathlib, sin sorry
+% ni axiomas nuevos; native_decide solo en tres example). Independiente: copia
+% literalmente de lean/ShuffleChains2.lean los árboles, linExtCount, ext y
+% §A--§D, la sección Abstract4 de §G, choose y ext_pre_map, y de
+% lean/ShuffleCorrelation.lean la sección Lift (en el subespacio Corr).
+% Auditoría: sh scripts/lean_axiom_audit.sh lean/ShuffleChainBounds.lean
+%   -> theorems=223 axioms=[Quot.sound, Classical.choice, propext] nonstandard=[]
+% Compilación: lean lean/ShuffleChainBounds.lean, unos 2 segundos.
+%
+% Qué cambia respecto del texto: en el apartado de cadenas maximales y en
+% §Verificación, la Proposición prop:cadenasprod y "el recuento de la
+% Proposición prop:qcorrelacion" dejan de ser solo del papel. Siguen sin
+% formalizar el paso t -> 1^-, el argumento de volúmenes del Teorema
+% teo:correlacion y el lema de Fekete.
+
+\paragraph{Formalización de las cotas inferiores.} \fichero{lean/ShuffleChainBounds.lean} demuestra:
+\begin{itemize}
+\item Proposición \ref{prop:cadenasprod}, \texttt{linExtCount\_ge\_prod}: para dos árboles cualesquiera, \texttt{linExtCount S C \^{} n\_T * linExtCount T C \^{} n\_S <= linExtCount S T}, con $n_S$ \texttt{= (vertices S).length}. La versión para un bosque $F=T_1\sqcup\dots\sqcup T_r$ es \texttt{forest\_ge\_prod}, y \texttt{ext\_ge\_prod} la da con el lado de $S$ sustituido por cualquier lista de vértices sin repeticiones.
+\item Lema \ref{lema:bosques}: (i) \texttt{bosques\_i\_cells} y \texttt{bosques\_i\_C}, para dos componentes y con los factoriales multiplicados; (ii) \texttt{multinom\_pow\_le}, $\texttt{multinom}(n_1,\dots,n_r)^a\le\texttt{multinom}(an_1,\dots,an_r)$, con \texttt{multinom\_mul\_fact} ($\texttt{multinom}\cdot\prod n_i!=(\sum n_i)!$); se deduce de \texttt{choose\_mul\_le} ($\binom Aa\binom Bb\le\binom{A+B}{a+b}$) y \texttt{choose\_pow\_le} ($\binom nk^m\le\binom{mn}{mk}$); (iii) \texttt{bosques\_iii}.
+\item Proposición \ref{prop:qcorrelacion}, \texttt{qcorrelacion}: para conjuntos ordenados finitos $(X,\le)$ y $(Q,\le_Q)$ dados por listas sin repeticiones y todo $k$, \texttt{seriesProd (coefA leQ Q) (upSizes le X) k <= coefA (prodLe le leQ) (prodL X Q) k}. Aquí \texttt{coefA le D k} es el número de aplicaciones monótonas $D\to\mathbb N$ de peso $k$ (el coeficiente de $t^k$ en $A_D(t)$; se enumeran en \texttt{Amaps}) y \texttt{seriesProd c us k} es el coeficiente de $t^k$ en $\prod_{u}C(t^{u})$. Es un recuento: \texttt{length\_fams} identifica ese coeficiente con el número de familias $(g_a)_a$, y la inyección $f(v,q)=\sum_{a\le v}g_a(q)$ (\texttt{liftFam}) lleva esas familias, sin repetición, a \texttt{Amaps} de $X\times Q$ (\texttt{length\_le\_of\_inj}, con \texttt{lift\_mono}, \texttt{lift\_weight} y \texttt{lift\_inj}). \texttt{qcorrelacion\_trunc} suma los coeficientes de grado $\le N$, y \texttt{qcorrelacion\_tree} es el caso $X=V(S)$, $Q=V(T)$ (con $u_a=h_a$).
+\end{itemize}
+
+\paragraph{Diferencias con el texto.} La inducción de la Proposición \ref{prop:cadenasprod} es la del papel, pero se hace sobre las listas de vértices: un bosque se parte en su primer árbol y el resto (\texttt{bound\_append}), así que el Lema \ref{lema:bosques}(i)--(ii) solo se usa con dos componentes, en la forma $(ap)!\,(aq)!\,((p+q)!)^a\le(ap+aq)!\,(p!\,q!)^a$ (\texttt{binom\_fact\_le}); la versión multinomial (ii) está demostrada aparte. Lean cuenta las extensiones lineales de $V(S)\times V(T)^{\op}$, el opuesto de $P_{S,T}$: la fila de la raíz de $T$ es un filtro que va al final, en lugar de un ideal que va al principio. En la Proposición \ref{prop:qcorrelacion} se demuestra cada coeficiente, no una desigualdad entre series; la serie $\prod_aA_Q(t^{u_a})$ se da por sus coeficientes con la convolución \texttt{seriesProd} (correcta porque $u_a\ge1$), y $\le$ es una relación booleana reflexiva, antisimétrica y transitiva en $X$ y una relación cualquiera en $Q$.
