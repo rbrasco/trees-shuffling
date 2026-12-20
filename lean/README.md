@@ -15,7 +15,7 @@ Run it with the toolchain installed through `elan` (Lean 4.36):
 
 No output means every theorem checked. The counting content of the lattice
 theorem is formalised in `ShuffleLattice.lean` (below); the bijection with
-shuffles as trees is not.
+shuffles as trees is in `ShuffleDendroidal.lean` (below).
 
 `ShuffleTheorems.lean` is a second self-contained core-Lean-4 file:
 
@@ -421,7 +421,8 @@ generator), `step_iff_up` (`Step` = executable `up`), `inv_iff_invW` (`Inv` =
 the word definition of branch inversions). No `native_decide`, no examples.
 Paper only (for this file): `prop:kfamilias` (i)/(ii) as stated,
 `prop:korden` (ii)–(v), the meet via coordinate reversal, the explicit
-`R_min`; all but `prop:korden` (v) are in `ShuffleKOrder.lean` below.
+`R_min`; all but `prop:korden` (v) are in `ShuffleKOrder.lean` below, (v) in
+`ShuffleKOrderLinear.lean`.
 
 `ShuffleKOrder.lean` (copies `ShuffleKLatticeTrees.lean` literally and adds a
 Part 3; same hypotheses `hsf : ∀ t ∈ ts, t.SF`, same order `exLe ts`) proves:
@@ -436,10 +437,51 @@ reversal `meetRev`, `meetRev_isGLB` (`teo:kreticulo`(iii)); `prop:kfamilias`
 (i) `word_agree`, `word_chainShuffle`, (ii) `exists_of_consistent`,
 `existsUnique_of_consistent`, `consistent_iff_word` (image of
 `R ↦ (W_λ(R))_λ` = the consistent families, `corol:kmultinomial`). No
-`native_decide`; three `example`s by `rfl`. Paper only: `prop:korden`(v)
-(linear trees, multinomial lattice graded by `inv`), `obs:kproducto`,
+`native_decide`; three `example`s by `rfl`. Paper only (for this file):
+`prop:korden`(v) (in `ShuffleKOrderLinear.lean` below), `obs:kproducto`,
 `obs:kpares`, and the identification of `Sh` terms with trees with k-tuple
 edges.
+
+`ShuffleKOrderLinear.lean` (copies `ShuffleKOrder.lean` literally and adds a
+Part 4) proves `prop:korden`(v) for any list `ts` of linear trees
+(`hlin : ∀ t ∈ ts, ∃ n, t = lin n`, `lin n` = `L_n`; letters are indices
+`0, …, k-1`): `isSh_iff_word` (the k-fold shuffles are exactly the
+`ofWord w` with `IsWord ts w`, i.e. `n_l` letters `l`), `ofWord_injective`,
+`step_ofWord_iff` (an ascending exchange turns `u i j v` into `u j i v`,
+`i < j`, and nothing else); `korden_v_iso` (`toSh` is a bijection from the
+words onto `ShOf ts` and `exLe` corresponds to `WLe`, inclusion of the
+inversion sets `WInv` of the labelled words `lab w`), `words_isLattice`;
+`graded_by_inv` (`invK` = `inv` of `defi:kstat` is 0 at `R_min`,
+`Σ_{i<j} n_i n_j` (`pairSum`) at `R_max`, +1 along every cover; saturated
+chains `CChain` from `R_min` to `R_max` exist and all have that length),
+with `invK_eq_winv`, `winv_swap`, `rmin_word`, `rmax_word`, `word_ofWord`.
+Also, for any stump-free trees, `cover_iff_step` (covers of `exLe` = the
+ascending exchanges; converse of `step_isCover`). BB94 is not used: inclusion
+comes from `exLe_iff_invW_subset`, the lattice from `exchange_isLattice`. No
+`native_decide`; nine `example`s by `rfl`/`decide`. Paper only:
+`obs:kproducto`, `obs:kpares`, the identification of `Sh` terms with trees.
+
+`ShuffleDendroidal.lean` (copies `ShuffleKOrder.lean` up to `step_isCover`,
+i.e. `ShuffleKLatticeTrees.lean`, plus `Gall`/`inv_gall`, and
+`ShuffleLattice.lean` up to `lattice_theorem`; new part in
+`ShuffleDendroidal.Dendro`) proves the dendroidal half of `teo:reticulo` with
+`k = 2`, `ts = [S, T]`: `Copy`, `BR S T R` (the paper's `B_R` on vertex paths
+`VPath`), `IsIdeal S T B` (ideals of `V(S)^op × V(T)`); `reticulo S T`
+(`brt_isIdeal`, `brt_injective`, `brt_surj`: `R ↦ B_R` is a bijection from
+the `IsSh [S, T]` terms onto the ideals; no hypotheses, stumps and `η`
+allowed), `root_black_iff`; `br_iff_inv`, `inv_shape`, `br_iff_exists_inv`
+(`B_R` vs branch inversions `Inv`). `cor:reticulo` for stump-free `S`, `T`:
+(i) `exLe_iff_br_subset`; (ii) `isCover_iff_step` (any k), `step_br_add`,
+`isCover_iff_add_one`; (iii) `step_card`, `card_le_card`, `card_le_pairs`.
+Count (`S, T ≠ η`, stumps allowed): `prn`, `vmap` (order-preserving vertex
+bijection), `toA`/`toB` (ideals vs `ShuffleLattice` admissible sets, which
+are complements), `exists_enum_sh`, `card_shuffles_eq_sh` (every
+duplicate-free list of the shuffles has length `sh (prn S) (prn T)`), from
+`lattice_theorem`. `lema:dicotomia` is not used. Not stated: the maximal-chain
+length `n_S n_T` as such, `cor:reticulo`(iv), and which pair `step_br_add`
+adds; the identification of `IsSh` terms with trees whose edges are pairs is
+informal (as in `ShuffleKLatticeTrees.lean`). No `native_decide`, no
+examples.
 
 All files are compiled by `scripts/check_all.sh`, and
 `scripts/lean_axiom_audit.sh` checks the axioms of every theorem.

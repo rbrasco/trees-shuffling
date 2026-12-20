@@ -23,6 +23,13 @@ pairs, every maximal chain from `R_1` to `R_N` has length `|V(S)|·|V(T)|`.
 - Compiled with `tectonic` (`cd latex/extensiones && tectonic -X compile
   extensiones.tex`), which was installed on 2026-12-13; before that the file
   had only been checked for balanced environments and defined labels.
+- Lean: counting side in `lean/ShuffleLattice.lean` (`lattice_theorem`);
+  dendroidal half (round 9) in `lean/ShuffleDendroidal.lean`: `reticulo`
+  (`R ↦ B_R` bijection onto ideals of `V(S)^op × V(T)`, no hypotheses),
+  `cor:reticulo` (i)-(iii) for stump-free trees (`exLe_iff_br_subset`,
+  `isCover_iff_step`, `isCover_iff_add_one`, `step_card`), count
+  `card_shuffles_eq_sh` (`S, T ≠ η`). Not stated: maximal-chain length
+  `n_S n_T` as such, `cor:reticulo` (iv); IsSh terms = trees is informal.
 
 ## 2. Counting  [x]
 
@@ -129,7 +136,9 @@ actual k-fold shuffles, no `native_decide`); script `scripts/shuffle_klattice.py
 `rmin_le`, `le_rmax`, `inv_empty_iff`, `inv_full_iff`, `reverse_antiIso`),
 meet by reversal (`meetRev_isGLB`) and `prop:kfamilias` (i)/(ii)
 (`word_agree`, `consistent_iff_word`).
-Paper only: `prop:korden` (v), `obs:kproducto`, `obs:kpares`, Sh terms = trees.
+`lean/ShuffleKOrderLinear.lean` (round 9) adds `prop:korden` (v) (`isSh_iff_word`,
+`korden_v_iso`, `words_isLattice`, `graded_by_inv`) and `cover_iff_step`.
+Paper only: `obs:kproducto`, `obs:kpares`, Sh terms = trees.
 
 
 Define `k`-fold shuffles, prove the recursion

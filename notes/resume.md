@@ -132,6 +132,22 @@ updated; both PDFs rebuilt. Still paper only: dendroidal side of Burnside,
 `cor:correlacion`), Fekete. Pending: validator audit of the integration diff,
 `bash scripts/check_all.sh`, commit and push.
 
+Round 9 (dendroidal half + linear k-fold order): two new Lean files, with notes
+`borradores/dendroidal_lean.tex`, `borradores/korderlinear_lean.tex`:
+`ShuffleDendroidal.lean` (faf3e02; `teo:reticulo` dendroidal half `reticulo`,
+`cor:reticulo` (i)-(iii), count `card_shuffles_eq_sh`) and
+`ShuffleKOrderLinear.lean` (87a5ae1; `prop:korden` (v), `cover_iff_step`).
+Integrated into extensiones.tex and extensions_en.tex: abstract Lean-scope
+sentence, sentence after `teo:reticulo` and new `obs:reticulolean` after
+`cor:reticulo`, `obs:kleanret`, `obs:klean`, §Verificación (ShuffleLattice
+"not formalised" sentence replaced; new paragraphs for both files; k-fold "No
+formalizado" now only `obs:kproducto`, `obs:kpares`, term identification),
+Trabajo futuro (formalisation item removed); lean/README.md, roadmap updated;
+both PDFs rebuilt. Still paper only: maximal-chain length `n_S n_T` as such,
+`cor:reticulo` (iv), IsSh terms = trees, dendroidal side of Burnside.
+Pending: validator audit of the integration diff, `bash scripts/check_all.sh`,
+commit and push.
+
 Round 2 (original plan):
 1. [done] Validate `latex/extensiones/borradores/growth.tex` + `lean/ShuffleGrowth.lean`
    (gamma(S) = n_S^{n_S}, e(S,T) >= e(S,C)^{n_T} e(T,C)^{n_S}). Key check: the Lean
