@@ -1,8 +1,8 @@
 name = "TreesShuffling"
 defaultTargets = ["TreesShuffling"]
 
-# The 38 files cited by the paper (lean/ShuffleX.lean) and the shared modules
+# The files cited by the paper (lean/ShuffleX.lean) and the shared modules
 # they import (lean/Shuffle/*.lean). Core Lean 4 only, no Mathlib.
 [[lean_lib]]
 name = "TreesShuffling"
-globs = ["ShuffleAssoc2", "ShuffleAssoc3", "ShuffleAssoc", "ShuffleBinary", "ShuffleBounds", "ShuffleBurnside2", "ShuffleBurnsideDendroidal", "ShuffleBurnside", "ShuffleChainBounds", "ShuffleChains2", "ShuffleChains", "ShuffleCoarse", "ShuffleCorrelation2", "ShuffleCorrelationFull", "ShuffleCorrelation", "ShuffleCorrelationTrees", "ShuffleCount", "ShuffleDendroidal", "ShuffleFamilies", "ShuffleGrowth", "ShuffleKLattice", "ShuffleKLatticeTrees", "ShuffleKOrder", "ShuffleKOrderLinear", "ShuffleKRank", "ShuffleLattice", "ShuffleLimits", "ShuffleRank", "ShuffleRemarks", "ShuffleSemantics", "ShuffleSperner2", "ShuffleSperner", "ShuffleSymmetry2", "ShuffleSymmetry3", "ShuffleSymmetry4", "ShuffleSymmetry", "ShuffleTheorems", "ShuffleTreeModel", "Shuffle.+"]
+globs = ["ShuffleAssoc2", "ShuffleAssoc3", "ShuffleAssoc", "ShuffleBinary", "ShuffleBounds", "ShuffleBurnside2", "ShuffleBurnsideDendroidal", "ShuffleBurnside", "ShuffleChainBounds", "ShuffleChains2", "ShuffleChains", "ShuffleCoarse", "ShuffleCorrelation2", "ShuffleCorrelationFull", "ShuffleCorrelationHooks", "ShuffleCorrelation", "ShuffleCorrelationTrees", "ShuffleCount", "ShuffleDendroidal", "ShuffleFamilies", "ShuffleGrowth", "ShuffleKLattice", "ShuffleKLatticeTrees", "ShuffleKOrder", "ShuffleKOrderLinear", "ShuffleKRank", "ShuffleLattice", "ShuffleLimits", "ShuffleRank", "ShuffleRemarks", "ShuffleSemantics", "ShuffleSperner2", "ShuffleSperner", "ShuffleSymmetry2", "ShuffleSymmetry3", "ShuffleSymmetry4", "ShuffleSymmetry", "ShuffleTheorems", "ShuffleTreeModel", "Shuffle.+"]

@@ -23,7 +23,7 @@ those terms with the paper's trees with tuple-labelled edges in
 ## Structure (Lake project)
 
 `lean/` is a Lake project (`lakefile.toml`, `lean-toolchain`; core Lean 4.36,
-no Mathlib). The 38 files `ShuffleX.lean` cited by the paper are its modules
+no Mathlib). The files `ShuffleX.lean` cited by the paper are its modules
 `ShuffleX`. They used to be standalone, each with literal copies of the
 definitions and lemmas it needed from other files (in its own namespace); those
 copies are gone. Every declaration now has exactly one source: a cited file
@@ -381,8 +381,9 @@ finite poset `(V, le)` given as a duplicate-free list with a Boolean relation,
 `(St_2,St_2)`, `(St_3,L_2)` (`L k` is `L_{k+1}`). The counting step of
 `prop:qcorrelacion` is in `ShuffleChainBounds.lean` below. Paper only: the
 limit `t → 1`, the volume lemma and the volume argument, hence
-`teo:correlacion` and the hook form of `cor:correlacion` (its second form is
-`correlacion_trees` in `ShuffleCorrelationTrees.lean` below).
+`teo:correlacion` (both forms of `cor:correlacion` are in Lean:
+`correlacion_trees` in `ShuffleCorrelationTrees.lean`, and the hook form in
+`ShuffleCorrelationHooks.lean`).
 
 `ShuffleChainBounds.lean` (copies trees, `linExtCount`, `ext` and §A–§D, the
 `Abstract4` section of §G, `choose`, `ext_pre_map` from `ShuffleChains2.lean`
@@ -400,8 +401,7 @@ of `t^k` in `∏_a A_Q(t^{u_a})`, `seriesProd`, is `≤` that of `A_{X×Q}(t)`,
 `coefA`, via `length_fams`, the injection `liftFam` and `length_le_of_inj`),
 `qcorrelacion_trunc` (degrees `≤ N`), `qcorrelacion_tree` (`X = V(S)`,
 `Q = V(T)`). `native_decide` only in three `example`s. Paper only: the limit
-`t → 1`, the volume argument (`teo:correlacion`, hook form of
-`cor:correlacion`); Fekete
+`t → 1`, the volume argument (`teo:correlacion`); Fekete
 is in `ShuffleLimits.lean` below.
 
 `ShuffleKRank.lean` (copies `ShuffleTheorems.lean` and `ShuffleRank.lean`
@@ -674,3 +674,12 @@ All files are compiled by `scripts/check_all.sh` (through `lake build`), and
 module.
 `example`s (some use `native_decide`) are not named theorems and are not
 covered by the audit.
+
+### `ShuffleCorrelationHooks.lean`
+
+Hook form of `cor:correlacion`: `correlacion_hooks_rat` is
+`e(S,T) ≥ (n_S n_T)! / ∏_{v,w} h_v h_w` for all trees (`cellHookProd` is the
+literal product over cells, `cellHookProd_eq` its factorisation);
+`correlacion_hooks` is the same in `Nat`; `correlacion_hooks_poset` is the
+mixed form with `V(T)` replaced by any finite poset `Q` (`S` a tree). Derived
+from `correlacion_trees` and `hook_formula`. Forests `S`: paper only.

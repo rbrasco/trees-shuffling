@@ -54,7 +54,7 @@ theorem environments); each file only sets babel, theorem names and the title.
 
     cd lean && lake build
 
-builds the 38 files cited by the paper (`lean/ShuffleX.lean`) and the shared
+builds the files cited by the paper (`lean/ShuffleX.lean`) and the shared
 modules they import (`lean/Shuffle/*.lean`); about 4 minutes from scratch on 8
 cores. Build products go to `lean/.lake/` (git-ignored). Single file:
 `cd lean && lake build ShuffleLattice` (or `lake env lean ShuffleLattice.lean`

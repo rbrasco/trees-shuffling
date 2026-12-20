@@ -301,9 +301,12 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`e(S,T) = e(V(S)^op × V(T))`), `correlacion_trees` (second form of
   `cor:correlacion`), `obs:correlacion2b` (i) equality for m = 1 / n = 1 and
   symmetry, (iv) antichain equality, 4/3 example. Not formalised: AD for
-  arbitrary lattices, continuous `lema:transporte`, hook form of
-  `cor:correlacion`, `obs:correlacion2b` (i) comparison with BW, (ii), (iii),
+  arbitrary lattices, continuous `lema:transporte`, `obs:correlacion2b` (i) comparison with BW, (ii), (iii),
   (iv) multiplicativity / 970-pair minimum / strictness.
+  [x] Round 13: hook form of `cor:correlacion` in Lean
+  (`lean/ShuffleCorrelationHooks.lean`: `correlacion_hooks(_rat)`,
+  `correlacion_hooks_poset`); last clause of the corollary reworded (only
+  the second form extends to an arbitrary poset `Q`).
   [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
   q-version, equality cases (antichain only, in the tested range); the
   polynomial correction exponent `n^{-α}`.
