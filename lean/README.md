@@ -462,7 +462,7 @@ comes from `exLe_iff_invW_subset`, the lattice from `exchange_isLattice`. No
 `obs:kproducto`, `obs:kpares`, the identification of `Sh` terms with trees.
 
 `ShuffleDendroidal.lean` (copies `ShuffleKOrder.lean` up to `step_isCover`,
-i.e. `ShuffleKLatticeTrees.lean`, plus `Gall`/`inv_gall`, and
+i.e. `ShuffleKLatticeTrees.lean` plus `step_unique`, `step_isCover`, plus `Gall`/`inv_gall`, and
 `ShuffleLattice.lean` up to `lattice_theorem`; new part in
 `ShuffleDendroidal.Dendro`) proves the dendroidal half of `teo:reticulo` with
 `k = 2`, `ts = [S, T]`: `Copy`, `BR S T R` (the paper's `B_R` on vertex paths
