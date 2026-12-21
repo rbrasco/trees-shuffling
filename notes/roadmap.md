@@ -142,13 +142,13 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   gives `L(m,m)` (Sperner by Stanley/Proctor's sl₂; symmetric chains open); `(St_a,St_a)` is the
   diagonal of `conj:estrellas`. *Approach:* compute to 9–10 vertices (max-flow widths as in
   `shuffle_sperner2.py`); seek an sl₂ pair on `J(P^op × P)` à la Proctor; `(St_a,St_a)` via N5. L.
-- **N5. Sperner for `(L_m, C_a[X,…,X])`, all `a`.** *Statement:* for fixed small `m` and `X`
-  (first `X = L_k`: equal-leg spiders), the pair is Sperner for every `a`. *Why:* the natural next
-  family after stars (`X = L_1` is `St_a`); for `m = 2` it is part of `conj:L2`. *Approach:* as in
-  `lema:coordestrellas`/`lema:pegado`, the lattice is a glued union of layers `P_j^a`; if `P_j` has
-  the normalized matching property with log-concave numbers use `teo:producto` + a cascade
-  (`teo:cascada`); otherwise group factors as `D^3, D^4, D^5` in `teo:cascadaD`. Start with
-  `m = 2`, `X = L_2`. M.
+- **N5. Sperner for `(L_m, C_a[X,…,X])`, all `a`. mostly done for `m = 2` (open: one odd leg, `a >= 3`)** (`IV-n5:L2arana`: `(L_2, spider)`
+  Sperner for `a >= 2` legs with number of odd legs `!= 1`, width `[q^|λ|] ∏ [ℓ_j+2 choose 2]_q`;
+  `IV-n5:L2igual`, `IV-n5:dospatas`; `scripts/shuffle_spiders.py`, `lean/ShuffleSpiders.lean` for
+  `n5:diag` and the box centres). *Remains:* exactly one odd leg and `a >= 3` (computed for
+  `n_T <= 14`, `IV-n5:imparuno`); `m >= 3` with `ℓ >= 2` (reduction `IV-n5:induccion` needs the
+  two-layer statement `D^λ_m`; computed in a range, `IV-n5:calculos`); trees with two maximal
+  vertices and stem `h >= 1` (`IV-n5:conj`). M.
 - **N6. Combinatorial core of the homotopical filtration.** *Statement:* for open `S`, `T`, a linear
   extension `R_1 < … < R_N` of `Sh(S,T)` and `A_0 = ∂Ω[S] ⊗ Ω[T] ∪ Ω[S] ⊗ ∂Ω[T]` (or an inner horn),
   describe `Ω[R_i] ∩ A_{i−1}` as a union of faces of `R_i` and show each step is a sequence of

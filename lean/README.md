@@ -842,3 +842,10 @@ sequences of differences with a sign change at a threshold changes sign between 
 the greatest threshold), `unimodal_of_signs`, `unimodal_of_spread` (amplitude `<= 1` gives
 unimodal). `native_decide` only in examples (`prop:nounimodal`, trees `<= 4` vertices, top
 `1,1,1+r`, `ex:n3contra(i)`). Paper only: the asymptotics. Checks: `scripts/shuffle_unimodal.py`.
+
+### `ShuffleSpiders.lean`
+
+Core Lean 4, no Mathlib: `n5:diag` in general (`nxt_cover`, `nxt_mem`, `tp_inj`, `unmarked_iff`,
+`copy_tp`, with `rank_eq`, `pos_le`) and the centre arithmetic of `n5:cajas`(iii) (`box_centre`).
+Paper only: `n5:trinomial`, `n5:caja`, `n5:esquina`, the layer-1 bound `o_t+1+s <= K-1`, the rest.
+Checks: `scripts/shuffle_spiders.py` (about 60 s; `--big` about 42 min in parts, outside `check_all.sh`).

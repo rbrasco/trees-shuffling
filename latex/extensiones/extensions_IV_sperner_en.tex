@@ -23,7 +23,8 @@
 \begin{abstract}
 \noindent Part~IV of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
 
-A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ and $(L_6,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and~\ref{teo:L6todo}; the last three given the computed cases), and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
+A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ and $(L_6,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and~\ref{teo:L6todo}; the last three given the computed cases); $(L_2,T)$ is Sperner too for every spider $T$ with at least two legs if the number of odd legs is not $1$ (Theorem~
+ef{n5:L2arana}); and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -289,7 +290,9 @@ Also Sperner are $(L_2,T)$ for all spiders $T$ and all trees $T=C_1^h[C_2[L_p,L_
 If $T$ is a spider or has at most two maximal vertices, the pair $(L_2,T)$ is Sperner. There are infinitely many trees $T$ such that $(L_2,T)$ is not Sperner.
 \end{conj}
 
-For the second claim, Proposition \ref{prop:hojaraiz} reduces the question to finding families with $G=F_{L_2,T_1}$ bimodal, with two peaks at distance at least three and the first somewhat sharper; the families of Remark \ref{obs:familiasL2} do not achieve it because, as the parameter grows, one of the parts of the lattice dominates and makes it Sperner. The first claim includes $(L_2,St_b)$, whose lattice is, by Lemma \ref{lema:L2}, a minimum element followed by $\{0,1\}^b$ and $\{0,1,2\}^b$ glued together: a natural attempt is to extend the chains of a symmetric chain decomposition of $\{0,1,2\}^b$ from below with those of $\{0,1\}^b$, but the usual decompositions (that of the bracketings of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk) do not leave the right vectors free. The case $(L_2,St_b)$ is Theorem \ref{teo:L2estrella}, proved by a different method.
+For the second claim, Proposition \ref{prop:hojaraiz} reduces the question to finding families with $G=F_{L_2,T_1}$ bimodal, with two peaks at distance at least three and the first somewhat sharper; the families of Remark \ref{obs:familiasL2} do not achieve it because, as the parameter grows, one of the parts of the lattice dominates and makes it Sperner.
+
+\emph{Status.} The spider part is proved except for spiders with at least three legs of which exactly one is odd (Theorem~\ref{n5:L2arana} and Proposition~\ref{n5:imparuno}; computed for $n_T\le14$), and the two-maximal-vertex part $C_1^h[C_2[L_p,L_q]]$ only for $h=0$ (Corollary~\ref{n5:dospatas}); the case $(L_2,St_b)$ is Theorem~\ref{teo:L2estrella}.
 
 \begin{obs}[Linear trees and stars]\label{obs:estrellas}
 All pairs $(St_a,L_n)$ and $(St_a,St_b)$ with $2\le a\le b\le9$, $n\le15$, $n_Sn_T\le64$ and at most $3\cdot10^7$ ideals are Sperner: they are unimodal and have order matchings towards the largest level. This includes $(St_6,L_7)$ and $(St_6,L_8)$, which Remark \ref{obs:spernerbusqueda}(iv) leaves out, and, by duality, the pairs $(L_n,St_a)$. Together with Proposition \ref{prop:spernerfam}(i)--(ii), all pairs of linear trees or stars that we have been able to compute are Sperner.
@@ -321,6 +324,7 @@ Conjecture \ref{conj:estrellas} has three cases: two linear trees, a linear tree
 \begin{itemize}
 \item $(L_m,L_n)$: a theorem (Proposition \ref{prop:spernerfam}(i)). The orientation does not matter: $V(L_m)$ is a chain and a chain is isomorphic to its opposite, so $P_{L_m,L_n}\cong[m]\times[n]$ and $\J(P_{L_m,L_n})=L(m,n)$, which is Sperner by Stanley's theorem \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; a linear-algebra proof is in \cite{Pro82}).
 \item $(L_m,St_a)$: the cases $m=1$ (Proposition \ref{prop:spernerfam}(ii)) and $a=1$ (previous case) were known; the case $m=2$, for every $a$, is new and fully proved (Theorem \ref{teo:L2estrella}); the cases $m=3,\dots,6$ are proved for every $a$ (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo}; all four depend on computations: $m=3$ on the superior values with $6\le a\le28$, $m=4$ also on Remark \ref{obs:calculos4}, $m=5$ on Remark \ref{obs:calculos5} and $m=6$ on Remark \ref{obs:calculos6}; Sections \ref{sec:cubos} and \ref{sec:L4}); the rest ($m\ge7$, Conjecture \ref{conj:Dmbis}) is checked by computer in the range of Remark \ref{obs:estrellasnuevas}.
+\item $(L_2,T)$ with $T$ a spider: proved for $a\ge2$ legs with number of odd legs different from $1$ (Theorem~\ref{n5:L2arana}); open for exactly one odd leg and $a\ge3$ (computed up to $n_T\le14$) and for $(L_m,\Sp(\lambda))$, $m\ge3$, $\ell\ge2$ (Conjecture~\ref{n5:conj}).
 \item $(St_a,St_b)$: the case $a=1$ is again Theorem \ref{teo:L2estrella}, because $St_1=L_2$; the cases $a=2,3$, for every $b$, given the computed cases (Theorems \ref{teo:St2todo} and \ref{teo:St3todo}), and the other computed ranges: Section \ref{sec:estrellasestrellas}; the rest is checked by computer in the ranges of Remarks \ref{obs:estrellasnuevas} and \ref{obs:Stab}.
 \end{itemize}
 By duality (Corollary \ref{II-cor:inversion}) every statement holds equally for the reversed pair.
@@ -412,10 +416,167 @@ Figure \ref{fig:estrella22} draws the proof for $a=2$: the two layers of $M_{2,2
 
 \begin{obs}\label{obs:L2estrellacomentario}
 \begin{enumerate}[{\rm (i)}]
-\item The paragraph following Conjecture \ref{conj:L2} proposed to extend downwards, by the chains of $\{0,1\}^b$, those of a symmetric decomposition of $\{0,1,2\}^b$. The proof above avoids the difficulty: above the middle of $\{0,1\}^a$ the \emph{whole} level is copied into the upper layer, and Lemma \ref{lema:trinomial} leaves room for it there. So the pair $(L_2,St_b)$, which Conjecture \ref{conj:L2} includes, is proved.
+\item The proof above does not extend downwards, by the chains of $\{0,1\}^b$, those of a symmetric decomposition of $\{0,1,2\}^b$: above the middle of $\{0,1\}^a$ the \emph{whole} level is copied into the upper layer, and Lemma \ref{lema:trinomial} leaves room for it there. So $(L_2,St_b)$ is proved, and spiders are treated next (Theorem~\ref{n5:L2arana}).
 \item Theorem \ref{teo:L2estrella} is checked in two ways in \fichero{scripts/shuffle_stars.py}: for $2\le a\le8$ the decompositions of Lemmas \ref{lema:scdproducto} and \ref{lema:scdsingular}, the maps $\varphi$ of Lemma \ref{lema:trinomial} for $2\le i\le a$ and the matchings $\mu_k$ are built explicitly, as in the proof, and checked to be injective and to respect covers; and the general program of Remark \ref{obs:estrellasnuevas} confirms it for $a\le13$ in the default run and for $a\le15$ with \texttt{--limit 3e7} (with $T_a$ at level $a+2$).
 \end{enumerate}
 \end{obs}
+
+\paragraph{Spiders and coordinates}
+
+We write $\Sp(\lambda)=C_a[L_{\ell_1},\dots,L_{\ell_a}]$ ($a\ge1$, $\ell_j\ge1$) for the spider whose root $\rho$ has $a$ children and whose \emph{leg} $j$ is a path of $\ell_j$ vertices; $|\lambda|=\ell_1+\dots+\ell_a$, so $n_{\Sp(\lambda)}=1+|\lambda|$. If all legs have length $\ell$ we write $\Sp_{a,\ell}=C_a[L_\ell,\dots,L_\ell]$; $\Sp_{a,1}=St_a$ and $\Sp_{1,\ell}=L_{\ell+1}$. The order of the legs does not matter. \ref{conj:L2} asserts in particular that $(L_2,T)$ is Sperner for every spider $T$; this is not contradicted by \ref{teo:nosperner}(ii), since $T_{10}$ is not a spider (the vertex $p_4$ has three children), nor by \ref{obs:L2datos}, whose lists contain no spiders.
+
+For $\ell,r\ge0$ let $\Lambda(\ell,r)=\{y\in\mathbb N^\ell:\ r\ge y_1\ge\dots\ge y_\ell\ge0\}$ with the componentwise order and rank $|y|=\sum_iy_i$. It is the lattice $L(\ell,r)$ of Young diagrams in an $\ell\times r$ rectangle, and $\sum_{y}q^{|y|}=\qbin{\ell+r}{\ell}$.
+
+\begin{lema}[Coordinates]\label{n5:coord}
+$\J(P_{L_m,\Sp(\lambda)})$ is isomorphic to
+$$M^\lambda_m=\{(r,y^1,\dots,y^a):\ 0\le r\le m,\ y^j\in\Lambda(\ell_j,r)\},$$
+with the componentwise order and rank $r+\sum_j|y^j|$. Its covers are those raising one entry of one $y^j$ by $1$, and the \emph{copy} $(r,y)\lessdot(r+1,y)$. In particular
+$$F_{L_m,\Sp(\lambda)}=\sum_{r=0}^mq^r\prod_{j=1}^a\qbin{\ell_j+r}{r},\qquad \sh(L_m,\Sp(\lambda))=\sum_{r=0}^m\prod_{j=1}^a\binom{\ell_j+r}r .$$
+\end{lema}
+\begin{proof}
+As in the paragraph on coordinates of Section~\ref{sec:estrellas}, an ideal of $V(L_m)^\op\times V(\Sp(\lambda))$ is an order-reversing map from $V(\Sp(\lambda))$ to $\J(V(L_m)^\op)=\{0,\dots,m\}$: a value $r$ at the root and, along leg $j$ (bottom to top), values $r\ge y^j_1\ge\dots\ge y^j_{\ell_j}\ge0$; the size is the sum of the values. Inclusion is the componentwise order, and a cover adds one element, that is, raises one value by~$1$.
+\end{proof}
+
+\begin{obs}\label{n5:cociente}
+$M^\lambda_m$ is the quotient $M_{m,|\lambda|}/(\mathfrak S_{\ell_1}\times\dots\times\mathfrak S_{\ell_a})$ of the lattice of $(L_m,St_{|\lambda|})$ of Lemma~\ref{lema:coordestrellas} by the Young subgroup permuting the leaves of each leg; but the matchings of $M_{2,N}$ of Theorem~\ref{teo:L2estrella} cannot in general be chosen equivariant (for $a=1$ and $\ell=N$ odd the quotient is $L(2,\ell+1)$, whose only largest level is the level $\ell+1$).
+\end{obs}
+
+\paragraph{The case \texorpdfstring{$m=2$}{m=2}}
+
+For $m=2$ we use conjugate coordinates: $y\in\Lambda(\ell,1)$ is encoded by $h=|\{i:y_i=1\}|\in[0,\ell]$, and $y\in\Lambda(\ell,2)$ by $(u,v)$ with $u=|\{i:y_i\ge1\}|$ and $v=|\{i:y_i=2\}|$, which runs over
+$$P_\ell=\{(u,v)\in\mathbb N^2:\ \ell\ge u\ge v\ge0\}\cong L(2,\ell),\qquad\operatorname{rk}(u,v)=u+v,$$
+with covers $(u,v)\lessdot(u+1,v)$ and $(u,v)\lessdot(u,v+1)$. By Lemma~\ref{n5:coord}, the lattice $M=M^\lambda_2$ of $(L_2,\Sp(\lambda))$ is
+$$M=\{\hat0\}\cup\bigl(\{1\}\times B\bigr)\cup\bigl(\{2\}\times Q\bigr),\qquad B=\prod_j[0,\ell_j],\quad Q=\prod_jP_{\ell_j},$$
+with ranks $0$, $1+|h|$ and $2+\sum_j(u_j+v_j)$, the covers inside $B$ and inside $Q$, $\hat0\lessdot(1,0)$ and the copy $(1,h)\lessdot(2,c(h))$, $c(h)_j=(h_j,0)$. (This is the description of Lemma~\ref{lema:L2}: $(\emptyset,B')$ and $(A',B')$ with $A'\subseteq B'$.) We say that $x\in Q$ is \emph{marked} if some $v_j\ge1$; the unmarked elements are the image $c(B)$ of the copy. Let $K=|\lambda|+2$, the centre of the layer $\{2\}\times Q$ (of total rank $2|\lambda|$); layer $1$ ends at rank $K-1$.
+
+\begin{lema}[Diagonal chains]\label{n5:diag}
+Let $\ell\ge1$ and, for $0\le t\le\lfloor\ell/2\rfloor$, $\Delta_t=\{(u,v)\in P_\ell:\ u-v\in\{2t,2t+1\}\}$ and $n_t=2\ell-4t$.
+\begin{enumerate}[{\rm (i)}]
+\item $\Delta_t$ is the saturated chain $(2t,0)\lessdot(2t+1,0)\lessdot(2t+1,1)\lessdot(2t+2,1)\lessdot\dots\lessdot(\ell,\ell-2t)$, with $n_t+1$ elements and ranks $2t,\dots,2\ell-2t$ (symmetric about $\ell$); its element at \emph{position} $p$ has rank $2t+p$.
+\item The $\Delta_t$ form a partition of $P_\ell$.
+\item If $n_t\ge2$, the unmarked elements of $\Delta_t$ are those at positions $0$ and $1$; if $\ell$ is even, $\Delta_{\ell/2}=\{(\ell,0)\}$.
+\item The copy $h\mapsto(h,0)$ sends $h$ to the position $h-2\lfloor h/2\rfloor\in\{0,1\}$ of $\Delta_{\lfloor h/2\rfloor}$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+The elements of $\Delta_t$ are the $(2t+s,s)$ ($0\le s\le\ell-2t$), at position $2s$, and the $(2t+1+s,s)$ ($0\le s\le\ell-2t-1$), at position $2s+1$; each covers the previous one. Every $(u,v)\in P_\ell$ lies in $\Delta_{\lfloor(u-v)/2\rfloor}$, with $0\le u-v\le\ell$. The unmarked ones have $s=0$. (iv) is (i) with $v=0$.
+\end{proof}
+
+\paragraph{Boxes.} Let $\mathcal T=\prod_j\{0,\dots,\lfloor\ell_j/2\rfloor\}$. For $t\in\mathcal T$, the \emph{active} legs are $J(t)=\{j:2t_j<\ell_j\}$, $s(t)=|J(t)|$, $n_j=2\ell_j-4t_j$ ($\ge2$ if $j\in J(t)$), and the \emph{box} is
+$$E_t=\{(1,h):\ \lfloor h_j/2\rfloor=t_j\ \forall j\}\cup\{(2,x):\ x_j\in\Delta^{(\ell_j)}_{t_j}\ \forall j\}.$$
+A leg that is not active ($\ell_j$ even, $t_j=\ell_j/2$) is \emph{inert}: its value is $h_j=\ell_j$ in layer $1$ and $x_j=(\ell_j,0)$ in layer $2$.
+
+\begin{lema}\label{n5:cajas}
+\begin{enumerate}[{\rm (i)}]
+\item $M\setminus\{\hat0\}$ is the disjoint union of the boxes $E_t$, $t\in\mathcal T$.
+\item With the positions of Lemma~\ref{n5:diag}, $E_t$ is the image of
+$$E(n)=\bigl(\{1\}\times\{0,1\}^{J}\bigr)\cup\bigl(\{2\}\times X\bigr),\qquad X=\prod_{j\in J}[0,n_j],\quad J=J(t),$$
+where $(1,p)$ has rank $o_t+1+|p|$ and $(2,p)$ rank $o_t+2+|p|$, with $o_t=\sum_j2t_j$; and $(1,p)\lessdot(1,p+e_j)$, $(2,p)\lessdot(2,p+e_j)$ and $(1,p)\lessdot(2,p)$ are covers of $M$.
+\item The layer $\{2\}\times X$ of every box is symmetric about rank $K$, and the layer $\{1\}\times\{0,1\}^J$ ends at a rank $\le K-1$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) and (ii) are Lemma~\ref{n5:diag} coordinate by coordinate: layer $1$ is split according to $\lfloor h_j/2\rfloor$ and layer $2$ according to the chains $\Delta_{t_j}$; the rank of $h_j$, and that of $x_j$, is $2t_j$ plus the position; consecutive elements of a chain cover each other, and the copy preserves positions (Lemma~\ref{n5:diag}(iv)). (iii) The centre of layer $2$ is $o_t+2+\sum_{j\in J}n_j/2=2+\sum_j2t_j+\sum_{j\in J}(\ell_j-2t_j)=K$, since $2t_j=\ell_j$ if $j\notin J$; and $o_t+1+s(t)\le1+|\lambda|$ because $2t_j+1\le\ell_j$ if $j\in J$.
+\end{proof}
+
+Thus the problem reduces to the boxes, which are like $M_{2,s}$ (Theorem~\ref{teo:L2estrella}) with the cube $[0,2]^s$ replaced by a product of chains of arbitrary lengths $\ge2$. We write $X_d$ for level $d$ of a product of chains $X$ and $\sigma_X$ for the successor in a symmetric chain decomposition of $X$ (Lemma~\ref{lema:scdproducto}), which maps $X_d$ injectively into $X_{d+1}$ if $2d<\operatorname{rk}X$; similarly the predecessor maps $X_{d+1}$ into $X_d$ if $2d+2>\operatorname{rk}X$.
+
+\begin{lema}[Trinomial lemma for products of chains]\label{n5:trinomial}
+Let $s\ge2$, $n_1,\dots,n_s\ge2$ and $X=\prod_{j=1}^s[0,n_j]$. For $2\le i\le s$ there is an injective map $\varphi:X_{i-1}\to X_i$ such that $\varphi(x)$ covers $x$ and $\varphi(x)\notin\{0,1\}^s$.
+\end{lema}
+\begin{proof}
+By induction on $s$. If $i=2$, $\varphi(e_j)=2e_j$. If $i=s$ and all $n_j$ equal $2$, this is Lemma~\ref{lema:trinomial} with $a=s$. Otherwise $3\le i\le s$, and we cut along a coordinate, which we take to be the last one: any if $i<s$, and if $i=s$ one such that some $n_j\ge3$ among the others (it exists because some $n_j\ge3$ and $s\ge2$). Let $x=(z,c)$ and $X'=\prod_{j<s}[0,n_j]$, with $\operatorname{rk}X'\ge2(s-1)$, and $\varphi(z,c)=(\varphi_c(z),c)$, where:
+\begin{itemize}
+\item $c=0$: if $i<s$, $\varphi_0$ is the map of the statement for $X'$ and $i$ (induction, $2\le i\le s-1$); if $i=s$, $\varphi_0=\sigma_{X'}$ on $X'_{s-1}$, defined because $2(s-1)<\operatorname{rk}X'$, whose images, of sum $s$, are not in $\{0,1\}^{s-1}$;
+\item $c=1$: the map of the statement for $X'$ and $i-1$ ($2\le i-1\le s-1$);
+\item $c\ge2$: $\varphi_c=\sigma_{X'}$ on $X'_{i-1-c}$, defined because $2(i-1-c)\le2(s-3)<\operatorname{rk}X'$.
+\end{itemize}
+$\varphi$ preserves $c$, hence is injective; $\varphi(x)$ covers $x$; and $\varphi(x)$ has a coordinate $\ge2$, among the first ones if $c\le1$ and the last one if $c\ge2$.
+\end{proof}
+
+The statement is optimal in $i$: for $i=1$ the zero vector has no possible image.
+
+\begin{lema}[Boxes]\label{n5:caja}
+Let $E=E(n)$ be as in Lemma~\ref{n5:cajas}(ii) with $s=|J|\ne1$, local rank $\rho(1,p)=1+|p|$, $\rho(2,p)=2+|p|$, levels $E_k$ and $c=2+\sum_jn_j/2$. There are injective maps along covers $E_k\to E_{k+1}$ for $k<c$ and $E_{k+1}\to E_k$ for $k\ge c$.
+\end{lema}
+\begin{proof}
+Since $n_j\ge2$, layer $1$ ends at local rank $1+s\le c-1$. If $k\ge c$, $E_{k+1}$ and $E_k$ lie in layer $2$ and the predecessor of $X$ suffices. Let $k<c$ and $i=k-1$, so that $E_k=\{1\}\times\{0,1\}^s_i\cup\{2\}\times X_{i-1}$.
+\begin{itemize}
+\item If $2i<s$ or $i>s$: the successor in a symmetric chain decomposition of $\{0,1\}^s$ (in the first case) and $\sigma_X$, defined because $i-1<\sum_jn_j/2$ (since $k<c$). The images of the two layers are distinct.
+\item If $s/2\le i\le s$ and $i\ge2$: $(1,p)\mapsto(2,p)$ (the copy, with image in $\{0,1\}^s$) and $(2,x)\mapsto(2,\varphi(x))$ with $\varphi$ that of Lemma~\ref{n5:trinomial} (image outside $\{0,1\}^s$).
+\item If $s/2\le i\le1$: since $s\ne1$, either $s=0$, $i=0$ and $(1,\emptyset)\mapsto(2,\emptyset)$, or $s=2$, $i=1$ and, as in the proof of Theorem~\ref{teo:L2estrella}, $(1,10)\mapsto(1,11)$, $(1,01)\mapsto(2,01)$, $(2,00)\mapsto(2,10)$.\qedhere
+\end{itemize}
+\end{proof}
+
+For $s=1$ the lemma is false: $E(n)$ has levels $1,2,1,\dots,1$. Boxes with $s(t)\le1$ exist only if all legs but at most one are even, and require another argument.
+
+\begin{lema}[Corner]\label{n5:esquina}
+Assume $a\ge2$ and all $\ell_j$ even. Let $Z$ be the union of the boxes with $s(t)\le1$ and, for $2\le j\le a$, $F_j=E_{t^{(j)}}$ with $t^{(j)}_1=\ell_1/2-1$, $t^{(j)}_j=\ell_j/2-1$ and $t^{(j)}_i=\ell_i/2$ otherwise (a box with $s=2$ and $n=(4,4)$). Then $W=Z\cup F_2\cup\dots\cup F_a$, with the covers of $M$, has injective maps along covers $W_k\to W_{k+1}$ for $k<K$ and $W_{k+1}\to W_k$ for $k\ge K$.
+\end{lema}
+\begin{proof}
+$Z$ consists of the $(1,h)$ with $h_i=\ell_i$ for all $i$ but at most one, and the $(2,x)$ with $x_i=(\ell_i,0)$ for all $i$ but at most one. Let $\omega_1=(1,(\ell_i)_i)$ and $\omega_2=(2,((\ell_i,0))_i)$, of ranks $K-1$ and $K$, and $U_j\subseteq Z$ the set of elements whose coordinates $i\ne j$ take those values; $Z=\bigcup_jU_j$ and $U_j\cap U_{j'}=\{\omega_1,\omega_2\}$ if $j\ne j'$. The map $(1,h)\mapsto(h_j+1,0)$, $(2,x)\mapsto(u_j+1,v_j+1)$ is an isomorphism of $U_j$ onto $P_{\ell_j+1}\setminus\{(0,0)\}$ (it is Lemma~\ref{lema:L2} for $L_{\ell_j+1}$) that subtracts $|\lambda|-\ell_j$ from the rank; levels $K-1$ and $K$ correspond to ranks $\ell_j+1$ and $\ell_j+2$. For the boxes $F_j$ we use Lemma~\ref{n5:caja}, except at level $K-2$. On $Z$, and on $F_j$ at level $K-2$, we define:
+\begin{itemize}
+\item $k\le K-3$: the $(U_j)_k$ are disjoint; in $U_j$, the successor along the diagonal chain of $P_{\ell_j+1}$ (Lemma~\ref{n5:diag}), defined below rank $\ell_j+1$, with image in $U_j\setminus\{\omega_1,\omega_2\}$.
+\item $k=K-2$: $Z_{K-2}$ consists of the $(1,h)$ with $h=(\ell_i)_i-e_j$ and of the $(2,x)$ with $x_j=(\ell_j-2-v,v)$, $0\le v\le\ell_j/2-1$, and the other coordinates as in $\omega_2$. We put $(1,(\ell_i)_i-e_1)\mapsto\omega_1$; $(1,(\ell_i)_i-e_j)\mapsto$ its copy (with $x_j=(\ell_j-1,0)$) if $j\ge2$; $x\mapsto x$ with $x_j$ replaced by $(\ell_j-1-v,v)$ if $v\ge1$ or $j=1$; and, if $j\ge2$ and $v=0$, $x\mapsto x$ with $x_1$ replaced by $(\ell_1,1)$. This last image lies in $F_j$: $(\ell_1,1)$ is position $3$ of $\Delta^{(\ell_1)}_{\ell_1/2-1}$ and $(\ell_j-2,0)$ is position $0$ of $\Delta^{(\ell_j)}_{\ell_j/2-1}$, so it is the element $(2,(3,0))$ of $F_j\cong E(4,4)$ (positions in legs $1$ and $j$), of rank $|\lambda|-4+5=K-1$. In $F_j$, $W_{K-2}\cap F_j$ is $\{(2,(2,0)),(2,(1,1)),(2,(0,2))\}$ (layer $1$ of $F_j$ ends at rank $K-3$), and we send it to $(2,(2,1)),(2,(1,2)),(2,(0,3))$, avoiding $(2,(3,0))$.
+\item $k=K-1$: $Z_{K-1}=\{\omega_1\}\cup\{x:\ x_j=(\ell_j-1-v,v),\ 0\le v\le\ell_j/2-1\}$; $\omega_1\mapsto\omega_2$ (the copy) and $x_j\mapsto(\ell_j-1-v,v+1)$, valid because $2v\le\ell_j-2$.
+\item $k=K$: $Z_{K+1}=\{x:\ u_j+v_j=\ell_j+1\}$, and $x_j=(u,v)\mapsto(u-1,v)$, valid because $v\ge1$ (as $u\le\ell_j$) and $v\le\ell_j/2$ (as $u\ge v$ and $\ell_j$ is even), so $u-1\ge v$.
+\item $k>K$: the predecessor along the diagonal chain of $P_{\ell_j}$ containing $x_j$, whose rank is $\ge\ell_j+2$; the image has rank $\ge\ell_j+1$ and is not $(\ell_j,0)$.
+\end{itemize}
+All of these are covers. At each level the images are distinct: for $k\ne K-2$ each $U_j\setminus\{\omega_1,\omega_2\}$ goes (injectively) to itself and $\omega_1\mapsto\omega_2$ is the only image in $\{\omega_1,\omega_2\}$; for $k=K-2$, the images in $Z$ are $\omega_1$ (once), the $x$ with $x_j=(\ell_j-1,0)$ (from $(1,(\ell_i)_i-e_j)$ if $j\ge2$ and from $x_1=(\ell_1-2,0)$ if $j=1$) and the $x$ with $x_j=(\ell_j-1-v,v)$, $v\ge1$, all distinct, and the images in $F_j$ are distinct. The maps of Lemma~\ref{n5:caja} on the $F_j$ do not leave $F_j$.
+\end{proof}
+
+\begin{teo}\label{n5:L2arana}
+Let $\Sp(\lambda)$ be a spider with $a\ge2$ legs such that the number of legs of odd length is different from $1$. Then $\J(P_{L_2,\Sp(\lambda)})$ has order-matchings toward $N_K$, $K=|\lambda|+2$: it is rank-unimodal and Sperner, of width
+$$|N_K|=[q^{|\lambda|}]\prod_{j=1}^a\qbin{\ell_j+2}2 .$$
+The same holds for $(\Sp(\lambda),L_2)$.
+\end{teo}
+\begin{proof}
+We put $\hat0\mapsto(1,0)$. If at least two legs are odd, every box has $s(t)\ge2$ (odd legs are always active) and we apply Lemma~\ref{n5:caja} in each box, centred at $K$ by Lemma~\ref{n5:cajas}(iii). If all legs are even, we apply Lemma~\ref{n5:esquina} to $W$ and Lemma~\ref{n5:caja} to the other boxes, which have $s(t)\ge2$. The pieces are disjoint (Lemma~\ref{n5:cajas}(i)) and each map has its image in its piece, so the union is injective at each level; the criterion of \cite[Prop.~4.4]{StaAC} (Section~\ref{sec:sperner2}) gives rank-unimodality and the Sperner property with width $|N_K|$. Since layer $1$ ends at rank $K-1$, $N_K=\{2\}\times Q_{|\lambda|}$, and the generating function of $Q$ is $\prod_j\qbin{\ell_j+2}2$ (Lemma~\ref{n5:coord} with $r=2$). Duality (Corollary~\ref{II-cor:inversion}) gives the inverted pair.
+\end{proof}
+
+\begin{corol}\label{n5:L2igual}
+For all $a,\ell\ge1$, the pairs $(L_2,C_a[L_\ell,\dots,L_\ell])$ and $(C_a[L_\ell,\dots,L_\ell],L_2)$ are Sperner. If $a\ge2$, the lattice is rank-unimodal, $N_{a\ell+2}$ is a largest level and the width is $[q^{a\ell}]\qbin{\ell+2}2^a$:
+$$\begin{array}{c|ccccc}
+\ell\backslash a&2&3&4&5&6\\\hline
+1&3&7&19&51&141\\
+2&8&38&196&1052&5774\\
+3&16&128&1124&10092&92464\\
+4&29&351&4573&61583&845729
+\end{array}$$
+\end{corol}
+\begin{proof}
+If $a=1$ it is the linear pair $(L_2,L_{\ell+1})$ (Proposition~\ref{prop:spernerfam}(i)). If $a\ge2$, the number of odd legs is $0$ or $a\ge2$, and Theorem~\ref{n5:L2arana} applies.
+\end{proof}
+
+For $\ell=1$, $\qbin32=1+q+q^2$ and we recover Theorem~\ref{teo:L2estrella}; there is then a single box, $M_{2,a}$, and Lemma~\ref{n5:trinomial} is Lemma~\ref{lema:trinomial}.
+
+\begin{prop}[One odd leg]\label{n5:imparuno}
+Let $\Sp(\lambda)$ be a spider with $a\ge2$ legs and exactly one odd leg, $j^*$.
+\begin{enumerate}[{\rm (i)}]
+\item $\J(P_{L_2,\Sp(\lambda)})$ is partitioned into $|N_K|+1$ chains; hence its width is $|N_K|$ or $|N_K|+1$.
+\item $|N_{K-1}|-|N_K|=1-\bigl(|Q_{|\lambda|}|-|Q_{|\lambda|-1}|\bigr)$. Hence, if $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$, the pair $(L_2,\Sp(\lambda))$ is Sperner, of width $|N_{K-1}|=|N_K|+1$.
+\item If $a=2$, that is $\lambda=(p,q)$ with $p\not\equiv q\pmod2$, then $|Q_{p+q}|=|Q_{p+q-1}|$.
+\item (Computed.) If $a\ge3$ and $|\lambda|\le24$, always $|Q_{|\lambda|}|>|Q_{|\lambda|-1}|$, that is $|N_K|\ge|N_{K-1}|$ ($530$ spiders with $|N_K|>|N_{K-1}|$ and $10$ with equality). All spiders with exactly one odd leg and $n_T\le12$ (equivalently $\le13$) ($39$; with \texttt{-{}-big}, the $68$ with $n_T\le14$) give Sperner pairs.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Leg $j^*$ is always active, so $s(t)\ge1$, and the boxes with $s(t)=1$ (all other legs inert) form $U_{j^*}\cong P_{\ell_{j^*}+1}\setminus\{(0,0)\}$, as in the proof of Lemma~\ref{n5:esquina}, now centred at level $K-1$ ($\ell_{j^*}+1$ is even). The diagonal chains of $P_{\ell_{j^*}+1}$ (Lemma~\ref{n5:diag}; the one containing $(0,0)$ loses its minimum) partition $U_{j^*}$ into $|(U_{j^*})_{K-1}|=|(U_{j^*})_K|+1$ chains through level $K-1$. The other boxes, with $s(t)\ge2$, are partitioned by the orbits of the matchings of Lemma~\ref{n5:caja} into $|E_K|$ chains through level $K$; $\hat0$ is added to the chain of $(1,0)$. In total there are $|N_K|+1$ chains.
+
+(ii) $N_k=\{1\}\times B_{k-1}\cup\{2\}\times Q_{k-2}$ for $k\ge1$, and $B$ ends at rank $|\lambda|=K-2$ with a single element, so $|N_{K-1}|-|N_K|=1+|Q_{|\lambda|-1}|-|Q_{|\lambda|}|$. If $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$, by (i) every antichain has at most $|N_K|+1=|N_{K-1}|$ elements.
+
+(iii) By Lemma~\ref{lema:scdproducto}, the product of the diagonal decompositions of $P_p$ and $P_q$ is a symmetric chain decomposition of $Q$ whose chains are the hooks $\Gamma_t$ of the products $\Delta^{(p)}_s\times\Delta^{(q)}_{s'}$; a hook of a product of chains of lengths $l\le n$ has length $l+n-2t\ge n-l$, and here $|n_s-n'_{s'}|=|2(p-q)-4(s-s')|\ge2$ because $p-q$ is odd. So no chain reduces to the central level $p+q$, and since they are symmetric, the chains through level $p+q$ are those through level $p+q-1$.
+
+(iv) It is a computation (\fichero{scripts/shuffle_spiders.py}, part 6: the polynomials, and order-matchings toward the first largest level).
+\end{proof}
+
+\begin{corol}\label{n5:dospatas}
+For all $p,q\ge1$, the pairs $(L_2,C_2[L_p,L_q])$ and $(C_2[L_p,L_q],L_2)$ are Sperner, of width $|N_{p+q+2}|=|Q_{p+q}|$ if $p\equiv q\pmod2$ and $|N_{p+q+1}|=|Q_{p+q}|+1$ otherwise.
+\end{corol}
+\begin{proof}
+Theorem~\ref{n5:L2arana} if $p\equiv q$, and Proposition~\ref{n5:imparuno}(ii)--(iii) otherwise.
+\end{proof}
+
+Thus the part of Conjecture~\ref{conj:L2} concerning spiders is proved except for the spiders with at least three legs exactly one of which is odd, for which (computed) $|N_K|\ge|N_{K-1}|$ (for instance $\lambda=(3,2,2)$) and the partition of (i) has one chain too many; one would have to join a chain of $U_{j^*}$ with one of another box, and the boxes reached from $(U_{j^*})_{K-1}$ by one cover have no slack (their layer $2$ has $|X_c|=|X_{c-1}|$). The part concerning trees with two maximal vertices $C_1^h[C_2[L_p,L_q]]$ is proved for $h=0$ (Corollary~\ref{n5:dospatas}); we do not treat the stem $h\ge1$, which adds $h+1$ copies of the layer $B$ and the part of the segments of the stem (Lemma~\ref{lema:tallo}, Remark~\ref{obs:familiasL2}(i)).
 
 \paragraph{A linear tree and a star in general.} In $M_{m,a}$ level $k$ meets layer $r$ in $\{r\}\times[0,r]^a_{k-r}$. There are two kinds of covers: inside a layer, $(r,x)\lessdot(r,x+e_j)$, and between layers, $(r,x)\lessdot(r+1,x)$, which always exists upwards but downwards only if $\max x<r$. Above the level $K$ defined below, everything is easy:
 
@@ -854,6 +1015,52 @@ The order-matching criterion \cite[Prop.~4.4]{StaAC} (Section \ref{sec:estrellas
 \end{proof}
 
 For $m=3$ hypothesis (a) is Theorem \ref{teo:L2estrella} ($K(2,a)=a+2$) and (b) is the two-cube statement for $a\le e\le\lfloor3a/2\rfloor$: Theorem \ref{teo:induccion} contains the reduction of Section \ref{sec:cubos}. Iterating: \emph{if $D_j(a,e)$ holds on the band of $j$ for $3\le j\le m$ (and $a\ge2$), $(L_m,St_a)$ has order-matchings towards $N_{K(m,a)}$.}
+
+\paragraph{The case \texorpdfstring{$m\ge3$}{m>=3}: reduction and computations}
+
+In $M=M^\lambda_m$ layer $r$ is $\{r\}\times Q^{(r)}$ with $Q^{(r)}=\prod_j\Lambda(\ell_j,r)$, of total rank $r|\lambda|$, and $N_k$ is level $k$. Let
+$$K(m)=\Bigl\lceil\frac{m(|\lambda|+2)-1}2\Bigr\rceil=m+\Bigl\lfloor\frac{m|\lambda|}2\Bigr\rfloor,$$
+which for $m=2$ is the previous $K$ and for $\lambda=(1,\dots,1)$ the $K(m,a)$ of Section~\ref{sec:L4}.
+
+\begin{lema}\label{lema:n5capaspeck}
+For every $r\ge0$, $Q^{(r)}$ has injective maps along covers $Q^{(r)}_d\to Q^{(r)}_{d+1}$ if $2d<r|\lambda|$ and $Q^{(r)}_{d+1}\to Q^{(r)}_d$ if $2d+2>r|\lambda|$. Consequently, for $k\ge K(m)$ there is an injective map $N_{k+1}\to N_k$ along covers that does not leave the layers.
+\end{lema}
+\begin{proof}
+For $r\le2$, $Q^{(r)}$ is a product of chains or of copies of $P_\ell$, and has a symmetric chain decomposition (Lemma~\ref{n5:diag} and Lemma~\ref{lema:scdproducto}). In general, $\Lambda(\ell,r)\cong L(\ell,r)\cong B_{\ell r}/(\mathfrak S_r\wr\mathfrak S_\ell)$ \cite[Thm.~6.9]{StaAC}, and a product of quotients is a quotient: $\prod_jB_{N_j}/G_j\cong B_{\sum N_j}/\prod_jG_j$; so $Q^{(r)}\cong B_{r|\lambda|}/G$ for some group $G$. On a quotient $B_N/G$ the proof of \cite[Thm.~5.8]{StaAC} gives injective order-raising maps $\hat U_i$ for $i<N/2$ and injective order-lowering maps $\hat D_i$ for $i>N/2$, and by \cite[Lemma~4.5]{StaAC} these become order-matchings (injective maps along covers); these are the maps of the statement. The second claim follows as Lemma~\ref{lema:mitadsuperior}: if $(r,y)\in N_{k+1}$ with $k\ge K(m)$, $d=k+1-r$ satisfies $2d\ge m(|\lambda|+2)+1-2r\ge r|\lambda|+1$, so $Q^{(r)}_d\to Q^{(r)}_{d-1}$ is one of the lowering maps.
+\end{proof}
+
+\begin{defi}\label{n5:Dm}
+Let $m\ge3$ and $e\ge0$. $D^\lambda_m(e)$ is the assertion: the bipartite graph with sources $\{m-1\}\times Q^{(m-1)}_e\sqcup\{m\}\times Q^{(m)}_{e-1}$, targets $\{m-1\}\times Q^{(m-1)+}_{e+1}\sqcup\{m\}\times Q^{(m)}_e$, where $Q^{(m-1)+}$ is the set of the $y$ with some entry equal to $m-1$, and edges the covers of $M$, has a matching saturating the sources. The \emph{band} of $m$ is $\lfloor(m-1)|\lambda|/2\rfloor\le e\le\lfloor m|\lambda|/2\rfloor$.
+\end{defi}
+
+For $\lambda=(1,\dots,1)$ this is $D_m(a,e)$ of Definition~\ref{defi:Dm}.
+
+\begin{teo}[Reduction]\label{n5:induccion}
+Let $m\ge3$ and assume that (a) $M^\lambda_{m-1}$ has injective maps along covers $N_k\to N_{k+1}$ for every $k<K(m-1)$, and (b) $D^\lambda_m(e)$ holds on the whole band of $m$. Then $M^\lambda_m$ has order-matchings toward $N_{K(m)}$, and $(L_m,\Sp(\lambda))$ and $(\Sp(\lambda),L_m)$ are Sperner of width $|N_{K(m)}|$. For $m=3$, (a) holds if $a\ge2$ and the number of odd legs is not $1$ (Theorem~\ref{n5:L2arana}).
+\end{teo}
+\begin{proof}
+It is the proof of Theorem~\ref{teo:induccion} with Lemma~\ref{lema:capas}. The layers $0,\dots,m-1$ of $M^\lambda_m$ form $M^\lambda_{m-1}$. If $k<K(m-1)$: (a) on those layers and, on layer $m$, the map of Lemma~\ref{lema:n5capaspeck} from $Q^{(m)}_{k-m}$ to $Q^{(m)}_{k-m+1}$, valid because $2(k-m)\le2\lfloor(m-1)|\lambda|/2\rfloor-4<m|\lambda|$. If $K(m-1)\le k<K(m)$, $e=k-m+1$ is in the band; layers $r\le m-2$ are copied to layer $r+1$ (the image in layer $m-1$ has no entry $m-1$) and layers $m-1$, $m$ use $D^\lambda_m(e)$. If $k\ge K(m)$, Lemma~\ref{lema:n5capaspeck}. We conclude with \cite[Prop.~4.4]{StaAC} and duality.
+\end{proof}
+
+We do not prove (b) for any $m\ge3$ and $\ell\ge2$: for $\lambda=(1,\dots,1)$ it takes Section~\ref{sec:cubos} and Section~\ref{sec:L4}. We compute the whole lattice directly.
+
+\begin{obs}[Computations]\label{n5:calculos}
+With the symmetry $\mathfrak S_a$ permuting the legs (Lemma~\ref{lema:simetrizacion}), \fichero{scripts/shuffle_spiders.py} checks that $(L_m,\Sp_{a,\ell})$ is rank-unimodal and has order-matchings toward the first largest level, hence is Sperner, for $m\le6$, $\ell\le6$ and the small $a$ that the script prints (up to $a=18$ for $(m,\ell)=(2,2)$; with \texttt{-{}-big}, more, and also $(5,3)$ and $(7,2)$). For $m=2$ and $a\ge2$ the largest level is $N_K$ and the width that of Corollary~\ref{n5:L2igual}. For $m=3$ the level $N_{K(3)}$ is a largest level except for $(\ell,a)=(2,2),(2,3),(3,1),(4,2)$, where $N_{K(3)-1}$ is; for $m\ge4$ and small $a$ the largest level lies below $N_{K(m)}$, as for stars (Remark~\ref{obs:mgeneral}(ii)). The width of $(L_3,\Sp_{a,2})$ is $3,19,139,1156,10222,92980$ for $a=1,\dots,6$.
+\end{obs}
+
+\begin{obs}[Legs of length $2$]\label{n5:l2}
+For $\ell=2$ and $m\ge3$ the pair $(L_m,\Sp_{a,2})$ reduces (to boxes with top layer centred at $K(m)$; the box $t=0$ is the ``doubled'' version $\bigsqcup_{r=0}^m\{r\}\times[0,2r]^a$ of $M_{m,a}$) to two-layer statements of the type of Definition~\ref{defi:Dm} for the cubes $[0,2m-2]^a\subset[0,2m]^a$ (and a corner), which we have not studied.
+\end{obs}
+
+\begin{conj}\label{n5:conj}
+For all $m,a,\ell\ge1$, the pair $(L_m,C_a[L_\ell,\dots,L_\ell])$ is Sperner; and $(L_2,T)$ is Sperner for every spider $T$.
+\end{conj}
+
+The first part contains the cases $(L_m,St_a)$ of Conjecture~\ref{conj:estrellas} ($\ell=1$); the second is the part of Conjecture~\ref{conj:L2} concerning spiders, proved except for the spiders with at least three legs exactly one of which is odd (Proposition~\ref{n5:imparuno}).
+
+\begin{obs}[Reproduction and Lean]\label{n5:guion}
+\fichero{scripts/shuffle_spiders.py} (about $60$ seconds; it ends with \texttt{all spiders checks passed}; \texttt{-{}-big}, about $45$ minutes) checks all the computations and constructions of this section; \fichero{lean/ShuffleSpiders.lean} (Lean~4 without Mathlib) proves Lemma~\ref{n5:diag} in general and the computation of centres in Lemma~\ref{n5:cajas}(iii); the rest stays on paper.
+\end{obs}
 
 \begin{obs}\label{obs:Dmnecesario}
 \begin{enumerate}[{\rm (i)}]
@@ -1928,7 +2135,7 @@ What is formalized in \fichero{lean/ShuffleStars9.lean} (no \texttt{sorry}, no n
 \end{enumerate}
 \end{obs}
 
-\paragraph{What remains open.} For $(St_2,St_b)$ and $(St_3,St_b)$, nothing: Theorems \ref{teo:St2todo} and \ref{teo:St3todo} give every $b$ (given the computed cases), and Conjecture \ref{conj:nmp2} remains open but is no longer needed. For $a\ge4$ everything outside the computed ranges remains open (Remark \ref{obs:Stab}(i)); what is missing is in Remark \ref{obs:st3general}.
+\paragraph{What remains open.} For $(St_2,St_b)$ and $(St_3,St_b)$, nothing: Theorems \ref{teo:St2todo} and \ref{teo:St3todo} give every $b$ (given the computed cases), and Conjecture \ref{conj:nmp2} remains open but is no longer needed. For spiders, what is listed in Conjecture~\ref{n5:conj} remains open. For $a\ge4$ everything outside the computed ranges remains open (Remark \ref{obs:Stab}(i)); what is missing is in Remark \ref{obs:st3general}.
 
 \input{biblio_en}
 

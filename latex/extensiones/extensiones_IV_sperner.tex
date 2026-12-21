@@ -23,7 +23,7 @@
 \begin{abstract}
 \noindent Parte~IV de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
 
-Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ y $(L_6,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y~\ref{teo:L6todo}; los tres últimos, dados los casos calculados), y $(St_2,St_b)$ y $(St_3,St_b)$ para todo $b$, dados los casos calculados (Teoremas~\ref{teo:St2todo} y~\ref{teo:St3todo}).
+Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ y $(L_6,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y~\ref{teo:L6todo}; los tres últimos, dados los casos calculados); $(L_2,T)$ lo es también para toda araña $T$ con al menos dos patas si el número de patas impares no es $1$ (Teorema~\ref{n5:L2arana}); y $(St_2,St_b)$ y $(St_3,St_b)$ para todo $b$, dados los casos calculados (Teoremas~\ref{teo:St2todo} y~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -289,7 +289,9 @@ También son de Sperner $(L_2,T)$ para todas las arañas $T$ y todos los árbole
 Si $T$ es una araña o tiene a lo sumo dos vértices maximales, el par $(L_2,T)$ es de Sperner. Hay infinitos árboles $T$ tales que $(L_2,T)$ no es de Sperner.
 \end{conj}
 
-Para la segunda afirmación, la Proposición \ref{prop:hojaraiz} reduce la cuestión a encontrar familias con $G=F_{L_2,T_1}$ bimodal, con dos picos a distancia al menos tres y el primero algo más agudo; las familias de la Observación \ref{obs:familiasL2} no lo consiguen porque, al crecer el parámetro, una de las partes del retículo domina y lo vuelve de Sperner. La primera afirmación incluye $(L_2,St_b)$, cuyo retículo es, por el Lema \ref{lema:L2}, un elemento mínimo seguido de $\{0,1\}^b$ y de $\{0,1,2\}^b$ pegados: un intento natural es ampliar las cadenas de una descomposición en cadenas simétricas de $\{0,1,2\}^b$ por debajo con las de $\{0,1\}^b$, pero las descomposiciones habituales (la de los paréntesis de de Bruijn, van Ebbenhorst Tengbergen y Kruyswijk) no dejan libres los vectores adecuados. El caso $(L_2,St_b)$ es el Teorema \ref{teo:L2estrella}, que se demuestra por otro método.
+Para la segunda afirmación, la Proposición \ref{prop:hojaraiz} reduce la cuestión a encontrar familias con $G=F_{L_2,T_1}$ bimodal, con dos picos a distancia al menos tres y el primero algo más agudo; las familias de la Observación \ref{obs:familiasL2} no lo consiguen porque, al crecer el parámetro, una de las partes del retículo domina y lo vuelve de Sperner.
+
+\emph{Estado.} La parte de arañas está demostrada salvo para las arañas con al menos tres patas de las que exactamente una es impar (Teorema~\ref{n5:L2arana} y Proposición~\ref{n5:imparuno}; calculado para $n_T\le14$), y la de dos vértices maximales $C_1^h[C_2[L_p,L_q]]$ solo para $h=0$ (Corolario~\ref{n5:dospatas}); el caso $(L_2,St_b)$ es el Teorema~\ref{teo:L2estrella}.
 
 \begin{obs}[Árboles lineales y estrellas]\label{obs:estrellas}
 Todos los pares $(St_a,L_n)$ y $(St_a,St_b)$ con $2\le a\le b\le9$, $n\le15$, $n_Sn_T\le64$ y a lo sumo $3\cdot10^7$ ideales son de Sperner: son unimodales y tienen emparejamientos de orden hacia el nivel mayor. Esto incluye $(St_6,L_7)$ y $(St_6,L_8)$, que la Observación \ref{obs:spernerbusqueda}(iv) deja fuera, y, por la dualidad, los pares $(L_n,St_a)$. Junto con la Proposición \ref{prop:spernerfam}(i)--(ii), todos los pares de árboles lineales o estrellas que hemos podido calcular son de Sperner.
@@ -321,6 +323,7 @@ La Conjetura \ref{conj:estrellas} tiene tres casos: dos árboles lineales, un á
 \begin{itemize}
 \item $(L_m,L_n)$: es un teorema (Proposición \ref{prop:spernerfam}(i)). La orientación no importa: $V(L_m)$ es una cadena y una cadena es isomorfa a su opuesta, así que $P_{L_m,L_n}\cong[m]\times[n]$ y $\J(P_{L_m,L_n})=L(m,n)$, que es de Sperner por el teorema de Stanley \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; demostración con álgebra lineal en \cite{Pro82}).
 \item $(L_m,St_a)$: los casos $m=1$ (Proposición \ref{prop:spernerfam}(ii)) y $a=1$ (caso anterior) ya eran conocidos; el caso $m=2$, para todo $a$, es nuevo y está demostrado por completo (Teorema \ref{teo:L2estrella}); los casos $m=3,\dots,6$ están demostrados para todo $a$ (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y \ref{teo:L6todo}; los cuatro dependen de cálculos: $m=3$ de los valores superiores con $6\le a\le28$, $m=4$ además de la Observación \ref{obs:calculos4}, $m=5$ de la Observación \ref{obs:calculos5} y $m=6$ de la Observación \ref{obs:calculos6}; apartados \ref{sec:cubos} y \ref{sec:L4}); el resto ($m\ge7$, Conjetura \ref{conj:Dmbis}) está comprobado por ordenador en el rango de la Observación \ref{obs:estrellasnuevas}.
+\item $(L_2,T)$ con $T$ una araña: demostrado para $a\ge2$ patas con número de patas impares distinto de $1$ (Teorema~\ref{n5:L2arana}); abierto para una sola pata impar y $a\ge3$ (calculado hasta $n_T\le14$) y para $(L_m,\Sp(\lambda))$, $m\ge3$, $\ell\ge2$ (Conjetura~\ref{n5:conj}).
 \item $(St_a,St_b)$: el caso $a=1$ es otra vez el Teorema \ref{teo:L2estrella}, porque $St_1=L_2$; los casos $a=2,3$, para todo $b$, dados los casos calculados (Teoremas \ref{teo:St2todo} y \ref{teo:St3todo}), y los demás rangos calculados: apartado \ref{sec:estrellasestrellas}; el resto está comprobado por ordenador en los rangos de las Observaciones \ref{obs:estrellasnuevas} y \ref{obs:Stab}.
 \end{itemize}
 Por la dualidad (Corolario \ref{II-cor:inversion}) cada afirmación vale igual para el par invertido.
@@ -412,10 +415,167 @@ La Figura \ref{fig:estrella22} dibuja la demostración para $a=2$: las dos capas
 
 \begin{obs}\label{obs:L2estrellacomentario}
 \begin{enumerate}[{\rm (i)}]
-\item El párrafo que sigue a la Conjetura \ref{conj:L2} proponía prolongar hacia abajo, con las cadenas de $\{0,1\}^b$, las de una descomposición simétrica de $\{0,1,2\}^b$. La demostración anterior evita el problema: por encima de la mitad de $\{0,1\}^a$ se copia \emph{todo} el nivel en la capa superior, y el Lema \ref{lema:trinomial} deja sitio en ella. Así, el par $(L_2,St_b)$, que la Conjetura \ref{conj:L2} incluye, queda demostrado.
+\item La demostración anterior no prolonga hacia abajo las cadenas de $\{0,1\}^b$ con las de una descomposición simétrica de $\{0,1,2\}^b$: por encima de la mitad de $\{0,1\}^a$ se copia \emph{todo} el nivel en la capa superior, y el Lema \ref{lema:trinomial} deja sitio en ella. Así, $(L_2,St_b)$ queda demostrado, y las arañas se tratan a continuación (Teorema~\ref{n5:L2arana}).
 \item El Teorema \ref{teo:L2estrella} está comprobado de dos maneras en \fichero{scripts/shuffle_stars.py}: para $2\le a\le8$ se construyen explícitamente, como en la demostración, las descomposiciones de los Lemas \ref{lema:scdproducto} y \ref{lema:scdsingular}, las aplicaciones $\varphi$ del Lema \ref{lema:trinomial} para $2\le i\le a$ y los emparejamientos $\mu_k$, y se comprueba que son inyectivos y respetan los cubrimientos; y el programa general de la Observación \ref{obs:estrellasnuevas} lo confirma para $a\le13$ en la ejecución por defecto y para $a\le15$ con \texttt{--limit 3e7} (con $T_a$ en el nivel $a+2$).
 \end{enumerate}
 \end{obs}
+
+\paragraph{Arañas y coordenadas}
+
+Escribimos $\Sp(\lambda)=C_a[L_{\ell_1},\dots,L_{\ell_a}]$ ($a\ge1$, $\ell_j\ge1$) para la araña cuya raíz $\rho$ tiene $a$ hijos y cuya \emph{pata} $j$ es un camino de $\ell_j$ vértices; $|\lambda|=\ell_1+\dots+\ell_a$, así que $n_{\Sp(\lambda)}=1+|\lambda|$. Si todas las patas miden $\ell$ escribimos $\Sp_{a,\ell}=C_a[L_\ell,\dots,L_\ell]$; $\Sp_{a,1}=St_a$ y $\Sp_{1,\ell}=L_{\ell+1}$. El orden de las patas no importa. \ref{conj:L2} afirma en particular que $(L_2,T)$ es de Sperner para toda araña $T$; no lo contradice \ref{teo:nosperner}(ii), pues $T_{10}$ no es una araña (el vértice $p_4$ tiene tres hijos), ni \ref{obs:L2datos}, cuyas listas no contienen arañas.
+
+Para $\ell,r\ge0$ sea $\Lambda(\ell,r)=\{y\in\mathbb N^\ell:\ r\ge y_1\ge\dots\ge y_\ell\ge0\}$ con el orden por componentes y rango $|y|=\sum_iy_i$. Es el retículo $L(\ell,r)$ de los diagramas de Young en un rectángulo $\ell\times r$, y $\sum_{y}q^{|y|}=\qbin{\ell+r}{\ell}$.
+
+\begin{lema}[Coordenadas]\label{n5:coord}
+$\J(P_{L_m,\Sp(\lambda)})$ es isomorfo a
+$$M^\lambda_m=\{(r,y^1,\dots,y^a):\ 0\le r\le m,\ y^j\in\Lambda(\ell_j,r)\},$$
+con el orden por componentes y rango $r+\sum_j|y^j|$. Sus relaciones de cubrimiento son las que suben en $1$ una entrada de un $y^j$, y la \emph{copia} $(r,y)\lessdot(r+1,y)$. En particular
+$$F_{L_m,\Sp(\lambda)}=\sum_{r=0}^mq^r\prod_{j=1}^a\qbin{\ell_j+r}{r},\qquad \sh(L_m,\Sp(\lambda))=\sum_{r=0}^m\prod_{j=1}^a\binom{\ell_j+r}r .$$
+\end{lema}
+\begin{proof}
+Como en el párrafo de coordenadas del apartado~\ref{sec:estrellas}, un ideal de $V(L_m)^\op\times V(\Sp(\lambda))$ es una aplicación decreciente de $V(\Sp(\lambda))$ en $\J(V(L_m)^\op)=\{0,\dots,m\}$: un valor $r$ en la raíz y, a lo largo de la pata $j$ (de abajo arriba), valores $r\ge y^j_1\ge\dots\ge y^j_{\ell_j}\ge0$; el tamaño es la suma de los valores. La inclusión es el orden por componentes y un cubrimiento añade un elemento, es decir, sube un valor en~$1$.
+\end{proof}
+
+\begin{obs}\label{n5:cociente}
+$M^\lambda_m$ es el cociente $M_{m,|\lambda|}/(\mathfrak S_{\ell_1}\times\dots\times\mathfrak S_{\ell_a})$ del retículo de $(L_m,St_{|\lambda|})$ del Lema~\ref{lema:coordestrellas} por el subgrupo de Young que permuta las hojas de cada pata; pero los emparejamientos de $M_{2,N}$ del Teorema~\ref{teo:L2estrella} no pueden elegirse equivariantes en general (para $a=1$ y $\ell=N$ impar el cociente es $L(2,\ell+1)$, cuyo único nivel mayor es el $\ell+1$).
+\end{obs}
+
+\paragraph{El caso \texorpdfstring{$m=2$}{m=2}}
+
+Para $m=2$ usamos coordenadas conjugadas: $y\in\Lambda(\ell,1)$ se codifica por $h=|\{i:y_i=1\}|\in[0,\ell]$, e $y\in\Lambda(\ell,2)$ por $(u,v)$ con $u=|\{i:y_i\ge1\}|$ y $v=|\{i:y_i=2\}|$, que recorre
+$$P_\ell=\{(u,v)\in\mathbb N^2:\ \ell\ge u\ge v\ge0\}\cong L(2,\ell),\qquad\operatorname{rg}(u,v)=u+v,$$
+con cubrimientos $(u,v)\lessdot(u+1,v)$ y $(u,v)\lessdot(u,v+1)$. Por el Lema~\ref{n5:coord}, el retículo $M=M^\lambda_2$ de $(L_2,\Sp(\lambda))$ es
+$$M=\{\hat0\}\cup\bigl(\{1\}\times B\bigr)\cup\bigl(\{2\}\times Q\bigr),\qquad B=\prod_j[0,\ell_j],\quad Q=\prod_jP_{\ell_j},$$
+con rangos $0$, $1+|h|$ y $2+\sum_j(u_j+v_j)$, los cubrimientos dentro de $B$ y de $Q$, $\hat0\lessdot(1,0)$ y la copia $(1,h)\lessdot(2,c(h))$, $c(h)_j=(h_j,0)$. (Es la descripción del Lema~\ref{lema:L2}: $(\emptyset,B')$ y $(A',B')$ con $A'\subseteq B'$.) Decimos que $x\in Q$ está \emph{marcado} si algún $v_j\ge1$; los no marcados son la imagen $c(B)$ de la copia. Sea $K=|\lambda|+2$, el centro de la capa $\{2\}\times Q$ (de rango total $2|\lambda|$); la capa $1$ termina en el rango $K-1$.
+
+\begin{lema}[Cadenas diagonales]\label{n5:diag}
+Sea $\ell\ge1$ y, para $0\le t\le\lfloor\ell/2\rfloor$, $\Delta_t=\{(u,v)\in P_\ell:\ u-v\in\{2t,2t+1\}\}$ y $n_t=2\ell-4t$.
+\begin{enumerate}[{\rm (i)}]
+\item $\Delta_t$ es la cadena saturada $(2t,0)\lessdot(2t+1,0)\lessdot(2t+1,1)\lessdot(2t+2,1)\lessdot\dots\lessdot(\ell,\ell-2t)$, de $n_t+1$ elementos y rangos $2t,\dots,2\ell-2t$ (simétrica respecto de $\ell$); su elemento de \emph{posición} $p$ tiene rango $2t+p$.
+\item Las $\Delta_t$ forman una partición de $P_\ell$.
+\item Si $n_t\ge2$, los elementos no marcados de $\Delta_t$ son los de posiciones $0$ y $1$; si $\ell$ es par, $\Delta_{\ell/2}=\{(\ell,0)\}$.
+\item La copia $h\mapsto(h,0)$ envía $h$ a la posición $h-2\lfloor h/2\rfloor\in\{0,1\}$ de $\Delta_{\lfloor h/2\rfloor}$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+Los elementos de $\Delta_t$ son los $(2t+s,s)$ ($0\le s\le\ell-2t$), de posición $2s$, y los $(2t+1+s,s)$ ($0\le s\le\ell-2t-1$), de posición $2s+1$; cada uno cubre al anterior. Todo $(u,v)\in P_\ell$ está en $\Delta_{\lfloor(u-v)/2\rfloor}$, con $0\le u-v\le\ell$. Los no marcados tienen $s=0$. (iv) es (i) con $v=0$.
+\end{proof}
+
+\paragraph{Cajas.} Sea $\mathcal T=\prod_j\{0,\dots,\lfloor\ell_j/2\rfloor\}$. Para $t\in\mathcal T$, las patas \emph{activas} son $J(t)=\{j:2t_j<\ell_j\}$, $s(t)=|J(t)|$, $n_j=2\ell_j-4t_j$ ($\ge2$ si $j\in J(t)$) y la \emph{caja} es
+$$E_t=\{(1,h):\ \lfloor h_j/2\rfloor=t_j\ \forall j\}\cup\{(2,x):\ x_j\in\Delta^{(\ell_j)}_{t_j}\ \forall j\}.$$
+Una pata no activa ($\ell_j$ par, $t_j=\ell_j/2$) es \emph{inerte}: vale $h_j=\ell_j$ en la capa $1$ y $x_j=(\ell_j,0)$ en la capa $2$.
+
+\begin{lema}\label{n5:cajas}
+\begin{enumerate}[{\rm (i)}]
+\item $M\setminus\{\hat0\}$ es la unión disjunta de las cajas $E_t$, $t\in\mathcal T$.
+\item Con las posiciones del Lema~\ref{n5:diag}, $E_t$ es la imagen de
+$$E(n)=\bigl(\{1\}\times\{0,1\}^{J}\bigr)\cup\bigl(\{2\}\times X\bigr),\qquad X=\prod_{j\in J}[0,n_j],\quad J=J(t),$$
+donde $(1,p)$ tiene rango $o_t+1+|p|$ y $(2,p)$ rango $o_t+2+|p|$, con $o_t=\sum_j2t_j$; y $(1,p)\lessdot(1,p+e_j)$, $(2,p)\lessdot(2,p+e_j)$ y $(1,p)\lessdot(2,p)$ son cubrimientos de $M$.
+\item La capa $\{2\}\times X$ de toda caja es simétrica respecto del rango $K$, y la capa $\{1\}\times\{0,1\}^J$ termina en un rango $\le K-1$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) y (ii) son el Lema~\ref{n5:diag} coordenada a coordenada: la capa $1$ se parte según $\lfloor h_j/2\rfloor$ y la capa $2$ según las cadenas $\Delta_{t_j}$; el rango de $h_j$, y el de $x_j$, es $2t_j$ más la posición; los elementos consecutivos de una cadena se cubren, y la copia conserva las posiciones (Lema~\ref{n5:diag}(iv)). (iii) El centro de la capa $2$ es $o_t+2+\sum_{j\in J}n_j/2=2+\sum_j2t_j+\sum_{j\in J}(\ell_j-2t_j)=K$, pues $2t_j=\ell_j$ si $j\notin J$; y $o_t+1+s(t)\le1+|\lambda|$ porque $2t_j+1\le\ell_j$ si $j\in J$.
+\end{proof}
+
+Así, el problema se reduce a las cajas, que son como $M_{2,s}$ (Teorema~\ref{teo:L2estrella}) con el cubo $[0,2]^s$ sustituido por un producto de cadenas cualesquiera de longitudes $\ge2$. Escribimos $X_d$ para el nivel $d$ de un producto de cadenas $X$ y $\sigma_X$ para el sucesor en una descomposición en cadenas simétricas de $X$ (Lema~\ref{lema:scdproducto}), que aplica $X_d$ en $X_{d+1}$ inyectivamente si $2d<\operatorname{rg}X$; análogamente el predecesor de $X_{d+1}$ en $X_d$ si $2d+2>\operatorname{rg}X$.
+
+\begin{lema}[Lema trinomial para productos de cadenas]\label{n5:trinomial}
+Sean $s\ge2$, $n_1,\dots,n_s\ge2$ y $X=\prod_{j=1}^s[0,n_j]$. Para $2\le i\le s$ hay una aplicación inyectiva $\varphi:X_{i-1}\to X_i$ tal que $\varphi(x)$ cubre a $x$ y $\varphi(x)\notin\{0,1\}^s$.
+\end{lema}
+\begin{proof}
+Por inducción sobre $s$. Si $i=2$, $\varphi(e_j)=2e_j$. Si $i=s$ y todos los $n_j$ valen $2$, es el Lema~\ref{lema:trinomial} con $a=s$. En otro caso $3\le i\le s$, y cortamos por una coordenada, que ponemos la última: cualquiera si $i<s$, y si $i=s$ una tal que entre las demás haya algún $n_j\ge3$ (existe porque algún $n_j\ge3$ y $s\ge2$). Sean $x=(z,c)$ y $X'=\prod_{j<s}[0,n_j]$, con $\operatorname{rg}X'\ge2(s-1)$, y $\varphi(z,c)=(\varphi_c(z),c)$, donde:
+\begin{itemize}
+\item $c=0$: si $i<s$, $\varphi_0$ es la aplicación del enunciado para $X'$ e $i$ (inducción, $2\le i\le s-1$); si $i=s$, $\varphi_0=\sigma_{X'}$ en $X'_{s-1}$, definido porque $2(s-1)<\operatorname{rg}X'$, y cuyas imágenes, de suma $s$, no están en $\{0,1\}^{s-1}$;
+\item $c=1$: la aplicación del enunciado para $X'$ e $i-1$ ($2\le i-1\le s-1$);
+\item $c\ge2$: $\varphi_c=\sigma_{X'}$ en $X'_{i-1-c}$, definido porque $2(i-1-c)\le2(s-3)<\operatorname{rg}X'$.
+\end{itemize}
+$\varphi$ conserva $c$, luego es inyectiva; $\varphi(x)$ cubre a $x$; y $\varphi(x)$ tiene una coordenada $\ge2$, entre las primeras si $c\le1$ y la última si $c\ge2$.
+\end{proof}
+
+El enunciado es óptimo en $i$: para $i=1$ el vector nulo no tiene imagen posible.
+
+\begin{lema}[Cajas]\label{n5:caja}
+Sea $E=E(n)$ como en el Lema~\ref{n5:cajas}(ii) con $s=|J|\ne1$, rango local $\rho(1,p)=1+|p|$, $\rho(2,p)=2+|p|$, niveles $E_k$ y $c=2+\sum_jn_j/2$. Hay aplicaciones inyectivas a lo largo de cubrimientos $E_k\to E_{k+1}$ para $k<c$ y $E_{k+1}\to E_k$ para $k\ge c$.
+\end{lema}
+\begin{proof}
+Como $n_j\ge2$, la capa $1$ termina en el rango local $1+s\le c-1$. Si $k\ge c$, $E_{k+1}$ y $E_k$ están en la capa $2$ y basta el predecesor de $X$. Sea $k<c$ e $i=k-1$, de modo que $E_k=\{1\}\times\{0,1\}^s_i\cup\{2\}\times X_{i-1}$.
+\begin{itemize}
+\item Si $2i<s$ o $i>s$: el sucesor en una descomposición simétrica de $\{0,1\}^s$ (en el primer caso) y $\sigma_X$, definido porque $i-1<\sum_jn_j/2$ (pues $k<c$). Las imágenes de las dos capas son distintas.
+\item Si $s/2\le i\le s$ e $i\ge2$: $(1,p)\mapsto(2,p)$ (la copia, con imagen en $\{0,1\}^s$) y $(2,x)\mapsto(2,\varphi(x))$ con $\varphi$ la del Lema~\ref{n5:trinomial} (imagen fuera de $\{0,1\}^s$).
+\item Si $s/2\le i\le1$: como $s\ne1$, o bien $s=0$, $i=0$ y $(1,\emptyset)\mapsto(2,\emptyset)$, o bien $s=2$, $i=1$ y, como en la demostración del Teorema~\ref{teo:L2estrella}, $(1,10)\mapsto(1,11)$, $(1,01)\mapsto(2,01)$, $(2,00)\mapsto(2,10)$.\qedhere
+\end{itemize}
+\end{proof}
+
+Para $s=1$ el lema es falso: $E(n)$ tiene niveles $1,2,1,\dots,1$. Las cajas con $s(t)\le1$ solo existen si todas las patas salvo a lo sumo una son pares, y requieren otro argumento.
+
+\begin{lema}[Esquina]\label{n5:esquina}
+Supongamos $a\ge2$ y todos los $\ell_j$ pares. Sea $Z$ la unión de las cajas con $s(t)\le1$ y, para $2\le j\le a$, $F_j=E_{t^{(j)}}$ con $t^{(j)}_1=\ell_1/2-1$, $t^{(j)}_j=\ell_j/2-1$ y $t^{(j)}_i=\ell_i/2$ en otro caso (una caja con $s=2$ y $n=(4,4)$). Entonces $W=Z\cup F_2\cup\dots\cup F_a$, con los cubrimientos de $M$, tiene aplicaciones inyectivas a lo largo de cubrimientos $W_k\to W_{k+1}$ para $k<K$ y $W_{k+1}\to W_k$ para $k\ge K$.
+\end{lema}
+\begin{proof}
+$Z$ está formado por los $(1,h)$ con $h_i=\ell_i$ para todo $i$ salvo a lo sumo uno, y los $(2,x)$ con $x_i=(\ell_i,0)$ para todo $i$ salvo a lo sumo uno. Sean $\omega_1=(1,(\ell_i)_i)$ y $\omega_2=(2,((\ell_i,0))_i)$, de rangos $K-1$ y $K$, y $U_j\subseteq Z$ el conjunto de los elementos cuyas coordenadas $i\ne j$ toman esos valores; $Z=\bigcup_jU_j$ y $U_j\cap U_{j'}=\{\omega_1,\omega_2\}$ si $j\ne j'$. La aplicación $(1,h)\mapsto(h_j+1,0)$, $(2,x)\mapsto(u_j+1,v_j+1)$ es un isomorfismo de $U_j$ sobre $P_{\ell_j+1}\setminus\{(0,0)\}$ (es el Lema~\ref{lema:L2} para $L_{\ell_j+1}$) que resta $|\lambda|-\ell_j$ al rango; los niveles $K-1$ y $K$ corresponden a los rangos $\ell_j+1$ y $\ell_j+2$. Para las cajas $F_j$ usamos el Lema~\ref{n5:caja}, salvo en el nivel $K-2$. Sobre $Z$, y en $F_j$ en el nivel $K-2$, definimos:
+\begin{itemize}
+\item $k\le K-3$: los $(U_j)_k$ son disjuntos; en $U_j$, el sucesor de la cadena diagonal de $P_{\ell_j+1}$ (Lema~\ref{n5:diag}), definido por debajo del rango $\ell_j+1$, con imagen en $U_j\setminus\{\omega_1,\omega_2\}$.
+\item $k=K-2$: $Z_{K-2}$ consta de los $(1,h)$ con $h=(\ell_i)_i-e_j$ y de los $(2,x)$ con $x_j=(\ell_j-2-v,v)$, $0\le v\le\ell_j/2-1$, y las demás coordenadas como en $\omega_2$. Ponemos $(1,(\ell_i)_i-e_1)\mapsto\omega_1$; $(1,(\ell_i)_i-e_j)\mapsto$ su copia (con $x_j=(\ell_j-1,0)$) si $j\ge2$; $x\mapsto x$ con $x_j$ cambiado por $(\ell_j-1-v,v)$ si $v\ge1$ o $j=1$; y, si $j\ge2$ y $v=0$, $x\mapsto x$ con $x_1$ cambiado por $(\ell_1,1)$. Esta última imagen está en $F_j$: $(\ell_1,1)$ es la posición $3$ de $\Delta^{(\ell_1)}_{\ell_1/2-1}$ y $(\ell_j-2,0)$ la posición $0$ de $\Delta^{(\ell_j)}_{\ell_j/2-1}$, luego es el elemento $(2,(3,0))$ de $F_j\cong E(4,4)$ (posiciones en las patas $1$ y $j$), de rango $|\lambda|-4+5=K-1$. En $F_j$, $W_{K-2}\cap F_j$ es $\{(2,(2,0)),(2,(1,1)),(2,(0,2))\}$ (la capa $1$ de $F_j$ termina en el rango $K-3$), y lo enviamos a $(2,(2,1)),(2,(1,2)),(2,(0,3))$, que evita $(2,(3,0))$.
+\item $k=K-1$: $Z_{K-1}=\{\omega_1\}\cup\{x:\ x_j=(\ell_j-1-v,v),\ 0\le v\le\ell_j/2-1\}$; $\omega_1\mapsto\omega_2$ (la copia) y $x_j\mapsto(\ell_j-1-v,v+1)$, válido porque $2v\le\ell_j-2$.
+\item $k=K$: $Z_{K+1}=\{x:\ u_j+v_j=\ell_j+1\}$, y $x_j=(u,v)\mapsto(u-1,v)$, válido porque $v\ge1$ (pues $u\le\ell_j$) y $v\le\ell_j/2$ (pues $u\ge v$ y $\ell_j$ es par), luego $u-1\ge v$.
+\item $k>K$: el predecesor en la cadena diagonal de $P_{\ell_j}$ que contiene a $x_j$, cuyo rango es $\ge\ell_j+2$; la imagen tiene rango $\ge\ell_j+1$ y no es $(\ell_j,0)$.
+\end{itemize}
+Todas son cubrimientos. En cada nivel las imágenes son distintas: para $k\ne K-2$ cada $U_j\setminus\{\omega_1,\omega_2\}$ va a sí mismo (inyectivamente) y $\omega_1\mapsto\omega_2$ es la única imagen en $\{\omega_1,\omega_2\}$; para $k=K-2$, las imágenes en $Z$ son $\omega_1$ (una vez), los $x$ con $x_j=(\ell_j-1,0)$ (desde $(1,(\ell_i)_i-e_j)$ si $j\ge2$ y desde $x_1=(\ell_1-2,0)$ si $j=1$) y los $x$ con $x_j=(\ell_j-1-v,v)$, $v\ge1$, todos distintos, y las imágenes en $F_j$ son distintas entre sí. Las aplicaciones del Lema~\ref{n5:caja} en las $F_j$ no salen de $F_j$.
+\end{proof}
+
+\begin{teo}\label{n5:L2arana}
+Sea $\Sp(\lambda)$ una araña con $a\ge2$ patas tal que el número de patas de longitud impar es distinto de $1$. Entonces $\J(P_{L_2,\Sp(\lambda)})$ tiene emparejamientos de orden hacia $N_K$, $K=|\lambda|+2$: es unimodal en rango y de Sperner, de anchura
+$$|N_K|=[q^{|\lambda|}]\prod_{j=1}^a\qbin{\ell_j+2}2 .$$
+Lo mismo vale para $(\Sp(\lambda),L_2)$.
+\end{teo}
+\begin{proof}
+Ponemos $\hat0\mapsto(1,0)$. Si al menos dos patas son impares, toda caja tiene $s(t)\ge2$ (las patas impares son siempre activas) y aplicamos el Lema~\ref{n5:caja} en cada caja, centrada en $K$ por el Lema~\ref{n5:cajas}(iii). Si todas son pares, aplicamos el Lema~\ref{n5:esquina} a $W$ y el Lema~\ref{n5:caja} a las demás cajas, que tienen $s(t)\ge2$. Las piezas son disjuntas (Lema~\ref{n5:cajas}(i)) y cada aplicación tiene imagen en su pieza, luego la unión es inyectiva en cada nivel; el criterio de \cite[Prop.~4.4]{StaAC} (apartado~\ref{sec:sperner2}) da la unimodalidad y la propiedad de Sperner con anchura $|N_K|$. Como la capa $1$ termina en el rango $K-1$, $N_K=\{2\}\times Q_{|\lambda|}$, y la función generatriz de $Q$ es $\prod_j\qbin{\ell_j+2}2$ (Lema~\ref{n5:coord} con $r=2$). La dualidad (Corolario~\ref{II-cor:inversion}) da el par invertido.
+\end{proof}
+
+\begin{corol}\label{n5:L2igual}
+Para todos $a,\ell\ge1$, los pares $(L_2,C_a[L_\ell,\dots,L_\ell])$ y $(C_a[L_\ell,\dots,L_\ell],L_2)$ son de Sperner. Si $a\ge2$, el retículo es unimodal en rango, $N_{a\ell+2}$ es un nivel mayor y la anchura es $[q^{a\ell}]\qbin{\ell+2}2^a$:
+$$\begin{array}{c|ccccc}
+\ell\backslash a&2&3&4&5&6\\\hline
+1&3&7&19&51&141\\
+2&8&38&196&1052&5774\\
+3&16&128&1124&10092&92464\\
+4&29&351&4573&61583&845729
+\end{array}$$
+\end{corol}
+\begin{proof}
+Si $a=1$ es el par lineal $(L_2,L_{\ell+1})$ (Proposición~\ref{prop:spernerfam}(i)). Si $a\ge2$, el número de patas impares es $0$ o $a\ge2$, y se aplica el Teorema~\ref{n5:L2arana}.
+\end{proof}
+
+Para $\ell=1$, $\qbin32=1+q+q^2$ y se recupera Teorema~\ref{teo:L2estrella}; las cajas son entonces una sola, $M_{2,a}$, y el Lema~\ref{n5:trinomial} es el Lema~\ref{lema:trinomial}.
+
+\begin{prop}[Una pata impar]\label{n5:imparuno}
+Sea $\Sp(\lambda)$ una araña con $a\ge2$ patas y exactamente una pata impar, $j^*$.
+\begin{enumerate}[{\rm (i)}]
+\item $\J(P_{L_2,\Sp(\lambda)})$ se parte en $|N_K|+1$ cadenas; luego su anchura es $|N_K|$ o $|N_K|+1$.
+\item $|N_{K-1}|-|N_K|=1-\bigl(|Q_{|\lambda|}|-|Q_{|\lambda|-1}|\bigr)$. Por tanto, si $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$, el par $(L_2,\Sp(\lambda))$ es de Sperner, de anchura $|N_{K-1}|=|N_K|+1$.
+\item Si $a=2$, es decir $\lambda=(p,q)$ con $p\not\equiv q\pmod2$, entonces $|Q_{p+q}|=|Q_{p+q-1}|$.
+\item (Calculado.) Si $a\ge3$ y $|\lambda|\le24$, siempre $|Q_{|\lambda|}|>|Q_{|\lambda|-1}|$, es decir $|N_K|\ge|N_{K-1}|$ ($530$ arañas con $|N_K|>|N_{K-1}|$ y $10$ con igualdad). Todas las arañas con exactamente una pata impar y $n_T\le12$ (equivalentemente $\le13$) ($39$; con \texttt{-{}-big}, las $68$ con $n_T\le14$) dan pares de Sperner.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) La pata $j^*$ es siempre activa, así que $s(t)\ge1$, y las cajas con $s(t)=1$ (todas las demás patas inertes) forman $U_{j^*}\cong P_{\ell_{j^*}+1}\setminus\{(0,0)\}$, como en la demostración del Lema~\ref{n5:esquina}, ahora con centro en el nivel $K-1$ ($\ell_{j^*}+1$ es par). Las cadenas diagonales de $P_{\ell_{j^*}+1}$ (Lema~\ref{n5:diag}; la que contiene a $(0,0)$ pierde su mínimo) parten $U_{j^*}$ en $|(U_{j^*})_{K-1}|=|(U_{j^*})_K|+1$ cadenas que pasan por el nivel $K-1$. Las demás cajas, con $s(t)\ge2$, se parten por las órbitas de los emparejamientos del Lema~\ref{n5:caja} en $|E_K|$ cadenas que pasan por el nivel $K$; $\hat0$ se añade a la cadena de $(1,0)$. En total hay $|N_K|+1$ cadenas.
+
+(ii) $N_k=\{1\}\times B_{k-1}\cup\{2\}\times Q_{k-2}$ para $k\ge1$, y $B$ termina en el rango $|\lambda|=K-2$ con un solo elemento, luego $|N_{K-1}|-|N_K|=1+|Q_{|\lambda|-1}|-|Q_{|\lambda|}|$. Si $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$, por (i) toda anticadena tiene a lo sumo $|N_K|+1=|N_{K-1}|$ elementos.
+
+(iii) Por Lema~\ref{lema:scdproducto}, el producto de las descomposiciones diagonales de $P_p$ y $P_q$ es una descomposición en cadenas simétricas de $Q$ cuyas cadenas son los ganchos $\Gamma_t$ de los productos $\Delta^{(p)}_s\times\Delta^{(q)}_{s'}$; un gancho de un producto de cadenas de longitudes $l\le n$ tiene longitud $l+n-2t\ge n-l$, y aquí $|n_s-n'_{s'}|=|2(p-q)-4(s-s')|\ge2$ porque $p-q$ es impar. Así ninguna cadena se reduce al nivel central $p+q$, y como son simétricas, las que pasan por el nivel $p+q$ son las que pasan por el $p+q-1$.
+
+(iv) Es un cálculo (\fichero{scripts/shuffle_spiders.py}, parte 6: los polinomios, y emparejamientos de orden hacia el primer nivel mayor).
+\end{proof}
+
+\begin{corol}\label{n5:dospatas}
+Para todos $p,q\ge1$, los pares $(L_2,C_2[L_p,L_q])$ y $(C_2[L_p,L_q],L_2)$ son de Sperner, de anchura $|N_{p+q+2}|=|Q_{p+q}|$ si $p\equiv q\pmod2$ y $|N_{p+q+1}|=|Q_{p+q}|+1$ si no.
+\end{corol}
+\begin{proof}
+El Teorema~\ref{n5:L2arana} si $p\equiv q$, y la Proposición~\ref{n5:imparuno}(ii)--(iii) si no.
+\end{proof}
+
+Así, la parte de la Conjetura~\ref{conj:L2} relativa a arañas queda demostrada salvo para las arañas con al menos tres patas de las que exactamente una es impar, para las que (calculado) $|N_K|\ge|N_{K-1}|$ (por ejemplo $\lambda=(3,2,2)$) y la partición de (i) tiene una cadena de más; haría falta unir una cadena de $U_{j^*}$ con una de otra caja, y las cajas a las que se llega desde $(U_{j^*})_{K-1}$ por un cubrimiento no tienen holgura (su capa $2$ tiene $|X_c|=|X_{c-1}|$). La parte relativa a los árboles con dos vértices maximales $C_1^h[C_2[L_p,L_q]]$ queda demostrada para $h=0$ (Corolario~\ref{n5:dospatas}); no tratamos el tallo $h\ge1$, que añade $h+1$ copias de la capa $B$ y la parte de los segmentos del tallo (Lema~\ref{lema:tallo}, Observación~\ref{obs:familiasL2}(i)).
 
 \paragraph{Árbol lineal y estrella en general.} En $M_{m,a}$ el nivel $k$ corta a la capa $r$ en $\{r\}\times[0,r]^a_{k-r}$. Hay dos clases de cubrimientos: dentro de una capa, $(r,x)\lessdot(r,x+e_j)$, y entre capas, $(r,x)\lessdot(r+1,x)$, que siempre existe hacia arriba pero hacia abajo solo si $\max x<r$. Por encima del nivel $K$ que sigue todo es fácil:
 
@@ -855,6 +1015,52 @@ Por el criterio de los emparejamientos de orden \cite[Prop.~4.4]{StaAC} (apartad
 \end{proof}
 
 Para $m=3$ la hipótesis (a) es el Teorema \ref{teo:L2estrella} ($K(2,a)=a+2$) y (b) es el enunciado de los dos cubos en $a\le e\le\lfloor3a/2\rfloor$: el Teorema \ref{teo:induccion} contiene la reducción del apartado \ref{sec:cubos}. Iterando: \emph{si $D_j(a,e)$ vale en la banda de $j$ para $3\le j\le m$ (y $a\ge2$), $(L_m,St_a)$ tiene emparejamientos de orden hacia $N_{K(m,a)}$.}
+
+\paragraph{El caso \texorpdfstring{$m\ge3$}{m>=3}: reducción y cálculos}
+
+En $M=M^\lambda_m$ la capa $r$ es $\{r\}\times Q^{(r)}$ con $Q^{(r)}=\prod_j\Lambda(\ell_j,r)$, de rango total $r|\lambda|$, y $N_k$ es el nivel $k$. Sea
+$$K(m)=\Bigl\lceil\frac{m(|\lambda|+2)-1}2\Bigr\rceil=m+\Bigl\lfloor\frac{m|\lambda|}2\Bigr\rfloor,$$
+que para $m=2$ es el $K$ anterior y para $\lambda=(1,\dots,1)$ el $K(m,a)$ del apartado~\ref{sec:L4}.
+
+\begin{lema}\label{lema:n5capaspeck}
+Para todo $r\ge0$, $Q^{(r)}$ tiene aplicaciones inyectivas a lo largo de cubrimientos $Q^{(r)}_d\to Q^{(r)}_{d+1}$ si $2d<r|\lambda|$ y $Q^{(r)}_{d+1}\to Q^{(r)}_d$ si $2d+2>r|\lambda|$. En consecuencia, para $k\ge K(m)$ hay una aplicación inyectiva $N_{k+1}\to N_k$ a lo largo de cubrimientos que no sale de las capas.
+\end{lema}
+\begin{proof}
+Para $r\le2$, $Q^{(r)}$ es un producto de cadenas o de copias de $P_\ell$, y tiene una descomposición en cadenas simétricas (Lema~\ref{n5:diag} y Lema~\ref{lema:scdproducto}). En general, $\Lambda(\ell,r)\cong L(\ell,r)\cong B_{\ell r}/(\mathfrak S_r\wr\mathfrak S_\ell)$ \cite[Teor.~6.9]{StaAC}, y un producto de cocientes es un cociente: $\prod_jB_{N_j}/G_j\cong B_{\sum N_j}/\prod_jG_j$; luego $Q^{(r)}\cong B_{r|\lambda|}/G$ para un grupo $G$. En un cociente $B_N/G$ la demostración de \cite[Teor.~5.8]{StaAC} da aplicaciones inyectivas que suben de orden, $\hat U_i$ con $i<N/2$, y que bajan de orden, $\hat D_i$ con $i>N/2$, y por \cite[Lema~4.5]{StaAC} estas se convierten en emparejamientos de orden (aplicaciones inyectivas a lo largo de cubrimientos); son las del enunciado. La segunda afirmación se deduce como el Lema~\ref{lema:mitadsuperior}: si $(r,y)\in N_{k+1}$ con $k\ge K(m)$, $d=k+1-r$ cumple $2d\ge m(|\lambda|+2)+1-2r\ge r|\lambda|+1$, luego $Q^{(r)}_{d}\to Q^{(r)}_{d-1}$ es una de las aplicaciones que bajan.
+\end{proof}
+
+\begin{defi}\label{n5:Dm}
+Sean $m\ge3$ y $e\ge0$. $D^\lambda_m(e)$ es la afirmación: el grafo bipartito con fuentes $\{m-1\}\times Q^{(m-1)}_e\sqcup\{m\}\times Q^{(m)}_{e-1}$, destinos $\{m-1\}\times Q^{(m-1)+}_{e+1}\sqcup\{m\}\times Q^{(m)}_e$, donde $Q^{(m-1)+}$ es el conjunto de los $y$ con alguna entrada igual a $m-1$, y aristas los cubrimientos de $M$, tiene un emparejamiento que satura las fuentes. La \emph{banda} de $m$ es $\lfloor(m-1)|\lambda|/2\rfloor\le e\le\lfloor m|\lambda|/2\rfloor$.
+\end{defi}
+
+Para $\lambda=(1,\dots,1)$ es $D_m(a,e)$ de la Definición~\ref{defi:Dm}.
+
+\begin{teo}[Reducción]\label{n5:induccion}
+Sea $m\ge3$ y supongamos que (a) $M^\lambda_{m-1}$ tiene aplicaciones inyectivas a lo largo de cubrimientos $N_k\to N_{k+1}$ para todo $k<K(m-1)$, y (b) $D^\lambda_m(e)$ vale en toda la banda de $m$. Entonces $M^\lambda_m$ tiene emparejamientos de orden hacia $N_{K(m)}$, y $(L_m,\Sp(\lambda))$ y $(\Sp(\lambda),L_m)$ son de Sperner de anchura $|N_{K(m)}|$. Para $m=3$, (a) vale si $a\ge2$ y el número de patas impares no es $1$ (Teorema~\ref{n5:L2arana}).
+\end{teo}
+\begin{proof}
+Es la demostración del Teorema~\ref{teo:induccion} con el Lema~\ref{lema:capas}. Las capas $0,\dots,m-1$ de $M^\lambda_m$ forman $M^\lambda_{m-1}$. Si $k<K(m-1)$: (a) en esas capas y, en la capa $m$, la aplicación del Lema~\ref{lema:n5capaspeck} de $Q^{(m)}_{k-m}$ en $Q^{(m)}_{k-m+1}$, válida porque $2(k-m)\le2\lfloor(m-1)|\lambda|/2\rfloor-4<m|\lambda|$. Si $K(m-1)\le k<K(m)$, $e=k-m+1$ está en la banda; las capas $r\le m-2$ se copian a la $r+1$ (la imagen en la capa $m-1$ no tiene entradas $m-1$) y las capas $m-1$, $m$ usan $D^\lambda_m(e)$. Si $k\ge K(m)$, el Lema~\ref{lema:n5capaspeck}. Se concluye con \cite[Prop.~4.4]{StaAC} y la dualidad.
+\end{proof}
+
+No demostramos (b) para ningún $m\ge3$ y $\ell\ge2$: para $\lambda=(1,\dots,1)$ ocupan los apartados~\ref{sec:cubos} y~\ref{sec:L4}. Calculamos directamente el retículo entero.
+
+\begin{obs}[Cálculos]\label{n5:calculos}
+Con la simetría $\mathfrak S_a$ que permuta las patas (Lema~\ref{lema:simetrizacion}), \fichero{scripts/shuffle_spiders.py} comprueba que $(L_m,\Sp_{a,\ell})$ es unimodal en rango y tiene emparejamientos de orden hacia el primer nivel mayor, luego es de Sperner, para $m\le6$, $\ell\le6$ y los $a$ pequeños que el guion imprime (hasta $a=18$ para $(m,\ell)=(2,2)$; con \texttt{-{}-big}, más y también $(5,3)$ y $(7,2)$). Para $m=2$ y $a\ge2$ el nivel mayor es $N_K$ y la anchura la del Corolario~\ref{n5:L2igual}. Para $m=3$ el nivel $N_{K(3)}$ es mayor salvo en $(\ell,a)=(2,2),(2,3),(3,1),(4,2)$, donde lo es $N_{K(3)-1}$; para $m\ge4$ y $a$ pequeño el nivel mayor queda por debajo de $N_{K(m)}$, como para las estrellas (Observación~\ref{obs:mgeneral}(ii)). La anchura de $(L_3,\Sp_{a,2})$ es $3,19,139,1156,10222,92980$ para $a=1,\dots,6$.
+\end{obs}
+
+\begin{obs}[Patas de longitud $2$]\label{n5:l2}
+Para $\ell=2$ y $m\ge3$ el par $(L_m,\Sp_{a,2})$ se reduce (cajas con capa superior centrada en $K(m)$, la de $t=0$ es la versión ``doblada'' $\bigsqcup_{r=0}^m\{r\}\times[0,2r]^a$ de $M_{m,a}$) a enunciados de dos capas del tipo de la Definición~\ref{defi:Dm} para los cubos $[0,2m-2]^a\subset[0,2m]^a$ (y una esquina), que no hemos estudiado.
+\end{obs}
+
+\begin{conj}\label{n5:conj}
+Para todos $m,a,\ell\ge1$, el par $(L_m,C_a[L_\ell,\dots,L_\ell])$ es de Sperner; y $(L_2,T)$ es de Sperner para toda araña $T$.
+\end{conj}
+
+La primera parte contiene los casos $(L_m,St_a)$ de la Conjetura~\ref{conj:estrellas} ($\ell=1$); la segunda es la parte de la Conjetura~\ref{conj:L2} relativa a arañas, demostrada salvo para las arañas con al menos tres patas de las que exactamente una es impar (Proposición~\ref{n5:imparuno}).
+
+\begin{obs}[Reproducción y Lean]\label{n5:guion}
+\fichero{scripts/shuffle_spiders.py} (unos $60$ segundos; termina con \texttt{all spiders checks passed}; \texttt{-{}-big}, unos $45$ minutos) comprueba todos los cálculos y construcciones de este apartado; \fichero{lean/ShuffleSpiders.lean} (Lean~4 sin Mathlib) demuestra el Lema~\ref{n5:diag} en general y el cálculo de centros del Lema~\ref{n5:cajas}(iii); el resto queda en papel.
+\end{obs}
 
 \begin{obs}\label{obs:Dmnecesario}
 \begin{enumerate}[{\rm (i)}]
@@ -1930,7 +2136,7 @@ Lo formalizado en \fichero{lean/ShuffleStars9.lean} (sin \texttt{sorry} ni axiom
 \end{enumerate}
 \end{obs}
 
-\paragraph{Lo que queda abierto.} Para $(St_2,St_b)$ y $(St_3,St_b)$, nada: los Teoremas \ref{teo:St2todo} y \ref{teo:St3todo} dan todo $b$ (dados los casos calculados), y la Conjetura \ref{conj:nmp2} sigue abierta pero ya no hace falta. Para $a\ge4$ queda abierto todo lo que no está en los rangos calculados (Observación \ref{obs:Stab}): $a=4$ tiene la misma forma de dos capas ($\mu_4=37/17>2$) y $a\ge5$ necesitaría tres (Observación \ref{obs:st3general}); la cascada necesita un factor $D_a^{\,b}$ con la propiedad de los emparejamientos normalizados y los números de rango log-cóncavos, que el Corolario \ref{corol:Dab} da solo para $a\le5$, $b\ge2a-1$, y una reducción a una banda de niveles (Observación \ref{obs:Stab}(ii)).
+\paragraph{Lo que queda abierto.} Para $(St_2,St_b)$ y $(St_3,St_b)$, nada: los Teoremas \ref{teo:St2todo} y \ref{teo:St3todo} dan todo $b$ (dados los casos calculados), y la Conjetura \ref{conj:nmp2} sigue abierta pero ya no hace falta. Para las arañas queda abierto lo indicado en la Conjetura~\ref{n5:conj}. Para $a\ge4$ queda abierto todo lo que no está en los rangos calculados (Observación \ref{obs:Stab}): $a=4$ tiene la misma forma de dos capas ($\mu_4=37/17>2$) y $a\ge5$ necesitaría tres (Observación \ref{obs:st3general}); la cascada necesita un factor $D_a^{\,b}$ con la propiedad de los emparejamientos normalizados y los números de rango log-cóncavos, que el Corolario \ref{corol:Dab} da solo para $a\le5$, $b\ge2a-1$, y una reducción a una banda de niveles (Observación \ref{obs:Stab}(ii)).
 
 \input{biblio}
 
