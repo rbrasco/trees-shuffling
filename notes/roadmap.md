@@ -169,7 +169,7 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   (`prop:burnside`: `|J(P/⟨γ⟩)|` has degree = #`γ`-orbits on `V(S)`), `~ sh(S,L_n)/|Aut V(S)|`;
   (c) asymptotics for `(St_a,St_b)`. *Why:* this is what `Ω` (not `Ω_p`) sees. *Approach:*
   equivariance of `cor:estrella`'s bijection; degree count; Pólya cycle index for (c). S (a,b), M (c).
-- **N10. `e(St_a, L_n)` for fixed `n`, `a → ∞`.** *Statement:* `e(St_a,L_n) = (n(a+1))! ∫_{Δ_n}
+- **N10. DONE (Part III §5, `teo:n10integral`, `teo:n10asint`; open: `n → ∞` for fixed `a`).** `e(St_a, L_n)` for fixed `n`, `a → ∞`. *Statement:* `e(St_a,L_n) = (n(a+1))! ∫_{Δ_n}
   φ_n(t)^a dt`, where `t` is the root chain and `φ_n(t)` the volume of compatible leaf chains;
   hence by Laplace `e(St_a,L_n) ~ C_n (n(a+1))! (max φ_n)^a a^{-β_n}` (n = 2: max 1/2, β = 3/2).
   *Why:* complements `teo:gamma` (fixed `S`, `n → ∞`) in the other direction; recovers `a!` (n = 1)

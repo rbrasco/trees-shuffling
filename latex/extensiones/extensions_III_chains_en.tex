@@ -94,7 +94,7 @@ Let $P_a=V(St_a)^{\op}\times[2]$, with the notation of the proof of Theorem \ref
 
 It can also be seen by summing: in the dual $V(St_a)\times[2]$ the minimum $(r,1)$ goes first, and only elements $(\ell_i,1)$ can go before $(r,2)$; if $k$ of them precede $(r,2)$, what follows consists of $a-k$ two-element chains and $k$ points, so
 $$e(St_a,L_2)=\sum_{k=0}^a\frac{a!}{(a-k)!}\cdot\frac{(2a-k)!}{2^{a-k}},$$
-and the equality with $2^a(a!)^2$ is the classical identity $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (with $j=a-k$). The formalization follows a third route, which lends itself to an induction on the program that counts linear extensions element by element: identifying the number of linear extensions above each ideal.
+and the equality with $2^a(a!)^2$ is the classical identity $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (with $j=a-k$). The formalization follows a third route, which lends itself to an induction on the program that counts linear extensions element by element: identifying the number of linear extensions above each ideal. Example~\ref{ex:n10L2} gives another proof, by integration.
 
 \begin{lema}\label{lema:E2E3}
 Let $E_3(u,v)$ be the number of linear extensions of the disjoint union of $u$ two-element chains and $v$ points, and $E_2(u,w)$ that of the poset obtained by adding to the disjoint union of $u$ two-element chains and $w$ points an element $\rho$ below the $u$ maxima of the chains and the $w$ points. Then:
@@ -306,6 +306,153 @@ because $(1-t)/(1-t^{u_a})\to1/u_a$ and $s=t^{u_a}\to1^-$. One obtains $e(X\time
 \paragraph{Background.} Theorem \ref{teo:correlacion} and Proposition \ref{prop:qcorrelacion} are ``product'' extensions (with an arbitrary second factor $Q$) of the Björner--Wachs inequality and of its $q$-analogue due to Reiner, which are the cases where $Q$ has a single element, and they are proved with the same idea: the injection of the Proposition, which lifts each family through the indicators of the principal filters by a unitriangular matrix, followed by the passage to the limit $t\to1^-$, is Reiner's proof, published in \cite[Thm.~5.1]{CPP23} and presented by Chan and Pak in \cite[Thm.~6.4 and Cor.~6.5]{CP23}; the change of variables of the Theorem is its continuous version. We have not found in the literature the statement for products $X^{\op}\times Q$, nor the lower bound of Corollary \ref{cor:correlacion} for $e(S,T)$; the survey of Chan and Pak \cite{CP23} contains no lower bounds of this type for the number of linear extensions of a product. Lemma \ref{lema:volumen} is due to Stanley \cite{Sta86}.
 
 We know of no reference for Theorem \ref{teo:gamma}.
+
+\section{Star against a linear tree: integral formula and asymptotics}\label{sec:n10}
+
+For fixed $n$, the number $e(St_a,L_n)$ is expressed as an integral over the root chain (Theorem~\ref{teo:n10integral}), which gives a finite gap formula generalising that of Theorem~\ref{teo:estrellaL2}, and its asymptotics for $a\to\infty$ are studied (Theorem~\ref{teo:n10asint}), complementary to Theorem~\ref{teo:gamma} ($S$ fixed, $n\to\infty$). Everything is checked by \fichero{scripts/shuffle_chains3.py} (Remark~\ref{obs:n10guion}). Proved: Theorems~\ref{teo:n10integral} and~\ref{teo:n10asint}, Lemmas~\ref{lema:n10phi} and~\ref{lema:n10p}, Corollaries~\ref{cor:n10huecos} and~\ref{cor:n10nohiper} and Example~\ref{ex:n10L2}; computed: Remark~\ref{obs:n10calculo}; heuristic: Remark~\ref{obs:n10nlargo} and whatever is flagged as such.
+
+\subsection{The integral formula}\label{sec:n10integral}
+
+Let $a\ge0$, $n\ge1$, $P=V(St_a)^{\op}\times[n]$ and $N=|P|=n(a+1)$. As in the proof of Theorem~\ref{teo:caminos}, $P$ has the elements $(\ell_i,k)$ and $(r,k)$ ($1\le i\le a$, $1\le k\le n$) and the cover relations $(x,k)\lessdot(x,k+1)$ and $(\ell_i,k)\lessdot(r,k)$. We write $\Delta_n=\{t\in\mathbb R^n:0<t_1<\dots<t_n<1\}$ and, for $t\in\Delta_n$,
+$$Y(t)=\{y\in\mathbb R^n:\ 0<y_1<\dots<y_n,\ y_k<t_k\ (1\le k\le n)\},\qquad\varphi_n(t)=\vol Y(t).$$
+
+\begin{teo}\label{teo:n10integral}
+$$e(St_a,L_n)=N!\int_{\Delta_n}\varphi_n(t)^a\,dt,$$
+and, if $n\ge2$, $e(St_a,L_n)=(N-1)!\int_{\Delta_{n-1}}\varphi_n(x_1,\dots,x_{n-1},1)^a\,dx$.
+\end{teo}
+\begin{proof}
+By Lemma~\ref{lema:volumen}, $e(St_a,L_n)=N!\vol O(P)$. Write $t_k=x_{(r,k)}$ and $y^i_k=x_{(\ell_i,k)}$. The inequalities defining $O(P)$ follow, by transitivity, from those of the cover relations, so $x\in O(P)$ if and only if $t\in\Delta_n$ and $y^i\in Y(t)$ for every $i$ (the condition $y^i_n<1$ follows from $y^i_n<t_n$). By Fubini, $\vol O(P)=\int_{\Delta_n}\vol(Y(t)^a)\,dt=\int_{\Delta_n}\varphi_n(t)^a\,dt$. For the second formula, $Y(\lambda t)=\lambda Y(t)$, so $\varphi_n$ is homogeneous of degree $n$; the map $(\lambda,x)\mapsto\lambda(x,1)$ is a diffeomorphism from $(0,1)\times\Delta_{n-1}$ onto $\Delta_n$ with Jacobian $\lambda^{n-1}$, and $\int_0^1\lambda^{na+n-1}d\lambda=1/N$.
+\end{proof}
+
+The second formula reflects that $(r,n)$ is the maximum of $P$. The integrand is explicit. Let
+$$B_n=\{g\in\mathbb N^{n+1}:\ g_0+\dots+g_n=n,\ g_0+\dots+g_{k-1}\ge k\ (1\le k\le n)\}$$
+(ballot sequences; $g_n=0$, and $|B_n|$ is the Catalan number, although we shall not use it).
+
+\begin{lema}\label{lema:n10phi}
+Let $U_1,\dots,U_n$ be independent uniform variables on $(0,1)$ and $U_{(1)}<\dots<U_{(n)}$ their increasing rearrangement. For $t\in\Delta_n$, with $t_0=0$ and $t_{n+1}=1$,
+$$n!\,\varphi_n(t)=\Pr\big(U_{(k)}<t_k\ \forall k\big)=\sum_{g\in B_n}\binom{n}{g_0,\dots,g_n}\prod_{k=0}^{n}(t_{k+1}-t_k)^{g_k}.$$
+\end{lema}
+\begin{proof}
+As in the proof of Lemma~\ref{lema:volumen}, off a null set $(0,1)^n$ is the disjoint union of the $n!$ images of $\{0<y_1<\dots<y_n<1\}$ under the permutations of coordinates, and $u$ satisfies the condition if and only if its rearrangement lies in $Y(t)$; this gives the first equality. Let $g_k=|\{i:t_k\le U_i<t_{k+1}\}|$, $0\le k\le n$. Since $|\{i:U_i<t_k\}|=g_0+\dots+g_{k-1}$ and $U_{(k)}<t_k$ is equivalent to $|\{i:U_i<t_k\}|\ge k$, the event is $g\in B_n$, and $\Pr(g)$ is the multinomial term.
+\end{proof}
+
+Thus $\varphi_1(t)=t_1$, $\varphi_2(t)=t_1t_2-\tfrac12t_1^2$ and $\varphi_3(t)=t_1t_2t_3-\tfrac12t_1t_2^2-\tfrac12t_1^2t_3+\tfrac16t_1^3$ (this is Steck's determinant \cite{Ste71}, $\det\big(t_i^{\,j-i+1}/(j-i+1)!\big)_{i,j}$, which we shall not use).
+
+\begin{corol}[Gap formula]\label{cor:n10huecos}
+$$e(St_a,L_n)=\sum_{(g^1,\dots,g^a)\in B_n^a}\ \prod_{k=0}^{n-1}\binom{G_k}{g^1_k,\dots,g^a_k},\qquad G_k=g^1_k+\dots+g^a_k.$$
+For $n=2$ this is the sum of Theorem~\ref{teo:estrellaL2}: $e(St_a,L_2)=\sum_{k=0}^a\frac{a!\,(a+k)!}{k!\,2^k}$.
+\end{corol}
+\begin{proof}
+By Theorem~\ref{teo:caminos}, $e(St_a,L_n)$ counts the words with $n$ letters $r$ and $n$ of each $i$ in which the $k$-th $r$ comes after the $k$-th $i$ for all $k,i$. Write the word as $W_0\,r\,W_1\,r\cdots W_{n-1}\,r\,W_n$ and let $g^i_k$ be the number of letters $i$ in $W_k$. The condition says that $W_0\cdots W_{k-1}$ contains at least $k$ letters $i$, that is, $g^i\in B_n$ (and then $W_n$ is empty). Once the $g^i$ are fixed, each $W_k$ is an arbitrary arrangement of its multiset. For $n=2$, $B_2=\{(2,0,0),(1,1,0)\}$; if $k$ leaves have $g=(2,0,0)$ (the other $a-k$ have $g=(1,1,0)$; there are $\binom ak$ ways to choose the $k$ leaves), then $G_0=a+k$ and $G_1=a-k$, and the product is $(a+k)!(a-k)!/2^k$; the sum is $\sum_k\binom ak(a+k)!(a-k)!/2^k$.
+\end{proof}
+
+The Corollary and the Theorem imply each other: in the variables $w_k=t_{k+1}-t_k$ ($0\le k\le n$), $\Delta_n$ is the simplex $\{w>0,\ \sum w_k=1\}$, and the Dirichlet integral $\int\prod_kw_k^{\alpha_k}=\prod_k\alpha_k!/(|\alpha|+n)!$, with $|\alpha|=na$, turns $N!\int(n!\varphi_n)^a$ (expanded with Lemma~\ref{lema:n10phi}) into $(n!)^a$ times the sum of the Corollary. So the Theorem is the continuous form of the gap decomposition, but in it the leaves are \emph{independent}, which is what makes Laplace's method possible.
+
+\begin{ex}[Another proof of Theorem~\ref{teo:estrellaL2}]\label{ex:n10L2}
+By Lemma~\ref{lema:n10phi}, $\varphi_2(x,1)=x-x^2/2$, and by Theorem~\ref{teo:n10integral}, with $x=2y$ and the symmetry $y\leftrightarrow1-y$,
+\begin{align*}e(St_a,L_2)&=(2a+1)!\int_0^1x^a\Big(1-\frac x2\Big)^adx=(2a+1)!\,2^{a+1}\int_0^{1/2}y^a(1-y)^ady\\&=(2a+1)!\,2^a\frac{(a!)^2}{(2a+1)!}=2^a(a!)^2.\end{align*}
+\end{ex}
+
+\begin{obs}[Computation and recurrences in $a$]\label{obs:n10calculo}
+\begin{enumerate}[{\rm (i)}]
+\item Grouping the leaves by their number of occurrences, the word model is traversed with states $(c_r,\mu)$, $\mu$ a composition of $a$ into $n+1$ parts: $e(St_a,L_n)$ is computed in time polynomial in $a$ for fixed $n$ (the easy case of goal N11). This gives the exact values we use ($a\le200$ for $n=3$).
+\item By Corollary~\ref{cor:n10huecos}, grouping the leaves by type $g\in B_n$, with $k_g$ leaves of type $g$ ($k\in\mathbb N^{B_n}$, $|k|=a$),
+$$e(St_a,L_n)=\sum_{k}\,a!\,\frac{\prod_{m=0}^{n-1}\big(\sum_gk_gg_m\big)!}{\prod_g k_g!\,\big(\prod_mg_m!\big)^{k_g}},$$
+a finite-support proper hypergeometric multisum; by Wilf--Zeilberger \cite{WZ92}, $e(St_a,L_n)$ is P-recursive in $a$ for each $n$. For $n=2$ the recurrence has order $1$ (Theorem~\ref{teo:estrellaL2}); for $n=3$ the script \emph{guesses} (modulo $2^{61}-1$, with $91$ equations and $65$ unknowns) one of order $4$ and degree $12$, which an independent check (not in the repository) confirms for $a\le300$ modulo two primes, and finds none of order $\le3$ in the tested range (order $1$ up to degree $40$). This is numerical evidence, not a proof. That $e(St_a,L_n)$ is not hypergeometric in $a$ for $n\ge3$ is however proved (Corollary~\ref{cor:n10nohiper}).
+\end{enumerate}
+\end{obs}
+
+\subsection{Asymptotics as \texorpdfstring{$a\to\infty$}{a grows}}\label{sec:n10asint}
+
+We write $I_n(a)=\int_{\Delta_n}(n!\varphi_n)^a\,dt$, so that $e(St_a,L_n)=N!\,(n!)^{-a}I_n(a)$, and
+$$H_n=\sum_{j=1}^n\frac1j,\quad c_j=\binom nj,\quad K_n=\prod_{j=1}^n\Gamma\Big(1+\frac1j\Big)c_j^{-1/j},$$
+$$U_n=n^{H_n}\prod_{j=1}^n\Gamma\Big(1+\frac1j\Big),\quad d_j=n-j+2^{n-j}-1,\quad\delta_j=\frac1{j(j+1)},$$
+$$g_j=\frac{\Gamma(2/j)\,c_{j+1}^{1/(j+1)}}{\Gamma(1/j)\,\Gamma\big(1+\frac1{j+1}\big)\,c_j^{1/j}}\ (1\le j<n),\quad\gamma_n=g_{n-1}=\frac{\Gamma\big(\frac2{n-1}\big)}{\Gamma\big(\frac1{n-1}\big)\Gamma\big(1+\frac1n\big)\,n^{1/(n-1)}}.$$
+Numerically $K_2=\sqrt\pi/4$, $K_3\approx0.15230$, $K_4\approx0.046120$, $\gamma_3\approx0.3648$, $\gamma_4\approx0.3513$.
+
+The maximum of $n!\varphi_n$ on $\overline{\Delta_n}$ is $1$, at the vertex $t=(1,\dots,1)$, and it is convenient to measure the distance to it: let $\sigma_j=1-t_{n+1-j}$, which maps $\Delta_n$ onto $\Delta'_n=\{0<\sigma_1<\dots<\sigma_n<1\}$ preserving volume. With the $U_i$ of Lemma~\ref{lema:n10phi}, let $\widetilde N(s)=|\{i:U_i>1-s\}|$, $E_j=\{\widetilde N(\sigma_j)\ge j\}$ and $p(\sigma)=\Pr(E_1\cup\dots\cup E_n)$. Since $U_{(k)}\ge t_k$ is equivalent to $\widetilde N(\sigma_{n+1-k})\ge n+1-k$ (up to a null set), Lemma~\ref{lema:n10phi} gives $n!\varphi_n(t)=1-p(\sigma)$.
+
+\begin{lema}\label{lema:n10p}
+Let $\sigma\in\Delta'_n$.
+\begin{enumerate}[{\rm (i)}]
+\item $\max_j\sigma_j^{\,j}\le p(\sigma)\le\sum_jc_j\sigma_j^{\,j}$.
+\item If $\sigma_n\le\eta\le1$, then $p(\sigma)\ge\sum_jc_j(1-\eta d_j)\,\sigma_j^{\,j}$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) $E_j$ contains the event $\{U_1,\dots,U_j>1-\sigma_j\}$, of probability $\sigma_j^j$, and is contained in the union, over the $A\subseteq[n]$ with $|A|=j$, of $\{U_i>1-\sigma_j\ \forall i\in A\}$.
+(ii) By Bonferroni, $p\ge\sum_j\Pr(E_j)-\sum_{i<l}\Pr(E_i\cap E_l)$. First, $\Pr(E_j)\ge\Pr(\widetilde N(\sigma_j)=j)=c_j\sigma_j^j(1-\sigma_j)^{n-j}\ge c_j\sigma_j^j(1-(n-j)\eta)$. If $i<l$, on $E_i\cap E_l$ there is an $A$ with $|A|=i$ and $U>1-\sigma_i$ on $A$ and, since $\sigma_i<\sigma_l$ and $\widetilde N(\sigma_l)\ge l$, a $B$ disjoint from $A$ with $|B|=l-i$ and $U>1-\sigma_l$ on $B$; hence $\Pr(E_i\cap E_l)\le c_i\binom{n-i}{l-i}\sigma_i^i\sigma_l^{l-i}\le c_i\binom{n-i}{l-i}\eta\,\sigma_i^i$, and the sum over $l>i$ is at most $c_i(2^{n-i}-1)\eta\,\sigma_i^i$. Collecting the terms in $\sigma_j^j$ gives (ii).
+\end{proof}
+
+\begin{teo}\label{teo:n10asint}
+Let $n\ge1$.
+\begin{enumerate}[{\rm (i)}]
+\item For every $a>0$, $a^{H_n}I_n(a)\le U_n$.
+\item For every $a>0$,
+$$\frac{a^{H_n}I_n(a)}{K_n}\ \ge\ 1-\sum_{j=1}^{n-1}g_j\,a^{-\delta_j}-\frac{H_n+H_n^2}a-2^{H_n}e^{-a/4}.$$
+\item If $0<\eta\le1$ and $\eta d_1\le\frac12$, then, with $T_n(X)=X^{1-n}e^{-X^n/n}\big/\big(\Gamma(1+\frac1n)\,n^{1/n}\big)$,
+$$a^{H_n}I_n(a)\le K_n\prod_{j=1}^n(1-\eta d_j)^{-1/j}+U_n\,T_n(a^{1/n}\eta)\le K_n\,e^{2\eta\sum_jd_j/j}+U_n\,T_n(a^{1/n}\eta).$$
+\item Consequently $a^{H_n}I_n(a)\to K_n$; that is,
+$$e(St_a,L_n)\sim K_n\,\frac{(n(a+1))!}{(n!)^a\,a^{H_n}}\qquad(a\to\infty),$$
+and the probability that a uniform word with $n$ occurrences of each of the $a+1$ letters is a linear extension, $e(St_a,L_n)(n!)^{a+1}/N!$, is $\sim n!\,K_n\,a^{-H_n}$.
+\item If $n\ge3$,
+$$\frac{a^{H_n}I_n(a)}{K_n}=1-\gamma_n\,a^{-1/(n(n-1))}+O(a^{-\kappa_n}),\qquad\kappa_3=\tfrac14,\quad\kappa_n=\tfrac1{(n-1)(n-2)}\ (n\ge4).$$
+\end{enumerate}
+\end{teo}
+
+\emph{Heuristic motivation (not used in the proofs).} The scale of $\sigma_j$ is $a^{-1/j}$: the $(n+1-j)$-th $r$ must come after the $(n+1-j)$-th occurrence of each of the $a$ leaves, and the maximum of these $a$ (normalised) positions is at distance of order $a^{-1/j}$ from $1$, because it takes $j$ occurrences of a single leaf in a final interval of length $\sigma_j$. Each $j$ contributes a factor $a^{-1/j}$, whence the exponent $H_n$. The bounds (ii) and (iii) are explicit; the leading error term in (ii) is $\gamma_na^{-1/(n(n-1))}$, and (v) says that it is the true one.
+
+\begin{proof}
+Let $u_j=a^{1/j}\sigma_j$. Since $\prod_ja^{-1/j}=a^{-H_n}$,
+$$a^{H_n}I_n(a)=\int_{D_a}\big(1-p(\sigma)\big)^a\,du,\qquad D_a=\{u>0:\ \sigma\in\Delta'_n\}.$$
+Let $S(u)=\sum_jc_ju_j^j=a\sum_jc_j\sigma_j^j$. Since $\int_0^\infty e^{-cv^j}dv=\Gamma(1+\frac1j)c^{-1/j}$, $\int_{(0,\infty)^n}e^{-\lambda S}du=\lambda^{-H_n}K_n$. Under the probability with density $e^{-S}/K_n$ on $(0,\infty)^n$ the $u_j$ are independent and $c_ju_j^j$ has law $\Gamma(1/j,1)$ (mean and variance $1/j$), so $\mathbb E[S]=H_n$ and $\mathbb E[S^2]=H_n+H_n^2$; moreover $\mathbb E[u_j]=\Gamma(2/j)/(\Gamma(1/j)c_j^{1/j})$, and the density of $u_j$ is bounded by its value at $0$, $c_j^{1/j}/\Gamma(1+\frac1j)$.
+
+(i) By Lemma~\ref{lema:n10p}(i), $1-p\le1-\max_j\sigma_j^j\le\prod_j(1-\sigma_j^j)^{1/n}$, so $(1-p)^a\le\exp(-\sum_ju_j^j/n)$, whose integral over $(0,\infty)^n$ is $U_n$.
+
+(ii) Let $\Omega_a=D_a\cap\{S\le a/2\}$. On $\Omega_a$, $p\le S/a\le\frac12$ by Lemma~\ref{lema:n10p}(i), and since $\log(1-x)\ge-x-x^2$ on $[0,\frac12]$, $(1-p)^a\ge e^{-S-S^2/a}\ge e^{-S}(1-S^2/a)$. Hence
+$$a^{H_n}I_n(a)\ge K_n-\int_{(0,\infty)^n\setminus\Omega_a}e^{-S}du-\frac{K_n(H_n+H_n^2)}a.$$
+If $u\notin\Omega_a$, either $S>a/2$ (which includes $\sigma_n\ge1$, since then $S\ge u_n^n\ge a$), or $\sigma_j\ge\sigma_{j+1}$ for some $j<n$, that is, $u_{j+1}\le a^{-\delta_j}u_j$. The former contributes at most $e^{-a/4}\int e^{-S/2}=2^{H_n}K_ne^{-a/4}$; the latter, $K_n\Pr(u_{j+1}\le a^{-\delta_j}u_j)\le K_na^{-\delta_j}\,\mathbb E[u_j]\,c_{j+1}^{1/(j+1)}/\Gamma(1+\frac1{j+1})=K_ng_ja^{-\delta_j}$.
+
+(iii) On $D_a\cap\{\sigma_n\le\eta\}$ all $\sigma_j$ are $\le\eta$, and Lemma~\ref{lema:n10p}(ii) gives $(1-p)^a\le e^{-ap}\le\exp(-\sum_jc_j(1-\eta d_j)u_j^j)$, whose integral over $(0,\infty)^n$ is $K_n\prod_j(1-\eta d_j)^{-1/j}$. On $\{\sigma_n>\eta\}=\{u_n>X\}$, $X=a^{1/n}\eta$, the bound of (i) gives at most $\prod_{j<n}\Gamma(1+\frac1j)n^{1/j}\int_X^\infty e^{-v^n/n}dv$, and $\int_X^\infty e^{-v^n/n}dv\le\int_X^\infty(v/X)^{n-1}e^{-v^n/n}dv=X^{1-n}e^{-X^n/n}$. The second inequality uses $(1-x)^{-1/j}\le1+2x/j\le e^{2x/j}$ on $[0,\frac12]$ (convexity and $2^{1/j}\le1+\frac1j$).
+
+(iv) By (ii), $\liminf a^{H_n}I_n(a)\ge K_n$; by (iii) with $\eta=a^{-1/(2n)}$ ($X^n=\sqrt a$), $\limsup\le K_n$. The last statement is the first one multiplied by $(n!)^{a+1}/N!$.
+
+(v) Let $\epsilon=\delta_{n-1}=1/(n(n-1))$. In (ii) the terms with $j\le n-2$ are $O(a^{-\delta_{n-2}})$ (and $\delta_1=\frac12$ if $n=3$), so $a^{H_n}I_n(a)/K_n\ge1-\gamma_na^{-\epsilon}-O(a^{-\kappa_n})$. For the other inequality we refine (iii) with $\eta=a^{-1/(n+1)}$ ($a$ large): on $D_a$ we have $\sigma_{n-1}<\sigma_n$, that is, $u_n>a^{-\epsilon}u_{n-1}$, so the first part of (iii) is at most
+$$\int_{u_n>a^{-\epsilon}u_{n-1}}e^{-S'}du=K'\big(1-\Pr{}'(u_n\le a^{-\epsilon}u_{n-1})\big),\qquad S'=\sum_jc_j(1-\eta d_j)u_j^j,$$
+with $K'=K_n\prod_j(1-\eta d_j)^{-1/j}$ and $\Pr'$ the probability with density $e^{-S'}/K'$. Since $d_n=0$, $u_n$ has density $e^{-v^n}/\Gamma(1+\frac1n)\ge(1-v^n)/\Gamma(1+\frac1n)$, so $\Pr'(u_n\le x)\ge(x-x^{n+1}/(n+1))/\Gamma(1+\frac1n)$; and $u_{n-1}$ has coefficient $c'=n(1-\eta d_{n-1})\in[\frac n2,n]$, so that $\mathbb E'[u_{n-1}]\ge\Gamma(\frac2{n-1})/(\Gamma(\frac1{n-1})n^{1/(n-1)})$ and $\mathbb E'[u_{n-1}^{n+1}]$ is bounded in terms of $n$. Thus $\Pr'(u_n\le a^{-\epsilon}u_{n-1})\ge\gamma_na^{-\epsilon}-O(a^{-(n+1)\epsilon})$, and with $K'\le K_n(1+O(\eta))$ and $U_nT_n(a^{1/(n(n+1))})$ stretched-exponentially small (it is $O(e^{-a^{1/(n+1)}/n})$, since $X^n=a^{1/(n+1)}$),
+$$a^{H_n}I_n(a)/K_n\le1-\gamma_na^{-\epsilon}+O(a^{-1/(n+1)})+O(a^{-(n+1)\epsilon}).$$
+Since $(n+1)\epsilon\ge\frac1{n+1}$ and $\frac1{n+1}\ge\kappa_n>\epsilon$ for $n\ge3$, (v) follows.
+\end{proof}
+
+\begin{corol}\label{cor:n10nohiper}
+For $n\ge3$, $e(St_a,L_n)$ is not hypergeometric in $a$.
+\end{corol}
+\begin{proof}
+If it were, $f(a)=e(St_a,L_n)(n!)^a/N!=I_n(a)$ would be too (as $N!=(n(a+1))!$ and $(n!)^a$ are), with $f(a+1)/f(a)$ a rational function of $a$. By Theorem~\ref{teo:n10asint}(iv), $f(a)\sim K_na^{-H_n}$, so $f(a+1)/f(a)\to1$; since this ratio is a rational function $r(a)$ (for large $a$, where $f>0$), $r(a)=1+\alpha/a+O(a^{-2})$ for some $\alpha$, hence $f(a)=Ca^{\alpha}(1+O(1/a))$, and comparing with $K_na^{-H_n}$ gives $\alpha=-H_n$ and $a^{H_n}f(a)/K_n=1+O(1/a)$. But by Theorem~\ref{teo:n10asint}(v) it equals $1-\gamma_na^{-1/(n(n-1))}+O(a^{-\kappa_n})$ with $\gamma_n>0$, $\frac1{n(n-1)}<1$ and $\frac1{n(n-1)}<\kappa_n$: a contradiction.
+\end{proof}
+
+\begin{obs}[Small cases and numerical check]\label{obs:n10numerica}
+\begin{enumerate}[{\rm (i)}]
+\item $n=1$: $H_1=K_1=1$ and $aI_1(a)=a/(a+1)$, with $e(St_a,L_1)=a!$. $n=2$: $K_2=\sqrt\pi/4$ and, by Stirling, the Theorem gives $e(St_a,L_2)\sim2^a(a!)^2$; the script checks numerically that the ratio is $1+O(1/a)$, and heuristically (we do not prove it) the term $g_1a^{-1/2}$ ($g_1=1/\sqrt\pi$) of (ii), which comes from the region $\sigma_1>\sigma_2$, is compensated by the cross term of $1-p=(1-\sigma_2)(1+\sigma_2-2\sigma_1)$, which is also of order $a^{-1/2}$. For $n\ge3$ the cross terms are, heuristically, $O(a^{-1/n})$, smaller than $a^{-1/(n(n-1))}$; that the second term of (v) is not compensated is the statement (v), which is proved.
+\item Convergence is slow. Values of $a^{H_n}I_n(a)/K_n$ (exact for $a\le200$; for larger $a$, Gauss quadrature in the variables $u_j$, which agrees with the exact value at $a=100$ to $10^{-8}$), against the bound (ii) and $1-\gamma_na^{-1/(n(n-1))}$:
+$$\begin{array}{c|ccccc|cc}
+&\multicolumn5{c|}{n=3}&\multicolumn2{c}{n=4}\\
+a&10&100&200&10^6&10^{10}&10^8&10^{16}\\\hline
+a^{H_n}I_n(a)/K_n&0.7455&0.8718&0.8857&0.9661&0.99226&0.9076&0.98283\\
+\text{bound (ii)}&-&0.7136&0.7771&0.9629&0.99213&0.9052&0.98281\\
+1-\gamma_na^{-1/(n(n-1))}&0.7515&0.8307&0.8492&0.9635&0.99214&0.9243&0.98369
+\end{array}$$
+(for $n=4$ the bound (ii), which includes the term $g_2a^{-1/6}$, is nearly exact). The script checks (i) and (ii) on all exact values ($n\le4$), (ii), (iii) and the second term for $n=3$ up to $a=10^{10}$, and $|e(St_a,L_2)/(\text{formula})-1|\le2/a$.
+\end{enumerate}
+\end{obs}
+
+\begin{obs}[$a$ fixed, $n\to\infty$; heuristic]\label{obs:n10nlargo}
+By Theorem~\ref{teo:gamma}, $e(St_a,L_n)=(a+1)^{(a+1)n-O(\sqrt n\log n)}$, and the polynomial correction is $n^{-3/2}$ and $n^{-5/2}$ for $a=1,2$ (Corollary~\ref{cor:kreweras}). In the word model projected onto the hyperplane $\sum_xc_x=0$, the walk is isotropic and the cone is $\{c_r\le\min_ic_i\}$, whose inner normals $e_i-e_r$ make angles $\pi/3$: it is a simplicial cone with dihedral angles $2\pi/3$ (the union of $a!$ Weyl chambers of $A_a$), and for $a=2$ it is Kreweras' wedge of angle $2\pi/3$, with $\pi/\theta+1=5/2$. The Denisov--Wachtel heuristic \cite{DW15} (not directly applicable because of periodicity; see Remark~\ref{obs:gammageneral}(ii)) predicts $e(St_a,L_n)\asymp(a+1)^{(a+1)n}n^{-p_a-a/2}$, with $p_a$ determined by the first Dirichlet eigenvalue of the spherical triangle with angles $2\pi/3$ when $a=3$, which does not seem to have a closed form. Numerically (ratios $e(St_3,L_{n+1})/e(St_3,L_n)$ up to $n=45$, computed by the script, with Richardson extrapolation) the exponent for $a=3$ is $\approx3.325$, i.e.\ $p_3\approx1.825$. A proof of the polynomial order for $a\ge3$ remains open.
+\end{obs}
+
+\begin{obs}[Reproduction]\label{obs:n10guion}
+\fichero{scripts/shuffle_chains3.py} (about $14$\,s) computes $e(St_a,L_n)$ in three independent ways (linear extensions of $P$ over ideals, the grouped word model and the gap formula, $n\le4$), checks the values of the paper, Lemma~\ref{lema:n10phi} (against the exact iterated integration of $\varphi_n$, $n\le4$), Theorem~\ref{teo:n10integral} and its homogeneous version over $\mathbb Q$, Example~\ref{ex:n10L2}, the bounds of Theorem~\ref{teo:n10asint}, Remark~\ref{obs:n10calculo}(ii) and (with $n\le45$) the exponent estimate of Remark~\ref{obs:n10nlargo}, and ends with \texttt{all chains3 checks passed}. There is no Lean formalisation (the new content is analytic).
+\end{obs}
 
 \section{Correlation for any two posets}
 

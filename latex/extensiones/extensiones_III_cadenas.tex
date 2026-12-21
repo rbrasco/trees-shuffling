@@ -94,7 +94,7 @@ Sea $P_a=V(St_a)^{\op}\times[2]$, con las notaciones de la demostración del Teo
 
 También puede verse sumando: en el dual $V(St_a)\times[2]$ el mínimo $(r,1)$ va el primero, y antes de $(r,2)$ solo pueden ir elementos $(\ell_i,1)$; si $k$ de ellos preceden a $(r,2)$, lo que sigue son $a-k$ cadenas de dos elementos y $k$ puntos, luego
 $$e(St_a,L_2)=\sum_{k=0}^a\frac{a!}{(a-k)!}\cdot\frac{(2a-k)!}{2^{a-k}},$$
-y la igualdad con $2^a(a!)^2$ es la identidad clásica $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (con $j=a-k$). La formalización sigue un tercer camino, que se presta a una inducción sobre el programa que cuenta extensiones lineales elemento a elemento: identificar el número de extensiones lineales por encima de cada ideal.
+y la igualdad con $2^a(a!)^2$ es la identidad clásica $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (con $j=a-k$). La formalización sigue un tercer camino, que se presta a una inducción sobre el programa que cuenta extensiones lineales elemento a elemento: identificar el número de extensiones lineales por encima de cada ideal. El Ejemplo~\ref{ex:n10L2} da otra demostración, por integración.
 
 \begin{lema}\label{lema:E2E3}
 Sean $E_3(u,v)$ el número de extensiones lineales de la unión disjunta de $u$ cadenas de dos elementos y $v$ puntos, y $E_2(u,w)$ el del conjunto ordenado que se obtiene añadiendo a la unión disjunta de $u$ cadenas de dos elementos y $w$ puntos un elemento $\rho$ por debajo de los $u$ máximos de las cadenas y de los $w$ puntos. Entonces:
@@ -306,6 +306,153 @@ porque $(1-t)/(1-t^{u_a})\to1/u_a$ y $s=t^{u_a}\to1^-$. Se obtiene $e(X\times Q)
 \paragraph{Antecedentes.} El Teorema \ref{teo:correlacion} y la Proposición \ref{prop:qcorrelacion} son extensiones ``de producto'' (con un segundo factor $Q$ arbitrario) de la desigualdad de Björner y Wachs y de su $q$-análogo debido a Reiner, que son los casos en que $Q$ tiene un solo elemento, y se demuestran con la misma idea: la inyección de la Proposición, que levanta cada familia por los indicadores de los filtros principales mediante una matriz unitriangular, seguida del paso al límite $t\to1^-$, es la demostración de Reiner, publicada en \cite[Thm.~5.1]{CPP23} y expuesta por Chan y Pak en \cite[Thm.~6.4 y Cor.~6.5]{CP23}; el cambio de variables del Teorema es su versión continua. No hemos encontrado en la literatura el enunciado para productos $X^{\op}\times Q$, ni la cota inferior del Corolario \ref{cor:correlacion} para $e(S,T)$; la revisión de Chan y Pak \cite{CP23} no contiene cotas inferiores de este tipo para el número de extensiones lineales de un producto. El Lema \ref{lema:volumen} es de Stanley \cite{Sta86}.
 
 No conocemos ninguna referencia para el Teorema \ref{teo:gamma}.
+
+\section{Estrella contra árbol lineal: fórmula integral y asintótica}\label{sec:n10}
+
+Fijado $n$, el número $e(St_a,L_n)$ se expresa como una integral sobre la cadena de la raíz (Teorema~\ref{teo:n10integral}), lo que da una fórmula de huecos finita que generaliza la del Teorema~\ref{teo:estrellaL2}, y se estudia su asintótica para $a\to\infty$ (Teorema~\ref{teo:n10asint}), complementaria de la del Teorema~\ref{teo:gamma} ($S$ fijo, $n\to\infty$). Todo se comprueba con \fichero{scripts/shuffle_chains3.py} (Observación~\ref{obs:n10guion}). Demostrado: los Teoremas~\ref{teo:n10integral} y~\ref{teo:n10asint}, los Lemas~\ref{lema:n10phi} y~\ref{lema:n10p}, los Corolarios~\ref{cor:n10huecos} y~\ref{cor:n10nohiper} y el Ejemplo~\ref{ex:n10L2}; calculado: la Observación~\ref{obs:n10calculo}; heurístico: la Observación~\ref{obs:n10nlargo} y lo señalado como tal.
+
+\subsection{La fórmula integral}\label{sec:n10integral}
+
+Sean $a\ge0$, $n\ge1$, $P=V(St_a)^{\op}\times[n]$ y $N=|P|=n(a+1)$. Como en la demostración del Teorema~\ref{teo:caminos}, $P$ tiene los elementos $(\ell_i,k)$ y $(r,k)$ ($1\le i\le a$, $1\le k\le n$) y las relaciones de cobertura $(x,k)\lessdot(x,k+1)$ y $(\ell_i,k)\lessdot(r,k)$. Escribimos $\Delta_n=\{t\in\mathbb R^n:0<t_1<\dots<t_n<1\}$ y, para $t\in\Delta_n$,
+$$Y(t)=\{y\in\mathbb R^n:\ 0<y_1<\dots<y_n,\ y_k<t_k\ (1\le k\le n)\},\qquad\varphi_n(t)=\vol Y(t).$$
+
+\begin{teo}\label{teo:n10integral}
+$$e(St_a,L_n)=N!\int_{\Delta_n}\varphi_n(t)^a\,dt,$$
+y, si $n\ge2$, $e(St_a,L_n)=(N-1)!\int_{\Delta_{n-1}}\varphi_n(x_1,\dots,x_{n-1},1)^a\,dx$.
+\end{teo}
+\begin{proof}
+Por el Lema~\ref{lema:volumen}, $e(St_a,L_n)=N!\vol O(P)$. Escribamos $t_k=x_{(r,k)}$ e $y^i_k=x_{(\ell_i,k)}$. Las desigualdades que definen $O(P)$ se siguen, por transitividad, de las de las relaciones de cobertura, luego $x\in O(P)$ si y solo si $t\in\Delta_n$ e $y^i\in Y(t)$ para cada $i$ (la condición $y^i_n<1$ se sigue de $y^i_n<t_n$). Por Fubini, $\vol O(P)=\int_{\Delta_n}\vol(Y(t)^a)\,dt=\int_{\Delta_n}\varphi_n(t)^a\,dt$. Para la segunda fórmula, $Y(\lambda t)=\lambda Y(t)$, luego $\varphi_n$ es homogénea de grado $n$; la aplicación $(\lambda,x)\mapsto\lambda(x,1)$ es un difeomorfismo de $(0,1)\times\Delta_{n-1}$ en $\Delta_n$ de jacobiano $\lambda^{n-1}$, y $\int_0^1\lambda^{na+n-1}d\lambda=1/N$.
+\end{proof}
+
+La segunda fórmula refleja que $(r,n)$ es el máximo de $P$. El integrando es explícito. Sea
+$$B_n=\{g\in\mathbb N^{n+1}:\ g_0+\dots+g_n=n,\ g_0+\dots+g_{k-1}\ge k\ (1\le k\le n)\}$$
+(sucesiones de papeleta; $g_n=0$ y $|B_n|$ es el número de Catalan, aunque no lo usaremos).
+
+\begin{lema}\label{lema:n10phi}
+Sean $U_1,\dots,U_n$ variables independientes uniformes en $(0,1)$ y $U_{(1)}<\dots<U_{(n)}$ su reordenación creciente. Para $t\in\Delta_n$, con $t_0=0$ y $t_{n+1}=1$,
+$$n!\,\varphi_n(t)=\Pr\big(U_{(k)}<t_k\ \forall k\big)=\sum_{g\in B_n}\binom{n}{g_0,\dots,g_n}\prod_{k=0}^{n}(t_{k+1}-t_k)^{g_k}.$$
+\end{lema}
+\begin{proof}
+Como en la demostración del Lema~\ref{lema:volumen}, fuera de un conjunto de medida nula $(0,1)^n$ es la unión disjunta de las $n!$ imágenes de $\{0<y_1<\dots<y_n<1\}$ por las permutaciones de coordenadas, y $u$ cumple la condición si y solo si su reordenación está en $Y(t)$; esto da la primera igualdad. Sea $g_k=|\{i:t_k\le U_i<t_{k+1}\}|$, $0\le k\le n$. Como $|\{i:U_i<t_k\}|=g_0+\dots+g_{k-1}$ y $U_{(k)}<t_k$ equivale a $|\{i:U_i<t_k\}|\ge k$, el suceso es $g\in B_n$, y $\Pr(g)$ es el término multinomial.
+\end{proof}
+
+Así $\varphi_1(t)=t_1$, $\varphi_2(t)=t_1t_2-\tfrac12t_1^2$ y $\varphi_3(t)=t_1t_2t_3-\tfrac12t_1t_2^2-\tfrac12t_1^2t_3+\tfrac16t_1^3$ (es el determinante de Steck \cite{Ste71}, $\det\big(t_i^{\,j-i+1}/(j-i+1)!\big)_{i,j}$, que no usaremos).
+
+\begin{corol}[Fórmula de huecos]\label{cor:n10huecos}
+$$e(St_a,L_n)=\sum_{(g^1,\dots,g^a)\in B_n^a}\ \prod_{k=0}^{n-1}\binom{G_k}{g^1_k,\dots,g^a_k},\qquad G_k=g^1_k+\dots+g^a_k.$$
+Para $n=2$ es la suma del Teorema~\ref{teo:estrellaL2}: $e(St_a,L_2)=\sum_{k=0}^a\frac{a!\,(a+k)!}{k!\,2^k}$.
+\end{corol}
+\begin{proof}
+Por el Teorema~\ref{teo:caminos}, $e(St_a,L_n)$ cuenta las palabras con $n$ letras $r$ y $n$ de cada $i$ en las que la $k$-ésima $r$ va detrás de la $k$-ésima $i$ para todos $k,i$. Escribamos la palabra como $W_0\,r\,W_1\,r\cdots W_{n-1}\,r\,W_n$ y sea $g^i_k$ el número de letras $i$ de $W_k$. La condición dice que $W_0\cdots W_{k-1}$ contiene al menos $k$ letras $i$, es decir, $g^i\in B_n$ (y entonces $W_n$ es vacía). Fijados los $g^i$, cada $W_k$ es una ordenación cualquiera de su multiconjunto. Para $n=2$, $B_2=\{(2,0,0),(1,1,0)\}$; si $k$ hojas tienen $g=(2,0,0)$ (las otras $a-k$ tienen $g=(1,1,0)$; hay $\binom ak$ maneras de elegir las $k$ hojas), $G_0=a+k$ y $G_1=a-k$, y el producto vale $(a+k)!(a-k)!/2^k$; la suma es $\sum_k\binom ak(a+k)!(a-k)!/2^k$.
+\end{proof}
+
+El Corolario y el Teorema se deducen uno del otro: en las variables $w_k=t_{k+1}-t_k$ ($0\le k\le n$), $\Delta_n$ es el símplice $\{w>0,\ \sum w_k=1\}$, y la integral de Dirichlet $\int\prod_kw_k^{\alpha_k}=\prod_k\alpha_k!/(|\alpha|+n)!$, con $|\alpha|=na$, convierte $N!\int(n!\varphi_n)^a$ (desarrollado con el Lema~\ref{lema:n10phi}) en $(n!)^a$ veces la suma del Corolario. El Teorema es, pues, la forma continua de la descomposición por huecos, pero en ella las hojas son \emph{independientes}, que es lo que permite el método de Laplace.
+
+\begin{ex}[Otra demostración del Teorema~\ref{teo:estrellaL2}]\label{ex:n10L2}
+Por el Lema~\ref{lema:n10phi}, $\varphi_2(x,1)=x-x^2/2$, y por el Teorema~\ref{teo:n10integral}, con $x=2y$ y la simetría $y\leftrightarrow1-y$,
+\begin{align*}e(St_a,L_2)&=(2a+1)!\int_0^1x^a\Big(1-\frac x2\Big)^adx=(2a+1)!\,2^{a+1}\int_0^{1/2}y^a(1-y)^ady\\&=(2a+1)!\,2^a\frac{(a!)^2}{(2a+1)!}=2^a(a!)^2.\end{align*}
+\end{ex}
+
+\begin{obs}[Cálculo y recursiones en $a$]\label{obs:n10calculo}
+\begin{enumerate}[{\rm (i)}]
+\item Agrupando las hojas por su número de apariciones, el modelo de palabras se recorre con estados $(c_r,\mu)$, $\mu$ una composición de $a$ en $n+1$ partes: $e(St_a,L_n)$ se calcula en tiempo polinómico en $a$ para $n$ fijo (es el caso fácil del objetivo N11). Así se obtienen los valores exactos que usamos ($a\le200$ para $n=3$).
+\item Por el Corolario~\ref{cor:n10huecos}, agrupando las hojas por su tipo $g\in B_n$, con $k_g$ hojas de tipo $g$ ($k\in\mathbb N^{B_n}$, $|k|=a$),
+$$e(St_a,L_n)=\sum_{k}\,a!\,\frac{\prod_{m=0}^{n-1}\big(\sum_gk_gg_m\big)!}{\prod_g k_g!\,\big(\prod_mg_m!\big)^{k_g}},$$
+una multisuma propia hipergeométrica de soporte finito; por Wilf--Zeilberger \cite{WZ92}, $e(St_a,L_n)$ es P-recursiva en $a$ para cada $n$. Para $n=2$ la recursión es de orden $1$ (Teorema~\ref{teo:estrellaL2}); para $n=3$ el guion \emph{adivina} (módulo $2^{61}-1$, con $91$ ecuaciones y $65$ incógnitas) una de orden $4$ y grado $12$, que una comprobación independiente (fuera del repositorio) confirma para $a\le300$ módulo dos primos, y no encuentra ninguna de orden $\le3$ en el rango probado (orden $1$ hasta grado $40$). Esto es evidencia numérica, no una demostración. Que $e(St_a,L_n)$ no es hipergeométrica en $a$ para $n\ge3$ sí está demostrado (Corolario~\ref{cor:n10nohiper}).
+\end{enumerate}
+\end{obs}
+
+\subsection{Asintótica para \texorpdfstring{$a\to\infty$}{a grande}}\label{sec:n10asint}
+
+Escribimos $I_n(a)=\int_{\Delta_n}(n!\varphi_n)^a\,dt$, de modo que $e(St_a,L_n)=N!\,(n!)^{-a}I_n(a)$, y
+$$H_n=\sum_{j=1}^n\frac1j,\quad c_j=\binom nj,\quad K_n=\prod_{j=1}^n\Gamma\Big(1+\frac1j\Big)c_j^{-1/j},$$
+$$U_n=n^{H_n}\prod_{j=1}^n\Gamma\Big(1+\frac1j\Big),\quad d_j=n-j+2^{n-j}-1,\quad\delta_j=\frac1{j(j+1)},$$
+$$g_j=\frac{\Gamma(2/j)\,c_{j+1}^{1/(j+1)}}{\Gamma(1/j)\,\Gamma\big(1+\frac1{j+1}\big)\,c_j^{1/j}}\ (1\le j<n),\quad\gamma_n=g_{n-1}=\frac{\Gamma\big(\frac2{n-1}\big)}{\Gamma\big(\frac1{n-1}\big)\Gamma\big(1+\frac1n\big)\,n^{1/(n-1)}}.$$
+Numéricamente $K_2=\sqrt\pi/4$, $K_3\approx0.15230$, $K_4\approx0.046120$, $\gamma_3\approx0.3648$, $\gamma_4\approx0.3513$.
+
+El máximo de $n!\varphi_n$ en $\overline{\Delta_n}$ es $1$, en el vértice $t=(1,\dots,1)$, y conviene medir la distancia a él: sea $\sigma_j=1-t_{n+1-j}$, que lleva $\Delta_n$ a $\Delta'_n=\{0<\sigma_1<\dots<\sigma_n<1\}$ conservando el volumen. Con las $U_i$ del Lema~\ref{lema:n10phi}, sean $\widetilde N(s)=|\{i:U_i>1-s\}|$, $E_j=\{\widetilde N(\sigma_j)\ge j\}$ y $p(\sigma)=\Pr(E_1\cup\dots\cup E_n)$. Como $U_{(k)}\ge t_k$ equivale a $\widetilde N(\sigma_{n+1-k})\ge n+1-k$ (salvo medida nula), el Lema~\ref{lema:n10phi} da $n!\varphi_n(t)=1-p(\sigma)$.
+
+\begin{lema}\label{lema:n10p}
+Sea $\sigma\in\Delta'_n$.
+\begin{enumerate}[{\rm (i)}]
+\item $\max_j\sigma_j^{\,j}\le p(\sigma)\le\sum_jc_j\sigma_j^{\,j}$.
+\item Si $\sigma_n\le\eta\le1$, entonces $p(\sigma)\ge\sum_jc_j(1-\eta d_j)\,\sigma_j^{\,j}$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) $E_j$ contiene el suceso $\{U_1,\dots,U_j>1-\sigma_j\}$, de probabilidad $\sigma_j^j$, y está contenido en la unión, sobre los $A\subseteq[n]$ con $|A|=j$, de $\{U_i>1-\sigma_j\ \forall i\in A\}$.
+(ii) Por Bonferroni, $p\ge\sum_j\Pr(E_j)-\sum_{i<l}\Pr(E_i\cap E_l)$. Primero, $\Pr(E_j)\ge\Pr(\widetilde N(\sigma_j)=j)=c_j\sigma_j^j(1-\sigma_j)^{n-j}\ge c_j\sigma_j^j(1-(n-j)\eta)$. Si $i<l$, en $E_i\cap E_l$ hay un $A$ con $|A|=i$ y $U>1-\sigma_i$ en $A$, y, como $\sigma_i<\sigma_l$ y $\widetilde N(\sigma_l)\ge l$, un $B$ disjunto de $A$ con $|B|=l-i$ y $U>1-\sigma_l$ en $B$; luego $\Pr(E_i\cap E_l)\le c_i\binom{n-i}{l-i}\sigma_i^i\sigma_l^{l-i}\le c_i\binom{n-i}{l-i}\eta\,\sigma_i^i$, y la suma sobre $l>i$ es a lo sumo $c_i(2^{n-i}-1)\eta\,\sigma_i^i$. Agrupando por $\sigma_j^j$ se obtiene (ii).
+\end{proof}
+
+\begin{teo}\label{teo:n10asint}
+Sea $n\ge1$.
+\begin{enumerate}[{\rm (i)}]
+\item Para todo $a>0$, $a^{H_n}I_n(a)\le U_n$.
+\item Para todo $a>0$,
+$$\frac{a^{H_n}I_n(a)}{K_n}\ \ge\ 1-\sum_{j=1}^{n-1}g_j\,a^{-\delta_j}-\frac{H_n+H_n^2}a-2^{H_n}e^{-a/4}.$$
+\item Si $0<\eta\le1$ y $\eta d_1\le\frac12$, entonces, con $T_n(X)=X^{1-n}e^{-X^n/n}\big/\big(\Gamma(1+\frac1n)\,n^{1/n}\big)$,
+$$a^{H_n}I_n(a)\le K_n\prod_{j=1}^n(1-\eta d_j)^{-1/j}+U_n\,T_n(a^{1/n}\eta)\le K_n\,e^{2\eta\sum_jd_j/j}+U_n\,T_n(a^{1/n}\eta).$$
+\item En consecuencia $a^{H_n}I_n(a)\to K_n$; es decir,
+$$e(St_a,L_n)\sim K_n\,\frac{(n(a+1))!}{(n!)^a\,a^{H_n}}\qquad(a\to\infty),$$
+y la probabilidad de que una palabra uniforme con $n$ apariciones de cada una de las $a+1$ letras sea una extensión lineal, $e(St_a,L_n)(n!)^{a+1}/N!$, es $\sim n!\,K_n\,a^{-H_n}$.
+\item Si $n\ge3$,
+$$\frac{a^{H_n}I_n(a)}{K_n}=1-\gamma_n\,a^{-1/(n(n-1))}+O(a^{-\kappa_n}),\qquad\kappa_3=\tfrac14,\quad\kappa_n=\tfrac1{(n-1)(n-2)}\ (n\ge4).$$
+\end{enumerate}
+\end{teo}
+
+\emph{Motivación heurística (no interviene en las demostraciones).} La escala de $\sigma_j$ es $a^{-1/j}$: la $(n+1-j)$-ésima $r$ debe ir detrás de la $(n+1-j)$-ésima aparición de cada una de las $a$ hojas, y el máximo de esas $a$ posiciones (normalizadas) dista de $1$ del orden de $a^{-1/j}$, porque hacen falta $j$ apariciones de una misma hoja en un intervalo final de longitud $\sigma_j$. Cada $j$ aporta un factor $a^{-1/j}$, y de ahí el exponente $H_n$. Las cotas (ii) y (iii) son explícitas; el término principal de error en (ii) es $\gamma_na^{-1/(n(n-1))}$, y (v) dice que es el verdadero.
+
+\begin{proof}
+Sea $u_j=a^{1/j}\sigma_j$. Como $\prod_ja^{-1/j}=a^{-H_n}$,
+$$a^{H_n}I_n(a)=\int_{D_a}\big(1-p(\sigma)\big)^a\,du,\qquad D_a=\{u>0:\ \sigma\in\Delta'_n\}.$$
+Sea $S(u)=\sum_jc_ju_j^j=a\sum_jc_j\sigma_j^j$. Como $\int_0^\infty e^{-cv^j}dv=\Gamma(1+\frac1j)c^{-1/j}$, $\int_{(0,\infty)^n}e^{-\lambda S}du=\lambda^{-H_n}K_n$. Para la probabilidad de densidad $e^{-S}/K_n$ en $(0,\infty)^n$ las $u_j$ son independientes, $c_ju_j^j$ tiene ley $\Gamma(1/j,1)$ (media y varianza $1/j$), luego $\mathbb E[S]=H_n$ y $\mathbb E[S^2]=H_n+H_n^2$; además $\mathbb E[u_j]=\Gamma(2/j)/(\Gamma(1/j)c_j^{1/j})$ y la densidad de $u_j$ está acotada por su valor en $0$, $c_j^{1/j}/\Gamma(1+\frac1j)$.
+
+(i) Por el Lema~\ref{lema:n10p}(i), $1-p\le1-\max_j\sigma_j^j\le\prod_j(1-\sigma_j^j)^{1/n}$, luego $(1-p)^a\le\exp(-\sum_ju_j^j/n)$, cuya integral sobre $(0,\infty)^n$ es $U_n$.
+
+(ii) Sea $\Omega_a=D_a\cap\{S\le a/2\}$. En $\Omega_a$, $p\le S/a\le\frac12$ por el Lema~\ref{lema:n10p}(i), y como $\log(1-x)\ge-x-x^2$ en $[0,\frac12]$, $(1-p)^a\ge e^{-S-S^2/a}\ge e^{-S}(1-S^2/a)$. Luego
+$$a^{H_n}I_n(a)\ge K_n-\int_{(0,\infty)^n\setminus\Omega_a}e^{-S}du-\frac{K_n(H_n+H_n^2)}a.$$
+Si $u\notin\Omega_a$, o bien $S>a/2$ (lo que incluye $\sigma_n\ge1$, pues entonces $S\ge u_n^n\ge a$), o bien $\sigma_j\ge\sigma_{j+1}$ para algún $j<n$, es decir, $u_{j+1}\le a^{-\delta_j}u_j$. Lo primero aporta a lo sumo $e^{-a/4}\int e^{-S/2}=2^{H_n}K_ne^{-a/4}$; lo segundo, $K_n\Pr(u_{j+1}\le a^{-\delta_j}u_j)\le K_na^{-\delta_j}\,\mathbb E[u_j]\,c_{j+1}^{1/(j+1)}/\Gamma(1+\frac1{j+1})=K_ng_ja^{-\delta_j}$.
+
+(iii) En $D_a\cap\{\sigma_n\le\eta\}$ todos los $\sigma_j$ son $\le\eta$, y el Lema~\ref{lema:n10p}(ii) da $(1-p)^a\le e^{-ap}\le\exp(-\sum_jc_j(1-\eta d_j)u_j^j)$, cuya integral sobre $(0,\infty)^n$ es $K_n\prod_j(1-\eta d_j)^{-1/j}$. En $\{\sigma_n>\eta\}=\{u_n>X\}$, $X=a^{1/n}\eta$, la cota de (i) da a lo sumo $\prod_{j<n}\Gamma(1+\frac1j)n^{1/j}\int_X^\infty e^{-v^n/n}dv$, y $\int_X^\infty e^{-v^n/n}dv\le\int_X^\infty(v/X)^{n-1}e^{-v^n/n}dv=X^{1-n}e^{-X^n/n}$. La segunda desigualdad usa $(1-x)^{-1/j}\le1+2x/j\le e^{2x/j}$ en $[0,\frac12]$ (convexidad y $2^{1/j}\le1+\frac1j$).
+
+(iv) Por (ii), $\liminf a^{H_n}I_n(a)\ge K_n$; por (iii) con $\eta=a^{-1/(2n)}$ ($X^n=\sqrt a$), $\limsup\le K_n$. La última afirmación es la primera multiplicada por $(n!)^{a+1}/N!$.
+
+(v) Sea $\epsilon=\delta_{n-1}=1/(n(n-1))$. En (ii) los términos con $j\le n-2$ son $O(a^{-\delta_{n-2}})$ (y $\delta_1=\frac12$ si $n=3$), luego $a^{H_n}I_n(a)/K_n\ge1-\gamma_na^{-\epsilon}-O(a^{-\kappa_n})$. Para la otra desigualdad refinamos (iii) con $\eta=a^{-1/(n+1)}$ ($a$ grande): en $D_a$ es $\sigma_{n-1}<\sigma_n$, es decir, $u_n>a^{-\epsilon}u_{n-1}$, luego la primera parte de (iii) es a lo sumo
+$$\int_{u_n>a^{-\epsilon}u_{n-1}}e^{-S'}du=K'\big(1-\Pr{}'(u_n\le a^{-\epsilon}u_{n-1})\big),\qquad S'=\sum_jc_j(1-\eta d_j)u_j^j,$$
+con $K'=K_n\prod_j(1-\eta d_j)^{-1/j}$ y $\Pr'$ la probabilidad de densidad $e^{-S'}/K'$. Como $d_n=0$, $u_n$ tiene densidad $e^{-v^n}/\Gamma(1+\frac1n)\ge(1-v^n)/\Gamma(1+\frac1n)$, luego $\Pr'(u_n\le x)\ge(x-x^{n+1}/(n+1))/\Gamma(1+\frac1n)$; y $u_{n-1}$ tiene coeficiente $c'=n(1-\eta d_{n-1})\in[\frac n2,n]$, de modo que $\mathbb E'[u_{n-1}]\ge\Gamma(\frac2{n-1})/(\Gamma(\frac1{n-1})n^{1/(n-1)})$ y $\mathbb E'[u_{n-1}^{n+1}]$ está acotado en función de $n$. Así $\Pr'(u_n\le a^{-\epsilon}u_{n-1})\ge\gamma_na^{-\epsilon}-O(a^{-(n+1)\epsilon})$, y con $K'\le K_n(1+O(\eta))$ y $U_nT_n(a^{1/(n(n+1))})$ pequeño de forma exponencial estirada (es $O(e^{-a^{1/(n+1)}/n})$, pues $X^n=a^{1/(n+1)}$),
+$$a^{H_n}I_n(a)/K_n\le1-\gamma_na^{-\epsilon}+O(a^{-1/(n+1)})+O(a^{-(n+1)\epsilon}).$$
+Como $(n+1)\epsilon\ge\frac1{n+1}$ y $\frac1{n+1}\ge\kappa_n>\epsilon$ para $n\ge3$, se sigue (v).
+\end{proof}
+
+\begin{corol}\label{cor:n10nohiper}
+Para $n\ge3$, $e(St_a,L_n)$ no es hipergeométrica en $a$.
+\end{corol}
+\begin{proof}
+Si lo fuera, $f(a)=e(St_a,L_n)(n!)^a/N!=I_n(a)$ también lo sería (pues $N!=(n(a+1))!$ y $(n!)^a$ lo son), con $f(a+1)/f(a)$ función racional de $a$. Por el Teorema~\ref{teo:n10asint}(iv), $f(a)\sim K_na^{-H_n}$, luego $f(a+1)/f(a)\to1$; como este cociente es una función racional $r(a)$ (para $a$ grande, donde $f>0$), se tiene $r(a)=1+\alpha/a+O(a^{-2})$ para cierto $\alpha$, de donde $f(a)=Ca^{\alpha}(1+O(1/a))$, y la comparación con $K_na^{-H_n}$ da $\alpha=-H_n$ y $a^{H_n}f(a)/K_n=1+O(1/a)$. Pero por el Teorema~\ref{teo:n10asint}(v) es $1-\gamma_na^{-1/(n(n-1))}+O(a^{-\kappa_n})$ con $\gamma_n>0$ y $\frac1{n(n-1)}<1$, $\frac1{n(n-1)}<\kappa_n$: contradicción.
+\end{proof}
+
+\begin{obs}[Casos pequeños y comprobación numérica]\label{obs:n10numerica}
+\begin{enumerate}[{\rm (i)}]
+\item $n=1$: $H_1=K_1=1$ y $aI_1(a)=a/(a+1)$, con $e(St_a,L_1)=a!$. $n=2$: $K_2=\sqrt\pi/4$ y, por Stirling, el Teorema da $e(St_a,L_2)\sim2^a(a!)^2$; el guion comprueba numéricamente que el cociente es $1+O(1/a)$, y heurísticamente (no lo demostramos) el término $g_1a^{-1/2}$ ($g_1=1/\sqrt\pi$) de (ii), que procede de la región $\sigma_1>\sigma_2$, se compensa con el término cruzado de $1-p=(1-\sigma_2)(1+\sigma_2-2\sigma_1)$, que también es de orden $a^{-1/2}$. Para $n\ge3$ los términos cruzados son, heurísticamente, $O(a^{-1/n})$, menores que $a^{-1/(n(n-1))}$; que el segundo término de (v) no se compensa es el enunciado (v), demostrado.
+\item La convergencia es lenta. Valores de $a^{H_n}I_n(a)/K_n$ (exactos para $a\le200$; para $a$ mayor, cuadratura de Gauss en las variables $u_j$, que coincide con el valor exacto en $a=100$ hasta $10^{-8}$), frente a la cota (ii) y a $1-\gamma_na^{-1/(n(n-1))}$:
+$$\begin{array}{c|ccccc|cc}
+&\multicolumn5{c|}{n=3}&\multicolumn2{c}{n=4}\\
+a&10&100&200&10^6&10^{10}&10^8&10^{16}\\\hline
+a^{H_n}I_n(a)/K_n&0.7455&0.8718&0.8857&0.9661&0.99226&0.9076&0.98283\\
+\text{cota (ii)}&-&0.7136&0.7771&0.9629&0.99213&0.9052&0.98281\\
+1-\gamma_na^{-1/(n(n-1))}&0.7515&0.8307&0.8492&0.9635&0.99214&0.9243&0.98369
+\end{array}$$
+(para $n=4$ la cota (ii), que incluye el término $g_2a^{-1/6}$, es casi exacta). El guion comprueba (i) y (ii) en todos los valores exactos ($n\le4$), (ii), (iii) y el segundo término para $n=3$ hasta $a=10^{10}$, y $|e(St_a,L_2)/(\text{fórmula})-1|\le2/a$.
+\end{enumerate}
+\end{obs}
+
+\begin{obs}[$a$ fijo, $n\to\infty$; heurístico]\label{obs:n10nlargo}
+Por el Teorema~\ref{teo:gamma}, $e(St_a,L_n)=(a+1)^{(a+1)n-O(\sqrt n\log n)}$, y la corrección polinómica es $n^{-3/2}$ y $n^{-5/2}$ para $a=1,2$ (Corolario~\ref{cor:kreweras}). En el modelo de palabras proyectado sobre el hiperplano $\sum_xc_x=0$, el paseo es isótropo y el cono es $\{c_r\le\min_ic_i\}$, cuyas normales interiores $e_i-e_r$ forman ángulos de $\pi/3$: es un cono simplicial con ángulos diedros $2\pi/3$ (la unión de $a!$ cámaras de Weyl de $A_a$), y para $a=2$ es la cuña de ángulo $2\pi/3$ de Kreweras, con $\pi/\theta+1=5/2$. La heurística de Denisov--Wachtel \cite{DW15} (no aplicable directamente por la periodicidad; véase la Observación~\ref{obs:gammageneral}(ii)) predice $e(St_a,L_n)\asymp(a+1)^{(a+1)n}n^{-p_a-a/2}$, con $p_a$ determinado por el primer valor propio de Dirichlet del triángulo esférico de ángulos $2\pi/3$ si $a=3$, que no parece tener forma cerrada. Numéricamente (cocientes $e(St_3,L_{n+1})/e(St_3,L_n)$ hasta $n=45$, calculados por el guion, con extrapolación de Richardson) el exponente para $a=3$ es $\approx3.325$, es decir, $p_3\approx1.825$. Una demostración del orden polinómico para $a\ge3$ queda abierta.
+\end{obs}
+
+\begin{obs}[Reproducción]\label{obs:n10guion}
+\fichero{scripts/shuffle_chains3.py} (unos $14$\,s) calcula $e(St_a,L_n)$ de tres formas independientes (extensiones lineales de $P$ por ideales, el modelo de palabras agrupado y la fórmula de huecos, $n\le4$), comprueba los valores del artículo, el Lema~\ref{lema:n10phi} (contra la integración iterada exacta de $\varphi_n$, $n\le4$), el Teorema~\ref{teo:n10integral} y su versión homogénea en $\mathbb Q$, el Ejemplo~\ref{ex:n10L2}, las cotas del Teorema~\ref{teo:n10asint}, la Observación~\ref{obs:n10calculo}(ii) y (con $n\le45$) la estimación del exponente de la Observación~\ref{obs:n10nlargo}, y termina con \texttt{all chains3 checks passed}. No hay formalización en Lean (el contenido nuevo es analítico).
+\end{obs}
 
 \section{Correlación para dos conjuntos ordenados cualesquiera}
 
