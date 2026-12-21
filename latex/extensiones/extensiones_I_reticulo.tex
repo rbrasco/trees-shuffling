@@ -10,6 +10,10 @@
 \externaldocument[IV-]{extensiones_IV_sperner}[extensiones_IV_sperner.pdf]
 \externaldocument[V-]{extensiones_V_asociatividad}[extensiones_V_asociatividad.pdf]
 \prefijoparte{I}
+\newcommand{\Mon}{\operatorname{Mon}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\Sym}{\mathfrak S}
+\newcommand{\sube}[2]{#1^{\overline{#2}}}
 
 \title{El producto tensorial de conjuntos dendroidales: extensiones\\[4pt] \Large Parte I: El retículo y el conteo}
 \author{Roger Brascó Garcés}
@@ -21,7 +25,7 @@
 \begin{abstract}
 \noindent Parte~I de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
 
-Esta parte estudia el conjunto de shuffles de dos árboles como retículo, y su número. Se da una demostración elemental, con las definiciones del trabajo, de que los shuffles de $S$ y $T$ forman el retículo distributivo de los ideales de orden de $V(S)^{\op}\times V(T)$ (Hoffbeck y Moerdijk), y se identifica el orden con el orden por intercambios del trabajo (Teorema~\ref{teo:reticulo} y Corolario~\ref{cor:reticulo}). A partir de un principio de monotonía se obtienen cotas cerradas para $\sh(S,T)$ (Teorema~\ref{teo:cotas}), y se prueba que ninguna cota expresada en número de vértices, alturas y anchuras puede ser ajustada, ni siquiera añadiendo el número de ideales de cada árbol (Proposición~\ref{prop:imposible} y Teorema~\ref{teo:noF}). Siguen los dibujos del retículo en los ejemplos del trabajo, fórmulas cerradas para familias, entre ellas árbol contra estrella y árboles binarios completos (Corolario~\ref{cor:estrella} y Proposición~\ref{prop:binarios}), y el recuento de los shuffles salvo automorfismos mediante Burnside (Proposición~\ref{prop:burnside}).
+Esta parte estudia el conjunto de shuffles de dos árboles como retículo, y su número. Se da una demostración elemental, con las definiciones del trabajo, de que los shuffles de $S$ y $T$ forman el retículo distributivo de los ideales de orden de $V(S)^{\op}\times V(T)$ (Hoffbeck y Moerdijk), y se identifica el orden con el orden por intercambios del trabajo (Teorema~\ref{teo:reticulo} y Corolario~\ref{cor:reticulo}). A partir de un principio de monotonía se obtienen cotas cerradas para $\sh(S,T)$ (Teorema~\ref{teo:cotas}), y se prueba que ninguna cota expresada en número de vértices, alturas y anchuras puede ser ajustada, ni siquiera añadiendo el número de ideales de cada árbol (Proposición~\ref{prop:imposible} y Teorema~\ref{teo:noF}). Siguen los dibujos del retículo en los ejemplos del trabajo, fórmulas cerradas para familias, entre ellas árbol contra estrella y árboles binarios completos (Corolario~\ref{cor:estrella} y Proposición~\ref{prop:binarios}), y el recuento de los shuffles salvo automorfismos mediante Burnside (Proposición~\ref{prop:burnside}), con fórmulas cerradas y asintótica de las órbitas y del estabilizador medio frente a un árbol lineal y para dos estrellas (Teoremas~\ref{n9:StaLn}, \ref{n9:StSt} y \ref{n9:asintStSt}).
 \end{abstract}
 
 \tableofcontents
@@ -353,6 +357,162 @@ La demostración de (iii)--(iv) está formalizada en Lean salvo el paso al lími
 \sloppy Numéricamente, $\log_2\beta(p,p)/4^p$ vale $0{,}387995352$ para $p=10$, $0{,}387995858$ para $p=12$ y $0{,}387995892$ para $p=16$ y $p=20$ (\fichero{scripts/shuffle_families.py} calcula los valores hasta $p=12$ con enteros exactos), y en las antidiagonales pares el máximo $M_{2p}$ se alcanza en la diagonal. El intervalo de (iv) tiene anchura $\frac53\cdot4^{-12}$, y fija $c=0{,}3879959\ldots$ La desigualdad (iii) con $p$ mayor lo estrecha: evaluando la recursión en escala logarítmica, $\log_2\beta(p,q)=2m+\log_2(1+4^{-|x-y|})$ con $x=\log_2\beta(p-1,q)$, $y=\log_2\beta(p,q-1)$ y $m=\max(x,y)$, en aritmética decimal de $70$ cifras con redondeo dirigido hasta la antidiagonal $40$ (\fichero{scripts/beta_enclosure.py}; cálculo asistido por ordenador, no formalizado), se obtiene $0{,}387995892024<c<0{,}387995892026$.
 \end{obs}
 
+\section{El f-vector del producto tensorial $\Omega[S]\otimes\Omega[T]$}\label{sec:n12}
+\providecommand{\dw}{\mathord{\downarrow}}\providecommand{\cara}{\mathcal F}
+\sloppy Para árboles $S,T$ sin tocones contamos los dendrices no degenerados de $X=\Omega[S]\otimes\Omega[T]=\bigcup_R\Omega[R]$, salvo isomorfismo, por su número de vértices. (1) Son exactamente los conjuntos $A\subseteq E(S)\times E(T)$ con mínimo, que cubren las parejas de hojas por encima de él y sin dos parejas \emph{cruzadas} ($s<s'$ y $t>t'$); la cara no depende del shuffle que la contiene, y los shuffles que contienen una cara forman un intervalo del retículo $\J(V(S)^{\op}\times V(T))$, lo que da una fórmula de Möbius sobre el retículo y $\Omega[R]\cap\Omega[R']=\Omega[R\wedge R']\cap\Omega[R\vee R']$ (Teorema~\ref{teo:n12caras}, Proposición~\ref{prop:n12mobius}). (2) El polinomio $f_{S,T}(z)=\sum_kf_kz^k$ cumple una recursión análoga a \eqref{0-eq:rec} (Teorema~\ref{teo:n12rec}), con fórmulas cerradas para $(L_m,L_n)$ (cadenas estrictas de $[m]\times[n]$, polinomios de Delannoy), $(C_k,L_n)$, $(C_k,C_l)$ y corola contra estrella. (3) La característica de Euler es $f_{S,T}(-1)=\ell_S\ell_T$, el producto de los números de hojas (Corolario~\ref{cor:n12euler}); vale $1$ exactamente en el caso simplicial. Todo está demostrado; \fichero{scripts/shuffle_dendrex.py} lo comprueba.
+
+\paragraph{Convenios.} En toda la nota $S$ y $T$ no tienen tocones; entonces tampoco los tienen sus shuffles ni sus caras. Para una arista $s\in E(S)$, $S_s$ es el subárbol de $S$ formado por $s$ y todo lo que está por encima (con arista raíz $s$), $s^+$ el vértice con salida $s$ (si $s$ no es una hoja) y $s^-$ el vértice que tiene a $s$ como entrada (si $s$ no es la raíz); igual en $T$. $P=V(S)^{\op}\times V(T)$, de modo que $(v,w)\le_P(v',w')$ si y solo si $v\ge v'$ en $S$ y $w\le w'$ en $T$, y $R_B$ es el shuffle con $B_{R_B}=B\in\J(P)$ (Teorema~\ref{teo:reticulo}). $\ell_S$ es el número de hojas de $S$, y $E(S)\times E(T)$ lleva el orden producto. Para $a=(s,t)\in E(S)\times E(T)$ ponemos
+$$x(a)=(s^+,t^-)\in P,\qquad y(a)=(s^-,t^+)\in P,$$
+cuando están definidos. Para un conjunto $A$ de parejas, $X_A$ e $Y_A$ son los conjuntos de los $x(a)$ y de los $y(a)$ definidos, $a\in A$, y $\max A$ el de sus elementos maximales.
+
+\subsection{Caras de un árbol y dendrices del producto}\label{sec:n12caras}
+
+El \emph{tamaño} (o dimensión) de un dendrex de forma $F$ es $|V(F)|$; con $\Omega[L_n]=i_!\Delta[n]$ es la dimensión simplicial. Por el lema de descomposición de \cite{TFG} (toda flecha de $\Omega$ es una degeneración seguida de una cara y de un isomorfismo; \cite[Lema 3.21, Def. 3.23]{TFG}), los dendrices no degenerados de $\Omega[R]$ son los monomorfismos $F\to R$, y salvo $\Aut(F)$ son las \emph{caras} de $R$.
+
+\begin{lema}[Caras de un árbol]\label{lema:n12arbol}
+Sea $R$ un árbol sin tocones. La aplicación que envía una cara $F\to R$ a la imagen de sus aristas es una biyección entre las caras de $R$ (salvo isomorfismo sobre $R$) y los conjuntos $A\subseteq E(R)$ con un mínimo $r$ tales que toda hoja de $R$ por encima de $r$ está por encima de algún elemento de $\max A$. La cara $F_A$ tiene $|V(F_A)|=|A|-|\max A|$ vértices.
+\end{lema}
+\begin{proof}
+Toda cara es una composición de caras externas, que dan el subárbol de $R$ comprendido entre una arista $r$ y un corte $M$ de las ramas por encima de $r$ (o la arista $r$ sola, si $M=\{r\}$), seguida de caras internas, que contraen un conjunto de aristas internas de ese subárbol (\cite[Def. 3.9, 3.10, Obs. 3.12, Lema 3.21]{TFG}). Su imagen es $A=\{r\}\cup M\cup K$, con $K$ las aristas internas no contraídas, y $\max A=M$ es un corte: es la condición del enunciado. Recíprocamente, si $A$ la cumple, $M=\max A$ es un corte por encima de $r$ y $A\setminus(\{r\}\cup M)$ está formado por aristas internas del subárbol entre $r$ y $M$. El orden de $E(F_A)$ es la restricción del de $E(R)$, y un árbol sin tocones está determinado por el conjunto ordenado de sus aristas (cada arista no maximal es la salida de un vértice cuyas entradas son las aristas que la cubren); así $A$ determina la cara y, como cada arista no maximal es la salida de exactamente un vértice, $|V(F_A)|=|A|-|\max A|$.
+\end{proof}
+
+Sea $N=N_d(\Omega(S)\otimes_{BV}\Omega(T))$. Por \cite[Cor. 4.8, con Def. 3.27 y Lema 4.7]{TFG} (cuya demostración es un esbozo; véase también \cite[Prop. 4.10]{HeM}), $X=\Omega[S]\otimes\Omega[T]$ es la unión de los subobjetos $\Omega[R]\subseteq N$, $R$ shuffle; un dendrex de $X$ es degenerado en $X$ si y solo si lo es en algún $\Omega[R]$ (Lema~\ref{V-lema:maximales}, párrafo previo). Así, los dendrices no degenerados de $X$ son las composiciones $F\to R\to N$ de caras de shuffles, y $\Aut(F)$ actúa libremente sobre ellos (su aplicación de colores, $E(F)\to E(S)\times E(T)$, es inyectiva). Contamos órbitas: $f_k(S,T)$ es el número de dendrices no degenerados de tamaño $k$ de $X$ salvo isomorfismo, y $f_{S,T}(z)=\sum_kf_k(S,T)z^k$. (El número sin cocientar es $\sum_A|\Aut(F_A)|$.)
+
+\begin{lema}\label{lema:n12aristas}
+Sea $R$ un shuffle de $S$ y $T$.
+\begin{enumerate}[{\rm (i)}]
+\item El orden de $E(R)$ es la restricción del orden producto de $E(S)\times E(T)$.
+\item (Criterio de aristas.) $a\in E(S)\times E(T)$ es una arista de $R$ si y solo si $x(a)\in B_R$ (si $x(a)$ está definido) e $y(a)\notin B_R$ (si $y(a)$ está definido).
+\item Dos parejas $a=(s,t)$ y $a'=(s',t')$ están \emph{cruzadas}, $s<s'$ y $t>t'$, si y solo si $x(a)$ e $y(a')$ están definidos y $x(a)\ge_Py(a')$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Si $a\le a'$ en $R$, $a\le a'$ en el orden producto por la observación $(\ast)$ de Sección~\ref{sec:reticulo}. Recíprocamente, sean $a=(s,t)$, $a'=(s',t')\in E(R)$ con $s\le s'$, $t\le t'$, y supongamos que $a\not\le a'$ en $R$. Si $a'<a$ en $R$, por $(\ast)$ sería $a=a'$. En otro caso los caminos desde la raíz hasta $a$ y hasta $a'$ se separan en un vértice $z$ por dos entradas distintas. Si $z=u\otimes y$ es blanco, las entradas son $(b,y)$, $(b',y)$ con $b\ne b'$ en $\mathrm{in}(u)$, y por $(\ast)$ $b\le s\le s'$ y $b'\le s'$: dos entradas distintas de $u$ en la cadena de la raíz a $s'$, absurdo. Si $z$ es negro, igual en $T$.
+
+(ii) Sea $a=(s,t)\in E(R)$. Si $x(a)$ está definido, $t$ no es la raíz y en el camino de la raíz a $a$ hay un último vértice que cambia la coordenada de $T$: es negro, una copia $\sigma\otimes t^-$ con $\sigma\le s$ por $(\ast)$, es decir, $\sigma\sqsubseteq s^+$; luego $(s^+,t^-)\in B_R$. Si $y(a)$ está definido, el último vértice del camino que cambia la coordenada de $S$ es una copia blanca $s^-\otimes\tau$ con $\tau\le t$, es decir, $\tau\sqsubseteq t^+$; es el caso (a) de Lema~\ref{lema:dicotomia}, luego $(s^-,t^+)\notin B_R$. Recíprocamente, supongamos las dos condiciones y subamos desde la raíz manteniendo el invariante de estar en una arista $(\sigma,\tau)\le a$. Si $(\sigma,\tau)\ne a$, no es una hoja de $R$; sea $z$ el vértice que está encima. Si $z=\sigma^+\otimes\tau$ es blanco y $\sigma<s$, la entrada de $z$ hacia $s$ conserva el invariante; si $\sigma=s$, entonces $\tau<t$, $z$ es una copia de $s^+$ con $\tau\sqsubseteq t^-$ y por Lema~\ref{lema:dicotomia} $(s^+,t^-)\notin B_R$, contra la hipótesis. Si $z$ es negro el argumento es simétrico, usando $y(a)\notin B_R$. El proceso termina en $a$.
+
+(iii) $s^+\le s'^-$ en $S$ si y solo si $s<s'$ (el camino de $s$ a $s'$ empieza en $s^+$ y acaba en $s'^-$), y $t^-\ge t'^+$ en $T$ si y solo si $t'<t$; y si $s<s'$ y $t'<t$, los cuatro vértices están definidos.
+\end{proof}
+
+\begin{teo}\label{teo:n12caras}
+Sean $S,T$ árboles sin tocones y $X=\Omega[S]\otimes\Omega[T]$.
+\begin{enumerate}[{\rm (i)}]
+\item Dos caras de shuffles $F\to R$, $F'\to R'$ dan el mismo dendrex de $X$ salvo isomorfismo si y solo si tienen la misma imagen $A\subseteq E(S)\times E(T)$.
+\item Los conjuntos $A$ que aparecen son exactamente los que cumplen
+\begin{enumerate}
+\item[(C)] no hay dos parejas cruzadas en $A$;
+\item[(F)] $A$ tiene un mínimo $r$ y toda pareja de hojas $(l,l')\ge r$ está por encima de algún elemento de $\max A$.
+\end{enumerate}
+El tamaño del dendrex es $|A|-|\max A|$.
+\item Los shuffles que contienen la cara $A$ son los $R_B$ con $\dw X_A\subseteq B\subseteq P\setminus{\uparrow}Y_A$: un intervalo no vacío de $\J(P)$. En particular, $\Omega[R]\cap\Omega[R']=\Omega[R\wedge R']\cap\Omega[R\vee R']$, y si $R\le R'$ esta intersección está contenida en todos los $\Omega[R'']$ con $R\le R''\le R'$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(iii) Por el Lema \ref{lema:n12arbol} y el Lema \ref{lema:n12aristas}(i), $A$ es una cara de $R$ si y solo si $A\subseteq E(R)$ y $A$ cumple (F), condición que no depende de $R$ (las hojas de $R$ son todas las parejas de hojas). Por el criterio de aristas, $A\subseteq E(R_B)$ si y solo si $X_A\subseteq B$ e $Y_A\cap B=\emptyset$, es decir, $\dw X_A\subseteq B\subseteq P\setminus{\uparrow}Y_A$. Las afirmaciones sobre $R\wedge R'$ y $R\vee R'$ ($B\cap B'$ y $B\cup B'$) se siguen de esta forma de intervalo.
+
+(ii) Si $A$ es una cara de $R_B$, cumple (F), y si $a,a'\in A$ estuvieran cruzadas, $x(a)\in B$, $y(a')\notin B$ y $x(a)\ge_Py(a')$ (Lema \ref{lema:n12aristas}(iii)) contradirían que $B$ es un ideal. Si $A$ cumple (C), ningún $x\in X_A$ está por encima de ningún $y\in Y_A$, luego $B=\dw X_A$ no corta a $Y_A$ y el intervalo de (iii) es no vacío; con (F), $A$ es una cara de $R_B$. El tamaño es el del Lema \ref{lema:n12arbol}.
+
+(i) La imagen es la aplicación de colores, luego dendrices iguales tienen la misma imagen. Recíprocamente, un dendrex $\Omega(F_A)\to\Omega(R)\to\Omega(S)\otimes_{BV}\Omega(T)$ está determinado por los colores $A$ y por la imagen, para cada $a\in A$ no maximal, de la única operación de $\Omega(R)$ con salida $a$ y entradas las aristas $\mathrm{cov}(a)$ que cubren a $a$ en $A$, que es la composición de los vértices del subárbol $R[a]$ de $R$ comprendido entre $a$ y $\mathrm{cov}(a)$. Si $A$ es una cara de $R$ y de $R'$, por (iii) también lo es de todos los shuffles de dos cadenas saturadas de $R\wedge R'$ a $R$ y a $R'$, así que basta el caso en que $R'$ cubre a $R$: por Corolario~\ref{cor:reticulo}(ii), $R'$ se obtiene de $R$ por un intercambio, que sustituye el vértice blanco $z=v\otimes\mathrm{out}(w)$ y las copias negras $b\otimes w$ ($b\in\mathrm{in}(v)$) que tiene encima por $\mathrm{out}(v)\otimes w$ y las copias blancas $v\otimes y$ ($y\in\mathrm{in}(w)$); solo desaparecen las aristas $(b,\mathrm{out}(w))$ y solo aparecen las $(\mathrm{out}(v),y)$, ninguna de las cuales está en $A$. Si $z\in R[a]$, sus entradas $(b,\mathrm{out}(w))\notin A$ son aristas internas de $R[a]$, así que $R[a]$ contiene toda la configuración, y la composición en $R'[a]$ es la misma salvo la configuración intercambiada: las dos operaciones coinciden en $\Omega(S)\otimes_{BV}\Omega(T)$ por la relación de intercambio de Boardman--Vogt (\cite[Def. 3.24(v)]{TFG}; la permutación de las entradas la fijan sus colores). Si $z\notin R[a]$, ningún vértice de la configuración está en $R[a]$ (si $b\otimes w$ lo estuviera, su salida $(b,\mathrm{out}(w))\notin A$ sería interna y $z\in R[a]$), todas las aristas de $R[a]$ están en $R'$ y $R'[a]=R[a]$. En ambos casos los dos dendrices coinciden.
+\end{proof}
+
+Así, (C) y (F) describen el conjunto de caras sin referencia a los shuffles. Las caras de tamaño $0$ son todas las parejas ($f_0=|E(S)||E(T)|$, pues (C) es vacía para un solo elemento) y las caras maximales son los $\sh(S,T)$ conjuntos $E(R)$ (Lema~\ref{V-lema:maximales}); sus tamaños $|V(R)|$ varían con $R$, así que el término de mayor grado de $f_{S,T}$ no es $\sh(S,T)$ en general.
+
+\begin{prop}[Fórmula de Möbius]\label{prop:n12mobius}
+Para un ideal $B$ y $C\subseteq\max B$, $\Omega[R_B]\cap\Omega[R_{B\setminus C}]$ es el conjunto de las caras de $R_B$ que no contienen ninguna entrada de las copias negras $\mathrm{out}(v)\otimes w$, $(v,w)\in C$ (las \emph{esquinas} de $R_B$). Con la función de Möbius $\mu$ de $\J(P)$ ($\mu(B',B)=(-1)^{|B\setminus B'|}$ si $B\setminus B'\subseteq\max B$, y $0$ en otro caso),
+$$f_{S,T}(z)=\sum_{B\in\J(P)}\ \sum_{B'\in\J(P),\,B'\subseteq B}\mu(B',B)\,f_{\Omega[R_{B'}]\cap\Omega[R_B]}(z)=\sum_{B\in\J(P)}\ \sum_{A\in\cara^{\rm nueva}_B}z^{|A|-|\max A|},$$
+donde $\cara^{\rm nueva}_B$ son las caras de $R_B$ que contienen, para cada esquina, alguna de sus entradas (las caras cuyo shuffle mínimo es $R_B$).
+\end{prop}
+\begin{proof}
+Si $c=(v,w)\in\max B$, las aristas $a$ de $R_B$ con $x(a)=c$ son las $(\mathrm{out}(v),y)$, $y\in\mathrm{in}(w)$: por el criterio de aristas están todas en $R_B$ (pues $y(a)=(\mathrm{out}(v)^-,y^+)>_Pc$, definido solo si $y$ no es una hoja, no está en $B$), y también $(\mathrm{out}(v),\mathrm{out}(w))$, cuyo vértice superior es negro porque $c\in B$; son las entradas de la esquina. Por el Teorema \ref{teo:n12caras}(iii), una cara $A$ de $R_B$ está en $R_{B\setminus C}$ si y solo si $X_A\cap C=\emptyset$, lo que da la primera afirmación. Para la fórmula: si $\dw X_A\subseteq B$, un elemento de $\max B$ que está en $\dw X_A$ está en $X_A$, así que $\sum_{C\subseteq\max B,\ C\cap X_A=\emptyset}(-1)^{|C|}=[\max B\subseteq X_A]=[B=\dw X_A]$; sumando sobre el intervalo del Teorema \ref{teo:n12caras}(iii) cada cara se cuenta una vez, en su shuffle mínimo $R_{\dw X_A}$. Intercambiando las sumas se obtienen las dos expresiones.
+\end{proof}
+
+\subsection{La recursión y la característica de Euler}\label{sec:n12rec}
+
+Sea $G_{S,T}(z)$ la suma de $z^{|A|-|\max A|}$ sobre las caras con mínimo $(\rho_S,\rho_T)$. Una cara con mínimo $(s,t)$ es una cara de $(S_s,T_t)$ con mínimo su raíz: (C) y (F) solo involucran elementos $\ge(s,t)$. Por tanto
+\begin{equation}\label{eq:n12suma}
+f_{S,T}(z)=\sum_{s\in E(S)}\sum_{t\in E(T)}G_{S_s,T_t}(z).
+\end{equation}
+
+\begin{teo}\label{teo:n12rec}
+Pongamos $w=1+z$. Existen polinomios $G$, $Q$, $\Pi$ con
+$$G_{S,T}=1+z\,Q_{S,T},\qquad\Pi_{S,T}=1+w\,Q_{S,T},$$
+$Q_{\eta,\eta}=0$, $Q_{\eta,T}=\prod_j\Pi_{\eta,T_j}$ y $Q_{S,\eta}=\prod_i\Pi_{S_i,\eta}$, y, para $S=C_m[S_1,\dots,S_m]$ y $T=C_n[T_1,\dots,T_n]$,
+$$Q_{S,T}=\prod_{i=1}^m\Pi_{S_i,T}+\prod_{j=1}^n\Pi_{S,T_j}-\prod_{i=1}^m\prod_{j=1}^n\Pi_{S_i,T_j}.$$
+\end{teo}
+\begin{proof}
+Sea $A\ne\{\rho\}$ una cara con mínimo $\rho=(\rho_S,\rho_T)$ y $M$ el conjunto de los elementos que cubren a $\rho$ en $A$. Si dos parejas $m,m'$ están por debajo de un mismo $a\in A$, sus coordenadas son comparables dos a dos y, por (C), $m,m'$ son comparables. Así cada $a\ne\rho$ está por encima de un único $m\in M$ y $A=\{\rho\}\sqcup\bigsqcup_{m\in M}A_m$, con $A_m=A\cap{\uparrow}m$ una cara con mínimo $m$. Recíprocamente, dados $M$ y caras $A_m$ con mínimo $m$, la unión cumple (C) y (F) si y solo si $M$ es una \emph{partición rectangular etiquetada}: dos elementos distintos de $M$ tienen alguna coordenada incomparable, y toda pareja de hojas está por encima de un elemento de $M$. En efecto, si $a\ge m$ y $a'\ge m'$ estuvieran cruzadas, con $s_a<s_{a'}$ y $t_a>t_{a'}$, las coordenadas de $S$ de $m,m'$ estarían por debajo de $s_{a'}$ y las de $T$ por debajo de $t_a$: serían comparables, y $m,m'$ también por (C), contra que $M$ es una anticadena; y (F) para la unión es (F) para cada $A_m$ más la condición de recubrimiento. Como el tamaño de $A$ es $1+\sum_m(\text{tamaño de }A_m)$,
+$$G_{S,T}=1+z\sum_{M\ne\{\rho\}}\ \prod_{m\in M}G_{S_{s_m},T_{t_m}}=1+z\,(\Pi_{S,T}-G_{S,T}),\qquad \Pi_{S,T}:=\sum_M\prod_{m\in M}G_{S_{s_m},T_{t_m}},$$
+con $M$ recorriendo las particiones etiquetadas, incluida $\{\rho\}$. Si $Q=\Pi-G$, queda $G=1+zQ$ y $\Pi=1+wQ$. Para calcular $Q=\sum_{M\neq\{\rho\}}$: las particiones $M$ sin ningún elemento con coordenada de $S$ igual a $\rho_S$ son las uniones $\bigsqcup_iM_i$ de particiones de los $(S_i,T)$ (cada arista $\ne\rho_S$ está en un único $E(S_i)$, y aristas de $S_i$ y $S_{i'}$ son incomparables), con suma $\prod_i\Pi_{S_i,T}$; igual para $\rho_T$; las que no tienen ninguno de los dos dan $\prod_{i,j}\Pi_{S_i,T_j}$; y una partición con un elemento $(\rho_S,t)$ y otro $(s,\rho_T)$ es $\{\rho\}$, porque esos dos elementos tienen las dos coordenadas comparables. La inclusión--exclusión da la fórmula de $Q$; los casos con $\eta$ son el mismo argumento con un solo árbol.
+\end{proof}
+
+Las tres recursiones son las de \eqref{0-eq:rec} con la corrección por los pares $(i,j)$; para $S=\eta$ se recupera el conteo de caras de $\Omega[T]$.
+
+\begin{corol}[Característica de Euler]\label{cor:n12euler}
+Por convenio, $\chi(X):=\sum_k(-1)^k\,\#\{\text{dendrices no degenerados de tamaño }k\text{ salvo isomorfismo}\}$, de modo que $\chi(X)=f_{S,T}(-1)$ para $X=\Omega[S]\otimes\Omega[T]$. Entonces $f_{S,T}(-1)=\sum_k(-1)^kf_k(S,T)=\ell_S\ell_T$. En particular vale $1$ si y solo si $S$ y $T$ son lineales, y $\chi(\Omega[S]\otimes\Omega[T])=\chi(\Omega[S])\,\chi(\Omega[T])$.
+\end{corol}
+\begin{proof}
+En $z=-1$, $G=1-Q$ y $\Pi=1$, así que $Q_{S,T}(-1)=1+1-1=1$ si $S,T\ne\eta$, $Q_{\eta,T}(-1)=1$ si $T\ne\eta$ y $Q_{\eta,\eta}=0$: $G_{S,T}(-1)=[S=T=\eta]$. Por \eqref{eq:n12suma}, $f_{S,T}(-1)$ es el número de parejas de hojas. Con $T=\eta$, $\chi(\Omega[S])=\ell_S$.
+\end{proof}
+
+\begin{obs}\label{obs:n12euler}
+Hay una segunda demostración a través de la Proposición \ref{prop:n12mobius}: para cualquier árbol $R$ sin tocones y cualquier conjunto $D$ de aristas no hojas, las caras de $R$ que no contienen ninguna arista de $D$ tienen característica de Euler $\ell_R$ (contando las caras con mínimo $e$: la suma alternada de las no triviales es $-1$ para toda $e$ no hoja, por inducción, porque cada entrada de $e$ aporta un factor $1$). Así cada intersección de la Proposición \ref{prop:n12mobius} tiene $\chi=\ell_S\ell_T$ y $\sum_{B'\subseteq B}\mu(B',B)=[B=\emptyset]$. En el caso simplicial se recupera $\chi(\Delta[m]\times\Delta[n])=1$; pero ya para un representable $\chi(\Omega[C_k])=k$, así que el valor esperado de la suma alternada en el caso dendroidal no es $1$, y $\ell_S\ell_T=\chi(\Omega[S])\chi(\Omega[T])$ es el natural. El cociente por $\Aut(F)$ es esencial: sin él la suma alternada no es multiplicativa ($\Omega[C_2]$ da $1$, $\Omega[C_3]$ da $-2$, y $(C_2,C_2)$ da $-43$ en lugar de $1$), mientras que con el convenio $\chi(\Omega[C_k])=k$.
+\end{obs}
+
+\subsection{Familias}\label{sec:n12familias}
+
+\begin{prop}[Caso simplicial]\label{prop:n12lineal}
+$f_{L_m,L_n}(z)$ cuenta las cadenas estrictas de $[m]\times[n]$ por longitud, es decir, los símplices no degenerados de $\Delta[m]\times\Delta[n]$:
+$$f_k(L_m,L_n)=\sum_{a,b}\binom{m+1}{a+1}\binom{n+1}{b+1}\binom ka\binom a{k-b},$$
+$$\sum_{m,n\ge0}f_{L_m,L_n}(z)\,x^my^n=\frac1{(1-x)(1-y)\bigl(1-(1+z)(x+y-xy)\bigr)}.$$
+\sloppy Además $G_{L_m,L_n}(z)=(-1)^{m+n}D_{m,n}(-(1+z))$, donde $D_{m,n}(t)=\sum_kt^k\frac{k!}{(k-m)!(k-n)!(m+n-k)!}$ es el polinomio de Delannoy (caminos de $(0,0)$ a $(m,n)$ con pasos $(1,0),(0,1),(1,1)$, por número de pasos; $D_{m,n}(1)$ es el número de Delannoy).
+\end{prop}
+\begin{proof}
+Para árboles lineales (C) dice que $A$ es una cadena del orden producto, y (F) se cumple siempre (la única pareja de hojas es el máximo); es la descripción clásica de $\Delta[m]\times\Delta[n]$ (con $\Omega[L_m]\otimes\Omega[L_n]=i_!(\Delta[m]\times\Delta[n])$, \cite[Prop. 3.30(i)]{TFG}). Una cadena de $k+1$ elementos con $a+1$ primeras coordenadas y $b+1$ segundas distintas da $k$ pasos, $a$ que suben la primera, $b$ la segunda y $a+b-k$ ambas. Para la serie: aquí las particiones etiquetadas tienen un solo elemento, $G_{L_m,L_n}=1+z\sum_{(i,j)\ne(0,0)}G_{L_{m-i},L_{n-j}}$, luego $H=\sum G_{L_m,L_n}x^my^n$ cumple $H=\frac1D+zH(\frac1D-1)$ con $D=(1-x)(1-y)$, es decir $H=1/(1-(1+z)(x+y-xy))$, y \eqref{eq:n12suma} divide por $D$. Desarrollando, $[x^my^n](x+y-xy)^k=(-1)^{m+n-k}\frac{k!}{(k-m)!(k-n)!(m+n-k)!}$.
+\end{proof}
+
+\begin{prop}\label{prop:n12corolas}
+Sea $p=2+z$ y $P_n=\sum_{j=0}^n(1+z)^j=((1+z)^{n+1}-1)/z$ ($P_{-1}=0$).
+\begin{enumerate}[{\rm (i)}]
+\item $f_{C_k,C_l}(z)=1+z\bigl(p^k+p^l-1\bigr)+(k+l)(1+z)+kl$.
+\item $G_{C_k,L_n}=1+zQ_n$ con $Q_n=P_n^k+P_{n-1}+z\sum_{j=0}^{n-1}(1+z)^{n-1-j}P_j^k$, y $f_{C_k,L_n}=\sum_{j=0}^n G_{C_k,L_j}+k\,P_n$.
+\item Para la estrella $T=C_b[C_{l_1},\dots,C_{l_b}]$, con $\ell_T=\sum_jl_j$,
+$$f_{C_k,T}=1+zQ+\sum_{j=1}^b\bigl(1+z(p^k+p^{l_j}-1)\bigr)+k(1+zp^b)+(kb+\ell_T)(1+z)+k\ell_T,$$
+$$Q=\bigl(1+(1+z)p^b\bigr)^k+\prod_{j=1}^b\bigl(1+(1+z)(p^k+p^{l_j}-1)\bigr)-p^{bk}.$$
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Aplicación directa del Teorema \ref{teo:n12rec} y de \eqref{eq:n12suma}: $\Pi_{\eta,\eta}=1$, $\Pi_{\eta,C_l}=\Pi_{C_k,\eta}=1+w=p$, $\Pi_{\eta,L_n}=1+w\Pi_{\eta,L_{n-1}}=P_n$ y $G_{\eta,L_n}=(1+z)^n$. (i) $Q_{C_k,C_l}=p^k+p^l-1$, y los sumandos de \eqref{eq:n12suma} son raíz con raíz, raíz con hoja u hoja con raíz ($G=1+z$) y hoja con hoja ($G=1$). (ii) $Q_n=P_n^k-P_{n-1}^k+\Pi_{C_k,L_{n-1}}$ y $\Pi_{C_k,L_n}=1+wQ_n$; se resuelve la recursión lineal y se suma por partes. (iii) $\Pi_{\eta,T}=1+wp^b$, $\Pi_{C_k,C_{l_j}}=1+w(p^k+p^{l_j}-1)$ y $Q=Q_{C_k,T}$; los sumandos de \eqref{eq:n12suma} son $(\rho,\rho)$, $(\rho,$ arista interna$)$, $($hoja$,\rho)$, $($hoja, arista interna$)$ y $(\cdot,$ hoja$)$.
+\end{proof}
+
+\begin{ex}\label{ex:n12tabla}
+Coeficientes de $f_{S,T}$ (tamaños $0,1,2,\dots$), con $St=C_2[C_1,C_1]$:
+\begin{center}\small
+\begin{tabular}{lrl}
+\toprule
+$(S,T)$ & $\sh$ & $f_{S,T}$\\
+\midrule
+$(L_1,L_1)$ & $2$ & $4,5,2$\\
+$(L_2,L_3)$ & $10$ & $12,48,92,93,48,10$\\
+$(C_2,L_1)$ & $2$ & $6,8,5,1$\\
+$(C_2,L_2)$ & $3$ & $9,23,31,21,7,1$\\
+$(C_2,C_2)$ & $2$ & $9,11,8,2$\\
+$(C_3,C_3)$ & $2$ & $16,21,24,12,2$\\
+$(L_2,St)$ & $14$ & $15,83,233,364,343,197,64,9$\\
+$(St,St)$ & $50$ & $25,496,3312,11122,22632,30353,27924,17860,7864,2290,400,32$\\
+\bottomrule
+\end{tabular}
+\end{center}
+En $(C_2,L_1)$ los dos shuffles tienen $2$ y $3$ vértices y el término de grado $3$ es $1$. El par $(L_2,St)$ es el del Ejemplo 4.6 de \cite{TFG} (Figura \ref{fig:hasse14}).
+\end{ex}
+
+\begin{obs}[Qué está demostrado y qué comprobado]\label{obs:n12guion}
+Todos los enunciados están demostrados. \fichero{scripts/shuffle_dendrex.py} (unos $30$\,s; \texttt{all dendrex checks passed}) comprueba: el criterio de aristas, la forma de intervalo, la caracterización (C)+(F) (enumerando las caras por la descomposición de la demostración del Teorema \ref{teo:n12rec} y comparando con la unión de las caras de todos los shuffles, construidos desde los ideales), las dos fórmulas de la Proposición \ref{prop:n12mobius}, que las caras maximales son los $\sh(S,T)$ shuffles y la recursión, sobre los $100$ pares de árboles sin tocones con $|V(S)||V(T)|\le6$ y $|E(S)||E(T)|\le16$; $f_{S,T}(-1)=\ell_S\ell_T$ y $f_{S,T}=f_{T,S}$ sobre los $199^2$ pares de árboles con a lo sumo $8$ vértices más hojas; y las fórmulas cerradas ($m,n\le5$; $k,l\le5$; ocho estrellas). La identificación del Teorema \ref{teo:n12caras}(i) (que una cara no depende del shuffle) no se comprueba por ordenador: el guion identifica las caras por su conjunto de aristas. Sí se ha comprobado independientemente, fuera del guion, la parte (i) del Teorema \ref{teo:n12caras}, enumerando las caras como árboles con sus clases de Boardman--Vogt directamente desde la Def. 4.2 de \cite{TFG}.
+\end{obs}
+
+\begin{obs}\label{obs:n12tocones}
+Con tocones el Lema \ref{lema:n12arbol} falla (una arista maximal puede ser una hoja o la salida de un tocón, y el conjunto de aristas no determina la cara), y, con el convenio sobre tocones del documento general, los shuffles dejan de corresponder a los dendrices maximales; no tratamos ese caso.
+\end{obs}
+
 \section{Shuffles salvo automorfismos}\label{sec:simetria}
 
 El trabajo cuenta los shuffles como árboles cuyas aristas están etiquetadas por pares de aristas de $S$ y $T$. Dos shuffles distintos pueden ser isomorfos como árboles (los dos shuffles de $L_1$ y $L_1$ son isomorfos a $L_2$), pero no es ese el recuento que nos interesa aquí, sino el de los shuffles salvo la acción de los automorfismos de $S$ y de $T$. Un par $(\alpha,\beta)\in\Aut S\times\Aut T$ de automorfismos en $\Omega$ actúa sobre los shuffles reetiquetando las aristas, $(e,f)\mapsto(\alpha e,\beta f)$; como envía copias de $v$ y de $w$ a copias de $\alpha v$ y $\beta w$ y conserva la relación $\sqsubseteq$, se tiene $B_{(\alpha,\beta)R}=(\alpha\times\beta)(B_R)$, de modo que la acción solo depende de la acción inducida en $V(S)\times V(T)$, y las permutaciones de aristas externas actúan trivialmente. Por el Corolario 4.5 de \cite{HM} podemos sustituir $S$ y $T$ por sus reducciones; en un árbol reducido las aristas están determinadas por los vértices, y $\Aut S=\Aut V(S)$. Por ello trabajamos con el grupo
@@ -389,6 +549,197 @@ Anexo A del trabajo & 296 & 4 & 99\\
 \end{tabular}
 \caption{Shuffles salvo automorfismos (\texttt{scripts/shuffle\_poset.py}; Burnside y formas canónicas coinciden), con $St_m=C_m[C_1,\dots,C_1]$. En todos estos ejemplos los subárboles hermanos con el mismo conjunto ordenado de vértices son isomorfos, de modo que $G$ es también la imagen de $\Aut S\times\Aut T$.}
 \end{table}
+
+\subsection{Órbitas, estabilizadores y dos modelos}\label{n9:sec:modelos}
+
+Sea $H\le G=\Aut V(S)\times\Aut V(T)$; para árboles reducidos $H=G$, y para árboles no reducidos $H$ es la imagen de $\Aut S\times\Aut T$ (\ref{sec:simetria}). Escribimos $o_H(S,T)$ para el número de órbitas de $H$ en $\Sh(S,T)$, $o(S,T)=o_G(S,T)$, y
+$$R_H(S,T)=\frac{|H|\,o_H(S,T)}{\sh(S,T)}=\frac1{\sh(S,T)}\sum_{\gamma\in H}|\Fix(\gamma)|=\frac1{\sh(S,T)}\sum_{R\in\Sh(S,T)}|\Stab_H(R)|,$$
+el tamaño medio del estabilizador de un shuffle uniforme (lema de Burnside y $\sum_\gamma|\Fix\gamma|=\sum_R|\Stab R|$). Así $R_H\ge1$, con igualdad si y solo si la acción es libre, y $R_H-1=\sum_{\gamma\ne1}|\J(P/\langle\gamma\rangle)|/|\J(P)|$ por \ref{prop:burnside}. Diremos que una familia es \emph{asintóticamente libre} si $R_H\to1$, es decir, $o_H\sim\sh/|H|$.
+
+Para conjuntos ordenados $X$, $Y$ escribimos $\Mon(X,Y)$ para las aplicaciones monótonas.
+
+\begin{lema}[Modelos]\label{n9:modelo}
+Sean $X$ e $Y$ conjuntos ordenados finitos y $I$ un ideal de $X^{\op}\times Y$. Las aplicaciones $I\mapsto(y\mapsto\{x:(x,y)\notin I\})$ e $I\mapsto(x\mapsto I^x=\{y:(x,y)\in I\})$ son biyecciones $\J(X^{\op}\times Y)\to\Mon(Y,\J(X))$ y $\J(X^{\op}\times Y)\to\Mon(X,\J(Y))$, equivariantes para $\Aut X\times\Aut Y$, que actúa en los espacios de aplicaciones por $(\alpha,\beta)\cdot f=\alpha\circ f\circ\beta^{-1}$ y $(\alpha,\beta)\cdot g=\beta\circ g\circ\alpha^{-1}$. Además $I\mapsto I'=\{(y,x):(x,y)\notin I\}$ es una biyección equivariante $\J(X^{\op}\times Y)\to\J(Y^{\op}\times X)$.
+\end{lema}
+\begin{proof}
+La primera es \ref{prop:exacto}. Para la segunda: si $(x,y)\in I$ e $y'\le y$, entonces $(x,y')\le(x,y)$ en $X^{\op}\times Y$, luego $I^x$ es un ideal; si $x\le x'$, entonces $(x',y)\le(x,y)$, luego $I^x\subseteq I^{x'}$. Recíprocamente $g\mapsto\{(x,y):y\in g(x)\}$ es la inversa. La equivarianza es inmediata: $(\alpha\times\beta)(I)^{\alpha x}=\beta(I^x)$. Para la última, la traspuesta de $I$ es un ideal de $Y\times X^{\op}$ y su complementario un filtro, es decir, un ideal de $Y^{\op}\times X$.
+\end{proof}
+
+Con $X=V(S)$, $Y=V(T)$, el Teorema \ref{teo:reticulo} convierte las órbitas de $H$ en $\Sh(S,T)$ en órbitas en $\Mon(V(T),\J(V(S)))$ o en $\Mon(V(S),\J(V(T)))$, y la última biyección del lema identifica $o_H(S,T)=o_{H'}(T,S)$, con $H'$ el grupo intercambiado.
+
+\begin{lema}[Coronas]\label{n9:corona}
+Sea $K$ un grupo que actúa sobre un conjunto finito $Z$ con $r$ órbitas, y sea $K\wr\Sym_k=K^k\rtimes\Sym_k$, que actúa sobre $Z^k$ por $((h_i),\pi)\cdot(z_i)=(h_iz_{\pi^{-1}(i)})$. La órbita de $(z_1,\dots,z_k)$ está determinada por el multiconjunto de las órbitas $[z_1],\dots,[z_k]$, y todo multiconjunto de tamaño $k$ aparece; luego hay $\binom{r+k-1}{k}$ órbitas.
+\end{lema}
+\begin{proof}
+El multiconjunto es invariante. Si dos $k$-uplas tienen el mismo multiconjunto, una permutación $\pi$ las pone con $[z_i]=[z'_i]$ para todo $i$, y entonces $z'_i=h_iz_i$ para ciertos $h_i\in K$.
+\end{proof}
+
+\begin{lema}[Bosques]\label{n9:bosques}
+Sea $F$ un bosque con raíz (un conjunto ordenado en el que cada elemento tiene una cadena de predecesores; $V(S)$ es un árbol, con mínimo la raíz).
+\begin{enumerate}[{\rm (i)}]
+\item Si $F=F_1^{k_1}\sqcup\dots\sqcup F_r^{k_r}$, con $F_i$ árboles dos a dos no isomorfos, entonces $\Aut F=\prod_i\Aut F_i\wr\Sym_{k_i}$; si $F=\hat0\oplus F'$ (un mínimo añadido), $\Aut F=\Aut F'$.
+\item Para $\alpha\in\Aut F$, el cociente $F/\langle\alpha\rangle$ con el orden de \ref{prop:burnside} es el bosque con raíz cuyo padre de la órbita $[x]$ es $[\mathrm{padre}(x)]$; tiene $c(\alpha)$ elementos, el número de órbitas de $\alpha$, y si $F$ es un árbol lo es $F/\langle\alpha\rangle$.
+\item $c(\alpha)=|F|-1$ si y solo si $\alpha$ es la transposición de dos elementos maximales con el mismo padre (o de dos raíces maximales).
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Un automorfismo conserva la relación ``ser comparable'', luego permuta las componentes conexas, enviando cada una a una isomorfa, y conserva los mínimos; recíprocamente, cada familia de isomorfismos entre componentes isomorfas define un automorfismo. (ii) Como $\alpha$ conmuta con la aplicación padre, esta pasa al cociente. Además $x\le x'$ si y solo si $x$ es un antecesor iterado de $x'$, luego $O\le O'$ en el orden de \ref{prop:burnside} si y solo si $O$ es un antecesor iterado de $O'$ en el cociente. (iii) Si $c(\alpha)=|F|-1$, $\alpha$ mueve exactamente dos elementos $u\ne u'$, intercambiándolos. Si $u$ tuviera un hijo $v$, $\alpha(v)$ sería un hijo de $u'$, distinto de $v$, y $v$ se movería; luego $u,u'$ son maximales, y no son comparables, así que sus padres (si existen) no se mueven, y $\alpha(\mathrm{padre}(u))=\mathrm{padre}(u')$ da que son iguales. El recíproco es claro.
+\end{proof}
+
+\subsection{Un árbol sin simetrías: la recursión de coronas}\label{n9:sec:recursion}
+
+Para un bosque con raíz $F$ y un conjunto ordenado finito $Q$, sea $o_F(Q)$ el número de órbitas de $\Aut F$ en $\Mon(F,Q)$, y $Q_{\ge q}=\{q'\in Q:q'\ge q\}$.
+
+\begin{teo}\label{n9:recursion}
+\begin{enumerate}[{\rm (i)}]
+\item $o_\emptyset(Q)=1$; $o_{F_1^{k_1}\sqcup\dots\sqcup F_r^{k_r}}(Q)=\prod_{i=1}^r\binom{o_{F_i}(Q)+k_i-1}{k_i}$, con $F_i$ árboles dos a dos no isomorfos; y $o_{\hat0\oplus F}(Q)=\sum_{q\in Q}o_F(Q_{\ge q})$.
+\item El número de órbitas de $\Aut V(S)\times\{1\}$ en $\Sh(S,T)$ es $o_{V(S)}(\J(V(T)))$. En particular, si $\Aut V(T)=1$, $o(S,T)=o_{V(S)}(\J(V(T)))$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(i) Por el Lema \ref{n9:bosques}(i), $\Mon(F_1^{k_1}\sqcup\cdots,Q)=\prod_i\Mon(F_i,Q)^{k_i}$ con la acción de $\prod_i\Aut F_i\wr\Sym_{k_i}$ factor a factor, y basta el Lema \ref{n9:corona} en cada factor. Una aplicación monótona $\hat0\oplus F\to Q$ es un valor $q$ en $\hat0$ y una aplicación monótona $F\to Q_{\ge q}$, y $\Aut(\hat0\oplus F)=\Aut F$ conserva $q$. (ii) Es el segundo modelo del Lema \ref{n9:modelo}.
+\end{proof}
+
+\begin{corol}\label{n9:Ln}
+Sea $N=n+1$, y $\bar o_F(N)=o_F([N])$ con $[N]$ una cadena. Entonces $o(S,L_n)=\bar o_{V(S)}(N)$, con
+$$\bar o_{\hat0\oplus F}(N)=\sum_{j=1}^N\bar o_F(j),\qquad\bar o_{F_1^{k_1}\sqcup\dots\sqcup F_r^{k_r}}(j)=\prod_i\binom{\bar o_{F_i}(j)+k_i-1}{k_i}.$$
+En particular $o(St_a,L_n)=\sum_{j=1}^N\binom{j+a-1}a=\binom{n+a+1}{a+1}$, $o(B_2,L_n)=\binom{n+3}3$ y $o(B_3,L_n)=\sum_{j=1}^N\binom{\binom{j+2}3+1}2$ ($B_h$ el árbol binario completo de altura $h$). Si $S$ no tiene simetrías,
+$$o(S,St_m)=\sum_{A\in\J(V(S))}\binom{|\up A|+m-1}{m},$$
+y, por ejemplo, $o(L_1,St_2)=\binom32+\binom22=4$.
+\end{corol}
+\begin{proof}
+$\J(V(L_n))$ es una cadena de $N$ elementos y $[N]_{\ge q}$ es una cadena de $N-q+1$ elementos. Para $St_a=\hat0\oplus(\text{$a$ puntos})$ es $\bar o(j)=\binom{j+a-1}{a}$, y la suma es la identidad del palo de hockey. Para $(S,St_m)$, por simetría (Lema \ref{n9:modelo}) $o(S,St_m)=o_{V(St_m)}(\J(V(S)))$, y $V(St_m)=\hat0\oplus(\text{$m$ puntos})$ da $\sum_A\binom{|\up A|+m-1}m$.
+\end{proof}
+
+Así se recuperan los valores de la tabla de \ref{prop:burnside} con un árbol lineal: $o(B_2,L_3)=20$, $o(B_2,L_4)=35$, $o(B_3,L_2)=1+10+55=66$ ($B_2=St_2$ como conjunto ordenado).
+
+\begin{prop}\label{n9:SStm}
+Para todo árbol $S$ y $m\ge1$,
+$$o(S,St_m)=\frac1{|\Aut V(S)|}\sum_{\sigma\in\Aut V(S)}\ \sum_{\substack{A\in\J(V(S))\\ \sigma A=A}}\ [t^m]\prod_{C}\frac1{1-t^{|C|}},$$
+donde $C$ recorre los ciclos de $\sigma$ en $\up A$. Para $S$ fijo y $m\to\infty$, $o(S,St_m)\sim m^{J-1}/((J-1)!\,|\Aut V(S)|)$ con $J=|\J(V(S))|$, mientras que $\sh(S,St_m)\sim J^m$: la acción no es asintóticamente libre.
+\end{prop}
+\begin{proof}
+En el modelo $\Mon(V(St_m),\J(V(S)))$ un shuffle es un ideal $A$ (la imagen de la raíz) y una $m$-upla de elementos de $\up A$. Las órbitas de $\Sym_m$ son los pares $(A,\mu)$ con $\mu$ un multiconjunto de tamaño $m$ en $\up A$, y como las acciones de $\Aut V(S)$ y $\Sym_m$ conmutan, $o(S,St_m)$ es el número de órbitas de $\Aut V(S)$ en esos pares. Por Burnside, cuentan los pares con $\sigma A=A$ y $\mu$ constante en cada ciclo de $\sigma$ en $\up A$, cuya serie generatriz es el producto del enunciado. Para la asintótica: el término $\sigma=1$, $A=\emptyset$ es $\binom{m+J-1}{J-1}$; si $A\ne\emptyset$ es $|\up A|<J$, y si $\sigma\ne1$ mueve algún vértice $v$, mueve el ideal $\{v'\le v\}$, luego tiene menos de $J$ ciclos en $\J(V(S))$; en ambos casos el término es $O(m^{J-2})$.
+\end{proof}
+
+\paragraph{Estrellas con corolas.} Sea $St_\mu=C_a[C_{k_1},\dots,C_{k_a}]$, con $m_k=|\{i:k_i=k\}|$. Un automorfismo de $St_\mu$ en $\Omega$ permuta las aristas internas conservando las aridades, y toda permutación que conserva las aridades se levanta; la imagen de $\Aut St_\mu$ en $\Aut V(St_\mu)=\Sym_a$ es el subgrupo de Young $\Sym_\mu=\prod_k\Sym_{m_k}$. (Para $C_k$, con un solo vértice, $o_H(C_k,T)$ es simplemente el número de órbitas de $\Aut V(T)$ en $\J(V(T))$.)
+
+\begin{corol}\label{n9:young}
+Con $H$ la imagen de $\Aut St_\mu\times\Aut T$:
+\begin{enumerate}[{\rm (i)}]
+\item $o_H(St_\mu,L_n)=\sum_{j=1}^{n+1}\prod_k\binom{j+m_k-1}{m_k}$;
+\item $o_H(St_\mu,St_\nu)$ es la fórmula del Teorema \ref{n9:StSt}(ii) con $(\alpha,\beta)$ recorriendo $\Sym_\mu\times\Sym_\nu$. Por ejemplo, para $S=T=C_2[C_1,C_2]$ el grupo es trivial y hay $50=\sh(St_2,St_2)$ órbitas, frente a $22$ para $St_2$.
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) Como en el Teorema \ref{n9:recursion}: un valor $j$ de la raíz y, para cada $k$, un multiconjunto de tamaño $m_k$ en una cadena de $j$ elementos. (ii) La demostración del Teorema \ref{n9:StSt}(ii) vale para cualquier subgrupo de $\Sym_a\times\Sym_b$.
+\end{proof}
+
+\subsection{Asintótica frente a un árbol lineal}\label{n9:sec:lineal}
+
+Para un bosque con raíz $X$ de $p$ elementos sea $X!=\prod_{x\in X}|\{x'\ge x\}|$ su producto de ganchos.
+
+\begin{lema}\label{n9:omega}
+$N^p/X!\le\Omega_X(N)\le N^p$ para todo $N\ge1$, y $\Omega_X(N)=N^p/X!+O(N^{p-1})$.
+\end{lema}
+\begin{proof}
+La cota superior es trivial. Sean $U_x$, $x\in X$, independientes y uniformes en $(0,1)$, y $f(x)=\lceil NU_x\rceil$, uniforme en $[N]^X$. Si $U$ es creciente a lo largo de $X$, $f$ es monótona; y $U$ es creciente con probabilidad $e(X)/p!=1/X!$ por la fórmula de los ganchos para bosques (\ref{III-prop:cadenasgen}(ii) de la Parte III). Luego $\Omega_X(N)/N^p\ge1/X!$. El desarrollo es el coeficiente director $e(X)/p!$ del polinomio de orden (Parte I, tras \ref{obs:upcounts}).
+\end{proof}
+
+\begin{teo}\label{n9:SLn}
+Sean $S$ un árbol, $H\le\Aut V(S)$ y $N=n+1$.
+\begin{enumerate}[{\rm (i)}]
+\item $o_H(S,L_n)=\frac1{|H|}\sum_{\alpha\in H}\Omega_{V(S)/\langle\alpha\rangle}(N)$, donde $V(S)/\langle\alpha\rangle$ es el árbol cociente (Lema \ref{n9:bosques}(ii)), es decir, $|H|\,o_H(S,L_n)=\sum_\alpha\sh(S_\alpha,L_n)$ para cualquier árbol $S_\alpha$ con $V(S_\alpha)=V(S)/\langle\alpha\rangle$. Es un polinomio en $n$ de grado $n_S$ y coeficiente director $1/(S!\,|H|)$.
+\item $0\le R_H(S,L_n)-1\le(|H|-1)\,S!/N$.
+\item $N\,(R_H(S,L_n)-1)\to\kappa_{S,H}=\sum_\tau\prod_{x<u_\tau}\frac{h_x}{h_x-1}$, donde $\tau$ recorre las transposiciones de $H$ de dos vértices maximales hermanos $u_\tau,u'_\tau$, y $h_x=|\{x'\ge x\}|$. Para $H=\Aut V(S)$ hay $\sum_v\binom{\ell_v}2$ tales $\tau$, con $\ell_v$ el número de hijos maximales de $v$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(i) Para $\gamma=(\alpha,1)$, las órbitas de $\langle\gamma\rangle$ en $V(S)^{\op}\times V(L_n)$ son los $O\times\{w\}$, y $P/\langle\gamma\rangle=(V(S)/\langle\alpha\rangle)^{\op}\times V(L_n)$; por el Lema \ref{n9:modelo}, $|\J(P/\langle\gamma\rangle)|=|\Mon(V(S)/\langle\alpha\rangle,[N])|$, y basta \ref{prop:burnside} (cuya demostración vale para cualquier subgrupo). Cada término es un polinomio de grado $c(\alpha)\le n_S$, con igualdad solo para $\alpha=1$ (Lema \ref{n9:omega}). (ii) $R_H-1=\sum_{\alpha\ne1}\Omega_{V(S)/\langle\alpha\rangle}(N)/\Omega_{V(S)}(N)\le\sum_{\alpha\ne1}N^{c(\alpha)}\,S!/N^{n_S}$ por el Lema \ref{n9:omega}, y $c(\alpha)\le n_S-1$. (iii) Los $\alpha$ con $c(\alpha)\le n_S-2$ contribuyen $O(N^{-2})$. Por el Lema \ref{n9:bosques}(iii), los de $c(\alpha)=n_S-1$ son las transposiciones $\tau$ del enunciado; $V(S)/\langle\tau\rangle$ es $V(S)$ sin $u'_\tau$, cuyo producto de ganchos es $S!\prod_{x<u_\tau}(h_x-1)/h_x$, y el Lema \ref{n9:omega} da $\Omega_{V(S)/\langle\tau\rangle}(N)/\Omega_{V(S)}(N)=\kappa_\tau/N+O(N^{-2})$.
+\end{proof}
+
+Así, para $S$ fijo, las acciones frente a $L_n$ son asintóticamente libres, pero solo polinómicamente: un elemento no trivial fija una fracción $O(1/n)$ de los shuffles. La familia $(St_a,L_n)$ permite que $a$ crezca.
+
+\begin{teo}\label{n9:StaLn}
+Sea $N=n+1$ y $\sube ja=j(j+1)\cdots(j+a-1)$. Entonces $o(St_a,L_n)=\binom{N+a}{a+1}$,
+$$R(St_a,L_n)=\frac{\sum_{j=1}^N\sube ja}{\sum_{j=1}^Nj^a}\qquad\text{y}\qquad1+\frac{\binom a2}{N}\ \le\ R(St_a,L_n)\ \le\ \prod_{i=1}^a\Bigl(1+\frac iN\Bigr)\ \le\ e^{a(a+1)/2N}.$$
+En consecuencia, a lo largo de cualquier sucesión de pares $(a,n)$ con $a\ge2$, la acción es asintóticamente libre si y solo si $a^2/n\to0$. Para $n$ fijo y $a\to\infty$, $o(St_a,L_n)\sim a^n/n!$ mientras que $\sh(St_a,L_n)/a!\le N^{a+1}/a!\to0$.
+\end{teo}
+\begin{proof}
+La fórmula de $o$ es el Corolario \ref{n9:Ln}. Para $\sigma\in\Sym_a$, $V(St_a)/\langle\sigma\rangle=V(St_{c(\sigma)})$, luego $|\Fix(\sigma)|=\Omega_{V(St_{c(\sigma)})}(N)=\sum_{j=1}^Nj^{c(\sigma)}$, y $\sum_{\sigma\in\Sym_a}x^{c(\sigma)}=\sube xa$ (números de Stirling de primera especie) da la expresión de $R$, pues $\sh(St_a,L_n)=\sum_jj^a$ (\ref{cor:estrella}). Cota superior: $\sube j{a+1}-\sube{(j-1)}{a+1}=(a+1)\sube ja$, luego $(a+1)\sum_{j\le N}\sube ja=\sube N{a+1}$; y $j^{a+1}-(j-1)^{a+1}\le(a+1)j^a$, luego $(a+1)\sum_{j\le N}j^a\ge N^{a+1}$. Dividiendo, $R\le\sube N{a+1}/N^{a+1}=\prod_{i\le a}(1+i/N)$. Cota inferior: desarrollando el producto, $\sube ja\ge j^a+\binom a2j^{a-1}$, y $\sum_jj^{a-1}\ge\frac1N\sum_jj^a$. Si $a^2/N\to0$ la cota superior tiende a $1$; si no, la inferior no. La última afirmación: $\binom{N+a}{a+1}=\binom{N+a}{n}\sim a^n/n!$ y $\sum_{j\le N}j^a\le N^{a+1}$.
+\end{proof}
+
+\subsection{Dos estrellas}\label{n9:sec:estrellas}
+
+Sea $M(i,j)$ el número de matrices binarias $i\times j$ salvo permutaciones de filas y de columnas (OEIS A028657 \cite{OEIS028657}, leída como tabla por antidiagonales, $M(i,j)=T(i+j,i)$: $M(2,2)=7$, $M(3,3)=36$, $M(4,4)=317$), y, para $\alpha\in\Sym_i$, $\beta\in\Sym_j$, sea $\mathrm{orb}(\alpha,\beta)$ el número de órbitas de $\langle(\alpha,\beta)\rangle$ en $[i]\times[j]$. Un ciclo de longitud $\ell$ de $\alpha$ y uno de longitud $m$ de $\beta$ dan $\gcd(\ell,m)$ órbitas, luego, por Burnside,
+$$M(i,j)=\sum_{\lambda\vdash i,\ \nu\vdash j}\frac{2^{\sum_{r,s}\gcd(\lambda_r,\nu_s)}}{z_\lambda z_\nu}.$$
+
+\begin{teo}\label{n9:StSt}
+\begin{enumerate}[{\rm (i)}]
+\item $o(St_a,St_b)=\sum_{i=0}^aM(i,b)+\sum_{j=0}^bM(a,j)$.
+\item Para todo subgrupo $H\le\Sym_a\times\Sym_b$, con $c(\cdot)$ el número de ciclos,
+$$o_H(St_a,St_b)=\frac1{|H|}\sum_{(\alpha,\beta)\in H}\Bigl[\prod_{C\in\mathrm{cic}(\alpha)}\bigl(1+2^{c(\beta^{|C|})}\bigr)+\prod_{D\in\mathrm{cic}(\beta)}\bigl(1+2^{c(\alpha^{|D|})}\bigr)\Bigr].$$
+\end{enumerate}
+Por ejemplo, $o(St_2,St_2)=22$, $o(St_3,St_2)=(1+3+7+13)+(1+4+13)=42$ y $o(St_3,St_3)=2(1+4+13+36)=108$, como en la tabla de \ref{prop:burnside}.
+\end{teo}
+\begin{proof}
+Usamos el modelo $\Mon(V(St_a),\J(V(St_b)))$ del Lema \ref{n9:modelo}, con $\J(V(St_b))=\{\emptyset\}\cup\{\{r\}\cup Y:Y\subseteq[b]\}$, identificando los vértices maximales de $St_b$ con $[b]$. Sean $\Sh_0$ los shuffles con $g(r_S)=\emptyset$ y $\Sh_1$ los demás; son invariantes, y la biyección $I\mapsto I'$ del Lema \ref{n9:modelo} envía $\Sh_1(St_a,St_b)$ en $\Sh_0(St_b,St_a)$ (pues $(r_S,r_T)\in I$ si y solo si $(r_T,r_S)\notin I'$), intercambiando los papeles de $\alpha$ y $\beta$. Un elemento de $\Sh_0$ es una $a$-upla arbitraria $(g(\ell_1),\dots,g(\ell_a))$ en $\J(V(St_b))$.
+
+(i) Las órbitas de $\Sym_a$ en $\Sh_0$ son los multiconjuntos de tamaño $a$ en $\J(V(St_b))$: $d$ veces $\emptyset$ y un multiconjunto de $i=a-d$ subconjuntos de $[b]$, es decir, una matriz binaria $i\times b$ salvo permutación de filas; $\Sym_b$ permuta columnas. Luego $|\Sh_0/G|=\sum_iM(i,b)$, y $|\Sh_1/G|=\sum_jM(j,a)$.
+
+(ii) Una $a$-upla fija por $(\alpha,\beta)$ cumple $g(\ell_{\alpha i})=\beta g(\ell_i)$: se elige $g$ en un elemento de cada ciclo $C$ de $\alpha$, con la condición de ser fijo por $\beta^{|C|}$, y hay $1+2^{c(\beta^{|C|})}$ elementos fijos ($\emptyset$ y los $Y$ unión de ciclos de $\beta^{|C|}$). Esto da $|\Fix|$ en $\Sh_0$; en $\Sh_1$ es lo mismo intercambiando $\alpha$ y $\beta$, y basta el lema de Burnside.
+\end{proof}
+
+\begin{prop}\label{n9:bfijo}
+Para $b$ fijo y $a\to\infty$, $o(St_a,St_b)=\binom{a+2^b}{2^b}/b!+O(a^{2^b-1})$, mientras que $\sh(St_a,St_b)/(a!\,b!)\to0$; en particular $R(St_a,St_b)\to\infty$.
+\end{prop}
+\begin{proof}
+Por Burnside en $\Sym_b$, $M(i,b)=\frac1{b!}\sum_{\beta}m_\beta(i)$, con $m_\beta(i)=[t^i]\prod_C(1-t^{|C|})^{-1}$ sobre los ciclos $C$ de $\beta$ en los subconjuntos de $[b]$: los multiconjuntos invariantes. Para $\beta=1$ es $\binom{i+2^b-1}{2^b-1}$, y $\sum_{i\le a}$ da $\binom{a+2^b}{2^b}$. Para $\beta\ne1$, $\beta$ mueve algún conjunto unitario y tiene a lo sumo $2^b-1$ ciclos en los subconjuntos, luego $m_\beta(i)\le[t^i](1-t)^{-(2^b-1)}$ y $\sum_{i\le a}m_\beta(i)=O(a^{2^b-1})$. Finalmente $M(a,j)\le\binom{a+2^j-1}{2^j-1}=O(a^{2^b-1})$ para $j\le b$, y $\sh=(1+2^b)^a+(1+2^a)^b$ (\ref{cor:estrella}).
+\end{proof}
+
+Para la asintótica con $a$ y $b$ grandes, sea $R_{\rm mat}(i,j)=i!\,j!\,M(i,j)/2^{ij}=\sum_{\alpha,\beta}2^{\mathrm{orb}(\alpha,\beta)-ij}$ el estabilizador medio de una matriz binaria uniforme, y, para $X=a2^{-b/2}$,
+$$\Phi(a,b)=\sum_{k=0}^aX^k\,g_b(a-k),\qquad g_b(m)=\prod_{l=0}^{b-1}\bigl(1+l\,2^{-m}\bigr).$$
+
+\begin{lema}\label{n9:Rmat}
+$R_{\rm mat}(i,j)\le\Phi(i,j)$ para todos $i,j\ge0$.
+\end{lema}
+\begin{proof}
+Las órbitas de $\langle(\alpha,\beta)\rangle$ en $C\times[j]$, para un ciclo $C$ de $\alpha$, corresponden a los ciclos de $\beta^{|C|}$ en $[j]$; luego $\mathrm{orb}(\alpha,\beta)=\sum_{C}c(\beta^{|C|})$. Si $\alpha$ mueve $k$ puntos y $v(\beta)=j-c(\beta)$, los $i-k$ puntos fijos aportan $c(\beta)=j-v(\beta)$ cada uno, y cada ciclo de longitud $\ell\ge2$ aporta a lo sumo $j=\ell j-(\ell-1)j$; como $\sum_{\ell\ge2}(\ell-1)\ge k/2$, $\mathrm{orb}(\alpha,\beta)-ij\le-v(\beta)(i-k)-jk/2$. Hay a lo sumo $\binom ikk!\le i^k$ permutaciones $\alpha$ que mueven $k$ puntos, y $\sum_{\beta\in\Sym_j}2^{-v(\beta)m}=2^{-mj}\sube{(2^m)}j=g_j(m)$. Sumando, $R_{\rm mat}(i,j)\le\sum_ki^k2^{-jk/2}g_j(i-k)=\Phi(i,j)$.
+\end{proof}
+
+\begin{teo}\label{n9:asintStSt}
+Sean $a,b\ge1$ y $R=R(St_a,St_b)$. Entonces
+$$R\ \ge\ 1+\frac{\binom a2}{1+2^b}+\frac{\binom b2}{1+2^a}.$$
+Si además $2\le b\le a$, $X=a2^{-b/2}<1$ e $Y=b2^{-a/2}<1$, con $B=\binom b22^{-a}$ y $K=\log_2(1/B)$,
+$$R\ \le\ \frac{\Phi(a,b)}{1-\max(2^{-b/2},Y)}\ \le\ \frac{e^B+eX/(1-X)+b!\,X^K/(1-X)}{1-\max(2^{-b/2},Y)}.$$
+Como $R(St_a,St_b)=R(St_b,St_a)$, el caso $a<b$ se obtiene intercambiando.
+\end{teo}
+\begin{proof}
+\emph{Cota inferior.} Para una transposición $\tau\in\Sym_a$, el Teorema \ref{n9:StSt}(ii) da $|\Fix(\tau,1)|=(1+2^b)^{a-1}+(1+2^{a-1})^b$, y como $\frac{1+2^{a-1}}{1+2^a}\ge\frac12$, su cociente por $\sh=(1+2^b)^a+(1+2^a)^b$ es al menos $\min\bigl(\frac1{1+2^b},2^{-b}\bigr)=\frac1{1+2^b}$. Lo mismo para las transposiciones de $\Sym_b$, y $R-1\ge\sum_{\gamma\ne1}|\Fix\gamma|/\sh$ se acota por estos términos.
+
+\emph{Cota superior.} Sean $W_\varepsilon=\sum_\gamma|\Fix_{\Sh_\varepsilon}(\gamma)|/|\Sh_\varepsilon|$, $\varepsilon=0,1$, con $|\Sh_0|=(1+2^b)^a$, $|\Sh_1|=(1+2^a)^b$ (demostración del Teorema \ref{n9:StSt}); entonces $R\le\max(W_0,W_1)$, y $W_1(a,b)=W_0(b,a)$. Por el Teorema \ref{n9:StSt}(i) y Burnside, $\sum_\gamma|\Fix_{\Sh_0}\gamma|=a!\,b!\sum_iM(i,b)=\sum_i\frac{a!}{i!}2^{ib}R_{\rm mat}(i,b)$, es decir, con $d=a-i$,
+$$W_0(a,b)=\sum_{d=0}^a\pi_d\,d!\,R_{\rm mat}(a-d,b),\qquad\pi_d=\binom ad\frac{2^{(a-d)b}}{(1+2^b)^a},\qquad\pi_d\,d!\le a^d2^{-db}.$$
+Por el Lema \ref{n9:Rmat} hay dos estimaciones. Con $R_{\rm mat}(a-d,b)\le\Phi(a-d,b)$, $a^d2^{-db}=X^d2^{-db/2}$ y $(a-d)2^{-b/2}\le X$, el término $d$ es a lo sumo $2^{-db/2}\sum_kX^{d+k}g_b(a-d-k)$, y sumando en $d$ con $s=d+k$ fijo, $W_0(a,b)\le\Phi(a,b)/(1-2^{-b/2})$. Con $R_{\rm mat}(a-d,b)=R_{\rm mat}(b,a-d)\le\Phi(b,a-d)=\sum_{k\le b}(b2^{-(a-d)/2})^kg_{a-d}(b-k)$, $g_{a-d}\le g_a$ y $(a2^{-b+k/2})^d\le X^d$ para $k\le b$, el término $d$ es a lo sumo $X^d\Phi(b,a)$, y $W_0(a,b)\le\Phi(b,a)/(1-X)$. Aplicando la segunda a $W_1(a,b)=W_0(b,a)$ (donde el papel de $X$ lo hace $Y$) queda $W_1\le\Phi(a,b)/(1-Y)$, y la primera da $W_0\le\Phi(a,b)/(1-2^{-b/2})$.
+
+Por último, $g_b(a-k)\le\exp\bigl(\binom b22^{k-a}\bigr)=e^{B2^k}$, que es $e^B$ para $k=0$ y $\le e$ si $1\le k\le K$; para $k>K$ usamos $g_b\le b!$ y $X^k\le X^K$.
+\end{proof}
+
+\begin{corol}\label{n9:umbral}
+A lo largo de cualquier sucesión de pares $(a,b)$ con $a,b\ge2$, $R(St_a,St_b)\to1$ si y solo si $a^22^{-b}+b^22^{-a}\to0$. En particular $o(St_a,St_a)\sim2(1+2^a)^a/(a!)^2$, y $(St_a,St_b)$ con $b=\lceil c\log_2a\rceil$ es asintóticamente libre si $c>2$ y no lo es si $c\le2$.
+\end{corol}
+\begin{proof}
+Si $R\to1$, la cota inferior da $\binom a2/(1+2^b)\to0$ y $\binom b2/(1+2^a)\to0$. Recíprocamente, por simetría basta considerar subsucesiones con $b\le a$. Como $a,b\ge2$, la hipótesis obliga a $a,b\to\infty$, y $X^2=a^22^{-b}\to0$, $Y^2\to0$, $B\le Y^2/2\to0$. Falta ver que $b!\,X^K\to0$. Sea $\delta=\log_2(1/X)=b/2-\log_2a\to\infty$; como $b\le a$, $K\ge a-2\log_2b\ge a-2\log_2a$ y $\log_2b!\le b\log_2a=2(\delta+\log_2a)\log_2a$, luego
+$$\log_2(b!\,X^K)\le2(\delta+\log_2a)\log_2a-\delta(a-2\log_2a)=-\delta(a-4\log_2a)+2(\log_2a)^2\to-\infty.$$
+Con esto el cociente del Teorema \ref{n9:asintStSt} tiende a $1$.
+\end{proof}
+
+\begin{obs}[Valores]\label{n9:valores}
+La cota inferior del Teorema \ref{n9:asintStSt} es muy ajustada: para $a=b=8,10,12,14$ es $R=1{,}2994$, $1{,}0988$, $1{,}0336$, $1{,}01127$, frente a $1{,}2179$, $1{,}0878$, $1{,}0322$, $1{,}01111$; para $a=b\le4$, en cambio, $R$ crece ($1{,}76$, $2{,}67$, $2{,}98$ para $a=2,3,4$) y decrece desde $a=5$ ($R(5,5)=2{,}54$, $R(6,6)=1{,}95$). La cota superior solo es informativa para $a,b$ grandes (para $a=b=14$ da $1{,}27$ la primera forma, mientras que la forma cerrada, la segunda desigualdad del Teorema~\ref{n9:asintStSt}, da unos $6926$). Esperamos que $R-1\sim\binom a22^{-b}+\binom b22^{-a}$ cuando ambos tienden a $0$, pero no lo hemos demostrado.
+\end{obs}
+
+\begin{obs}[Reproducción y Lean]\label{n9:guion}
+\fichero{scripts/shuffle_burnside3.py} (unos $4$ segundos; termina con \texttt{all burnside3 checks passed}) comprueba, frente al recuento por fuerza bruta de \fichero{scripts/shuffle_poset.py}, las fórmulas de esta sección en los rangos pequeños (recursión, cocientes, $\kappa_S$ para los $85$ árboles con $n_S\le7$, los Teoremas \ref{n9:StaLn} y \ref{n9:StSt}, el Corolario \ref{n9:young}, las cotas del Teorema \ref{n9:asintStSt} para $a,b\le14$) y calcula la Observación~\ref{n9:valores}. \fichero{lean/ShuffleBurnside3.lean} demuestra en general la aritmética del Teorema~\ref{n9:StaLn}; el resto es papel.
+\end{obs}
 
 \input{biblio}
 

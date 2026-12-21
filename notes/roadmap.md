@@ -169,7 +169,7 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   counterpart yet; for permutations (all `L_1`) Sperner is Gaetz–Gao (weak order, sl₂, PAMS 2020 —
   check scope), so multinomial lattices are the first target. *Approach:* rank polynomials from
   `prop:kqrec` (κ); widths by max-flow on small cases; try Gaetz–Gao's sl₂ on multiset words. M–L.
-- **N9. Non-planar shuffles: closed forms and asymptotics.** *Statement:* (a) orbits of
+- **N9. DONE (Part I, `n9:*`: `n9:recursion`, `n9:SLn`, `n9:StaLn`, `n9:StSt`, `n9:asintStSt`, `n9:umbral`; Lean for the arithmetic of `n9:StaLn`).** Note: `(St_a,L_n)` is not asymptotically free as `a → ∞` with `n` fixed; the threshold is `a²/n → 0`; for two stars the threshold is `b ≈ 2 log_2 a`. *Original statement:* (a) orbits of
   `Aut(St_m)` on `Sh(S,St_m)` number `Σ_{A∈J(V(S))} C(|↑A|+m−1, m)` (multiset `cor:estrella`; by hand
   for `(L_1,St_2)`: 4); (b) for fixed `S`, orbits on `Sh(S,L_n)` are an exact polynomial in `n`
   (`prop:burnside`: `|J(P/⟨γ⟩)|` has degree = #`γ`-orbits on `V(S)`), `~ sh(S,L_n)/|Aut V(S)|`;
@@ -186,7 +186,7 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   paper sees no product formulas beyond `(L_m,L_n)`, `(St_2,L_n)`, `(St_a,L_2)`. *Approach:* hardness
   after Brightwell–Winkler / Dittmer–Pak (dimension 2, height 2); `dim ≤ 6` here (trees: ≤ 3);
   algorithm: DP over subtrees of `T` merging `m` interleaved chains (Knuth's hook formula, `m = 1`). L.
-- **N12. f-vector of `Ω[S] ⊗ Ω[T]`.** *Statement:* count non-degenerate dendrices of the tensor
+- **N12. DONE (Part I, `n12:*`/`sec:n12`: `teo:n12caras`, `prop:n12mobius`, `teo:n12rec`, `cor:n12euler`, `prop:n12lineal`, `prop:n12corolas`; script `shuffle_dendrex.py`, no Lean). f-vector of `Ω[S] ⊗ Ω[T]`.** *Statement:* count non-degenerate dendrices of the tensor
   product (distinct faces of shuffles) by number of vertices, via a recursion like the shuffle one;
   compare with `Δ[m] × Δ[n]` (strict chains of `[m] × [n]`). *Why:* first invariant of the dendroidal
   set beyond its maximal dendrices; it is the colimit over intersections of shuffles

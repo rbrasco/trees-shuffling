@@ -855,3 +855,9 @@ Checks: `scripts/shuffle_spiders.py` (about 60 s; `--big` about 42 min in parts,
 Core Lean 4, no Mathlib: `rankPoly_L_succ` in general (the paper's `eq:qrec` with `T = L_m`, `m >= 2`; Lean's `L (n+1)` is `L_{n+2}`).
 `native_decide` examples: vanishing of the `x^p`, `x^{p+1}` numerator coefficients, `W_{St_3}` up to `x^2`, `F_{L_n,St_a}`, `F_{St_a,St_b}`. Rest: paper.
 Checks: `scripts/shuffle_qseries.py` (about 5 s).
+
+### `ShuffleBurnside3.lean`
+
+Core Lean 4, no Mathlib: the arithmetic of `n9:StaLn` in general: `sum_rising` (telescoping `(a+1) sum_j j^(a rising) = N^((a+1) rising)`),
+`pow_le_sum` (`N^(a+1) <= (a+1) sum_j j^a`), `R_upper`, `R_lower` (the bounds on `R` in integer form). Paper only: the Burnside identification of `R`, the rest of N9.
+Checks: `scripts/shuffle_burnside3.py` (about 4 s).
