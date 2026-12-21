@@ -118,13 +118,18 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   and the order-polynomial formula; `W_S(q,1)` is Björner–Wachs's q-hook formula, already used in
   `prop:qcorrelacion`. *Approach:* ideals of `V(S)^op × [n]` = `V(S)`-partitions with parts ≤ n
   (Stanley EC1 §3.15); test the q-Hadamard calculus on series-parallel posets in `shuffle_series.py`. S.
-- **N2. Limit laws for the rank.** *Statement:* (a) fixed `S`, `T = L_n`: `h/n` converges in law to
-  `Σ_v x_v` for `x` uniform in the order polytope `O(V(S))`, with a piecewise-polynomial log-concave
-  density; (b) `T = St_a`, `a → ∞` (fixed `S`, e.g. `L_m`): CLT and local limit theorem for `h`.
-  *Why:* (a) puts `prop:nounimodal` in context (log-concave limit); (b) gives asymptotic widths
-  `~ sh / (σ√(2π))` to compare with the Sperner theorems of Part IV. *Approach:* (a) Riemann sums as
-  in `lema:riemann3` + Prékopa–Leindler; (b) the layer/product structure `M_{m,a}`
-  (`lema:coordestrellas`) is a mixture of products of cubes, so Lyapunov CLT per layer. S–M.
+- **N2. Limit laws for the rank. DONE** (`II-sec:n2ley`, `IV-teo:n2TCL`, `IV-lema:n2holgura`;
+  `scripts/shuffle_ranklaw.py`, ~12 s, in `check_all.sh`). *Proved:* exact `P`-partition mixture
+  `F_{S,L_n}` (`prop:n2ppart`), mean/variance asymptotics with the shape term `c(S) <= 0`
+  (`teo:n2momentos`), Irwin–Hall limit with explicit `O(1/n)` bounds (`teo:n2IH`, given Davenport),
+  central window of width `(p-1)^2/4` outside which `F_{S,L_n}` is monotone (`prop:n2ventana`), FKG
+  (`prop:n2FKG`), uniform CLT for `(L_m,St_a)`, error `23/sqrt(a)` (`IV-teo:n2TCL`, given the
+  Berry–Esseen constant; local part via Petrov). *Sketch:* `IV-lema:n2holgura` (limits only, not the
+  explicit constants of the Part IV lemmas). *Cited:* `teo:n2Lgrande` (CLT for `n >> n_S^{3/2}`)
+  rests on Höglund (original text not consulted). *Open:* `conj:n2TCL` (CLT for `min(n_S,n_T) -> oo`),
+  `preg:n2varianza` (`Var H <= C n_S n_T (n_S+n_T)`?). **N3 input:** non-unimodality can only occur
+  in the central window `|k - pn/2| <= (p-1)^2/8`, so N3 reduces to the `O(p^2)` central
+  coefficients (`obs:n2ventana`).
 - **N3. Eventual unimodality.** *Statement:* for every `S` there is `n_0(S)` with `F_{S,L_n}`
   unimodal for `n ≥ n_0` (data above: `n_0 ≤ 3` for `n_S ≤ 7`). *Why:* would make non-unimodality a
   small-`n` effect, separate from symmetry (`conj:simetria`) and Sperner. *Approach:*

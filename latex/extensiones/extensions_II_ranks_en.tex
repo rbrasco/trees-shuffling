@@ -123,6 +123,134 @@ It is the computation with \eqref{eq:qrec}, further verified by direct enumerati
 \caption{The trees of Proposition \ref{prop:nounimodal} (one external edge is drawn for each vertex without children; external edges do not affect the lattice). $w_T=3$, $w_{T'}=2$.}\label{fig:nounimodal}
 \end{figure}
 
+\section{The law of the height of a uniform shuffle}\label{sec:n2ley}
+
+Let $H=h(R)$ be the height of a uniform shuffle $R\in\Sh(S,T)$, so that $\Prob(H=k)=c_k/\sh(S,T)$ with $F_{S,T}=\sum_kc_kq^k$. This section studies its law. \emph{Status.} Proved: Lemmas \ref{lema:n2coord}, \ref{lema:n2adyac}, \ref{lema:n2super} and Propositions \ref{prop:n2ppart}, \ref{prop:n2ventana}, \ref{prop:n2FKG}; Theorem \ref{teo:n2momentos}; Theorem \ref{teo:n2IH} (given Davenport's lemma); Theorem \ref{IV-teo:n2TCL} of Part IV (given the Berry--Esseen constant; its local part via Petrov). \emph{Cited:} Theorem \ref{teo:n2Lgrande} rests on H\"oglund's theorem. \emph{Computed:} Remarks \ref{obs:n2ventana}, \ref{obs:n2varianza} and \ref{obs:n2evid}(iv). \emph{Open:} Conjecture \ref{conj:n2TCL} and Question \ref{preg:n2varianza}. The numerical checks are those of \fichero{scripts/shuffle_ranklaw.py} (Remark \ref{obs:n2guion}).
+
+\paragraph{Notation.} $V(S)$ is ordered with the root as minimum (as in \ref{IV-lema:coordestrellas}); $p=n_S$; $h_v$ is the number of vertices of the subtree of $S$ rooted at $v$ (the \emph{hook}) and $\delta(v)$ the depth of $v$ (distance to the root), so that $\sum_v\delta(v)=\sum_v(h_v-1)$. A linear extension is a sequence $\sigma=(\sigma_1,\dots,\sigma_p)$ of the vertices compatible with the order; $\mathcal L(S)$ is their set and $e(S)=|\mathcal L(S)|=p!/\prod_vh_v$ (hook length formula \cite[\S5.1.4]{Knu73}). We fix a natural labelling $\omega$ (increasing on $V(S)$) and set $\mathrm{Des}(\sigma)=\{j<p:\omega(\sigma_j)>\omega(\sigma_{j+1})\}$, $\des\sigma=|\mathrm{Des}\,\sigma|$, $\maj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}j$ and $\comaj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}(p-j)$. $IH_p=U_1+\dots+U_p$ with $U_i$ independent uniform on $[0,1]$ (Irwin--Hall law), with density $f_p(t)=\frac1{(p-1)!}\sum_{0\le j\le t}(-1)^j\binom pj(t-j)^{p-1}$ and distribution function $G_p$; $f_p$ is piecewise polynomial, log-concave (a convolution of log-concave densities), symmetric about $p/2$, and $f_p\le1$. $\dK$ is the Kolmogorov distance and $\qbin Mp$ the Gaussian binomial. $H_{S,T}$ (or $H$) is the height of a uniform shuffle.
+
+\subsection{A fixed tree against a long linear tree}\label{sec:n2lineal}
+
+\begin{lema}\label{lema:n2coord}
+The shuffles of $(S,L_n)$ are in bijection with the order-preserving maps $f\colon V(S)\to\{0,1,\dots,n\}$, with $h(R)=\sum_vf(v)$.
+\end{lema}
+\begin{proof}
+By \ref{I-teo:reticulo}, $R$ is a subset $B$ of $V(S)\times[n]$ closed upwards in $S$ and downwards in $[n]$. Each fibre $B\cap(\{v\}\times[n])$ is $\{v\}\times\{1,\dots,f(v)\}$, and closure in $S$ means $f(v)\le f(v')$ for $v\le v'$; $h=|B|=\sum f(v)$.
+\end{proof}
+
+\begin{prop}[Exact formula]\label{prop:n2ppart}
+$$F_{S,L_n}(q)=\sum_{\sigma\in\mathcal L(S)}q^{\comaj\sigma}\qbin{n-\des\sigma+p}{p}.$$
+That is, $H$ is a mixture, with weights $w_\sigma(n)=\binom{n-\des\sigma+p}p$, of $\comaj\sigma+\Sigma_\sigma-\binom p2$, where $\Sigma_\sigma$ is the sum of a uniform $p$-element subset of $\{0,\dots,N_\sigma+p-1\}$, $N_\sigma=n-\des\sigma$. In particular
+$$\E(H\mid\sigma)=\frac{pn}2+\Bigl(\frac p2\des\sigma-\maj\sigma\Bigr),\qquad\Var(H\mid\sigma)=\frac{p\,N_\sigma(N_\sigma+p+1)}{12}.$$
+\end{prop}
+\begin{proof}
+This is the theory of $P$-partitions \cite[\S3.15]{Sta12}: sorting the vertices by $(f(v),\omega(v))$ lexicographically gives the unique $\sigma\in\mathcal L(S)$ with $f(\sigma_1)\le\dots\le f(\sigma_p)$ and strict inequality at descents, and conversely. With $z_j=f(\sigma_j)-|\{i\in\mathrm{Des}\,\sigma:i<j\}|$, $f$ corresponds to an arbitrary sequence $0\le z_1\le\dots\le z_p\le N_\sigma$ and $\sum f=\comaj\sigma+\sum z_j$; the numbers $z_j+j-1$ form the $p$-subsets of $\{0,\dots,N_\sigma+p-1\}$, whose generating function by sum is $q^{\binom p2}\qbin{N_\sigma+p}p$. The mean and variance of the sum of a sample without replacement of size $p$ from $\{0,\dots,M-1\}$ are $p(M-1)/2$ and $p(M-p)(M+1)/12$; with $M=N_\sigma+p$ and $\comaj\sigma=p\des\sigma-\maj\sigma$ the formulas follow.
+\end{proof}
+
+\begin{lema}[Adjacencies]\label{lema:n2adyac}
+Let $P$ be a finite poset with $p$ elements, $\sigma$ a uniform linear extension and $\pi_j=\Prob(\sigma_j\lessdot\sigma_{j+1})$ ($1\le j<p$). Then $\Prob(j\in\mathrm{Des}\,\sigma)=(1-\pi_j)/2$. If $P=V(S)$, moreover $\E[\delta(\sigma_{j+1})-\delta(\sigma_j)]=\pi_j$.
+\end{lema}
+\begin{proof}
+If $\sigma_j$ and $\sigma_{j+1}$ are comparable, then $\sigma_j<\sigma_{j+1}$ and this is a cover (an intermediate element would have to lie between them): there is no descent and $\delta$ goes up by $1$. Otherwise swapping them gives another linear extension; this involution pairs the extensions of this kind, and in each pair exactly one has a descent at $j$ and the two increments of $\delta$ are opposite.
+\end{proof}
+
+\begin{lema}[Hook walk]\label{lema:n2super}
+Let $S$ be a tree and $\pi_j$ as in Lemma \ref{lema:n2adyac} for $P=V(S)$. Then $\pi_1=1\ge\pi_2\ge\dots\ge\pi_{p-1}$, and the sequence is constant only if $S$ is linear.
+\end{lema}
+\begin{proof}
+For a forest $F$ with components of sizes $s_1,\dots,s_k$ and $N=\sum s_i$, the hook length formula shows that the first element of a uniform linear extension of $F$ is the root of component $i$ with probability $s_i/N$, and that the rest is uniform for $F$ minus that vertex. Thus $F_0=V(S)$, $F_j=F_{j-1}\setminus\{\sigma_j\}$ is a Markov chain, and since after choosing the root of component $i$ the next vertex is one of its children with probability $(s_i-1)/(N-1)$,
+$$\pi_j=\E\,\kappa(F_{j-1}),\qquad \kappa(F)=\sum_i\frac{s_i(s_i-1)}{N(N-1)}\quad(N\ge2).$$
+We show $\E[\kappa(F')\mid F]\le\kappa(F)$ if $F'$ is the next step and $N\ge3$. Removing the root of component $i$ splits it into subtrees of sizes $t_1,\dots,t_l$ with $\sum t=s_i-1$, and $\sum t(t-1)\le(s_i-1)(s_i-2)$. With $Q=\sum_is_i(s_i-1)$,
+$$N(N-1)(N-2)\,\E[\kappa(F')\mid F]\le\sum_is_i\bigl(Q-s_i(s_i-1)+(s_i-1)(s_i-2)\bigr)=NQ-2Q=(N-2)Q ,$$
+which is the inequality. Hence $\pi_{j+1}\le\pi_j$; $\pi_1=\kappa(V(S))=1$. If $\pi_j=1$ for all $j$, each $\sigma_{j+1}$ is a child of $\sigma_j$ and $S$ is linear.
+\end{proof}
+
+\begin{teo}[Irwin--Hall law]\label{teo:n2IH}
+Let $S$ be a tree with $p$ vertices, $n\ge1$, $\Pi_S=\prod_vh_v=p!/e(S)$,
+$$\varepsilon_n=\Pi_S\Bigl(\bigl(1+\tfrac1n\bigr)^p-1\Bigr),\qquad\varepsilon'_n=\Pi_S\Bigl(\bigl(1+\tfrac1n\bigr)^{p-1}-1\Bigr),$$
+and $H=H_{S,L_n}$. If $\varepsilon_n<1$,
+$$\sup_{t\in\mathbb R}\bigl|\Prob(H\le t)-G_p(t/n)\bigr|\le\frac{2\varepsilon_n}{1-\varepsilon_n},\qquad \sup_{k\in\mathbb Z}\bigl|n\,\Prob(H=k)-f_p(k/n)\bigr|\le\frac{\varepsilon_n+\varepsilon'_n}{1-\varepsilon_n}.$$
+In particular $H/n\to IH_p$ in law with error $O(p\,\Pi_S/n)$, and the limit law depends only on $p$. By the inversion law (\ref{cor:inversion}) and the symmetry of $IH_p$, the same holds for $H_{L_n,S}=pn-H_{S,L_n}$. Statement and proof hold for any finite poset $P$ instead of $V(S)$ (with $H$ the sum of a uniform order-preserving map $P\to\{0,\dots,n\}$, and $p!/e(P)$ instead of $\Pi_S$).
+\end{teo}
+\begin{proof}
+Let $O=\{x\in[0,1]^{V(S)}:x_v\le x_{v'}\text{ if }v\le v'\}$, the closed order polytope \cite{Sta86} of \ref{III-lema:volumen}. By Lemma \ref{lema:n2coord}, the shuffles with $h\le t$ are the lattice points of the compact convex set $K_t=nO\cap\{\sum x_v\le t\}$. By the proof of \ref{III-lema:volumen}, a uniform point $X$ of $O$ lies, up to a null set, in one of the simplices $\Delta_\sigma=\{x_{\sigma_1}<\dots<x_{\sigma_p}\}$, all of the same volume, and inside $\Delta_\sigma$ it is the vector of order statistics of $p$ uniforms; hence $\sum_vX_v$ has law $IH_p$ and $\vol K_t=n^p\frac{e(S)}{p!}G_p(t/n)$.
+
+We use Davenport's lemma \cite{Dav51}: if $K\subset\mathbb R^d$ is compact and convex, $|\#(K\cap\mathbb Z^d)-\vol K|\le\sum_{j<d}V_j(K)$, where $V_j$ is the sum of the $j$-dimensional volumes of the projections of $K$ onto the coordinate subspaces of dimension $j$ ($V_0=1$). Since $K_t\subseteq[0,n]^p$, $\sum_{j<p}V_j\le\sum_{j<p}\binom pjn^j=(n+1)^p-n^p$. Thus $\#K_t=n^p\frac{e(S)}{p!}(G_p(t/n)+\eta_t)$ and $\sh(S,L_n)=\#K_\infty=n^p\frac{e(S)}{p!}(1+\eta)$ with $|\eta_t|,|\eta|\le\varepsilon_n$, and
+$$\bigl|\Prob(H\le t)-G_p(t/n)\bigr|=\frac{|\eta_t-G_p(t/n)\,\eta|}{1+\eta}\le\frac{2\varepsilon_n}{1-\varepsilon_n}.$$
+For the local form, let $\rho$ be the root and $K'_k=\{y\in\mathbb R^{V(S)\setminus\rho}:(k-\sum y,y)\in nO\}$, a compact convex subset of $[0,n]^{p-1}$ whose lattice points are the $f$ with $h(f)=k$. The unimodular change of variables $x\mapsto(\sum x_v,(x_v)_{v\ne\rho})$ gives $\vol K_t=\int_{-\infty}^t\vol_{p-1}K'_s\,ds$, so $\vol_{p-1}K'_s=n^{p-1}\frac{e(S)}{p!}f_p(s/n)$ (for $p\ge2$ both sides are continuous in $s$: the left one by Brunn--Minkowski; the case $p=1$ is immediate). Davenport in dimension $p-1$ gives $\#K'_k=n^{p-1}\frac{e(S)}{p!}(f_p(k/n)+\eta'_k)$ with $|\eta'_k|\le\varepsilon'_n$, and $n\Prob(H=k)=(f_p(k/n)+\eta'_k)/(1+\eta)$; since $f_p\le1$, the bound follows.
+\end{proof}
+
+\begin{obs}\label{obs:n2IH}
+The roadmap predicted as limit the law of $\sum_vx_v$ for $x$ uniform in $O(V(S))$, with a log-concave piecewise polynomial density; Theorem \ref{teo:n2IH} identifies it: it is $IH_p$ for \emph{every} $S$ with $p$ vertices (and every poset with $p$ elements). In particular the bulk of $F_{S,L_n}$ is unimodal and symmetric in the limit, although $F_{S,L_n}$ is not symmetric unless $S$ is linear (\ref{teo:simcasos}) and not always unimodal (\ref{prop:nounimodal}); Proposition \ref{prop:n2ventana} and Theorem \ref{teo:n2momentos} measure these defects. The bound is useful for $n\gg p\,\Pi_S$; for large $p$, Theorem \ref{teo:n2Lgrande} is better.
+\end{obs}
+
+\begin{teo}[Mean and variance]\label{teo:n2momentos}
+Let $S$ be a tree with $p$ vertices and $\pi_j$ as in Lemma \ref{lema:n2adyac}. Put
+$$c(S)=\frac14\sum_{j=1}^{p-1}(2j-p)\,\pi_j=\frac p4\,\E\,\delta(\sigma_p)-\frac12\sum_v\delta(v)=\frac14\sum_{\ell}\delta(\ell)\prod_{u<\ell}\frac{h_u}{h_u-1}-\frac12\sum_v(h_v-1),$$
+(the last sum over $\ell$ runs over the maximal vertices and the product over the $u<\ell$), and $\bar\kappa(S)=\sum_j\pi_j$, the expected number of covers between consecutive positions of a uniform linear extension. Then, as $n\to\infty$,
+$$\E H_{S,L_n}=\frac{pn}2+c(S)+O\Bigl(\frac1n\Bigr),\qquad\Var H_{S,L_n}=\frac p{12}\bigl(n^2+(2+\bar\kappa(S))\,n\bigr)+O(1).$$
+Moreover $c(S)\le0$, with equality if and only if $S$ is linear. For example $c(L_p)=0$, $\bar\kappa(L_p)=p-1$ (and the variance $pn(n+p+1)/12$ of the Gaussian binomial is exact), $c(St_a)=(1-a)/4$, $\bar\kappa(St_a)=1$; for $S=C_1[St_2]$, $c=-1/2$. For $(L_n,S)$ the mean is $pn/2-c(S)+O(1/n)$ and the variance is the same.
+\end{teo}
+\begin{proof}
+By Proposition \ref{prop:n2ppart}, $\E H=\frac{pn}2+\sum_\sigma w_\sigma(n)(\frac p2\des\sigma-\maj\sigma)/\sum_\sigma w_\sigma(n)$, exactly. Since $w_\sigma(n)/w_\tau(n)=1+O(1/n)$ and $|\frac p2\des\sigma-\maj\sigma|\le p^2/8$, the quotient is $\E[\frac p2\des\sigma-\maj\sigma]+O(1/n)$ with $\sigma$ uniform, and by Lemma \ref{lema:n2adyac} and $\sum_j(2j-p)=0$,
+$$\E\Bigl[\frac p2\des\sigma-\maj\sigma\Bigr]=\sum_{j=1}^{p-1}\Bigl(\frac p2-j\Bigr)\frac{1-\pi_j}2=\frac14\sum_j(2j-p)\pi_j .$$
+The second part of Lemma \ref{lema:n2adyac} and summation by parts, $\sum_{j<p}(2j-p)(a_{j+1}-a_j)=p(a_1+a_p)-2\sum_ia_i$ with $a_j=\delta(\sigma_j)$, $\delta(\sigma_1)=0$, give the second expression; the third is $\Prob(\sigma_p=\ell)=e(S\setminus\ell)/e(S)=\frac1p\prod_{u<\ell}\frac{h_u}{h_u-1}$ (hook length formula). For the variance, $\Var H=\E_w\Var(H\mid\sigma)+\Var_w\E(H\mid\sigma)$; the second term is $O(p^4)$ and the first, by Proposition \ref{prop:n2ppart}, is $\frac p{12}\bigl(n^2+n(p+1-2\E_w\des\sigma)\bigr)+O(1)$, with $\E_w\des\sigma=\E\des\sigma+O(1/n)=\frac{p-1-\bar\kappa}2+O(1/n)$.
+
+Sign: summing by parts with $A_j=\sum_{i\le j}(2i-p)=j(j+1-p)$, $A_{p-1}=0$,
+$$\sum_{j=1}^{p-1}(2j-p)\pi_j=\sum_{j=1}^{p-2}j(j+1-p)(\pi_j-\pi_{j+1})\le0$$
+by Lemma \ref{lema:n2super}, and since $j(j+1-p)<0$ for $1\le j\le p-2$, equality holds only if $\pi$ is constant, that is, if $S$ is linear. The examples are direct computations ($St_a$: $\pi_1=1$, $\pi_j=0$ for $j\ge2$).
+\end{proof}
+
+\begin{prop}[Central window]\label{prop:n2ventana}
+Let $M_p=(p-1)^2/8$. For every $n$, the coefficients $c_k$ of $F_{S,L_n}$ are weakly increasing for $k\le pn/2-M_p$ and weakly decreasing for $k\ge pn/2+M_p$. Thus $F_{S,L_n}$ can fail to be unimodal only in a window of width $\le p^2/4$ around $pn/2$, independent of $n$.
+\end{prop}
+\begin{proof}
+Each summand $q^{\comaj\sigma}\qbin{N_\sigma+p}p$ of Proposition \ref{prop:n2ppart} is symmetric and unimodal (Sylvester; \cite{OHara}) with centre $\comaj\sigma+pN_\sigma/2=pn/2+(\frac p2\des\sigma-\maj\sigma)$, and $|\sum_{j\in D}(\frac p2-j)|\le\sum_{1\le j<p/2}(\frac p2-j)\le(p-1)^2/8$ for every $D\subseteq[p-1]$. Below all centres all summands increase, and above them all decrease.
+\end{proof}
+
+\begin{obs}\label{obs:n2ventana}
+The $15$ non-unimodal cases with $n_S\le7$, $n\le6$ or $n_S=8$, $n\le4$ (all with $n_S\ge6$ and $n\in\{2,4\}$; cf.\ \ref{prop:nounimodal} and inversion) have their defect inside the window; e.g.\ for $S=C_1[C_2[L_1,C_1^2[St_2]]]$ and $n=2$ the coefficients are $1,3,6,8,10,11,12,11,12,11,\dots$ with window $[1.9,14.1]$. For goal N3 (eventual unimodality) it therefore suffices to control the $O(p^2)$ central coefficients: there all summands are close to their maximum, and the local form of Theorem \ref{teo:n2IH} with one more term (a relative $O(1/n)$ correction depending on $\sigma$) should suffice.
+\end{obs}
+
+\subsection{General pairs}\label{sec:n2general}
+
+\begin{prop}[Positive correlations]\label{prop:n2FKG}
+Let $I$ be the ideal of $P=V(S)^{\op}\times V(T)$ corresponding to a uniform shuffle. For $x,y\in P$, $\Prob(x,y\in I)\ge\Prob(x\in I)\Prob(y\in I)$. Consequently $\Var H\ge\Var|I\cap A|$ for every $A\subseteq P$; in particular $\Var H\ge\sum_xp_x(1-p_x)$, $p_x=\Prob(x\in I)$.
+\end{prop}
+\begin{proof}
+The uniform measure on the distributive lattice $\J(P)$ satisfies the Fortuin--Kasteleyn--Ginibre condition with equality, and $I\mapsto1_{x\in I}$ is increasing; the FKG inequality \cite{FKG71} gives the first claim. Since all covariances are $\ge0$, $\Var H=\Var|I\cap A|+\Var|I\setminus A|+2\operatorname{Cov}\ge\Var|I\cap A|$.
+\end{proof}
+
+\begin{teo}[CLT for $n\gg n_S^{3/2}$]\label{teo:n2Lgrande}
+There is an absolute constant $C$ such that, for every tree $S$ with $p$ vertices and every $n\ge2p$,
+$$\dK\Bigl(H_{S,L_n},\,\mathcal N\Bigl(\frac{pn}2,\frac{pn(n+p+1)}{12}\Bigr)\Bigr)\le C\Bigl(\frac1{\sqrt p}+\frac{p^{3/2}}n\Bigr).$$
+In particular, if $p\to\infty$ and $n/p^{3/2}\to\infty$, $H$ is asymptotically normal, uniformly in the shape of $S$ (and so is $H_{L_n,S}$).
+\end{teo}
+\begin{proof}
+By Proposition \ref{prop:n2ppart}, $H$ is a mixture of $\comaj\sigma-\binom p2+\Sigma_\sigma$, with $\Sigma_\sigma$ the sum of a sample without replacement of size $p$ from $\{0,\dots,M_\sigma-1\}$, $M_\sigma=N_\sigma+p\ge n+1\ge2p$. We use H\"oglund's theorem \cite{Hog78} in the form in which it is cited in the literature: there is an absolute (non-explicit) constant $C_1$ such that the sum of a sample of size $p$ drawn without replacement from a finite population of size $M$, with sampling fraction $p/M\le\frac12$, is within Kolmogorov distance $C_1\beta/\sqrt p$ of the normal law with the same mean and variance, where $\beta$ is the ratio of the third absolute central moment of the population to its variance$^{3/2}$. We have not consulted the original text; we use the statement as cited in the literature. For the arithmetic progression $\{0,\dots,M-1\}$, $\beta\le\sqrt3$, and this gives $\dK(H\mid\sigma,\mathcal N(\mu_\sigma,\sigma^2_\sigma))\le C/\sqrt p$. The means $\mu_\sigma=\frac{pn}2+(\frac p2\des\sigma-\maj\sigma)$ are within $p^2/8$ of $pn/2$, which is $\le\frac{\sqrt{12}}8\frac{p^{3/2}}n$ standard deviations, and $\sigma_\sigma^2/\sigma^2_*=\frac{N_\sigma(N_\sigma+p+1)}{n(n+p+1)}\in[(1-\frac pn)^2,1]$. One concludes as in Theorem \ref{IV-teo:n2TCL}.
+\end{proof}
+
+\begin{conj}\label{conj:n2TCL}
+If $\min(n_S,n_T)\to\infty$, then $(H_{S,T}-\E H)/\sqrt{\Var H}\to\mathcal N(0,1)$ in law, with no further hypothesis on the trees.
+\end{conj}
+
+\begin{obs}[Evidence]\label{obs:n2evid}
+(i) For $(L_m,L_n)$, $H$ is the Mann--Whitney $U$ statistic, asymptotically normal if and only if $\min(m,n)\to\infty$ \cite{MW47}. (ii) For $(L_m,St_a)$ and $(St_a,L_m)$ with $m,a\to\infty$ in any way, this is Theorem \ref{IV-teo:n2TCL}; there $\E H-\mu_*=O(m)=o(\sigma_*)$ and $\Var H/\sigma_*^2\to1$, so normalising by $(\mu_*,\sigma_*)$ is equivalent to normalising by $(\E H,\sqrt{\Var H})$. (iii) For $(S,L_n)$ with $n\gg n_S^{3/2}$, Theorem \ref{teo:n2Lgrande}. (iv) Numerically (with the recursion \eqref{eq:qrec} expanded at $q=1$ to order $4$), for three pairs of random trees with $k$ vertices and for the extremal pairs (linear, broom), (broom, broom), (star, broom), (star, star), (caterpillar, caterpillar) and (star, linear), the maximum of $|$skewness$|$ and of $|$excess kurtosis$|$ is $0.074,0.104$ ($k=16$), $0.070,0.053$ ($k=32$), $0.056,0.049$ ($k=64$) and $0.042,0.029$ ($k=128$, extremal pairs only). That both sizes must grow is shown by $(L_m,L_n)$ with $m$ fixed (Irwin--Hall law, Theorem \ref{teo:n2IH}) against $(L_m,St_a)$ with $m$ fixed (normal, Theorem \ref{IV-teo:n2TCL}): with only one large tree there is no universal law.
+\end{obs}
+
+\begin{obs}[Variance]\label{obs:n2varianza}
+One might expect $\Var H\le n_Sn_T(n_S+n_T+1)/12$, the variance for two linear trees; this is false: for $S=L_1$ and the broom $T=C_1^4[St_2]$ ($7$ vertices) $\Var H=428/81>63/12$, and for $(L_2,C_1^{28}[St_3])$ the ratio is $1.080$. For $S=L_1$ and the broom $T=C_1^{L-1}[St_k]$ with $L=2^{k+1}$ the ratio tends to $4/3$ ($1.31$ for $k=8$): $H$ is nearly the mixture, with weights $\frac23,\frac13$, of a uniform law on $\{0,\dots,L\}$ and a mass at $\approx L$. It does hold, with equality only for two linear trees, for all pairs with $2\le n_S,n_T\le7$ (the script runs over all trees with at most $7$ vertices).
+\end{obs}
+
+\begin{preg}\label{preg:n2varianza}
+Is there an absolute constant $C$ with $\Var H_{S,T}\le C\,n_Sn_T(n_S+n_T)$ for all $S,T$? This would give the concentration $H/(n_Sn_T)-\E H/(n_Sn_T)\to0$ as $\min(n_S,n_T)\to\infty$.
+\end{preg}
+
+\begin{obs}[Reproduction]\label{obs:n2guion}
+\fichero{scripts/shuffle_ranklaw.py} (about $12$\,s; \texttt{all ranklaw checks passed}) checks: Proposition \ref{prop:n2ppart} against \eqref{eq:qrec} ($n_S\le6$, $n\le5$); the three expressions for $c(S)$, $c(S)\le0$ with equality exactly for the linear trees, and the exact mean and variance of the mixture against $F_{S,L_n}$ and their asymptotics ($200$ trees with $n_S\le8$); Proposition \ref{prop:n2ventana} ($n_S\le7$, $n\le6$; $n_S=8$, $n\le4$); both bounds of Theorem \ref{teo:n2IH} at $n=300$; the layer formula and $\sqrt a\,\dK\le0.6$ for $38$ pairs $(m,a)$ with $m\le40$, $a\le300$; Lemma \ref{IV-lema:n2holgura} in the cases of Remark \ref{IV-obs:n2tabla} in exact arithmetic; the moments by Taylor expansion against the exact ones ($3001$ pairs), Remark \ref{obs:n2varianza} and the data of Remark \ref{obs:n2evid}.
+\end{obs}
+
+
 \section{Symmetry}\label{sec:simetriarangos}
 
 We say that $F_{S,T}$ is \emph{symmetric} (or palindromic) if $c_k=c_{n_Sn_T-k}$ for all $k$. Throughout this section we assume that $S$ and $T$ have at least one vertex (if one is $\eta$, $F_{S,T}=1$). Besides $w_S$ we use two statistics: $r_S$, the number of children of the root of $S$, and $a_S$, the number of vertices of $S$ whose only child is a maximal vertex. As in Corollary \ref{I-cor:estrella}, $St_m$ is the star (the root with $m$ maximal vertices on top) and $C$ the one-vertex tree.

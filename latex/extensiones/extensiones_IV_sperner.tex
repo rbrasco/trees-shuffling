@@ -694,6 +694,49 @@ Así $f$ cumple lo pedido, y $G$ tiene un emparejamiento que satura $R_{e-1}$.
 
 El nombre se debe a que la unidad de cada vector sin treses cae a su estrella en el estrato $1$, y lo que allí sobra (a lo sumo $1/\mu_0$ por fuente) cae, repartido entre $\ge\mu_1$ aristas, al estrato $2$, donde la holgura $1-r$ del flujo normalizado la absorbe. Los vectores sin treses forman una fracción exponencialmente pequeña de cada nivel, pero un solo paso no basta: la holgura que $g$ deja en la estrella de un $y\in Q_{e-1}$ es $n_2(y)(1-r)\approx(a/2)\cdot(0.4/a)$, menor que $1$.
 
+\paragraph{Estrellas: teorema central del límite uniforme y la holgura asintótica.}\label{sec:n2estrellas}
+Notación y resultados preparatorios como en la sección \ref{II-sec:n2lineal} de la Parte II ($H$ es la altura de un shuffle uniforme, $\dK$ la distancia de Kolmogorov). Por \ref{lema:coordestrellas}, $F_{L_m,St_a}=\sum_{r=0}^mq^r[r+1]_q^a$: $H$ es la mezcla, con pesos $w_r\propto(r+1)^a$, de $r+X_1+\dots+X_a$ con $X_i$ uniformes en $\{0,\dots,r\}$ independientes, de media $\mu_r=r(a+2)/2$ y varianza $\sigma_r^2=ar(r+2)/12$. La capa $r=m$ domina: la distancia en variación total a $m+X_1+\dots+X_a$ ($r=m$) es $\sum_{i\le m}i^a/\sum_{i\le m+1}i^a\le\min\bigl(m(\frac m{m+1})^a,\frac{m+1}{a+1}\bigr)$.
+
+\begin{teo}[TCL uniforme para $(L_m,St_a)$]\label{teo:n2TCL}
+Sean $\mu_*=m(a+2)/2$ y $\sigma_*^2=am(m+2)/12$. Para todos $m,a\ge1$,
+$$\dK\bigl(H_{L_m,St_a},\,\mathcal N(\mu_*,\sigma_*^2)\bigr)\le\frac{23}{\sqrt a}.$$
+Lo mismo vale para $H_{St_a,L_m}=m(a+1)-H_{L_m,St_a}$ con media $m(a+1)-\mu_*$. Para $m$ fijo vale además el teorema local $\sup_k|\sigma_*\Prob(H=k)-\phi((k-\mu_*)/\sigma_*)|=O(a^{-1/2})$, y en los coeficientes centrales, $|s|\le K$ con $s=\mu_*-k$,
+$$\frac{c_k-c_{k-1}}{c_k}=\frac{s+\frac12}{\sigma_*^2}+O_{m,K}(a^{-2}).$$
+\end{teo}
+\begin{proof}
+Sea $j=m-r$. \emph{Pesos.} Como $\sum_{i\le m+1}i^a\ge(m+1)^{a+1}/(a+1)$, $w_{m-j}\le\frac{a+1}{m+1}e^{-aj/(m+1)}$; con $\sum_{j\ge1}je^{-uj}=\frac{e^{-u}}{(1-e^{-u})^2}\le u^{-2}$ queda $\E j\le\frac{(a+1)(m+1)}{a^2}\le\frac{2(m+1)}a$, y las capas con $r<m/2$ (que tienen $r+1\le(m+1)/2$) pesan en total $\le(a+1)2^{-a-1}\le\frac1{\sqrt a}$.
+\emph{Capas con $r\ge m/2$.} Por Berry--Esseen para sumandos idénticamente distribuidos, con constante $C_0<0.4748$ \cite{Shev11} y $\E|X-\frac r2|^3\le\frac r2\Var X$, que da $\E|X-\frac r2|^3/\Var(X)^{3/2}\le\sqrt3$, $\dK(H\mid r,\mathcal N(\mu_r,\sigma_r^2))\le0.83/\sqrt a$ ($0.4748\sqrt3<0.83$). Para dos normales, $\dK(\mathcal N(\mu_1,\sigma_1^2),\mathcal N(\mu_2,\sigma_2^2))\le\frac{|\mu_1-\mu_2|}{\sigma_1\sqrt{2\pi}}+\frac{|\lambda-1|}{\min(1,\lambda)\sqrt{2\pi e}}$ con $\lambda=\sigma_1/\sigma_2$ (valor medio en $\Phi(t)-\Phi(\lambda t)$). Aquí $1-j/m\le\lambda=\sigma_r/\sigma_*\le1$, $\lambda\ge\frac12$, $|\mu_r-\mu_*|=j(a+2)/2$ y $\sigma_*\ge m\sqrt{a/12}$, de modo que la distancia es $\le4.15\,j\sqrt a/m+j/m$.
+\emph{Suma.} $\dK\le\frac{0.83}{\sqrt a}+(4.15\sqrt a+1)\frac{\E j}m+\frac1{\sqrt a}\le\frac{0.83+16.6+4+1}{\sqrt a}\le\frac{23}{\sqrt a}$ ($0.83+16.6+4+1=22.43$), pues $(m+1)/m\le2$. Como $23/\sqrt a\ge1$ si $a\le529$, la cota solo dice algo para $a\ge530$ (en el rango $a\le300$ el guion da $\sqrt a\,\dK\le0.6$, Observación~\ref{II-obs:n2guion}).
+Para $m$ fijo, la capa $m$ es una suma de $a$ variables independientes aperiódicas acotadas y el resto pesa $O((\frac m{m+1})^a)$, lo que da el teorema local (\cite[cap.~VII]{Pet75}); en los coeficientes centrales el resto es además relativamente $O(\sqrt a(\frac m{m+1})^a)$ y se aplica el Lema \ref{lema:n2holgura} a $f=[m+1]_q$, con $\tau=\frac12$ por simetría.
+\end{proof}
+
+\begin{lema}[Holgura asintótica; esbozo]\label{lema:n2holgura}
+Sea $f(q)=\sum_{j=0}^df_jq^j$ con $f_j\ge0$, $Z=f(1)$, y aperiódico ($|f(e^{i\theta})|<Z$ para $0<|\theta|\le\pi$). Sea $Y$ con $\Prob(Y=j)=f_j/Z$, de media $\mu$, varianza $\sigma^2>0$ y tercer momento central $m_3$; $c_k=[q^k]f(q)^b$, $V=\sigma^2b$, $s=b\mu-k$ y $\tau=\frac12-\frac{m_3}{2\sigma^2}$. Para cada $K$, uniformemente en los enteros $k$ con $|s|\le K$,
+$$c_k=\frac{Z^b}{\sqrt{2\pi V}}\bigl(1+O(b^{-1})\bigr),\qquad V\,\frac{c_k-c_{k-1}}{c_k}=s+\tau+O(b^{-1}).$$
+\end{lema}
+\begin{proof}[Esbozo]
+Sea $\chi(\theta)=\E e^{i\theta(Y-\mu)}$. Como $f(e^{i\theta})^be^{-ik\theta}=Z^b\chi(\theta)^be^{is\theta}$,
+$$\frac{2\pi c_k}{Z^b}=I_0:=\int_{-\pi}^{\pi}\chi^be^{is\theta}d\theta,\qquad\frac{2\pi(c_k-c_{k-1})}{Z^b}=I_1:=\int_{-\pi}^{\pi}\chi^be^{is\theta}(1-e^{i\theta})\,d\theta,$$
+ambas reales porque $\chi(-\theta)=\overline{\chi(\theta)}$. Por la aperiodicidad y $\chi=1-\sigma^2\theta^2/2+O(\theta^3)$ hay $c>0$ con $|\chi(\theta)|\le e^{-c\theta^2}$ en $[-\pi,\pi]$, así que fuera de $|\theta|\le b^{-2/5}$ las integrales son $O(e^{-cb^{1/5}})$. Dentro, $b\log\chi=-V\theta^2/2-ibm_3\theta^3/6+O(b\theta^4)$ con $b|\theta|^3\le b^{-1/5}$, luego $\operatorname{Re}\chi^b=e^{-V\theta^2/2}(1+O(b\theta^4+b^2\theta^6))$ e $\operatorname{Im}\chi^b=e^{-V\theta^2/2}(-bm_3\theta^3/6+O(b\theta^5+b^3\theta^9))$. Además $\operatorname{Re}(e^{is\theta}(1-e^{i\theta}))=(s+\frac12)\theta^2+O(\theta^4)$, $\operatorname{Im}(e^{is\theta}(1-e^{i\theta}))=-\theta+O(\theta^3)$, $\operatorname{Re}e^{is\theta}=1+O(\theta^2)$ e $\operatorname{Im}e^{is\theta}=O(\theta)$. Con $\int e^{-V\theta^2/2}\theta^{2l}d\theta=(2l-1)!!\sqrt{2\pi/V}\,V^{-l}$ y $b\asymp V$,
+$$I_0=\sqrt{2\pi/V}\,(1+O(b^{-1})),\qquad I_1=\sqrt{2\pi/V}\,V^{-1}\Bigl(s+\frac12-\frac{3bm_3}{6V}+O(b^{-1})\Bigr),$$
+y $3bm_3/(6V)=m_3/(2\sigma^2)$. El cociente $I_1/I_0$ da la segunda fórmula.
+\end{proof}
+
+\begin{obs}[Los lemas analíticos siguientes]\label{obs:n2tabla}
+Los lemas \ref{lema:analitica}, \ref{lema:analitica4}, \ref{lema:analitica5}, \ref{lema:analitica6}, \ref{lema:analiticaD} y \ref{lema:analiticast3} son versiones con constantes explícitas del Lema \ref{lema:n2holgura} para los $f$ siguientes (el límite es el de $V$ veces la holgura, o de $a$ veces la holgura donde así lo enuncian):
+\begin{center}\adjustbox{max width=\linewidth}{$\begin{array}{llllll}
+\text{lema}&f&\sigma^2&\tau&\text{límite}&\text{cota explícita}\\\hline
+\text{analitica}&(1+q)(1+q^2)&5/4&1/2&a\cdot\text{holg.}\to0.4(\delta+1)&0.33\\
+\text{analitica4}&[5]_q,\ e=2a&2&1/2&1/4&0.187\\
+\text{analitica5}&[6]_q,\ e=\lfloor5a/2\rfloor&35/12&1/2&6/35\text{ o }12/35&0.155\\
+\text{analitica6}&[7]_q,\ e=3a&4&1/2&1/8&0.115\\
+\text{analiticaD}&(1+q)^2+q^3\ (D_2)&26/25&47/130&s+\tau&\pm0.0318\\
+\text{analiticast3}&(1+q)^3+q^4\ (D_3)&104/81&233/936&s+\tau&\pm0.0134
+\end{array}$}\end{center}
+Los valores de $\tau$ son los de esos lemas, donde ``$\Lambda I_1\approx s+\tau$'' es la heurística que guía las cotas explícitas para $b\ge1000$ (resp.\ $b\ge400$); el lema la convierte en un enunciado con error $O(1/b)$, y el guion \fichero{scripts/shuffle_ranklaw.py} comprueba que $b\,|V\frac{c_k-c_{k-1}}{c_k}-(s+\tau)|<3.5$ en todos estos casos para $125\le b\le1000$ (valores observados $\le1.5$, y $3.41$ para $(L_5,St_b)$). Lo mismo sirve para $(St_a,St_b)$ con $a$ fijo y $b\to\infty$: por \ref{lema:coordestrellas}(ii), $F_{St_a,St_b}=q^{a+1}f_a^b+\sum_s\binom asq^s(1+q)^{sb}$ con $f_a=(1+q)^a+q^{a+1}$, el segundo sumando pesa relativamente $\le(1+2^b)^a/(1+2^a)^b=O(e^{-b/(2^a+1)})$, y $H$ satisface el TCL y la fórmula de la holgura de $D_a^b$. La demostración del Lema \ref{lema:n2holgura} es un esbozo (los restos están acotados a ojo, sin constantes): recupera solo los \emph{límites} de esos lemas, no sus constantes explícitas, que son las que se usan; explica por qué salen y da la forma uniforme del fenómeno.
+\end{obs}
+
+
 \paragraph{La holgura: un lema analítico.}
 
 \begin{lema}\label{lema:analitica}

@@ -694,6 +694,49 @@ Thus $f$ is as required, and $G$ has a matching saturating $R_{e-1}$.
 
 The name comes from the fact that the unit of each vector without $3$s falls to its star in stratum $1$, and what overflows there (at most $1/\mu_0$ per source) falls, spread over $\ge\mu_1$ edges, to stratum $2$, where the slack $1-r$ of the normalized flow absorbs it. The vectors without $3$s are an exponentially small fraction of each level, but one step is not enough: the slack that $g$ leaves on the star of some $y\in Q_{e-1}$ is $n_2(y)(1-r)\approx(a/2)\cdot(0.4/a)$, less than $1$.
 
+\paragraph{Stars: a uniform central limit theorem and the asymptotic slack.}\label{sec:n2estrellas}
+Notation and preparatory results as in Section \ref{II-sec:n2lineal} of Part II ($H$ is the height of a uniform shuffle, $\dK$ the Kolmogorov distance). By \ref{lema:coordestrellas}, $F_{L_m,St_a}=\sum_{r=0}^mq^r[r+1]_q^a$: $H$ is the mixture, with weights $w_r\propto(r+1)^a$, of $r+X_1+\dots+X_a$ with $X_i$ independent uniform on $\{0,\dots,r\}$, with mean $\mu_r=r(a+2)/2$ and variance $\sigma_r^2=ar(r+2)/12$. The layer $r=m$ dominates: the total variation distance to $m+X_1+\dots+X_a$ ($r=m$) is $\sum_{i\le m}i^a/\sum_{i\le m+1}i^a\le\min\bigl(m(\frac m{m+1})^a,\frac{m+1}{a+1}\bigr)$.
+
+\begin{teo}[Uniform CLT for $(L_m,St_a)$]\label{teo:n2TCL}
+Let $\mu_*=m(a+2)/2$ and $\sigma_*^2=am(m+2)/12$. For all $m,a\ge1$,
+$$\dK\bigl(H_{L_m,St_a},\,\mathcal N(\mu_*,\sigma_*^2)\bigr)\le\frac{23}{\sqrt a}.$$
+The same holds for $H_{St_a,L_m}=m(a+1)-H_{L_m,St_a}$ with mean $m(a+1)-\mu_*$. For fixed $m$ the local theorem $\sup_k|\sigma_*\Prob(H=k)-\phi((k-\mu_*)/\sigma_*)|=O(a^{-1/2})$ also holds, and at the central coefficients, $|s|\le K$ with $s=\mu_*-k$,
+$$\frac{c_k-c_{k-1}}{c_k}=\frac{s+\frac12}{\sigma_*^2}+O_{m,K}(a^{-2}).$$
+\end{teo}
+\begin{proof}
+Let $j=m-r$. \emph{Weights.} Since $\sum_{i\le m+1}i^a\ge(m+1)^{a+1}/(a+1)$, $w_{m-j}\le\frac{a+1}{m+1}e^{-aj/(m+1)}$; with $\sum_{j\ge1}je^{-uj}=\frac{e^{-u}}{(1-e^{-u})^2}\le u^{-2}$ we get $\E j\le\frac{(a+1)(m+1)}{a^2}\le\frac{2(m+1)}a$, and the layers with $r<m/2$ (which have $r+1\le(m+1)/2$) have total weight $\le(a+1)2^{-a-1}\le\frac1{\sqrt a}$.
+\emph{Layers with $r\ge m/2$.} By Berry--Esseen for identically distributed summands, with constant $C_0<0.4748$ \cite{Shev11} and $\E|X-\frac r2|^3\le\frac r2\Var X$, which gives $\E|X-\frac r2|^3/\Var(X)^{3/2}\le\sqrt3$, $\dK(H\mid r,\mathcal N(\mu_r,\sigma_r^2))\le0.83/\sqrt a$ ($0.4748\sqrt3<0.83$). For two normals, $\dK(\mathcal N(\mu_1,\sigma_1^2),\mathcal N(\mu_2,\sigma_2^2))\le\frac{|\mu_1-\mu_2|}{\sigma_1\sqrt{2\pi}}+\frac{|\lambda-1|}{\min(1,\lambda)\sqrt{2\pi e}}$ with $\lambda=\sigma_1/\sigma_2$ (mean value theorem on $\Phi(t)-\Phi(\lambda t)$). Here $1-j/m\le\lambda=\sigma_r/\sigma_*\le1$, $\lambda\ge\frac12$, $|\mu_r-\mu_*|=j(a+2)/2$ and $\sigma_*\ge m\sqrt{a/12}$, so the distance is $\le4.15\,j\sqrt a/m+j/m$.
+\emph{Sum.} $\dK\le\frac{0.83}{\sqrt a}+(4.15\sqrt a+1)\frac{\E j}m+\frac1{\sqrt a}\le\frac{0.83+16.6+4+1}{\sqrt a}\le\frac{23}{\sqrt a}$ ($0.83+16.6+4+1=22.43$), since $(m+1)/m\le2$. As $23/\sqrt a\ge1$ for $a\le529$, the bound says something only for $a\ge530$ (in the range $a\le300$ the script gives $\sqrt a\,\dK\le0.6$, Remark~\ref{II-obs:n2guion}).
+For fixed $m$, layer $m$ is a sum of $a$ independent bounded aperiodic variables and the rest has weight $O((\frac m{m+1})^a)$, which gives the local theorem (\cite[ch.~VII]{Pet75}); at the central coefficients the rest is moreover relatively $O(\sqrt a(\frac m{m+1})^a)$, and Lemma \ref{lema:n2holgura} applies to $f=[m+1]_q$, with $\tau=\frac12$ by symmetry.
+\end{proof}
+
+\begin{lema}[Asymptotic slack; sketch; sketch]\label{lema:n2holgura}
+Let $f(q)=\sum_{j=0}^df_jq^j$ with $f_j\ge0$, $Z=f(1)$, aperiodic ($|f(e^{i\theta})|<Z$ for $0<|\theta|\le\pi$). Let $Y$ have $\Prob(Y=j)=f_j/Z$, with mean $\mu$, variance $\sigma^2>0$ and third central moment $m_3$; $c_k=[q^k]f(q)^b$, $V=\sigma^2b$, $s=b\mu-k$ and $\tau=\frac12-\frac{m_3}{2\sigma^2}$. For each $K$, uniformly in the integers $k$ with $|s|\le K$,
+$$c_k=\frac{Z^b}{\sqrt{2\pi V}}\bigl(1+O(b^{-1})\bigr),\qquad V\,\frac{c_k-c_{k-1}}{c_k}=s+\tau+O(b^{-1}).$$
+\end{lema}
+\begin{proof}[Sketch]
+Let $\chi(\theta)=\E e^{i\theta(Y-\mu)}$. Since $f(e^{i\theta})^be^{-ik\theta}=Z^b\chi(\theta)^be^{is\theta}$,
+$$\frac{2\pi c_k}{Z^b}=I_0:=\int_{-\pi}^{\pi}\chi^be^{is\theta}d\theta,\qquad\frac{2\pi(c_k-c_{k-1})}{Z^b}=I_1:=\int_{-\pi}^{\pi}\chi^be^{is\theta}(1-e^{i\theta})\,d\theta,$$
+both real because $\chi(-\theta)=\overline{\chi(\theta)}$. By aperiodicity and $\chi=1-\sigma^2\theta^2/2+O(\theta^3)$ there is $c>0$ with $|\chi(\theta)|\le e^{-c\theta^2}$ on $[-\pi,\pi]$, so outside $|\theta|\le b^{-2/5}$ the integrals are $O(e^{-cb^{1/5}})$. Inside, $b\log\chi=-V\theta^2/2-ibm_3\theta^3/6+O(b\theta^4)$ with $b|\theta|^3\le b^{-1/5}$, hence $\operatorname{Re}\chi^b=e^{-V\theta^2/2}(1+O(b\theta^4+b^2\theta^6))$ and $\operatorname{Im}\chi^b=e^{-V\theta^2/2}(-bm_3\theta^3/6+O(b\theta^5+b^3\theta^9))$. Also $\operatorname{Re}(e^{is\theta}(1-e^{i\theta}))=(s+\frac12)\theta^2+O(\theta^4)$, $\operatorname{Im}(e^{is\theta}(1-e^{i\theta}))=-\theta+O(\theta^3)$, $\operatorname{Re}e^{is\theta}=1+O(\theta^2)$ and $\operatorname{Im}e^{is\theta}=O(\theta)$. With $\int e^{-V\theta^2/2}\theta^{2l}d\theta=(2l-1)!!\sqrt{2\pi/V}\,V^{-l}$ and $b\asymp V$,
+$$I_0=\sqrt{2\pi/V}\,(1+O(b^{-1})),\qquad I_1=\sqrt{2\pi/V}\,V^{-1}\Bigl(s+\frac12-\frac{3bm_3}{6V}+O(b^{-1})\Bigr),$$
+and $3bm_3/(6V)=m_3/(2\sigma^2)$. The quotient $I_1/I_0$ gives the second formula.
+\end{proof}
+
+\begin{obs}[The following analytic lemmas]\label{obs:n2tabla}
+Lemmas \ref{lema:analitica}, \ref{lema:analitica4}, \ref{lema:analitica5}, \ref{lema:analitica6}, \ref{lema:analiticaD} and \ref{lema:analiticast3} are versions with explicit constants of Lemma \ref{lema:n2holgura} for the following $f$ (the limit is that of $V$ times the slack, or of $a$ times the slack where Part IV states it so):
+\begin{center}\adjustbox{max width=\linewidth}{$\begin{array}{llllll}
+\text{lemma}&f&\sigma^2&\tau&\text{limit}&\text{bound in Part IV}\\\hline
+\text{analitica}&(1+q)(1+q^2)&5/4&1/2&a\cdot\text{slack}\to0.4(\delta+1)&0.33\\
+\text{analitica4}&[5]_q,\ e=2a&2&1/2&1/4&0.187\\
+\text{analitica5}&[6]_q,\ e=\lfloor5a/2\rfloor&35/12&1/2&6/35\text{ or }12/35&0.155\\
+\text{analitica6}&[7]_q,\ e=3a&4&1/2&1/8&0.115\\
+\text{analiticaD}&(1+q)^2+q^3\ (D_2)&26/25&47/130&s+\tau&\pm0.0318\\
+\text{analiticast3}&(1+q)^3+q^4\ (D_3)&104/81&233/936&s+\tau&\pm0.0134
+\end{array}$}\end{center}
+The values of $\tau$ are those of those lemmas, where ``$\Lambda I_1\approx s+\tau$'' is the heuristic behind the explicit bounds for $b\ge1000$ (resp.\ $b\ge400$); the lemma turns it into a statement with error $O(1/b)$, and the script \fichero{scripts/shuffle_ranklaw.py} checks $b\,|V\frac{c_k-c_{k-1}}{c_k}-(s+\tau)|<3.5$ in all these cases for $125\le b\le1000$ (observed values $\le1.5$, and $3.41$ for $(L_5,St_b)$). The same applies to $(St_a,St_b)$ with $a$ fixed and $b\to\infty$: by \ref{lema:coordestrellas}(ii), $F_{St_a,St_b}=q^{a+1}f_a^b+\sum_s\binom asq^s(1+q)^{sb}$ with $f_a=(1+q)^a+q^{a+1}$, the second summand has relative weight $\le(1+2^b)^a/(1+2^a)^b=O(e^{-b/(2^a+1)})$, and $H$ satisfies the CLT and the slack formula of $D_a^b$. The proof of Lemma \ref{lema:n2holgura} is a sketch (the remainders are bounded loosely, without constants): it recovers only the \emph{limits} of those lemmas, not their explicit constants, which are the ones used; it explains why they appear and gives the uniform form of the phenomenon.
+\end{obs}
+
+
 \paragraph{The slack: an analytic lemma.}
 
 \begin{lema}\label{lema:analitica}

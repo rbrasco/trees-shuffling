@@ -123,6 +123,134 @@ Es el cálculo con \eqref{eq:qrec}, comprobado además por enumeración directa 
 \caption{Los árboles de la Proposición \ref{prop:nounimodal} (se dibuja una arista externa por cada vértice sin hijos; las aristas externas no afectan al retículo). $w_T=3$, $w_{T'}=2$.}\label{fig:nounimodal}
 \end{figure}
 
+\section{La ley de la altura de un shuffle uniforme}\label{sec:n2ley}
+
+Sea $H=h(R)$ la altura de un shuffle uniforme $R\in\Sh(S,T)$, de modo que $\Prob(H=k)=c_k/\sh(S,T)$ con $F_{S,T}=\sum_kc_kq^k$. Esta sección estudia su ley. \emph{Estado.} Demostrado: los Lemas \ref{lema:n2coord}, \ref{lema:n2adyac}, \ref{lema:n2super} y las Proposiciones \ref{prop:n2ppart}, \ref{prop:n2ventana}, \ref{prop:n2FKG}; el Teorema \ref{teo:n2momentos}; el Teorema \ref{teo:n2IH} (dado el lema de Davenport); el Teorema \ref{IV-teo:n2TCL} de la Parte IV (dada la constante de Berry--Esseen; su parte local, por Petrov). \emph{Citado:} el Teorema \ref{teo:n2Lgrande} descansa en el teorema de Höglund. \emph{Calculado:} las Observaciones \ref{obs:n2ventana}, \ref{obs:n2varianza} y \ref{obs:n2evid}(iv). \emph{Abierto:} la Conjetura \ref{conj:n2TCL} y la Pregunta \ref{preg:n2varianza}. Las comprobaciones numéricas son las de \fichero{scripts/shuffle_ranklaw.py} (Observación \ref{obs:n2guion}).
+
+\paragraph{Notación.} $V(S)$ se ordena con la raíz como mínimo (como en \ref{IV-lema:coordestrellas}); $p=n_S$; $h_v$ es el número de vértices del subárbol de $S$ que nace en $v$ (el \emph{gancho}) y $\delta(v)$ la profundidad de $v$ (distancia a la raíz), de modo que $\sum_v\delta(v)=\sum_v(h_v-1)$. Una extensión lineal es una sucesión $\sigma=(\sigma_1,\dots,\sigma_p)$ de los vértices compatible con el orden; $\mathcal L(S)$ es su conjunto y $e(S)=|\mathcal L(S)|=p!/\prod_vh_v$ (fórmula de los ganchos \cite[\S5.1.4]{Knu73}). Fijamos un etiquetado natural $\omega$ (creciente en $V(S)$) y ponemos $\mathrm{Des}(\sigma)=\{j<p:\omega(\sigma_j)>\omega(\sigma_{j+1})\}$, $\des\sigma=|\mathrm{Des}\,\sigma|$, $\maj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}j$ y $\comaj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}(p-j)$. $IH_p=U_1+\dots+U_p$ con $U_i$ uniformes en $[0,1]$ independientes (ley de Irwin--Hall), con densidad $f_p(t)=\frac1{(p-1)!}\sum_{0\le j\le t}(-1)^j\binom pj(t-j)^{p-1}$ y función de distribución $G_p$; $f_p$ es polinómica a trozos, log-cóncava (convolución de log-cóncavas), simétrica respecto de $p/2$ y $f_p\le1$. $\dK$ es la distancia de Kolmogorov y $\qbin Mp$ el binomial gaussiano. $H_{S,T}$ (o $H$) es la altura de un shuffle uniforme.
+
+\subsection{Un árbol fijo contra un árbol lineal largo}\label{sec:n2lineal}
+
+\begin{lema}\label{lema:n2coord}
+Los shuffles de $(S,L_n)$ están en biyección con las aplicaciones crecientes $f\colon V(S)\to\{0,1,\dots,n\}$, con $h(R)=\sum_vf(v)$.
+\end{lema}
+\begin{proof}
+Por \ref{I-teo:reticulo}, $R$ es un subconjunto $B$ de $V(S)\times[n]$ cerrado hacia arriba en $S$ y hacia abajo en $[n]$. Cada fibra $B\cap(\{v\}\times[n])$ es $\{v\}\times\{1,\dots,f(v)\}$, y la clausura en $S$ es $f(v)\le f(v')$ si $v\le v'$; $h=|B|=\sum f(v)$.
+\end{proof}
+
+\begin{prop}[Fórmula exacta]\label{prop:n2ppart}
+$$F_{S,L_n}(q)=\sum_{\sigma\in\mathcal L(S)}q^{\comaj\sigma}\qbin{n-\des\sigma+p}{p}.$$
+Es decir, $H$ es una mezcla, con pesos $w_\sigma(n)=\binom{n-\des\sigma+p}p$, de $\comaj\sigma+\Sigma_\sigma-\binom p2$, donde $\Sigma_\sigma$ es la suma de un subconjunto uniforme de $p$ elementos de $\{0,\dots,N_\sigma+p-1\}$, $N_\sigma=n-\des\sigma$. En particular
+$$\E(H\mid\sigma)=\frac{pn}2+\Bigl(\frac p2\des\sigma-\maj\sigma\Bigr),\qquad\Var(H\mid\sigma)=\frac{p\,N_\sigma(N_\sigma+p+1)}{12}.$$
+\end{prop}
+\begin{proof}
+Es la teoría de las $P$-particiones \cite[\S3.15]{Sta12}: ordenando los vértices por $(f(v),\omega(v))$ lexicográficamente se obtiene la única $\sigma\in\mathcal L(S)$ con $f(\sigma_1)\le\dots\le f(\sigma_p)$ y desigualdad estricta en los descensos, y recíprocamente. Con $z_j=f(\sigma_j)-|\{i\in\mathrm{Des}\,\sigma:i<j\}|$, $f$ corresponde a una sucesión $0\le z_1\le\dots\le z_p\le N_\sigma$ arbitraria y $\sum f=\comaj\sigma+\sum z_j$; las $z$ con $z_j+j-1$ son los $p$-subconjuntos de $\{0,\dots,N_\sigma+p-1\}$, cuya función generatriz por suma es $q^{\binom p2}\qbin{N_\sigma+p}p$. La media y la varianza de la suma de una muestra sin reemplazamiento de tamaño $p$ de $\{0,\dots,M-1\}$ son $p(M-1)/2$ y $p(M-p)(M+1)/12$; con $M=N_\sigma+p$ y $\comaj\sigma=p\des\sigma-\maj\sigma$ salen las fórmulas.
+\end{proof}
+
+\begin{lema}[Adyacencias]\label{lema:n2adyac}
+Sea $P$ un conjunto ordenado finito con $p$ elementos, $\sigma$ una extensión lineal uniforme y $\pi_j=\Prob(\sigma_j\lessdot\sigma_{j+1})$ ($1\le j<p$). Entonces $\Prob(j\in\mathrm{Des}\,\sigma)=(1-\pi_j)/2$. Si $P=V(S)$, además $\E[\delta(\sigma_{j+1})-\delta(\sigma_j)]=\pi_j$.
+\end{lema}
+\begin{proof}
+Si $\sigma_j$ y $\sigma_{j+1}$ son comparables, $\sigma_j<\sigma_{j+1}$ y es un cubrimiento (un elemento intermedio tendría que ir entre ellos): no hay descenso y $\delta$ sube $1$. Si no lo son, intercambiarlos da otra extensión lineal; esta involución empareja las extensiones de ese tipo, y de cada pareja exactamente una tiene descenso en $j$ y los dos incrementos de $\delta$ son opuestos.
+\end{proof}
+
+\begin{lema}[Paseo de los ganchos]\label{lema:n2super}
+Sea $S$ un árbol y $\pi_j$ como en el Lema \ref{lema:n2adyac} para $P=V(S)$. Entonces $\pi_1=1\ge\pi_2\ge\dots\ge\pi_{p-1}$, y la sucesión es constante solo si $S$ es lineal.
+\end{lema}
+\begin{proof}
+Para un bosque $F$ con componentes de tamaños $s_1,\dots,s_k$ y $N=\sum s_i$, la fórmula de los ganchos da que el primer elemento de una extensión lineal uniforme de $F$ es la raíz de la componente $i$ con probabilidad $s_i/N$, y que el resto es uniforme en $F$ menos ese vértice. Así, $F_0=V(S)$, $F_j=F_{j-1}\setminus\{\sigma_j\}$ es una cadena de Markov, y como tras elegir la raíz de la componente $i$ el siguiente vértice es uno de sus hijos con probabilidad $(s_i-1)/(N-1)$,
+$$\pi_j=\E\,\kappa(F_{j-1}),\qquad \kappa(F)=\sum_i\frac{s_i(s_i-1)}{N(N-1)}\quad(N\ge2).$$
+Veamos que $\E[\kappa(F')\mid F]\le\kappa(F)$ si $F'$ es el paso siguiente y $N\ge3$. Si se quita la raíz de la componente $i$, esta se parte en subárboles de tamaños $t_1,\dots,t_l$ con $\sum t=s_i-1$, y $\sum t(t-1)\le(s_i-1)(s_i-2)$. Con $Q=\sum_is_i(s_i-1)$,
+$$N(N-1)(N-2)\,\E[\kappa(F')\mid F]\le\sum_is_i\bigl(Q-s_i(s_i-1)+(s_i-1)(s_i-2)\bigr)=NQ-2Q=(N-2)Q ,$$
+que es la desigualdad. Por tanto $\pi_{j+1}\le\pi_j$; $\pi_1=\kappa(V(S))=1$. Si $\pi_j=1$ para todo $j$, cada $\sigma_{j+1}$ es hijo de $\sigma_j$ y $S$ es lineal.
+\end{proof}
+
+\begin{teo}[Ley de Irwin--Hall]\label{teo:n2IH}
+Sean $S$ un árbol con $p$ vértices, $n\ge1$, $\Pi_S=\prod_vh_v=p!/e(S)$,
+$$\varepsilon_n=\Pi_S\Bigl(\bigl(1+\tfrac1n\bigr)^p-1\Bigr),\qquad\varepsilon'_n=\Pi_S\Bigl(\bigl(1+\tfrac1n\bigr)^{p-1}-1\Bigr),$$
+y $H=H_{S,L_n}$. Si $\varepsilon_n<1$,
+$$\sup_{t\in\mathbb R}\bigl|\Prob(H\le t)-G_p(t/n)\bigr|\le\frac{2\varepsilon_n}{1-\varepsilon_n},\qquad \sup_{k\in\mathbb Z}\bigl|n\,\Prob(H=k)-f_p(k/n)\bigr|\le\frac{\varepsilon_n+\varepsilon'_n}{1-\varepsilon_n}.$$
+En particular $H/n\to IH_p$ en ley con error $O(p\,\Pi_S/n)$, y la ley límite solo depende de $p$. Por la ley de inversión (\ref{cor:inversion}) y la simetría de $IH_p$, lo mismo vale para $H_{L_n,S}=pn-H_{S,L_n}$. El enunciado y la demostración valen para cualquier conjunto ordenado finito $P$ en lugar de $V(S)$ (con $H$ la suma de una aplicación creciente uniforme $P\to\{0,\dots,n\}$, y $p!/e(P)$ en lugar de $\Pi_S$).
+\end{teo}
+\begin{proof}
+Sea $O=\{x\in[0,1]^{V(S)}:x_v\le x_{v'}\text{ si }v\le v'\}$, el politopo de orden cerrado \cite{Sta86} de \ref{III-lema:volumen}. Por el Lema \ref{lema:n2coord}, los shuffles con $h\le t$ son los puntos enteros del convexo compacto $K_t=nO\cap\{\sum x_v\le t\}$. Por la demostración de \ref{III-lema:volumen}, un punto uniforme $X$ de $O$ está, salvo medida nula, en uno de los símplices $\Delta_\sigma=\{x_{\sigma_1}<\dots<x_{\sigma_p}\}$, todos con el mismo volumen, y dentro de $\Delta_\sigma$ es el vector de estadísticos de orden de $p$ uniformes; luego $\sum_vX_v$ tiene la ley $IH_p$ y $\vol K_t=n^p\frac{e(S)}{p!}G_p(t/n)$.
+
+Usamos el lema de Davenport \cite{Dav51}: si $K\subset\mathbb R^d$ es convexo y compacto, $|\#(K\cap\mathbb Z^d)-\vol K|\le\sum_{j<d}V_j(K)$, donde $V_j$ es la suma de los volúmenes $j$-dimensionales de las proyecciones de $K$ sobre los subespacios coordenados de dimensión $j$ ($V_0=1$). Como $K_t\subseteq[0,n]^p$, $\sum_{j<p}V_j\le\sum_{j<p}\binom pjn^j=(n+1)^p-n^p$. Así $\#K_t=n^p\frac{e(S)}{p!}(G_p(t/n)+\eta_t)$ y $\sh(S,L_n)=\#K_\infty=n^p\frac{e(S)}{p!}(1+\eta)$ con $|\eta_t|,|\eta|\le\varepsilon_n$, y
+$$\bigl|\Prob(H\le t)-G_p(t/n)\bigr|=\frac{|\eta_t-G_p(t/n)\,\eta|}{1+\eta}\le\frac{2\varepsilon_n}{1-\varepsilon_n}.$$
+Para la forma local, sea $\rho$ la raíz y $K'_k=\{y\in\mathbb R^{V(S)\setminus\rho}:(k-\sum y,y)\in nO\}$, convexo compacto contenido en $[0,n]^{p-1}$ cuyos puntos enteros son los $f$ con $h(f)=k$. El cambio de variables unimodular $x\mapsto(\sum x_v,(x_v)_{v\ne\rho})$ da $\vol K_t=\int_{-\infty}^t\vol_{p-1}K'_s\,ds$, luego $\vol_{p-1}K'_s=n^{p-1}\frac{e(S)}{p!}f_p(s/n)$ (para $p\ge2$ ambos lados son continuos en $s$: el izquierdo por Brunn--Minkowski; el caso $p=1$ es inmediato). Davenport en dimensión $p-1$ da $\#K'_k=n^{p-1}\frac{e(S)}{p!}(f_p(k/n)+\eta'_k)$ con $|\eta'_k|\le\varepsilon'_n$, y $n\Prob(H=k)=(f_p(k/n)+\eta'_k)/(1+\eta)$; como $f_p\le1$, sale la cota.
+\end{proof}
+
+\begin{obs}\label{obs:n2IH}
+La hoja de ruta preveía como límite la ley de $\sum_vx_v$ para $x$ uniforme en $O(V(S))$, con densidad log-cóncava y polinómica a trozos; el Teorema \ref{teo:n2IH} la identifica: es $IH_p$ para \emph{todo} $S$ con $p$ vértices (y todo conjunto ordenado con $p$ elementos). En particular el grueso de $F_{S,L_n}$ es unimodal y simétrico en el límite, aunque $F_{S,L_n}$ no sea simétrico salvo si $S$ es lineal (\ref{teo:simcasos}) ni siempre unimodal (\ref{prop:nounimodal}); la Proposición \ref{prop:n2ventana} y el Teorema \ref{teo:n2momentos} miden estos defectos. La cota es útil para $n\gg p\,\Pi_S$; para $p$ grande es mejor el Teorema \ref{teo:n2Lgrande}.
+\end{obs}
+
+\begin{teo}[Media y varianza]\label{teo:n2momentos}
+Sea $S$ un árbol con $p$ vértices y $\pi_j$ como en el Lema \ref{lema:n2adyac}. Pongamos
+$$c(S)=\frac14\sum_{j=1}^{p-1}(2j-p)\,\pi_j=\frac p4\,\E\,\delta(\sigma_p)-\frac12\sum_v\delta(v)=\frac14\sum_{\ell}\delta(\ell)\prod_{u<\ell}\frac{h_u}{h_u-1}-\frac12\sum_v(h_v-1),$$
+(la última suma en $\ell$ recorre los vértices maximales y el producto los $u<\ell$), y $\bar\kappa(S)=\sum_j\pi_j$, el número esperado de cubrimientos entre posiciones consecutivas de una extensión lineal uniforme. Entonces, para $n\to\infty$,
+$$\E H_{S,L_n}=\frac{pn}2+c(S)+O\Bigl(\frac1n\Bigr),\qquad\Var H_{S,L_n}=\frac p{12}\bigl(n^2+(2+\bar\kappa(S))\,n\bigr)+O(1).$$
+Además $c(S)\le0$, con igualdad si y solo si $S$ es lineal. Por ejemplo $c(L_p)=0$, $\bar\kappa(L_p)=p-1$ (y la varianza $pn(n+p+1)/12$ del binomial gaussiano es exacta), $c(St_a)=(1-a)/4$, $\bar\kappa(St_a)=1$; para $S=C_1[St_2]$, $c=-1/2$. Para $(L_n,S)$ la media es $pn/2-c(S)+O(1/n)$ y la varianza la misma.
+\end{teo}
+\begin{proof}
+Por la Proposición \ref{prop:n2ppart}, $\E H=\frac{pn}2+\sum_\sigma w_\sigma(n)(\frac p2\des\sigma-\maj\sigma)/\sum_\sigma w_\sigma(n)$, exactamente. Como $w_\sigma(n)/w_\tau(n)=1+O(1/n)$ y $|\frac p2\des\sigma-\maj\sigma|\le p^2/8$, el cociente es $\E[\frac p2\des\sigma-\maj\sigma]+O(1/n)$ con $\sigma$ uniforme, y por el Lema \ref{lema:n2adyac} y $\sum_j(2j-p)=0$,
+$$\E\Bigl[\frac p2\des\sigma-\maj\sigma\Bigr]=\sum_{j=1}^{p-1}\Bigl(\frac p2-j\Bigr)\frac{1-\pi_j}2=\frac14\sum_j(2j-p)\pi_j .$$
+Por la segunda parte del Lema \ref{lema:n2adyac} y la suma por partes $\sum_{j<p}(2j-p)(a_{j+1}-a_j)=p(a_1+a_p)-2\sum_ia_i$ con $a_j=\delta(\sigma_j)$, $\delta(\sigma_1)=0$, sale la segunda expresión; la tercera es $\Prob(\sigma_p=\ell)=e(S\setminus\ell)/e(S)=\frac1p\prod_{u<\ell}\frac{h_u}{h_u-1}$ (fórmula de los ganchos). Para la varianza, $\Var H=\E_w\Var(H\mid\sigma)+\Var_w\E(H\mid\sigma)$; el segundo término es $O(p^4)$ y el primero, por la Proposición \ref{prop:n2ppart}, es $\frac p{12}\bigl(n^2+n(p+1-2\E_w\des\sigma)\bigr)+O(1)$, con $\E_w\des\sigma=\E\des\sigma+O(1/n)=\frac{p-1-\bar\kappa}2+O(1/n)$.
+
+Signo: sumando por partes con $A_j=\sum_{i\le j}(2i-p)=j(j+1-p)$, $A_{p-1}=0$,
+$$\sum_{j=1}^{p-1}(2j-p)\pi_j=\sum_{j=1}^{p-2}j(j+1-p)(\pi_j-\pi_{j+1})\le0$$
+por el Lema \ref{lema:n2super}, y como $j(j+1-p)<0$ para $1\le j\le p-2$, hay igualdad solo si $\pi$ es constante, es decir, si $S$ es lineal. Los ejemplos son cálculos directos ($St_a$: $\pi_1=1$, $\pi_j=0$ para $j\ge2$).
+\end{proof}
+
+\begin{prop}[Ventana central]\label{prop:n2ventana}
+Sea $M_p=(p-1)^2/8$. Para todo $n$, los coeficientes $c_k$ de $F_{S,L_n}$ crecen (en sentido amplio) para $k\le pn/2-M_p$ y decrecen para $k\ge pn/2+M_p$. Así, $F_{S,L_n}$ solo puede dejar de ser unimodal en una ventana de anchura $\le p^2/4$ alrededor de $pn/2$, independiente de $n$.
+\end{prop}
+\begin{proof}
+Cada sumando $q^{\comaj\sigma}\qbin{N_\sigma+p}p$ de la Proposición \ref{prop:n2ppart} es simétrico y unimodal (Sylvester; \cite{OHara}) con centro $\comaj\sigma+pN_\sigma/2=pn/2+(\frac p2\des\sigma-\maj\sigma)$, y $|\sum_{j\in D}(\frac p2-j)|\le\sum_{1\le j<p/2}(\frac p2-j)\le(p-1)^2/8$ para todo $D\subseteq[p-1]$. Por debajo de todos los centros todos los sumandos crecen, y por encima todos decrecen.
+\end{proof}
+
+\begin{obs}\label{obs:n2ventana}
+Los $15$ casos no unimodales con $n_S\le7$, $n\le6$ o $n_S=8$, $n\le4$ (todos con $n_S\ge6$ y $n\in\{2,4\}$; cf.\ \ref{prop:nounimodal} e inversión) tienen el defecto dentro de la ventana; p.ej.\ para $S=C_1[C_2[L_1,C_1^2[St_2]]]$ y $n=2$ los coeficientes son $1,3,6,8,10,11,12,11,12,11,\dots$ con la ventana $[1.9,14.1]$. Para el objetivo N3 (unimodalidad eventual) basta, por tanto, controlar los $O(p^2)$ coeficientes centrales: allí todos los sumandos están cerca de su máximo, y la forma local del Teorema \ref{teo:n2IH} con un término más (una corrección $O(1/n)$ relativa que dependa de $\sigma$) debería bastar.
+\end{obs}
+
+\subsection{Pares generales}\label{sec:n2general}
+
+\begin{prop}[Correlaciones positivas]\label{prop:n2FKG}
+Sea $I$ el ideal de $P=V(S)^{\op}\times V(T)$ correspondiente a un shuffle uniforme. Para $x,y\in P$, $\Prob(x,y\in I)\ge\Prob(x\in I)\Prob(y\in I)$. En consecuencia $\Var H\ge\Var|I\cap A|$ para todo $A\subseteq P$; en particular $\Var H\ge\sum_xp_x(1-p_x)$, $p_x=\Prob(x\in I)$.
+\end{prop}
+\begin{proof}
+La medida uniforme en el retículo distributivo $\J(P)$ cumple la condición de Fortuin--Kasteleyn--Ginibre con igualdad, y $I\mapsto1_{x\in I}$ es creciente; la desigualdad FKG \cite{FKG71} da la primera afirmación. Como todas las covarianzas son $\ge0$, $\Var H=\Var|I\cap A|+\Var|I\setminus A|+2\operatorname{Cov}\ge\Var|I\cap A|$.
+\end{proof}
+
+\begin{teo}[TCL para $n\gg n_S^{3/2}$]\label{teo:n2Lgrande}
+Hay una constante absoluta $C$ tal que, para todo árbol $S$ con $p$ vértices y todo $n\ge2p$,
+$$\dK\Bigl(H_{S,L_n},\,\mathcal N\Bigl(\frac{pn}2,\frac{pn(n+p+1)}{12}\Bigr)\Bigr)\le C\Bigl(\frac1{\sqrt p}+\frac{p^{3/2}}n\Bigr).$$
+En particular, si $p\to\infty$ y $n/p^{3/2}\to\infty$, $H$ es asintóticamente normal, uniformemente en la forma de $S$ (y lo mismo $H_{L_n,S}$).
+\end{teo}
+\begin{proof}
+Por la Proposición \ref{prop:n2ppart}, $H$ es una mezcla de $\comaj\sigma-\binom p2+\Sigma_\sigma$, con $\Sigma_\sigma$ la suma de una muestra sin reemplazamiento de tamaño $p$ de $\{0,\dots,M_\sigma-1\}$, $M_\sigma=N_\sigma+p\ge n+1\ge2p$. Usamos el teorema de Höglund \cite{Hog78} en la forma en que se cita en la literatura: hay una constante absoluta (no explícita) $C_1$ tal que la suma de una muestra de tamaño $p$ sin reemplazamiento de una población finita de tamaño $M$, con fracción de muestreo $p/M\le\frac12$, está a distancia de Kolmogorov $\le C_1\beta/\sqrt p$ de la normal con su media y varianza, donde $\beta$ es el cociente del tercer momento central absoluto de la población y su varianza$^{3/2}$. No hemos consultado el texto original; usamos el enunciado tal como se cita en la literatura. Para la progresión aritmética $\{0,\dots,M-1\}$, $\beta\le\sqrt3$, y da $\dK(H\mid\sigma,\mathcal N(\mu_\sigma,\sigma^2_\sigma))\le C/\sqrt p$. Las medias $\mu_\sigma=\frac{pn}2+(\frac p2\des\sigma-\maj\sigma)$ distan $\le p^2/8$ de $pn/2$, que es $\le\frac{\sqrt{12}}8\frac{p^{3/2}}n$ desviaciones típicas, y $\sigma_\sigma^2/\sigma^2_*=\frac{N_\sigma(N_\sigma+p+1)}{n(n+p+1)}\in[(1-\frac pn)^2,1]$. Se concluye como en el Teorema \ref{IV-teo:n2TCL}.
+\end{proof}
+
+\begin{conj}\label{conj:n2TCL}
+Si $\min(n_S,n_T)\to\infty$, $(H_{S,T}-\E H)/\sqrt{\Var H}\to\mathcal N(0,1)$ en ley, sin otras hipótesis sobre los árboles.
+\end{conj}
+
+\begin{obs}[Evidencia]\label{obs:n2evid}
+(i) Para $(L_m,L_n)$, $H$ es el estadístico $U$ de Mann--Whitney, asintóticamente normal si y solo si $\min(m,n)\to\infty$ \cite{MW47}. (ii) Para $(L_m,St_a)$ y $(St_a,L_m)$ con $m,a\to\infty$ de cualquier forma, es el Teorema \ref{IV-teo:n2TCL}; allí $\E H-\mu_*=O(m)=o(\sigma_*)$ y $\Var H/\sigma_*^2\to1$, de modo que normalizar con $(\mu_*,\sigma_*)$ equivale a hacerlo con $(\E H,\sqrt{\Var H})$. (iii) Para $(S,L_n)$ con $n\gg n_S^{3/2}$, el Teorema \ref{teo:n2Lgrande}. (iv) Numéricamente (con la recursión \eqref{eq:qrec} desarrollada en $q=1$ hasta orden $4$), para tres pares de árboles aleatorios de $k$ vértices y para los pares extremos (lineal, escoba), (escoba, escoba), (estrella, escoba), (estrella, estrella), (oruga, oruga) y (estrella, lineal), el máximo de $|$asimetría$|$ y de $|$curtosis en exceso$|$ es $0.074,0.104$ ($k=16$), $0.070,0.053$ ($k=32$), $0.056,0.049$ ($k=64$) y $0.042,0.029$ ($k=128$, solo pares extremos). Que hagan falta los dos tamaños lo muestran $(L_m,L_n)$ con $m$ fijo (ley de Irwin--Hall, Teorema \ref{teo:n2IH}) frente a $(L_m,St_a)$ con $m$ fijo (normal, Teorema \ref{IV-teo:n2TCL}): con un solo árbol grande no hay ley universal.
+\end{obs}
+
+\begin{obs}[Varianza]\label{obs:n2varianza}
+Cabría esperar que $\Var H\le n_Sn_T(n_S+n_T+1)/12$, la varianza de dos árboles lineales; es falso: para $S=L_1$ y la escoba $T=C_1^4[St_2]$ ($7$ vértices) $\Var H=428/81>63/12$, y para $(L_2,C_1^{28}[St_3])$ el cociente es $1.080$. Para $S=L_1$ y la escoba $T=C_1^{L-1}[St_k]$ con $L=2^{k+1}$ el cociente tiende a $4/3$ ($1.31$ para $k=8$): $H$ es casi la mezcla, con pesos $\frac23,\frac13$, de una uniforme en $\{0,\dots,L\}$ y una masa en $\approx L$. Sí es cierto, con igualdad solo para dos árboles lineales, en todos los pares con $2\le n_S,n_T\le7$ (el guion recorre todos los árboles de a lo sumo $7$ vértices).
+\end{obs}
+
+\begin{preg}\label{preg:n2varianza}
+¿Existe una constante absoluta $C$ con $\Var H_{S,T}\le C\,n_Sn_T(n_S+n_T)$ para todos $S,T$? Esto daría la concentración $H/(n_Sn_T)-\E H/(n_Sn_T)\to0$ cuando $\min(n_S,n_T)\to\infty$.
+\end{preg}
+
+\begin{obs}[Reproducción]\label{obs:n2guion}
+\fichero{scripts/shuffle_ranklaw.py} (unos $12$\,s; \texttt{all ranklaw checks passed}) comprueba: la Proposición \ref{prop:n2ppart} contra \eqref{eq:qrec} ($n_S\le6$, $n\le5$); las tres expresiones de $c(S)$, $c(S)\le0$ con igualdad exactamente en los lineales, y las fórmulas exactas de media y varianza de la mezcla contra $F_{S,L_n}$ y sus asintóticas ($200$ árboles con $n_S\le8$); la Proposición \ref{prop:n2ventana} ($n_S\le7$, $n\le6$; $n_S=8$, $n\le4$); las dos cotas del Teorema \ref{teo:n2IH} en $n=300$; la fórmula por capas y $\sqrt a\,\dK\le0.6$ en $38$ pares $(m,a)$ con $m\le40$, $a\le300$; el Lema \ref{IV-lema:n2holgura} en los casos de la Observación \ref{IV-obs:n2tabla} con aritmética exacta; los momentos por desarrollo de Taylor contra los exactos ($3001$ pares), la Observación \ref{obs:n2varianza} y los datos de la Observación \ref{obs:n2evid}.
+\end{obs}
+
+
 \section{Simetría}\label{sec:simetriarangos}
 
 Decimos que $F_{S,T}$ es \emph{simétrico} (o palíndromo) si $c_k=c_{n_Sn_T-k}$ para todo $k$. Suponemos en todo este apartado que $S$ y $T$ tienen al menos un vértice (si uno es $\eta$, $F_{S,T}=1$). Además de $w_S$ usamos dos estadísticas: $r_S$, el número de hijos de la raíz de $S$, y $a_S$, el número de vértices de $S$ cuyo único hijo es un vértice maximal. Como en el Corolario \ref{I-cor:estrella}, $St_m$ es la estrella (la raíz con $m$ vértices maximales encima) y $C$ el árbol de un vértice.
