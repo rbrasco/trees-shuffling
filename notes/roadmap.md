@@ -312,9 +312,18 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`lean/ShuffleCorrelationHooks.lean`: `correlacion_hooks(_rat)`,
   `correlacion_hooks_poset`); last clause of the corollary reworded (only
   the second form extends to an arbitrary poset `Q`).
-  [ ] Open: the symmetric discrete version (`obs:correlacion2b`(iii)), a
-  q-version, equality cases (antichain only, in the tested range); the
-  polynomial correction exponent `n^{-α}`.
+  [x] Round 15: symmetric discrete version
+  `Ω_{X×Q}(K)K^{nm} ≥ Ω_X(K)^m Ω_Q(K)^n` (`eq:simetrica3`) proved when X or Q
+  is arborescent (`teo:simetrica3`, `cor:arboles3`: Rosenblatt-free proof of
+  `teo:correlacion2` for these pairs; `teo:acotada3`, `lema:harris3`,
+  `lema:riemann3`, `lema:PM3`, `lema:estrella3`, `lema:dual3`); evidence
+  `obs:evid3`, q-version `obs:q3` (computed). `lean/ShuffleCorrelation3.lean`
+  (`riemann`, `star_bound`, `simetrica_star`, `simetrica_C2`);
+  `scripts/shuffle_correlation3.py`.
+  [ ] Open: `conj:simetrica3` (general `X`, `Q`; needs an induction step for
+  connected posets with neither maximum nor minimum, e.g. N, K_{2,2}); (M)
+  for all posets; the q-version (`obs:q3`); equality cases (antichain only,
+  in the tested range); the polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked (obs:sperner).
   [x] Answered negatively (Thm. `teo:nosperner`, splitting lemma
   `lema:separa`): `(C, T*)` (12 vertices; not ours: `T* = T_3` of Vince–Wang,

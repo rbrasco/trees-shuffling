@@ -694,6 +694,15 @@ literal product over cells, `cellHookProd_eq` its factorisation);
 mixed form with `V(T)` replaced by any finite poset `Q` (`S` a tree). Derived
 from `correlacion_trees` and `hook_formula`. Forests `S`: paper only.
 
+### `ShuffleCorrelation3.lean`
+
+Paper §`sec:correlacion`, `teo:simetrica3` (symmetric discrete correlation, one
+factor arborescent). `riemann` (`lema:riemann3`, general, over `ℚ`), `apow_mono`
+(`eq:Mestrella3`), `harris_tau` (`lema:harris3` as used, from `AD_box`),
+`star_bound` (`lema:estrella3` with `P(j)=j^r`, i.e. `teo:acotada3` for `Q=Λ_r`),
+`simetrica_star` (`Q=Λ_r`, left side `∑_g |L_{≤g}|^r`) and `simetrica_C2` (`m=2`).
+Paper only: `eq:hom3`, `lema:PM3`, `lema:estrella3` with general `Π`, the recursion.
+
 ### `ShuffleStars.lean`
 
 Paper §`sec:estrellas`. Imports `ShuffleSperner` (namespace `Tree`) and
