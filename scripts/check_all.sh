@@ -8,7 +8,7 @@ for s in shuffle_count shuffle_poset nfold_shuffles shuffle_families shuffle_ran
   python3 "scripts/$s.py"
 done
 if command -v lake >/dev/null 2>&1; then
-  # lean/ is a Lake project: the 38 cited files lean/ShuffleX.lean import the
+  # lean/ is a Lake project: the cited files lean/ShuffleX.lean import the
   # shared modules lean/Shuffle/*.lean. One build; the messages of each module
   # (#eval output, warnings) are then printed under its own heading.
   log=$(mktemp)
