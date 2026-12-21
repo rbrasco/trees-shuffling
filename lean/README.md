@@ -834,3 +834,11 @@ trees; `tam_key` is `(1+K)^p + 2K^p <= 2^p K^p + 2` (`lema:tamelem`);
 for every `p >= 2` (`prop:tambajo`, `prop:tamalto`). Paper only: that the
 recursions equal the min/max over ideals and the polynomial coefficients, the
 zero sets `Z_lo`, `Z_hi`, `lema:tamunario`. Checks: `scripts/shuffle_assoc4.py`.
+
+### `ShuffleUnimodal.lean`
+
+`prop:n2ventana`, `prop:n3amplitud` (core Lean 4, no Mathlib): `sumF_signs` (a sum of
+sequences of differences with a sign change at a threshold changes sign between the least and
+the greatest threshold), `unimodal_of_signs`, `unimodal_of_spread` (amplitude `<= 1` gives
+unimodal). `native_decide` only in examples (`prop:nounimodal`, trees `<= 4` vertices, top
+`1,1,1+r`, `ex:n3contra(i)`). Paper only: the asymptotics. Checks: `scripts/shuffle_unimodal.py`.

@@ -130,11 +130,13 @@ Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unim
   `preg:n2varianza` (`Var H <= C n_S n_T (n_S+n_T)`?). **N3 input:** non-unimodality can only occur
   in the central window `|k - pn/2| <= (p-1)^2/8`, so N3 reduces to the `O(p^2)` central
   coefficients (`obs:n2ventana`).
-- **N3. Eventual unimodality.** *Statement:* for every `S` there is `n_0(S)` with `F_{S,L_n}`
-  unimodal for `n ≥ n_0` (data above: `n_0 ≤ 3` for `n_S ≤ 7`). *Why:* would make non-unimodality a
-  small-`n` effect, separate from symmetry (`conj:simetria`) and Sperner. *Approach:*
-  N2(a) covers the bulk; the low and high coefficients are controlled by `lema:local` /
-  `cor:truncacion` (top of `S`, bottom of `T`) and inversion `cor:inversion`. M.
+- **N3. Eventual unimodality. DONE** (`II-sec:n3`: `teo:n3eventual`, `prop:n3certificado`,
+  `teo:n3clasif`, `teo:n3LC`, `teo:n3tallos`; Lean `ShuffleUnimodal.lean` (sign/amplitude argument);
+  checks `scripts/shuffle_unimodal.py`). *Result:* `F_{S,L_n}` is unimodal for `n ≥ n_0(S)`, effective;
+  `n_0 ≤ 103, 186, 50, 63` for `p = 5..8`; for `n_S ≤ 8` unimodal except the 15 known cases
+  (`n ∈ {2,4}`); no internal zeros, never log-concave; long stems `C_1^k[X]` (tail criterion,
+  counterexamples `ex:n3contra`). *Open:* `preg:n3cota` — is `F_{S,L_n}` unimodal for every `S` and
+  all `n ≥ 5` (or is there an `n_0` independent of `S`)? Data to 14 vertices: defects only for `n ≤ 4`.
 - **N4. The self-dual case `S = T`.** *Statement:* `F_{S,S}` (palindromic, `prop:simsuf`) is
   unimodal and `Sh(S,S)` is Sperner for every `S`. *Why:* `V(S)^op × V(S)` is self-dual; `S = L_m`
   gives `L(m,m)` (Sperner by Stanley/Proctor's sl₂; symmetric chains open); `(St_a,St_a)` is the

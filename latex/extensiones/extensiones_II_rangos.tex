@@ -125,7 +125,7 @@ Es el cálculo con \eqref{eq:qrec}, comprobado además por enumeración directa 
 
 \section{La ley de la altura de un shuffle uniforme}\label{sec:n2ley}
 
-Sea $H=h(R)$ la altura de un shuffle uniforme $R\in\Sh(S,T)$, de modo que $\Prob(H=k)=c_k/\sh(S,T)$ con $F_{S,T}=\sum_kc_kq^k$. Esta sección estudia su ley. \emph{Estado.} Demostrado: los Lemas \ref{lema:n2coord}, \ref{lema:n2adyac}, \ref{lema:n2super} y las Proposiciones \ref{prop:n2ppart}, \ref{prop:n2ventana}, \ref{prop:n2FKG}; el Teorema \ref{teo:n2momentos}; el Teorema \ref{teo:n2IH} (dado el lema de Davenport); el Teorema \ref{IV-teo:n2TCL} de la Parte IV (dada la constante de Berry--Esseen; su parte local, por Petrov). \emph{Citado:} el Teorema \ref{teo:n2Lgrande} descansa en el teorema de Höglund. \emph{Calculado:} las Observaciones \ref{obs:n2ventana}, \ref{obs:n2varianza} y \ref{obs:n2evid}(iv). \emph{Abierto:} la Conjetura \ref{conj:n2TCL} y la Pregunta \ref{preg:n2varianza}. Las comprobaciones numéricas son las de \fichero{scripts/shuffle_ranklaw.py} (Observación \ref{obs:n2guion}).
+Sea $H=h(R)$ la altura de un shuffle uniforme $R\in\Sh(S,T)$, de modo que $\Prob(H=k)=c_k/\sh(S,T)$ con $F_{S,T}=\sum_kc_kq^k$. Esta sección estudia su ley. \emph{Estado.} Demostrado: los Lemas \ref{lema:n2coord}, \ref{lema:n2adyac}, \ref{lema:n2super} y las Proposiciones \ref{prop:n2ppart}, \ref{prop:n2ventana}, \ref{prop:n2FKG}; el Teorema \ref{teo:n2momentos}; el Teorema \ref{teo:n2IH} (dado el lema de Davenport); el Teorema \ref{IV-teo:n2TCL} de la Parte IV (dada la constante de Berry--Esseen; su parte local, por Petrov). \emph{Citado:} el Teorema \ref{teo:n2Lgrande} descansa en el teorema de Höglund. \emph{Calculado:} las Observaciones \ref{obs:n2ventana}, \ref{obs:n2varianza} y \ref{obs:n2evid}(iv). \emph{Abierto:} la Conjetura \ref{conj:n2TCL} y la Pregunta \ref{preg:n2varianza}. La unimodalidad eventual (objetivo N3) es la Sección \ref{sec:n3}. Las comprobaciones numéricas son las de \fichero{scripts/shuffle_ranklaw.py} (Observación \ref{obs:n2guion}).
 
 \paragraph{Notación.} $V(S)$ se ordena con la raíz como mínimo (como en \ref{IV-lema:coordestrellas}); $p=n_S$; $h_v$ es el número de vértices del subárbol de $S$ que nace en $v$ (el \emph{gancho}) y $\delta(v)$ la profundidad de $v$ (distancia a la raíz), de modo que $\sum_v\delta(v)=\sum_v(h_v-1)$. Una extensión lineal es una sucesión $\sigma=(\sigma_1,\dots,\sigma_p)$ de los vértices compatible con el orden; $\mathcal L(S)$ es su conjunto y $e(S)=|\mathcal L(S)|=p!/\prod_vh_v$ (fórmula de los ganchos \cite[\S5.1.4]{Knu73}). Fijamos un etiquetado natural $\omega$ (creciente en $V(S)$) y ponemos $\mathrm{Des}(\sigma)=\{j<p:\omega(\sigma_j)>\omega(\sigma_{j+1})\}$, $\des\sigma=|\mathrm{Des}\,\sigma|$, $\maj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}j$ y $\comaj\sigma=\sum_{j\in\mathrm{Des}\,\sigma}(p-j)$. $IH_p=U_1+\dots+U_p$ con $U_i$ uniformes en $[0,1]$ independientes (ley de Irwin--Hall), con densidad $f_p(t)=\frac1{(p-1)!}\sum_{0\le j\le t}(-1)^j\binom pj(t-j)^{p-1}$ y función de distribución $G_p$; $f_p$ es polinómica a trozos, log-cóncava (convolución de log-cóncavas), simétrica respecto de $p/2$ y $f_p\le1$. $\dK$ es la distancia de Kolmogorov y $\qbin Mp$ el binomial gaussiano. $H_{S,T}$ (o $H$) es la altura de un shuffle uniforme.
 
@@ -209,7 +209,7 @@ Cada sumando $q^{\comaj\sigma}\qbin{N_\sigma+p}p$ de la Proposición \ref{prop:n
 \end{proof}
 
 \begin{obs}\label{obs:n2ventana}
-Los $15$ casos no unimodales con $n_S\le7$, $n\le6$ o $n_S=8$, $n\le4$ (todos con $n_S\ge6$ y $n\in\{2,4\}$; cf.\ \ref{prop:nounimodal} e inversión) tienen el defecto dentro de la ventana; p.ej.\ para $S=C_1[C_2[L_1,C_1^2[St_2]]]$ y $n=2$ los coeficientes son $1,3,6,8,10,11,12,11,12,11,\dots$ con la ventana $[1.9,14.1]$. Para el objetivo N3 (unimodalidad eventual) basta, por tanto, controlar los $O(p^2)$ coeficientes centrales: allí todos los sumandos están cerca de su máximo, y la forma local del Teorema \ref{teo:n2IH} con un término más (una corrección $O(1/n)$ relativa que dependa de $\sigma$) debería bastar.
+Los $15$ casos no unimodales con $n_S\le7$, $n\le6$ o $n_S=8$, $n\le4$ (todos con $n_S\ge6$ y $n\in\{2,4\}$; cf.\ \ref{prop:nounimodal} e inversión) tienen el defecto dentro de la ventana; p.ej.\ para $S=C_1[C_2[L_1,C_1^2[St_2]]]$ y $n=2$ los coeficientes son $1,3,6,8,10,11,12,11,12,11,\dots$ con la ventana $[1.9,14.1]$. Para el objetivo N3 (unimodalidad eventual) basta, por tanto, controlar los $O(p^2)$ coeficientes centrales, lo que se hace en la Sección \ref{sec:n3}: allí todos los sumandos están cerca de su máximo y el perfil local es lineal (Lema \ref{lema:n3local}, Teorema \ref{teo:n3eventual}).
 \end{obs}
 
 \subsection{Pares generales}\label{sec:n2general}
@@ -250,6 +250,222 @@ Cabría esperar que $\Var H\le n_Sn_T(n_S+n_T+1)/12$, la varianza de dos árbole
 \fichero{scripts/shuffle_ranklaw.py} (unos $12$\,s; \texttt{all ranklaw checks passed}) comprueba: la Proposición \ref{prop:n2ppart} contra \eqref{eq:qrec} ($n_S\le6$, $n\le5$); las tres expresiones de $c(S)$, $c(S)\le0$ con igualdad exactamente en los lineales, y las fórmulas exactas de media y varianza de la mezcla contra $F_{S,L_n}$ y sus asintóticas ($200$ árboles con $n_S\le8$); la Proposición \ref{prop:n2ventana} ($n_S\le7$, $n\le6$; $n_S=8$, $n\le4$); las dos cotas del Teorema \ref{teo:n2IH} en $n=300$; la fórmula por capas y $\sqrt a\,\dK\le0.6$ en $38$ pares $(m,a)$ con $m\le40$, $a\le300$; el Lema \ref{IV-lema:n2holgura} en los casos de la Observación \ref{IV-obs:n2tabla} con aritmética exacta; los momentos por desarrollo de Taylor contra los exactos ($3001$ pares), la Observación \ref{obs:n2varianza} y los datos de la Observación \ref{obs:n2evid}.
 \end{obs}
 
+
+\section{Unimodalidad eventual de $F_{S,L_n}$}\label{sec:n3}
+Sea $S$ un árbol con $p$ vértices. Esta sección (objetivo N3) estudia cuándo es unimodal $F_{S,L_n}$. (1) Es unimodal para todo $n\ge n_0(S)$, con $n_0(S)$ efectivo: si $p\le4$ para todo $n$ (un criterio de amplitud), y si $p\ge5$ porque en la ventana central de la Proposición \ref{prop:n2ventana} las diferencias son $c_k-c_{k-1}=-\frac{\gamma_p e(S)}{p!}n^{p-3}\bigl(k-\tfrac12-\tfrac{pn}2-c(S)\bigr)+O(n^{p-4})$, con $\gamma_p=-f_p''(p/2)>0$ y $c(S)$ la constante del Teorema \ref{teo:n2momentos}; todo máximo está a distancia $<1$ de $pn/2+c(S)$. (2) Un certificado exacto da $n_0(S)\le103,186,50,63$ para $p=5,6,7,8$, y con el cálculo directo por debajo: para $n_S\le8$, $F_{S,L_n}$ es unimodal salvo en los $15$ casos de la Observación \ref{obs:n2ventana}. (3) $F_{S,L_n}$ no tiene ceros internos y nunca es log-cóncavo ($p,n\ge2$), pero si $p\ge5$ y $n$ es grande solo falla cerca de los extremos. (4) Para $T=C_1^k[X]$, $k\to\infty$, la unimodalidad equivale a que una cola finita sea monótona, lo que falla p.ej.\ para $(L_5,C_1^k[St_{14}])$ y para $(L_2,C_1^k[St_4])$.
+
+\emph{Estado.} Demostrado: los Lemas \ref{lema:n3sylv}, \ref{lema:n3cuasi}, \ref{lema:n3gamma}, \ref{lema:n3local}, \ref{lema:n3global}, \ref{lema:n3brunn}, \ref{lema:n3cola}; las Proposiciones \ref{prop:n3amplitud}, \ref{prop:n3noLC}, \ref{prop:n3tallo}; los Teoremas \ref{teo:n3eventual}, \ref{teo:n3LC}, \ref{teo:n3tallos} y el Ejemplo \ref{ex:n3contra} (ambos contraejemplos, para todo $k$); la Proposición \ref{prop:n3certificado} en su lógica. \emph{Asistido por ordenador:} los valores de $n_0$ de la Proposición \ref{prop:n3certificado} y el Teorema \ref{teo:n3clasif} (certificado más cálculo exacto). \emph{Datos:} las Observaciones \ref{obs:n3donde}, \ref{obs:n3LC} y \ref{obs:n3tallos}. \emph{Abierto:} la Pregunta \ref{preg:n3cota}. Las comprobaciones son las de \fichero{scripts/shuffle_unimodal.py} (Observación \ref{obs:n3guion}).
+
+\paragraph{Notación.} La de \ref{sec:n2ley}: $p=n_S$, $\mathcal L(S)$ las extensiones lineales, $e(S)=|\mathcal L(S)|$, $\des$, $\maj$, $\comaj$ respecto de un etiquetado natural, $f_p$ la densidad de Irwin--Hall (\ref{teo:n2IH}) y $M_p=(p-1)^2/8$ (\ref{prop:n2ventana}). Ponemos $c_k=c_k(n)=[q^k]F_{S,L_n}$ ($c_k=0$ fuera de $[0,pn]$), $\Delta c_k=c_k-c_{k-1}$, y
+$$e_\sigma=\tfrac p2\des\sigma-\maj\sigma=\comaj\sigma-\tfrac p2\des\sigma,\quad c(S)=\tfrac1{e(S)}\textstyle\sum_\sigma e_\sigma,\quad A(S)=\max e_\sigma-\min e_\sigma ,$$
+la \emph{amplitud} de $S$; $c(S)$ es la constante de \ref{teo:n2momentos} (su demostración da $c(S)=\E e_\sigma$) y $|e_\sigma|\le M_p$. A cada $k$ le asociamos $t=t(k)=k-\frac12-\frac{pn}2$, que recorre la red $\Lambda_n=\mathbb Z+\frac{1-pn}2$. Para $N\ge0$, $a_N(k)=[q^k]\qbin{N+p}p$ y
+$$D_N(s)=a_N\bigl(\tfrac{pN}2+\tfrac12+s\bigr)-a_N\bigl(\tfrac{pN}2-\tfrac12+s\bigr)\qquad\Bigl(s\in\mathbb Z+\tfrac{1-pN}2\Bigr).$$
+Por la Proposición \ref{prop:n2ppart}, con $N_\sigma=n-\des\sigma$ (los sumandos con $N_\sigma<0$ son nulos),
+\begin{equation}\label{eq:n3dif}
+\Delta c_k=\sum_{\sigma\in\mathcal L(S)}D_{N_\sigma}(t-e_\sigma),
+\end{equation}
+pues el centro del sumando $q^{\comaj\sigma}\qbin{N_\sigma+p}p$ es $\comaj\sigma+pN_\sigma/2=pn/2+e_\sigma$. $P^*_p(m)$ es el número de particiones de $m$ en partes de $\{2,\dots,p\}$ ($P^*_p(m)=0$ si $m<0$), $\Omega_p=\operatorname{mcm}(2,\dots,p)$ y $d_p=\lfloor p/2\rfloor-1$. Una sucesión es \emph{unimodal} si es débilmente creciente y luego débilmente decreciente.
+
+\subsection{El perfil local de un binomial gaussiano}\label{sec:n3local}
+
+\begin{lema}\label{lema:n3sylv}
+$D_N(-s)=-D_N(s)$; $D_N(s)\ge0$ si $s\le0$ y $D_N(s)\le0$ si $s\ge0$.
+\end{lema}
+\begin{proof}
+$a_N(k)=a_N(pN-k)$ (complemento en la caja $p\times N$) y la sucesión $a_N$ es unimodal (Sylvester; \cite{OHara}). Si $k=\frac{pN}2+\frac12+s$, entonces $pN+1-k=\frac{pN}2+\frac12-s$ y $D_N(-s)=a_N(k-1)-a_N(k)=-D_N(s)$. Para $s\le0$ se tiene $k\le pN/2+1/2$, es decir $k-1<pN/2$, y $a_N(k)\ge a_N(k-1)$.
+\end{proof}
+
+\begin{lema}\label{lema:n3cuasi}
+Sea $p\ge2$. Existen un polinomio $Q_p$ de grado $p-2$ y coeficiente principal $1/((p-2)!\,p!)$ y una función $E_p(m)=\sum_{i=0}^{d_p}\varepsilon_i(m)\,m^i$, con las $\varepsilon_i$ periódicas de periodo $\Omega_p$, tales que $P^*_p(m)=Q_p(m)+E_p(m)$ para todo entero $m\ge0$. Además, para $N\ge0$,
+\begin{equation}\label{eq:n3incl}
+D_N(s)=\sum_{I\subseteq[p]}(-1)^{|I|}P^*_p\bigl(m_I\bigr),\qquad m_I=\bigl(\tfrac p2-|I|\bigr)N+\tfrac12+s-\textstyle\sum I .
+\end{equation}
+\end{lema}
+\begin{proof}
+$\sum_mP^*_p(m)q^m=\prod_{i=2}^p(1-q^i)^{-1}$ es una función racional propia; su desarrollo en fracciones simples no tiene parte polinómica, de modo que $P^*_p(m)=\sum_\zeta\sum_{r\le o(\zeta)}A_{\zeta,r}\binom{m+r-1}{r-1}\zeta^{-m}$ para todo $m\ge0$, donde $\zeta$ recorre los polos y $o(\zeta)$ es su orden \cite[\S4.3--4.4]{Sta12}. El polo $\zeta=1$ tiene orden $p-1$ y, como $\prod_{i=2}^p(1-q^i)\sim p!\,(1-q)^{p-1}$, aporta un polinomio $Q_p$ de grado $p-2$ con coeficiente principal $1/((p-2)!\,p!)$. Una raíz primitiva $m$-ésima de la unidad con $m\ge2$ es raíz de $1-q^i$ si y solo si $m\mid i$, así que su orden es $\lfloor p/m\rfloor\le\lfloor p/2\rfloor$ y aporta $\zeta^{-m}$ por un polinomio de grado $\le d_p$; todas estas $\zeta$ son raíces $\Omega_p$-ésimas de la unidad. Para \eqref{eq:n3incl}: $(1-q)\qbin{N+p}p=\prod_{i=1}^p(1-q^{N+i})\big/\prod_{i=2}^p(1-q^i)$; se desarrolla el numerador $\sum_I(-1)^{|I|}q^{|I|N+\sum I}$ y se toma el coeficiente de $q^k$ con $k=\frac{pN}2+\frac12+s$.
+\end{proof}
+
+\begin{lema}\label{lema:n3gamma}
+Para $p\ge3$, $\gamma_p:=-f_p''(p/2)=2\bigl(f_{p-2}(\tfrac p2-1)-f_{p-2}(\tfrac p2)\bigr)>0$, con $f_1=\mathbf 1_{[0,1]}$. Así $\gamma_3=\gamma_4=2$, $\gamma_5=\frac54$, $\gamma_6=1$, $\gamma_7=\frac{77}{96}$, $\gamma_8=\frac23$, y $\gamma_p\sim\frac1{\sqrt{2\pi}}(12/p)^{3/2}$.
+\end{lema}
+\begin{proof}
+$f_p=f_{p-2}*f_2$ y $f_2''=\delta_0-2\delta_1+\delta_2$ en el sentido de las distribuciones, luego $f_p''(x)=f_{p-2}(x)-2f_{p-2}(x-1)+f_{p-2}(x-2)$ en los puntos de continuidad de $f_{p-2}$, entre ellos $x=p/2$. Por simetría de $f_{p-2}$ respecto de $\frac p2-1$, $f_{p-2}(\frac p2-2)=f_{p-2}(\frac p2)$, lo que da la fórmula. Es positiva: para $p=3,4$ se lee $f_1(\frac12)-f_1(\frac32)=f_2(1)-f_2(2)=1$, y para $p\ge5$ porque $f_m$ ($m=p-2\ge3$) es estrictamente decreciente en $[m/2,m]$ (inducción con $f_m'(x)=f_{m-1}(x)-f_{m-1}(x-1)$ y la simetría y unimodalidad estricta de $f_{m-1}$). La asintótica es el teorema local del límite para $f_p$ (varianza $p/12$).
+\end{proof}
+
+\begin{lema}[Perfil local]\label{lema:n3local}
+Sean $p\ge3$ e $Y\ge1$. Existe $C=C(p,Y)$ tal que para todo $N\ge1$ y todo $s\in\mathbb Z+\frac{1-pN}2$ con $|s|\le Y$,
+$$\Bigl|D_N(s)+\frac{\gamma_p}{p!}N^{p-3}s\Bigr|\le C\bigl(N^{p-4}+N^{d_p}\bigr).$$
+En particular, si $p\ge5$ (de modo que $d_p\le p-4$), $D_N(s)=-\frac{\gamma_p}{p!}N^{p-3}s+O(N^{p-4})$ uniformemente en $|s|\le Y$.
+\end{lema}
+\begin{proof}
+Podemos suponer $Y\ge p$ y $N\ge N_1:=2p^2+2Y+2$ (los $N<N_1$ se absorben en $C$). Entonces en \eqref{eq:n3incl} $m_I\ge N/2-Y-p^2>0$ si $|I|<p/2$ y $m_I\le-N/2+Y+1<0$ si $|I|>p/2$, y $m_I\le Y+1$ si $|I|=p/2$. Por el Lema \ref{lema:n3cuasi},
+$$D_N(s)=\Phi(N,s)+R(N,s),\qquad \Phi(N,s)=\sum_{|I|<p/2}(-1)^{|I|}Q_p(m_I),$$
+donde $R$ reúne los $E_p(m_I)$ con $|I|<p/2$ (cada uno $O(N^{d_p})$ porque $0\le m_I\le pN$) y, si $p$ es par, los términos con $|I|=p/2$ (acotados por $2^p\max_{m\le Y+1}P^*_p(m)$); así $|R|\le C N^{d_p}$, ya que $d_p\ge0$. $\Phi$ es un polinomio en $(N,s)$ de grado $\le p-2$; escribámoslo $\Phi=\sum_{j}A_j(N)s^j$.
+
+\emph{Parte homogénea de grado $p-2$.} Por el coeficiente principal de $Q_p$ es
+$$\frac1{(p-2)!\,p!}\sum_{j<p/2}(-1)^j\binom pj\Bigl(\bigl(\tfrac p2-j\bigr)N+s\Bigr)^{p-2},$$
+y su coeficiente de $N^{p-3}s$ es
+$$\frac1{p!}\sum_{j<p/2}(-1)^j\binom pj\frac{(p/2-j)^{p-3}}{(p-3)!}=\frac{f_p''(p/2)}{p!}=-\frac{\gamma_p}{p!},$$
+por la fórmula $f_p''(x)=\sum_{j\le x}(-1)^j\binom pj(x-j)^{p-3}/(p-3)!$ (para $p$ par el término $j=p/2$ es $0^{p-3}=0$; si $p=3$, $x=3/2$ no es un nodo). Como $A_1$ tiene grado $\le p-3$, $A_1(N)=-\frac{\gamma_p}{p!}N^{p-3}+O(N^{p-4})$; y $\deg A_j\le p-2-j\le p-4$ para $j\ge2$.
+
+\emph{La parte par en $s$ es pequeña.} Por el Lema \ref{lema:n3sylv}, $\Phi(N,s)+\Phi(N,-s)=-R(N,s)-R(N,-s)$, es decir $|\sum_{l}A_{2l}(N)s^{2l}|\le CN^{d_p}$ para los $s$ de la red con $|s|\le Y$. Restringiendo $N$ a una clase de paridad, la red de los $s$ es fija y contiene al menos $\lfloor p/2\rfloor$ valores distintos de $s^2$ en $[0,Y^2]$ (pues $Y\ge p$); por interpolación de Lagrange en la variable $s^2$, cada $A_{2l}(N)$ es combinación lineal fija de esos valores, luego $A_{2l}(N)=O(N^{d_p})$ a lo largo de una progresión aritmética, y por tanto $\deg A_{2l}\le d_p$. En particular $|A_0(N)|\le CN^{d_p}$.
+
+Juntando: $D_N(s)=A_0(N)+A_1(N)s+\sum_{j\ge2}A_j(N)s^j+R=-\frac{\gamma_p}{p!}N^{p-3}s+O(N^{p-4}Y^{p-2})+O(N^{d_p})$.
+\end{proof}
+
+\begin{obs}\label{obs:n3local}
+Para $p\le4$ el error $N^{d_p}$ es del orden del término principal y el perfil no es lineal: para $p=4$, $D_N(s)$ es un cuasipolinomio en $N$ cuyas partes periódicas son del mismo orden $N$ que $\frac{\gamma_4}{4!}Ns$. Incluso para $p=5$ la convergencia es lenta: en $N=40$, $D_{40}(\pm\frac12,\pm\frac32,\pm\frac52)=\pm14,\pm25,\pm52$, frente a $\frac{\gamma_5}{5!}40^2s\approx16.7\,s$. Por eso los $n_0$ explícitos de la Sección \ref{sec:n3eventual} llegan hasta $186$ ($p\le8$).
+\end{obs}
+
+\subsection{Unimodalidad eventual}\label{sec:n3eventual}
+
+\begin{prop}[Criterio de amplitud]\label{prop:n3amplitud}
+Si el intervalo abierto $(\min_\sigma e_\sigma,\max_\sigma e_\sigma)$ contiene a lo sumo un punto de $\Lambda_n$, $F_{S,L_n}$ es unimodal. En particular, si $A(S)\le1$, $F_{S,L_n}$ es unimodal para todo $n$; esto ocurre para los cuatro árboles con $p\le4$ no lineales ($A(St_2)=\frac12$, $A(St_3)=A(C_1[St_2])=A(C_2[L_2,L_1])=1$) y, entre los árboles con $5\le p\le8$ vértices, solo para $L_p$.
+\end{prop}
+\begin{proof}
+Por \eqref{eq:n3dif} y el Lema \ref{lema:n3sylv}, $\Delta c_k\ge0$ si $t(k)\le\min e_\sigma$ y $\Delta c_k\le0$ si $t(k)\ge\max e_\sigma$. Si a lo sumo un $t(k^*)$ queda estrictamente entre ambos, los signos de $\Delta c_k$ son $\ge0$ para $k<k^*$ y $\le0$ para $k>k^*$, y la sucesión es unimodal (con máximo en $k^*-1$ o $k^*$). Un intervalo abierto de longitud $\le1$ contiene a lo sumo un punto de la red $\Lambda_n$. Las amplitudes son cálculos directos (p.ej.\ para $St_3$ los valores de $e_\sigma$ son $0$ y $-1$) y la lista para $5\le p\le8$ la da el guion.
+\end{proof}
+
+\begin{teo}[Unimodalidad eventual]\label{teo:n3eventual}
+Para todo árbol $S$ existe $n_0(S)$ tal que $F_{S,L_n}$ es unimodal para todo $n\ge n_0(S)$; si $p\le4$ se puede tomar $n_0=1$. Si $p\ge5$, existen $C=C(S)$ y $n_0(S)$ efectivos tales que, para $n\ge n_0(S)$:
+\begin{enumerate}[(i)]
+\item para cada $Y\ge M_p+2$ hay $C(S,Y)$ con $\bigl|\Delta c_k+\frac{\gamma_pe(S)}{p!}n^{p-3}\bigl(t(k)-c(S)\bigr)\bigr|\le C(S,Y)\,n^{p-4}$ si $|t(k)|\le Y$;
+\item si $|t(k)|\le M_p+2$: $\Delta c_k>0$ cuando $k\le pn/2+c(S)$ y $\Delta c_k<0$ cuando $k\ge pn/2+c(S)+1$; si $t(k)<-M_p-2$, $\Delta c_k\ge0$, y si $t(k)>M_p+2$, $\Delta c_k\le0$;
+\item todo máximo de $(c_k)$ está en $\lfloor pn/2+c(S)\rfloor$ o en $\lceil pn/2+c(S)\rceil$; en particular $|\mathrm{moda}-\E H_{S,L_n}|<1+O(1/n)$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+El caso $p\le4$ es la Proposición \ref{prop:n3amplitud}. Sea $p\ge5$ y $|t|\le Y$; como $|e_\sigma|\le M_p$, en \eqref{eq:n3dif} los argumentos cumplen $|t-e_\sigma|\le Y+M_p$, y $N_\sigma\ge n-p$. Por el Lema \ref{lema:n3local},
+$$D_{N_\sigma}(t-e_\sigma)=-\frac{\gamma_p}{p!}N_\sigma^{p-3}(t-e_\sigma)+O(n^{p-4})=-\frac{\gamma_p}{p!}n^{p-3}(t-e_\sigma)+O(n^{p-4}),$$
+y sumando sobre las $e(S)$ extensiones, $\sum_\sigma(t-e_\sigma)=e(S)(t-c(S))$, se obtiene (i). Sea $n_0>2C(S,M_p+2)\,p!/(\gamma_pe(S))$. Si $t\in\Lambda_n$ y $\frac12\le|t-c(S)|\le M_p+2$, el término principal de (i) domina el error y $\operatorname{sign}\Delta c_k=\operatorname{sign}(c(S)-t)$; como $t\le c(S)-\frac12\iff k\le pn/2+c(S)$ y $t\ge c(S)+\frac12\iff k\ge pn/2+c(S)+1$ (y $|c(S)|\le M_p$), esto es (ii) dentro de los rangos indicados. Fuera de ellos, $t\le-M_p-\frac12$ o $t\ge M_p+\frac12$ y la Proposición \ref{prop:n2ventana} da los signos débiles. Así la sucesión es unimodal: el único $k$ que (ii) no controla es el de $t(k)\in(c(S)-\frac12,c(S)+\frac12)$, a lo sumo uno. Para (iii), sea $x=pn/2+c(S)$, $k_-=\lfloor x\rfloor$ y $k_+=\lceil x\rceil+1$; por (ii), $\Delta c_{k_-}>0$ y $\Delta c_{k_+}<0$, y por los signos débiles $c_k\le c_{k_--1}<c_{k_-}$ para $k<k_-$ y $c_k\le c_{k_+}<c_{k_+-1}$ para $k\ge k_+$; los máximos están en $[k_-,k_+-1]=\{\lfloor x\rfloor,\lceil x\rceil\}$. La comparación con la media es \ref{teo:n2momentos}.
+\end{proof}
+
+\begin{obs}\label{obs:n3efectivo}
+La demostración es efectiva: $C$ sale de los coeficientes de $Q_p$, de las cotas de las $\varepsilon_i$ y de $p$, y $n_0(S)$ es explícito una vez acotados. En lugar de acotar a mano, el certificado de la Proposición \ref{prop:n3certificado} hace exactamente estas cuentas con aritmética racional para cada $S$ concreto. El signo de $\Delta c_k$ en el punto libre $t(k)\in(c(S)-\frac12,c(S)+\frac12)$ no está determinado (puede haber dos máximos): para $S=L_5$ y $n$ impar los máximos son $\frac{5n\pm1}2$. Que la moda esté a distancia $<1$ de $pn/2+c(S)$ es una forma fuerte de la regla \emph{media--moda}.
+\end{obs}
+
+\begin{prop}[Certificado]\label{prop:n3certificado}
+Para cada árbol $S$ con $5\le p\le8$ vértices y todo $n\ge n_0(S)$, $\operatorname{sign}\Delta c_k=\operatorname{sign}(c(S)-t(k))$ para todo $k$ con $\min e_\sigma<t(k)<\max e_\sigma$ y $|t(k)-c(S)|\ge\frac12$ (luego $F_{S,L_n}$ es unimodal), con
+$$\max_{n_S=5}n_0=103,\quad\max_{n_S=6}n_0=186,\quad\max_{n_S=7}n_0=50,\quad\max_{n_S=8}n_0=63$$
+(alcanzados en $C_1[St_3]$, $St_5$, $St_6$ y $C_1^2[St_5]$; las medianas son $75,130,47,48$).
+\end{prop}
+\begin{proof}
+Fijemos $S$, la paridad $\rho$ de $n$ y un $t$ de la red con $\min e<t<\max e$ y $|t-c(S)|\ge\frac12$. Por \eqref{eq:n3dif} y \eqref{eq:n3incl}, $\Delta c_k=\sum_\sigma\sum_I(-1)^{|I|}P^*_p(m_{\sigma,I})$ con $m_{\sigma,I}=(\frac p2-|I|)(n-\des\sigma)+\frac12+t-e_\sigma-\sum I$, afín en $n$. Para $n\ge n_{\mathrm{val}}$ (calculable) los $m$ con $|I|<p/2$ son $\ge0$ y los de $|I|>p/2$ son $<0$; los de $|I|=p/2$ no dependen de $n$. Por el Lema \ref{lema:n3cuasi}, $\Delta c_k=G(n)+R$, donde $G$ es el polinomio en $n$ que resulta de sustituir $P^*_p$ por $Q_p$ cuando $|I|<p/2$ (y de conservar exactamente los términos con $|I|=p/2$), y $|R|\le B(n):=\sum_{\sigma,\,|I|<p/2}\bar E_p(m_{\sigma,I})$, con $\bar E_p(m)=\sum_i\bar\varepsilon_im^i$ y $\bar\varepsilon_i=\max|\varepsilon_i|$. Los $Q_p$ y $\varepsilon_i$ se obtienen exactamente interpolando $P^*_p$ en cada clase de restos módulo $\Omega_p$ ($\Omega_8=840$; se comprueban dos puntos más por clase), y se verifica que $\deg E_p\le d_p$. Con $\epsilon=\operatorname{sign}(c(S)-t)$, el polinomio $H=\epsilon G-B$ tiene grado $p-3$ y coeficiente principal positivo; si todos los coeficientes de $H(n_1+x)\in\mathbb Q[x]$ son $\ge0$ y $H(n_1)>0$, entonces $H(n)>0$ para todo real $n\ge n_1$. Se toma $n_0(S)$ como el máximo de $n_{\mathrm{val}}$ y de los menores $n_1$ con esta propiedad, sobre $\rho$ y $t$. Todo es aritmética racional exacta en \fichero{scripts/shuffle_unimodal.py} (opción \texttt{--full} para $p=7,8$).
+\end{proof}
+
+\begin{teo}[Clasificación hasta ocho vértices]\label{teo:n3clasif}
+Para todo árbol $S$ con a lo sumo $8$ vértices y todo $n\ge1$, $F_{S,L_n}$ es unimodal, salvo en los $15$ casos de la Observación \ref{obs:n2ventana}: $14$ con $n=2$ (dos con $n_S=6$, dos con $n_S=7$ y diez con $n_S=8$) y $S=C_1^4[C_2[L_1,L_2]]$ con $n=4$. Lo mismo vale para $F_{L_n,S}$ (inversión).
+\end{teo}
+\begin{proof}
+Para $p\le4$, la Proposición \ref{prop:n3amplitud}. Para $5\le p\le8$ y $n\ge n_0(S)$, la Proposición \ref{prop:n3certificado} y el Lema \ref{lema:n3sylv} (signos fuera de $(\min e_\sigma,\max e_\sigma)$). Para $31\le n<n_0(S)$ se calcula exactamente $\Delta c_k$ en la ventana con \eqref{eq:n3dif}--\eqref{eq:n3incl} (fuera de ella decide el Lema \ref{lema:n3sylv}), y para $n\le30$ se calcula $F_{S,L_n}$ entero con la Proposición \ref{prop:n2ppart}, contrastada con \eqref{eq:qrec}.
+\end{proof}
+
+\begin{obs}[Dónde falla]\label{obs:n3donde}
+(i) En los $15$ casos el valle está en $k-pn/2\in\{-1,-2,-3\}$, a distancia $<2$ de $pn/2+c(S)$, y $A(S)\ge2$. (ii) Para $9\le n_S\le10$ y $n\le16$ solo hay defectos con $n\in\{2,4\}$ ($n=2$: $10$ y $35$ árboles; $n=4$: uno con $n_S=9$). (iii) Para $n_S\le14$ no hay ningún defecto con $5\le n\le8$, pero sí con $n\in\{1,2,3,4\}$: para $n_S=11,12,13,14$ hay respectivamente $1,3,10,21$ árboles con $n=1$, $40,112,147,372$ con $n=2$, $0,4,13,43$ con $n=3$ y $1,2,1,2$ con $n=4$. El primero con $n=1$ es $S=C_2[C_1[St_3],C_1^2[St_2]]$: $F_{S,L_1}=1+5q+10q^2+11q^3+10q^4+11q^5+10q^6+6q^7+3q^8+2q^9+q^{10}+q^{11}$, que cuenta los filtros de $V(S)$ por tamaño (comprobado también por enumeración de los $2^{11}$ subconjuntos); el primero con $n=3$ es $C_1^4[C_5[L_1,L_1,L_1,L_1,St_2]]$, con valle $996<1001,997$ en $k=14$. Así, la unimodalidad puede fallar para $n$ pequeño de cualquier paridad, pero en todos los datos solo para $n\le4$.
+\end{obs}
+
+\begin{preg}\label{preg:n3cota}
+¿Es $F_{S,L_n}$ unimodal para todo árbol $S$ y todo $n\ge5$? Más débilmente: ¿existe $n_0$ independiente de $S$?
+\end{preg}
+
+\subsection{Ceros internos y log-concavidad}\label{sec:n3lc}
+
+\begin{prop}\label{prop:n3noLC}
+Sea $r$ el número de hijos de la raíz de $S$. (i) $c_k\ge1$ para $0\le k\le pn$: no hay ceros internos. (ii) $c_{pn}=c_{pn-1}=1$ y, si $n\ge2$, $c_{pn-2}=1+r$; si $n=1$, $c_{p-2}=r$. Por tanto, si $p\ge2$, $F_{S,L_n}$ no es log-cóncavo para ningún $n\ge2$ (ni para $n=1$ si $r\ge2$).
+\end{prop}
+\begin{proof}
+(i) El retículo de shuffles es graduado de rango $pn$ (\ref{I-cor:reticulo}), así que todos sus niveles son no vacíos. (ii) Por el Lema \ref{lema:n2coord}, $c_{pn-j}$ cuenta las $g=n-f\colon V(S)\to\{0,\dots,n\}$ decrecientes (la raíz es máxima) con $\sum g=j$. Con $j=1$ solo cabe $g=\mathbf 1_{\mathrm{raíz}}$; con $j=2$, $g=2\cdot\mathbf 1_{\mathrm{raíz}}$ (si $n\ge2$) o $g=\mathbf 1_{\{\mathrm{raíz},v\}}$ con $v$ hijo de la raíz. Entonces $c_{pn-1}^2=1<1+r=c_{pn}c_{pn-2}$.
+\end{proof}
+
+Para el resto de la sección necesitamos la forma global de \eqref{eq:n3incl}. Sea $P^{**}_p(m)$ el número de particiones de $m$ en partes $\le p$; como en el Lema \ref{lema:n3cuasi}, $P^{**}_p(m)=Q^{**}_p(m)+E^{**}_p(m)$ para $m\ge0$, con $Q^{**}_p$ de grado $p-1$ y coeficiente principal $1/(p!(p-1)!)$ y $|E^{**}_p(m)|\le C(1+m)^{d_p}$. Llamamos $\varphi_i$ al polinomio que coincide con $f_p$ en $[i,i+1]$.
+
+\begin{lema}[Forma global]\label{lema:n3global}
+Sea $p\ge3$. (a) Existe un multiconjunto finito $H_j\subset[-2p^2,2p^2]$, de cardinal $e(S)\binom pj$ ($0\le j\le p$), tal que para todo $n\ge0$
+$$c_k=\sum_{j=0}^p(-1)^j\sum_{h\in H_j}P^{**}_p(k-jn-h).$$
+(b) Para cada $C_0\ge1$ existe $C$ tal que, para $0\le i<p$, el polinomio $\Pi_i(x,y)=\sum_{j\le i}(-1)^j\sum_{h\in H_j}Q^{**}_p(x-jy-h)$, de grado $p-1$ y parte homogénea principal $\frac{e(S)}{p!}y^{p-1}\varphi_i(x/y)$, cumple $|c_k-\Pi_i(k,n)|\le Cn^{d_p}$ si $in-C_0\le k\le(i+1)n+C_0$.
+(c) Uniformemente en $1\le k\le pn$, $\Delta c_k=\frac{e(S)}{p!}n^{p-2}f_p'(k/n)+O(n^{p-3}+n^{d_p})$.
+\end{lema}
+\begin{proof}
+(a) $\qbin{N+p}p=\sum_{I\subseteq[p]}(-1)^{|I|}q^{|I|N+\sum I}/(q;q)_p$ para $N\ge-p$ (si $-p\le N<0$ ambos lados son nulos), y por la Proposición \ref{prop:n2ppart} basta tomar $H_j=\{\comaj\sigma-j\des\sigma+\sum I:\sigma\in\mathcal L(S),\,|I|=j\}$. (b) Si $in-C_0\le k\le(i+1)n+C_0$ y $n$ es grande (los $n$ pequeños se absorben en $C$), los argumentos $k-jn-h$ son $\ge n/2$ para $j<i$, están en $[-C_0-2p^2,n+C_0+2p^2]$ para $j=i$, son $\le C_0+2p^2$ para $j=i+1$ y negativos para $j\ge i+2$. Los términos $j<i$ se sustituyen por $Q^{**}_p+E^{**}_p$ con error $O(n^{d_p})$; en el término $j=i$ el cambio de $P^{**}_p$ por $Q^{**}_p$ cuesta $O(n^{d_p})$ si el argumento es $\ge0$ y $O(1)$ si es negativo y acotado, y el término $j=i+1$ es $O(1)$. La parte principal se lee del coeficiente principal de $Q^{**}_p$ y de $|H_j|=e(S)\binom pj$, comparando con $f_p(x)=\sum_{j\le x}(-1)^j\binom pj(x-j)^{p-1}/(p-1)!$. (c) Tomando $i$ con $k-1,k\in[in-1,(i+1)n+1]$ y $C_0=1$, $\Delta c_k=\Pi_i(k,n)-\Pi_i(k-1,n)+O(n^{d_p})$, y por Taylor $\Pi_i(k)-\Pi_i(k-1)=\partial_x\Pi_i(k,n)+O(n^{p-3})=\frac{e(S)}{p!}n^{p-2}\varphi_i'(k/n)+O(n^{p-3})$. Finalmente, $k/n$ dista $O(1/n)$ de $[i,i+1]$ y los trozos de $f_p\in C^{p-2}$ coinciden hasta el orden $p-2$ en los nodos, así que $\varphi_i'(k/n)=f_p'(k/n)+O(n^{2-p})$.
+\end{proof}
+
+\begin{lema}\label{lema:n3brunn}
+Para $p\ge4$, $f_p'(x)^2-f_p(x)f_p''(x)>0$ para todo $x\in(0,p)$.
+\end{lema}
+\begin{proof}
+$\sqrt p\,f_p(x)$ es el volumen $(p-1)$-dimensional de la sección $\{y\in[0,1]^p:\sum y_i=x\}$ del cubo, luego, por el principio de Brunn \cite{n3Gar}, $w=f_p^{1/(p-1)}$ es cóncava en $[0,p]$. Para $p\ge4$, $f_p\in C^2$ y es positiva en $(0,p)$, así que $w''\le0$ allí y
+$$f_p'^2-f_pf_p''=-f_p^2(\log f_p)''=(p-1)\frac{f_p^2}{w^2}\bigl(w'^2-ww''\bigr)\ge(p-1)\frac{f_p^2w'^2}{w^2},$$
+que es $>0$ salvo donde $f_p'=0$, es decir en $x=p/2$ ($f_p$ crece estrictamente en $(0,p/2]$ y decrece estrictamente en $[p/2,p)$). En $x=p/2$ la expresión vale $\gamma_pf_p(p/2)>0$ (Lema \ref{lema:n3gamma}).
+\end{proof}
+
+Sean $s_k$ y $s'_k$ las sucesiones \emph{estables} de $S$: $\sum_ks_kq^k=\sum_\sigma q^{\comaj\sigma}/(q;q)_p$ cuenta las aplicaciones crecientes $f\colon V(S)\to\mathbb N$ por su suma, y $\sum_ks'_kq^k=\sum_\sigma q^{\maj\sigma}/(q;q)_p$ las decrecientes (P-particiones de $V(S)$ y de su opuesto, \cite[\S3.15]{Sta12}). Si $k\le n$, $c_k=s_k$ y $c_{pn-k}=s'_k$, porque la cota $f\le n$ no actúa.
+
+\begin{teo}[Log-concavidad lejos de los extremos]\label{teo:n3LC}
+Sea $p\ge5$. Existen $K(S)$ y $n_1(S)$ tales que, para $n\ge n_1(S)$:
+(i) $c_k^2>c_{k-1}c_{k+1}$ para $K(S)\le k\le pn-K(S)$;
+(ii) para $k<K(S)$, $c_k^2\ge c_{k-1}c_{k+1}$ si y solo si $s_k^2\ge s_{k-1}s_{k+1}$, y para $k>pn-K(S)$ si y solo si la desigualdad análoga vale para $s'_{pn-k}$.
+Así, los fallos de la log-concavidad son, para $n$ grande, los de dos sucesiones fijas cerca de los extremos (al menos uno, por la Proposición \ref{prop:n3noLC}).
+\end{teo}
+\begin{proof}
+\emph{Extremos.} $s_k=\sum_{h\in H_0}P^{**}_p(k-h)$ (Lema \ref{lema:n3global}(a) con $j=0$) coincide, para $k\ge2p^2$, con $U(k)+O(k^{d_p})$, donde $U$ es un polinomio de grado $p-1$ y coeficiente principal $a=e(S)/(p!(p-1)!)>0$. Entonces $U(k)^2-U(k-1)U(k+1)=U'^2-UU''+O(k^{2p-6})=a^2(p-1)k^{2p-4}+O(k^{2p-5})$, mientras que el error es $O(k^{p-1+d_p})$, y $p-1+d_p<2p-4$ porque $p\ge5$. Luego $s$ es estrictamente log-cóncava para $k\ge K_0$; lo mismo para $s'$, y tomamos $K(S)$ como el mayor de ambos umbrales. Si $n\ge 2K(S)$ y $k\le n/2$, $c_{k-1},c_k,c_{k+1}$ son $s_{k-1},s_k,s_{k+1}$, lo que da (ii) y (i) para $k\le n/2$; por simetría, también para $k\ge pn-n/2$.
+
+\emph{Centro.} Sea $n/2\le k\le pn-n/2$ y tomemos $i$ con $k-1,k,k+1\in[in-2,(i+1)n+2]$ (y $C_0=2$). Por el Lema \ref{lema:n3global}(b), $c_{k'}=P(k')+O(n^{d_p})$ con $P=\Pi_i(\cdot,n)$, y como $P=O(n^{p-1})$, $c_k^2-c_{k-1}c_{k+1}=P(k)^2-P(k-1)P(k+1)+O(n^{p-1+d_p})$. Desarrollando $P(k\pm1)$ por Taylor, los términos de orden impar se cancelan y $P(k)^2-P(k-1)P(k+1)=P'^2-PP''+O(n^{2p-6})$, cuya parte principal es $\bigl(\frac{e(S)}{p!}\bigr)^2n^{2p-4}(\varphi_i'^2-\varphi_i\varphi_i'')(k/n)$. Por el Lema \ref{lema:n3brunn} y la continuidad de $f_p'^2-f_pf_p''$ ($f_p\in C^2$), esta función es $\ge\lambda>0$ en $[\frac14,p-\frac14]$, y $\varphi_i$ coincide con $f_p$ hasta el orden $2$ a distancia $O(1/n)$ de $[i,i+1]$; así $c_k^2-c_{k-1}c_{k+1}\ge\frac\lambda2\bigl(\frac{e(S)}{p!}\bigr)^2n^{2p-4}-Cn^{2p-5}-Cn^{p-1+d_p}>0$ para $n$ grande.
+\end{proof}
+
+\begin{obs}\label{obs:n3LC}
+(i) En los datos ($n=100$ y $n=200$, todos los árboles con $5\le p\le8$) los fallos están a distancia $\le K$ de los extremos, con $K=41,79,29,37$ para $p=5,6,7,8$ (el $79$ es el de $L_6$: las particiones en a lo sumo seis partes dejan de fallar en $k=79$), y coinciden con los de $s,s'$. (ii) Para $p\le4$ el teorema es falso: el error $n^{p-1+d_p}$ es del orden del término principal y la log-concavidad falla junto al centro para todo $n$ en cinco de los siete árboles (p.ej.\ $\qbin{n+2}2=1+q+2q^2+2q^3+\cdots$). (iii) La parte central (ventana $|t|\le M_p+2$) sale también directamente del Teorema \ref{teo:n3eventual}(i): allí $\Delta^2c=-\frac{\gamma_pe(S)}{p!}n^{p-3}+O(n^{p-4})$ y $c_k\asymp n^{p-1}$.
+\end{obs}
+
+\subsection{Árboles con un tallo largo}\label{sec:n3tallos}
+
+Sea $X$ un árbol y $T_k=C_1^k[X]$: una cadena de $k$ vértices con $X$ injertado encima ($n_{T_k}=k+n_X$). Los \emph{filtros} de $S$ son los subconjuntos $U\subseteq V(S)$ cerrados hacia arriba; $S\setminus U$ es un árbol (o vacío) y $U$ un bosque de subárboles $U_1,\dots,U_r$ de $S$. Ponemos $F_{\emptyset,\cdot}=1$.
+
+\begin{prop}[Descomposición]\label{prop:n3tallo}
+Para $k\ge1$,
+$$F_{S,C_1^k[X]}=\sum_{U\text{ filtro de }S}q^{k|U|}\,F_{S\setminus U,L_{k-1}}\prod_{c}F_{U_c,X}.$$
+\end{prop}
+Es la descomposición del Lema \ref{lema:desc} con otro corte: allí $U=\{f\supsetneq J_K\}$, con $B$ no vacío y valores de $g$ en $\{0,\dots,K\}$; aquí $U=\{f\supseteq\text{cadena}\}$, con $D_v$ posiblemente vacío y valores en $\{0,\dots,k-1\}$.
+\begin{proof}
+Por \ref{I-teo:reticulo}, un shuffle es un $B\subseteq V(S)\times V(T_k)$ cerrado hacia arriba en $S$ y hacia abajo en $T_k$. Cada fibra $B_v=\{w:(v,w)\in B\}$ es un ideal de $T_k$: o bien $\{1,\dots,f(v)\}$ con $f(v)\le k$ un segmento inicial de la cadena, o bien la cadena entera más un ideal no vacío $D_v$ de $X$. Sea $U=\{v:f(v)=k\}$ (los $v$ cuya fibra contiene la cadena; ponemos $D_v=\emptyset$ si $B_v$ es exactamente la cadena). La clausura en $S$ equivale a: $U$ es un filtro, $f$ es creciente en $S\setminus U$ con valores en $\{0,\dots,k-1\}$, y $(D_v)_{v\in U}$ es creciente en $U$, es decir, un shuffle de cada $(U_c,X)$. Como $|B|=\sum_{v\notin U}f(v)+k|U|+\sum_{v\in U}|D_v|$, el Lema \ref{lema:n2coord} (para $(S\setminus U,L_{k-1})$) da la fórmula.
+\end{proof}
+
+\begin{lema}[Cola estable]\label{lema:n3cola}
+Sea $\mathrm{top}=p(k+n_X)$ el grado de $F_{S,C_1^k[X]}$. Para $0\le j\le k-1$, $\tau_j:=[q^{\mathrm{top}-j}]F_{S,C_1^k[X]}$ no depende de $k$.
+\end{lema}
+\begin{proof}
+El sumando de $U$, con $u=|U|$, tiene grado $ku+(p-u)(k-1)+un_X=\mathrm{top}-(p-u)(n_X+1)$, y sus coeficientes leídos desde arriba son los de $F_{L_{k-1},S\setminus U}\prod_cF_{X,U_c}$ (inversión, \ref{cor:inversion}). Por el Lema \ref{lema:n2coord}, $[q^i]F_{L_{k-1},S'}$ cuenta las aplicaciones decrecientes $V(S')\to\{0,\dots,k-1\}$ de suma $i$, que no depende de $k$ si $i\le k-1$.
+\end{proof}
+
+\begin{teo}[Tallos largos]\label{teo:n3tallos}
+Sea $p\ge5$. Si $\tau_j\le\tau_{j+1}$ para $0\le j\le pn_X$, entonces $F_{S,C_1^k[X]}$ es unimodal para todo $k$ suficientemente grande, y su moda está a distancia $<1$ de $pk/2+c_X(S)$, con
+$$c_X(S)=c(S)-\frac p2+\frac{p!}{\gamma_pe(S)}\sum_{\ell}\sh(L_1,X)\,\frac{e(S\setminus\ell)}{(p-1)!}\,f_{p-1}'\Bigl(\frac{p-2}2\Bigr)\qquad(\ell\text{ hojas de }S).$$
+Recíprocamente, para cualquier $p\ge1$, si $\tau_j>\tau_{j+1}$ para algún $j$, $F_{S,C_1^k[X]}$ no es unimodal para ningún $k$ suficientemente grande.
+\end{teo}
+\begin{proof}
+Escribimos $c_m=\sum_UA_U(m)$ según la Proposición \ref{prop:n3tallo}, con $A_U=q^{ku}F_{S\setminus U,L_{k-1}}*B_U$ y $B_U=\prod_cF_{U_c,X}$ un polinomio fijo de coeficientes $\ge0$. Usamos que la convolución de una sucesión débilmente creciente (resp.\ decreciente) en un intervalo con una sucesión $\ge0$ de soporte $[0,D]$ es débilmente creciente (resp.\ decreciente) en el intervalo desplazado (extendiendo por ceros). Pongamos $t=m-\frac12-\frac{pk}2$.
+
+\emph{Abajo.} Por la Proposición \ref{prop:n2ventana} para $S\setminus U$ y $n=k-1$, $A_\emptyset$ crece débilmente para $m\le p(k-1)/2-M_p$ y $A_U$ ($u\ge1$) para $m\le ku+(p-u)(k-1)/2-M_{p-u}$, que es $\ge pk/2$ para $k$ grande. Luego $\Delta c_m\ge0$ si $t\le-Y$, para un $Y$ fijo.
+
+\emph{Ventana $|t|\le Y'$.} Por el Teorema \ref{teo:n3eventual}(i) con $n=k-1$ (allí $t$ vale $t+\frac p2$), $\Delta A_\emptyset(m)=-\frac{\gamma_pe(S)}{p!}k^{p-3}(t+\frac p2-c(S))+O(k^{p-4})$. Los filtros con $u=1$ son las hojas $\ell$, y $B_\ell=F_{L_1,X}$ tiene masa $\sh(L_1,X)$; por el Lema \ref{lema:n3global}(c) para el árbol $S\setminus\ell$ ($p-1\ge4$ vértices, $d_{p-1}\le p-4$) evaluado en $(m-k-i)/(k-1)=\frac{p-2}2+O(1/k)$, $\Delta A_\ell(m)=\beta_\ell k^{p-3}+O(k^{p-4})$ con $\beta_\ell=\sh(L_1,X)\frac{e(S\setminus\ell)}{(p-1)!}f'_{p-1}(\frac{p-2}2)>0$. Para $u\ge2$, $\Delta A_U=O(k^{p-u-2}+k^{d_{p-u}})=O(k^{p-4})$ (Lema \ref{lema:n3global}(c) si $p-u\ge3$; si no, $|\Delta A_U|\le\max A_U=O(k)$, pues $S\setminus U$ tiene a lo sumo dos vértices, y $A_S$ es nulo cerca de $pk/2$). Así $\Delta c_m=-\frac{\gamma_pe(S)}{p!}k^{p-3}\bigl(t-c_X(S)\bigr)+O(k^{p-4})$, y el argumento del Teorema \ref{teo:n3eventual} da los signos estrictos para $\frac12\le|t-c_X(S)|\le Y'$ y la moda.
+
+\emph{Derecha media, $pk/2+Y'\le m\le(p-\delta)k$}, con $0<\delta<\frac12$ fijo. Por el Lema \ref{lema:n3global}(c), $\Delta A_\emptyset(m)=\frac{e(S)}{p!}k^{p-2}f_p'(m/(k-1))+O(k^{p-3})$; como $f_p'(x)/(x-p/2)$ es continua y negativa en $[p/2,p-\delta]$ (vale $-\gamma_p$ en $p/2$), $f'_p(x)\le-c_1(x-p/2)$ allí, y $\Delta A_\emptyset(m)\le-\frac{c_1e(S)}{p!}k^{p-3}(t-C)$. Los demás sumandos cumplen $|\Delta A_U|=O(k^{p-3})$. Tomando $Y'$ grande, $\Delta c_m<0$.
+
+\emph{Derecha alta, $(p-\delta)k\le m\le pk-1$.} $A_\emptyset$ decrece débilmente para $m\ge p(k-1)/2+M_p$; $A_U$ con $1\le u\le p-1$ decrece débilmente para $m\ge ku+(p-u)(k-1)/2+M_{p-u}+\deg B_U$, que es $\le(p-\frac12)k+O(1)$; y $A_S=q^{kp}F_{S,X}$ es nulo en $m<kp$. Luego $\Delta c_m\le0$.
+
+\emph{Arriba, $kp\le m\le\mathrm{top}$.} Ahí $c_m=\tau_{\mathrm{top}-m}$ (Lema \ref{lema:n3cola}, $k$ grande), y $\Delta c_m\le0$ equivale a $\tau_{\mathrm{top}-m}\le\tau_{\mathrm{top}-m+1}$, la hipótesis. Esto prueba la unimodalidad. Recíprocamente (aquí no se usa $p\ge5$), si $\tau_j>\tau_{j+1}$ y $k\ge j+2$, entonces $c_{\mathrm{top}-j-1}<c_{\mathrm{top}-j}$, mientras que $\max_mc_m\ge\sh(S,T_k)/(\mathrm{top}+1)\to\infty$ (pues $\sh(S,T_k)\ge\sh(S,L_{k-1})\asymp k^p$), así que para $k$ grande el máximo se alcanza en $m<\mathrm{top}-j-1$ y hay un valle.
+\end{proof}
+
+\begin{ex}\label{ex:n3contra}
+(i) $(L_2,C_1^k[St_4])$ no es unimodal para ningún $k\ge3$: por la Proposición \ref{prop:n3tallo}, $F=\qbin{k+1}2+q^k[k]_q(1+q+4q^2+6q^3+4q^4+q^5)+q^{2k}F_{L_2,St_4}$, y si $k\ge3$ los nueve coeficientes superiores son, desde arriba, $1,4,10,16,19,17,15,15,16$ (los del tercer sumando, más $1,5,11$ del segundo en las posiciones $6,7,8$; el primero no llega). (ii) Para $p=5$: $(L_5,C_1^k[St_{14}])$ tiene la cola $\tau_{39},\dots,\tau_{43}=5572187416$, $5559763565$, $5546706173$, $5544466536$, $5560683494$, con un valle estricto en $j=42$; por el Lema \ref{lema:n3cola} no es unimodal para ningún $k\ge44$ (comprobado también directamente para $k=45,80,120$). Lo mismo ocurre con $(L_3,C_1^k[St_7])$, $(St_2,C_1^k[St_8])$, $(L_4,C_1^k[St_{10}])$ y $(L_6,C_1^k[St_{19}])$. La causa es el sumando $q^{kp}F_{S,X}$, de masa $\sh(S,X)$ concentrada cerca del grado máximo cuando $X$ tiene muchas hojas.
+\end{ex}
+
+\begin{obs}\label{obs:n3tallos}
+(i) Para $p\in\{5,6\}$ y todos los $X$ con $n_X\le6$ (y $X=St_a$, $a\le10$) la cola es monótona, y en efecto no hay defectos con $k\in\{80,160\}$; con $k=40$ hay uno ($(St_4,C_1^{40}[St_5])$). La fórmula de $c_X(S)$ se ha contrastado con la moda exacta para $S\in\{L_5,St_4,C_2[St_2,L_1],L_6,St_5\}$, $X\in\{L_1,St_2,C_2[L_2,L_1]\}$ y $k=100,200,400$. (ii) Para $p\in\{3,4\}$ el Teorema \ref{teo:n3tallos} no vale tal cual: el perfil local no es lineal (Observación \ref{obs:n3local}), y hay defectos para $k$ grande aun con cola monótona: $(L_4,C_1^k[St_3])$ no es unimodal para $110$ de los $k\le160$, entre ellos todos los $151\le k\le160$ (con el valle junto a la moda, también en $k=320$), y $(St_2,C_1^k[St_4])$ para todo $44\le k\le120$ (pero sí lo es en $k=320$). (iii) Para $T$ general creciendo de otra forma (p.ej.\ $St_a$ con $a\to\infty$, Parte IV) la pregunta es distinta: allí el centro de la ley es gaussiano y el análisis es el de \ref{IV-lema:analitica}.
+\end{obs}
+
+\begin{obs}[Reproducción]\label{obs:n3guion}
+\fichero{scripts/shuffle_unimodal.py} (unos $8$\,s; \texttt{all unimodal checks passed}) comprueba: la Proposición \ref{prop:n2ppart} contra \eqref{eq:qrec}; el censo de la Observación \ref{obs:n2ventana} ($n_S\le8$, $n\le30$: exactamente $15$ casos, todos con $n\in\{2,4\}$) y la Proposición \ref{prop:n3amplitud}; los Lemas \ref{lema:n3cuasi}--\ref{lema:n3local} (descomposición de $P^*_p$ por clases de restos, $\deg E_p\le d_p$, antisimetría, $\gamma_p$ y la convergencia de $N^{3-p}p!\,D_N(s)/s$ a $-\gamma_p$); el certificado de la Proposición \ref{prop:n3certificado} y el cálculo exacto en la ventana para $31\le n<n_0(S)$ ($p=5,6$; con \texttt{--full}, también $p=7,8$, unos $75$\,s), y la posición de los máximos; la Proposición \ref{prop:n3noLC} y la Observación \ref{obs:n3LC}; la Proposición \ref{prop:n3tallo} ($128$ ternas), el Ejemplo \ref{ex:n3contra} y la fórmula de $c_X(S)$. Los datos de la Observación \ref{obs:n3donde}(ii)--(iii) se obtuvieron con la recursión $F_{S,L_n}=\sum_jq^{jp}\prod_iF_{S_i,L_{n-j}}$ (raíz con valor $j$), contrastada con \eqref{eq:qrec}. La formalización \fichero{lean/ShuffleUnimodal.lean} (Lean 4 sin Mathlib) prueba el argumento de signos de las Proposiciones \ref{prop:n2ventana} y \ref{prop:n3amplitud} (\texttt{sumF\_signs}, \texttt{unimodal\_of\_spread}) y comprueba con \texttt{native\_decide}, solo en ejemplos, la Proposición \ref{prop:nounimodal}, la unimodalidad para los árboles con $\le4$ vértices ($n\le12$), el final (cima) $1,1,1+r$ de la Proposición \ref{prop:n3noLC} y el Ejemplo \ref{ex:n3contra}(i) para $3\le k\le12$.
+\end{obs}
 
 \section{Simetría}\label{sec:simetriarangos}
 
