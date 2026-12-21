@@ -761,6 +761,25 @@ Namespace `StarStar.Cascada`: the strata lemmas of `lema:estratosD` for `D^b` (`
 `p_b = ⌊(7b+1)/5⌋` and `(★)` for `88 ≤ b ≤ 1000` (and the failure at `(87,122)`). Paper only:
 the cascade `teo:cascadaD` (fractional flows), `lema:analiticaD`; `scripts/shuffle_stars5.py`.
 
+### `ShuffleStars6.lean`
+
+Namespace `Cubos.LmSt`: `(L_m, St_a)` for all `m`. `copy_low` (`lema:capas`), `extend` and `assembly`
+(`teo:induccion`) give order-matchings of `M_{m+1,a}` below `K(m+1,a)` from those of `M_{m,a}`, the
+classical injections of `[0,m+1]^a` and `D_m`; `ordmatch_L4` is `m = 3` (with `teo:L3todo`), order-matchings
+only, below `K`. Strata facts for an arbitrary top value: `lowers_strata_gen`, `count_lowers_drop_gen`,
+`owner_eq_gen`, `top_up_gen`, `sum_le_top2/3`. `native_decide` examples: criterion for `81 ≤ a ≤ 419`.
+Paper only: displacement cascade, analytic lemma, upper half; `scripts/shuffle_stars6.py`.
+
+### `ShuffleCorrelation4.lean`
+
+Namespace `Cor4`: polynomial certificates for `conj:simetrica3` beyond the arborescent class. Integer
+polynomials as coefficient lists (`evalP`, `addP`, `shift1`, `shiftN`, `evalP_shift1`), and the principle
+`cert_nonneg` (`lema:certC4`): if `p(1+z)` has nonnegative coefficients then `p(K) ≥ 0` for all `K ≥ 1`;
+`cert_nonneg_shift` (shift `k`, values `p(1),…,p(k-1)`). Instances: `D·F_{X,Q} ≥ 0` for
+`N×N`, `N×K_{2,2}`, `K_{2,2}×K_{2,2}` (`FNN`, `FNK`, `FKK`; `native_decide`), checked against brute force at
+`K = 1, 2`. Paper/script only: the interpolation giving `F_{X,Q}`, the `5`- and `6`-element pairs, the rest of
+`teo:pequenosC4`; `scripts/shuffle_correlation4.py`.
+
 ### `ShuffleProduct.lean`
 
 `teo:producto` in general (namespace `Product`): `teo_producto` — if two

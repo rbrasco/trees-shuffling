@@ -320,8 +320,14 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   `obs:evid3`, q-version `obs:q3` (computed). `lean/ShuffleCorrelation3.lean`
   (`riemann`, `star_bound`, `simetrica_star`, `simetrica_C2`);
   `scripts/shuffle_correlation3.py`.
-  [ ] Open: `conj:simetrica3` (general `X`, `Q`; needs an induction step for
-  connected posets with neither maximum nor minimum, e.g. N, K_{2,2}); (M)
+  [x] Round 17 (`scripts/shuffle_correlation4.py`, `lean/ShuffleCorrelation4.lean`): `eq:simetrica3`
+  for all K when |X|,|Q| <= 5 or |X| <= 6, |Q| <= 4 (`teo:pequenosC4`: 620 pairs, certificates
+  `lema:certC4`; N×N, N×K_{2,2}, K_{2,2}×K_{2,2} in Lean); (M) for posets with <= 11 elements
+  (`corol:MC4`, `lema:bloquesC4`); class of (S)+(M) closed under the operations of F
+  (`prop:cierreC4`); failed generalisations `obs:fallosC4` ((R_{r,k}) false for k >= 2);
+  `conj:monotonaC4` (implies `conj:simetrica3`).
+  [ ] Open: `conj:simetrica3` for connected posets with neither maximum nor minimum
+  (N, K_{2,2}, ... beyond the ranges above), `conj:monotonaC4`; (M)
   for all posets; the q-version (`obs:q3`); equality cases (antichain only,
   in the tested range); the polynomial correction exponent `n^{-α}`.
 - [x] Sperner property holds on all 160 small cases checked (obs:sperner).
@@ -374,7 +380,11 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   Open: `conj:nmp` and `conj:nmp2` (no longer needed); general m; `preg:sperner2`
   (every S has a non-Sperner partner? a pair with n_S, n_T >= 3? `(St_a, L_n)` for
   n >= 4?), `conj:L2` (spiders, <= 2 leaves; infinitely many T), `conj:estrellas` for
-  (L_m, St_a) with m >= 4, a >= 2 and (St_a, St_b) with a >= 3 beyond the computed ranges.
+  (L_m, St_a) with m >= 5, a >= 2 (`conj:Dm`) and (St_a, St_b) with a >= 3 beyond the computed ranges.
+  [x] Round 17 (§`sec:L4`, `scripts/shuffle_stars6.py`, `lean/ShuffleStars6.lean`): (L_4, St_a) and
+  (St_a, L_4) Sperner for EVERY a (`teo:L4todo`: `lema:capas`, `teo:induccion`, displacement
+  `teo:desplazamiento`, `lema:analitica4`; computed a <= 8, 212 exceptional pairs, criterion
+  81 <= a <= 419). Open: (L_m, St_a) for m >= 5 (`conj:Dm`).
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that
