@@ -1,5 +1,7 @@
 # Roadmap: extending the thesis
 
+> **Paused (2026-12-21):** new research rounds are paused at the user's request. See latex/extensiones/nota_tutor.pdf (Spanish, 2 pp.) for the three strongest candidates and their risks; next step is the tutor's feedback. Unfinished, unvalidated round-22 work (N4 self-dual, N7 k-fold Möbius) is in wip/round22/ (gitignored) and the untracked lean/ShuffleKMobius.lean, scripts/shuffle_kmobius.py.
+
 Add genuine mathematics on top of the submitted thesis (*El producto tensorial de conjuntos
 dendroidales*, UB 2022) without touching it. Paper: `latex/extensiones/` = overview
 `extensiones_0_resumen.tex` + parts `extensiones_{I_reticulo,II_rangos,III_cadenas,IV_sperner,

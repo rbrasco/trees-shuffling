@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\op}{\mathrm{op}}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Extensión del TFG ``El producto tensorial de conjuntos dendroidales''}\\[2pt]
+Nota breve para el tutor: qué hay, qué parece nuevo y qué riesgos tiene
+\end{center}
+
+\paragraph{Qué es.} Una continuación del TFG sobre el retículo de shuffles de dos árboles,
+$\mathcal J(V(S)^{\op}\times V(T))$ (Hoffbeck--Moerdijk), organizada en un documento general y cinco partes
+(I retículo y conteo, II estructura por rangos, III cadenas maximales y correlación, IV propiedad de Sperner,
+V shuffles de varios árboles y no asociatividad), en castellano y en inglés, en
+\texttt{latex/extensiones/}. Gran parte de la combinatoria está formalizada en Lean~4 (sin \texttt{sorry}),
+y todos los números se reproducen con los guiones del repositorio (\texttt{scripts/check\_all.sh}).
+
+\paragraph{Cómo se ha hecho, y qué significa.} El texto y las demostraciones se han producido con ayuda
+de un asistente de IA (Claude), con un protocolo de verificación: cada resultado lo revisó un segundo agente
+independiente, que releyó las demostraciones y recalculó los casos con su propio código, y después se
+auditó cada cambio del texto. Esto da bastante confianza en la \emph{corrección}, pero es verificación
+automática, no la lectura de un experto. La \emph{novedad} está mucho menos asegurada: los agentes no
+pudieron consultar buena parte de la literatura (textos de pago o inaccesibles), y varias veces resultó que
+algo ``nuevo'' ya era conocido (el ejemplo no Sperner de Vince--Wang, el teorema de Harper y
+Hsieh--Kleitman, el criterio de palindromía de Stanley, la identidad de Carlitz). Cualquier publicación exigiría
+declarar el uso de IA y que yo entienda y asuma cada demostración.
+
+\paragraph{Los tres candidatos más sólidos.}
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Correlación de filas y columnas} (Parte III, Teorema \texttt{teo:correlacion2}). Para dos conjuntos
+ordenados finitos cualesquiera $X$, $Q$ con $n$ y $m$ elementos,
+\[
+\frac{e(X\times Q)}{(nm)!}\ \ge\ \Big(\frac{e(X)}{n!}\Big)^{m}\Big(\frac{e(Q)}{m!}\Big)^{n},
+\]
+es decir, en una extensión lineal uniforme de $X\times Q$ los sucesos ``cada fila respeta $X$'' y
+``cada columna respeta $Q$'' están positivamente correlacionados (método de Shepp: Ahlswede--Daykin y un
+transporte monótono). Está formalizado en Lean para dos conjuntos ordenados cualesquiera. Hay además una
+versión discreta simétrica, demostrada cuando uno de los factores es ``arborescente'' (Teorema
+\texttt{teo:simetrica3}) y conjeturada en general. Es el enunciado más limpio y de interés más amplio
+(conjuntos ordenados, probabilidad discreta), y también el que más riesgo tiene de ser conocido en parte
+(resultados tipo Shepp, Winkler, Brightwell): requiere una búsqueda bibliográfica seria.
+\item \textbf{Los dendrices no degenerados de $\Omega[S]\otimes\Omega[T]$} (Parte I, Teorema
+\texttt{teo:n12caras}). Descripción combinatoria explícita: corresponden a los conjuntos $A$ de pares de aristas
+sin cruces, con un mínimo que domina los pares de hojas; el tamaño es $|A|-|\max A|$; la cara no depende del
+shuffle que la contiene (vía la relación de Boardman--Vogt). De ahí una fórmula de Möbius sobre el retículo de
+shuffles, una recursión por tamaño, la característica de Euler $\ell_S\ell_T$ (producto de números de hojas)
+y formas cerradas (polinomios de Delannoy para dos árboles lineales). Es lo más cercano al TFG y lo que podría
+interesar a quien trabaja con conjuntos dendroidales; habría que comprobar que no está ya en el libro de
+Heuts--Moerdijk.
+\item \textbf{La propiedad de Sperner para retículos de shuffles} (Parte IV). Ejemplos no Sperner
+($n_S+n_T=12$, con la lista completa en ese tamaño), y resultados positivos para familias: $(L_m,St_a)$
+para $m\le6$ y todo $a$, $(St_a,St_b)$ para $a\le3$ y todo $b$, $(L_2,\text{araña})$ salvo un caso de paridad.
+Además, una conjetura natural de reducción resulta falsa para $m=7,8$ (Proposición \texttt{prop:m7}).
+Podría encajar en \emph{Order} o \emph{Electronic J.\ Combin.}, pero las demostraciones son largas, caso a caso
+y en parte asistidas por ordenador (casos base calculados), y el método se agota en $m=6$.
+\end{enumerate}
+
+\paragraph{Lo más incremental.} Las series $q$ de shuffles, las leyes límite del rango, la unimodalidad eventual,
+las asintóticas de Burnside y buena parte de la simetría por rangos (con un teorema parcial:
+la simetría caracterizada cuando uno de los árboles tiene a lo sumo un vértice con dos o más hijos). Son
+aplicaciones correctas de técnicas conocidas a un objeto concreto: bien como secciones de la extensión,
+probablemente no como artículos propios.
+
+\paragraph{Riesgos.} (i) Novedad no certificada (ver arriba). (ii) Extensión excesiva: unas $280$ páginas de
+texto generado; un artículo debería ser de $20$--$30$ páginas y reescrito a mano. (iii) Dependencia de cálculos
+en varios teoremas de la Parte IV. (iv) Autoría y declaración del uso de IA.
+
+\paragraph{Propuesta.} Que me digas si alguno de los tres temas te parece que vale la pena, y si conoces
+literatura que lo cubra. Con eso, elegir uno y convertirlo en un artículo corto (primero en arXiv),
+dejando el resto como documento de referencia.
+
+\end{document}
