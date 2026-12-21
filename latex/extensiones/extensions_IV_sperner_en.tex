@@ -10,6 +10,8 @@
 \externaldocument[III-]{extensions_III_chains_en}[extensions_III_chains_en.pdf]
 \externaldocument[V-]{extensions_V_associativity_en}[extensions_V_associativity_en.pdf]
 \prefijoparte{IV}
+\newcommand{\Qb}{\mathcal Q_b}
+\newcommand{\Le}{\operatorname{L}}
 
 \title{The tensor product of dendroidal sets: extensions\\[4pt] \Large Part IV: The Sperner property\thanks{English translation of the Spanish version (\texttt{extensiones\_IV\_sperner.tex}); both are kept in sync in the same repository commit, and the Spanish version is authoritative.}}
 \author{Roger Brascó Garcés}
@@ -21,7 +23,7 @@
 \begin{abstract}
 \noindent Part~IV of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
 
-A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ and $(L_5,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} and~\ref{teo:L5todo}), and so is $(St_2,St_b)$ for every $b$ (Theorem~\ref{teo:St2todo}).
+A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ and $(L_5,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} and~\ref{teo:L5todo}), and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -319,7 +321,7 @@ Conjecture \ref{conj:estrellas} has three cases: two linear trees, a linear tree
 \begin{itemize}
 \item $(L_m,L_n)$: a theorem (Proposition \ref{prop:spernerfam}(i)). The orientation does not matter: $V(L_m)$ is a chain and a chain is isomorphic to its opposite, so $P_{L_m,L_n}\cong[m]\times[n]$ and $\J(P_{L_m,L_n})=L(m,n)$, which is Sperner by Stanley's theorem \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; a linear-algebra proof is in \cite{Pro82}).
 \item $(L_m,St_a)$: the cases $m=1$ (Proposition \ref{prop:spernerfam}(ii)) and $a=1$ (previous case) were known; the case $m=2$, for every $a$, is new (Theorem \ref{teo:L2estrella}); the cases $m=3,4,5$ are proved for every $a$ (Theorems \ref{teo:L3todo}, \ref{teo:L4todo} and \ref{teo:L5todo}, given the computed cases; Sections \ref{sec:cubos} and \ref{sec:L4}); the rest is checked by computer in the range of Remark \ref{obs:estrellasnuevas}.
-\item $(St_a,St_b)$: the case $a=1$ is again Theorem \ref{teo:L2estrella}, because $St_1=L_2$; the case $a=2$, for every $b$ (Theorem \ref{teo:St2todo}), and the other computed ranges: Section \ref{sec:estrellasestrellas}; the rest is checked by computer in the ranges of Remarks \ref{obs:estrellasnuevas} and \ref{obs:Stab}.
+\item $(St_a,St_b)$: the case $a=1$ is again Theorem \ref{teo:L2estrella}, because $St_1=L_2$; the cases $a=2,3$, for every $b$, given the computed cases (Theorems \ref{teo:St2todo} and \ref{teo:St3todo}), and the other computed ranges: Section \ref{sec:estrellasestrellas}; the rest is checked by computer in the ranges of Remarks \ref{obs:estrellasnuevas} and \ref{obs:Stab}.
 \end{itemize}
 By duality (Corollary \ref{II-cor:inversion}) every statement holds equally for the reversed pair.
 
@@ -435,7 +437,7 @@ With a program independent of that of Remark \ref{obs:estrellas}, which works in
 The default run, under two minutes, does the same up to $2\cdot10^6$ elements ($(L_m,St_a)$ with $m\le180,51,23,13,9,6,4,3,3,2,2,2$ for $a=2,\dots,13$, and $(St_a,St_b)$ with $b\le8,6,4$ for $a=2,3,4$), and also checks the isomorphisms of Lemma \ref{lema:coordestrellas} (explicitly in fourteen small pairs, and through the rank polynomials in all pairs with at most $10^6$ elements of the ranges above) and Lemma \ref{lema:mitadsuperior} in the same range. The results agree with those of Remark \ref{obs:estrellas} where they overlap; for $m\ge3$ and larger $a$ see Section \ref{sec:cubos} and Remark \ref{obs:mgeneral}.
 \end{obs}
 
-\paragraph{What remains open.} Conjecture \ref{conj:estrellas} for $(L_m,St_a)$ with $m\ge6$ and $a\ge2$ (Section \ref{sec:L4}), and for $(St_a,St_b)$ with $3\le a\le b$. Except for those of $(St_a,St_a)$, these lattices are not rank-symmetric (Theorem \ref{II-teo:simcasos}), and in general they do not have the normalized matching property (it already fails for $(L_3,St_2)$; checked in the script), so the product theorems for Peck posets \cite{Can80,PSS80} do not apply; for $(L_m,St_a)$ with large $a$, Lemma \ref{lema:mitadsuperior} reduces the question to the lower half, and for $m=3$ to a statement about the cubes $[0,2]^a\subset[0,3]^a$, analogous to Lemma \ref{lema:trinomial}, which is proved in Section \ref{sec:cubos} (for $m=4,5$, in Section \ref{sec:L4}).
+\paragraph{What remains open.} Conjecture \ref{conj:estrellas} for $(L_m,St_a)$ with $m\ge6$ and $a\ge2$ (Section \ref{sec:L4}), and for $(St_a,St_b)$ with $4\le a\le b$. Except for those of $(St_a,St_a)$, these lattices are not rank-symmetric (Theorem \ref{II-teo:simcasos}), and in general they do not have the normalized matching property (it already fails for $(L_3,St_2)$; checked in the script), so the product theorems for Peck posets \cite{Can80,PSS80} do not apply; for $(L_m,St_a)$ with large $a$, Lemma \ref{lema:mitadsuperior} reduces the question to the lower half, and for $m=3$ to a statement about the cubes $[0,2]^a\subset[0,3]^a$, analogous to Lemma \ref{lema:trinomial}, which is proved in Section \ref{sec:cubos} (for $m=4,5$, in Section \ref{sec:L4}).
 
 \section{The two cubes and \texorpdfstring{$(L_3,St_a)$}{(L\_3,St\_a)}}\label{sec:cubos}
 
@@ -1160,7 +1162,7 @@ What is formalized in this section and its reproduction are in Table~\ref{0-tab:
 Besides Remark \ref{obs:calculos4}, \fichero{scripts/shuffle_stars6.py} checks: Lemma \ref{lema:estratosm} by brute force ($m=4$, $a\le5$; $m=5$, $a\le4$); Lemma \ref{lema:capas}, building on vectors, from direct matchings of $D_m$, $12$ matchings $N_k\to N_{k+1}$ of $M_{m,a}$ ($(m,a)=(4,2),(4,3),(4,4),(5,2),(5,3)$); Remark \ref{obs:Dmnecesario}(ii); the construction of the proof of Theorem \ref{teo:desplazamiento} on vectors with an exact normalized flow at $(m,a,e)=(4,6,12)$ (with $60$ sources of type R3) and $(4,7,14)$, where the criterion fails, verifying every intermediate bound of the proof ($\lambda\le1/N$, $\rho\le1/N$ with $n_{m-1}\ge N-2$, $w\le N/\nu+\vartheta\nu/\nu'$, the bound on stratum $2$ and the one on layer $m-1$); and on types (invariant normalized flow by integer max-flow, exact fractions) at $(4,34,51)$, $(4,34,60)$, $(4,34,67)$, $(4,40,79)$, $(4,81,162)$ and $(5,50,110)$ (with R3 routes), with every load $\le1$; the constants of Lemma \ref{lema:analitica4} in rational arithmetic, and $a\,s_a\ge0.185$ exactly for $100\le a\le1200$; and the inequality used for uniqueness.
 \end{obs}
 
-\section{Two stars: \texorpdfstring{$(St_a,St_b)$}{(St\_a,St\_b)} and \texorpdfstring{$(St_2,St_b)$}{(St\_2,St\_b)}}\label{sec:estrellasestrellas}
+\section{Two stars: \texorpdfstring{$(St_a,St_b)$}{(St\_a,St\_b)}, \texorpdfstring{$(St_2,St_b)$}{(St\_2,St\_b)} and \texorpdfstring{$(St_3,St_b)$}{(St\_3,St\_b)}}\label{sec:estrellasestrellas}
 
 We follow Section \ref{sec:estrellas}. $St_a$ has the root $\rho$ and $a$ leaves; $B_a$ is the Boolean lattice of subsets of $[a]=\{1,\dots,a\}$, $D_a=B_a\oplus\hat1$ (an added maximum $\top$, of rank $a+1$) and, new here, $E_b=\hat0\oplus B_b$ (an added minimum $\hat0$; the rank of $y\in B_b$ in $E_b$ is $1+|y|$). By Lemma \ref{lema:coordestrellas}(ii),
 $$\Lambda_{a,b}:=\J(P_{St_a,St_b})\cong\{(R,X_1,\dots,X_b)\in D_a^{1+b}:X_j\le R\},\qquad \operatorname{rg}(R,X)=|R|+\textstyle\sum_j|X_j|,$$
@@ -1485,17 +1487,260 @@ $p_b=\lfloor(7b+1)/5\rfloor$, as the unique largest level of $D^b$: for $3\le b\
 \end{obs}
 
 
+\paragraph{The case $a=3$: $(St_3,St_b)$ for every $b$.}\label{sec:st3}
+For $a\ge3$ the reduction of Theorem \ref{teo:reduccionSt2} fails because the layers $|R|=a-1$ reach the largest level; for $a=3$, however, it suffices to \emph{copy} the three layers $|R|=2$ into the layer $[3]$: above rank $b+2$ their copies are exactly the vectors of $B_3^{\,b}$ that do not contain all three letters, and what is left is a two-layer statement $\Delta_3(b,e)$ on $B_3^{\,b}\cup D_3^{\,b}$ with the condition \emph{full} in the lower layer. Cuts reduce it to the upper values (as in Corollary \ref{corol:reduccion2}), and there it is given by the cascade of Theorem \ref{teo:cascadalarga} in $D_3^{\,b}$ with a new displacement, an analytic lemma for the slack of $D_3^{\,b}$ ($\ge0.0098/b$ for $b\ge400$) and exact max-flows (Remark \ref{obs:st3calculos}).
+
+
+With the notation of this section and $a=3$, $D_3=B_3\oplus\hat1=\{\emptyset,1,2,3,12,13,23,[3],\top\}$, with ranks $0,1,1,1,2,2,2,3,4$; $\top$ covers only $[3]$ and is covered by nothing. In $D_3^{\,b}$ (product order, $|x|=\sum_j\operatorname{rg} x_j$) we put
+$$\delta_i=|D_3^{\,b}|_i=[q^i]f^b,\qquad f(q)=(1+q)^3+q^4=1+3q+3q^2+q^3+q^4,$$
+$p_b$ is the first largest level of $D_3^{\,b}$, $B_3^{\,b}\subset D_3^{\,b}$ are the vectors without $\top$, $n_i(x)$ ($0\le i\le3$) is the number of coordinates of $x$ that are $i$-element sets, $n_\top(x)$ the number of coordinates $\top$, and the \emph{stratum} $k$ is $D^{(k)}=\{x:n_\top(x)=k\}$ (so $D^{(0)}=B_3^{\,b}$). The \emph{letters} of $x$ are $\Le(x)=\bigcup_{x_j\ne\top}x_j\subseteq[3]$; $x$ is \emph{full} if $\Le(x)=[3]$, and $x\in B_3^{\,b}$ is \emph{one-letter} or \emph{two-letter} if $|\Le(x)|=1$ or $2$.
+
+By Lemma \ref{lema:coordestrellas}(ii), $\Lambda_{3,b}=\{(R,X)\in D_3\times D_3^{\,b}:X_j\le R\}$, with rank $|R|+|X|$; its \emph{layers} according to $R$ are: $\hat0$; the three layers $|R|=1$ ($X\in\{\emptyset,R\}^b\cong B_b$, rank $1+|X|$); the three layers $|R|=2$ ($X\in B_R^{\,b}\cong B_{2b}$, rank $2+|X|$); the layer $[3]$ ($B_3^{\,b}$, rank $3+|X|$) and the layer $\top$ ($D_3^{\,b}$, rank $4+|X|$). The covers are those inside each layer and the \emph{copies} $(R,X)\lessdot(R',X)$ with $R\lessdot R'$. Thus
+$$|N_k|=[k=0]+3\tbinom b{k-1}+3\tbinom{2b}{k-2}+\tbinom{3b}{k-3}+\delta_{k-4}.$$
+The mean rank of $D_3$ is $\mu_3=16/9$: the largest level is near $4+16b/9$, the layers $|R|=1$ end at rank $b+1$ and the layers $|R|=2$ at rank $2b+2$, so that at the top the layers $|R|=2$, $[3]$ and $\top$ coexist (Remark \ref{obs:Stab}(ii)).
+
+\begin{teo}\label{teo:St3todo}
+For every $b\ge1$ the pairs $(St_3,St_b)$ and $(St_b,St_3)$ are Sperner and $\Lambda_{3,b}$ is rank-unimodal. For $b\ge3$, $p_b=\lfloor(16b+2)/9\rfloor$. Let $\mathfrak E=\{11,12,13,14,17,18,19,23,28,37\}$. For $b\ge11$, $b\notin\mathfrak E$, the unique largest level of $\Lambda_{3,b}$ is $N_{p_b+4}$, of size
+$$|N_{p_b+4}|=3\tbinom{2b}{p_b+2}+\tbinom{3b}{p_b+1}+\delta_{p_b};$$
+for $b\in\mathfrak E$ it is $N_{p_b+3}$, of size $3\binom{2b}{p_b+1}+\binom{3b}{p_b}+\delta_{p_b-1}$.
+\end{teo}
+
+For $b\le7$ the largest levels and widths are ($b$; level; width): $(1;3,4;7)$, $(2;6;38)$, $(3;8;258)$, $(4;10;1863)$, $(5;11;14000)$, $(6;13;110612)$, $(7;15;879011)$; \texttt{python3 scripts/shuffle\_stars9.py} prints those for $b\le16$ (and more with \texttt{--big}). For $b=10$ the largest level is $N_{p_b+2}=N_{20}$ ($p_{10}=18$): $\Lambda_{3,10}$ peaks at $N_{20}$.
+
+\paragraph{Status.} Everything above is \emph{proved}, given Theorem \ref{teo:producto}, Theorem \ref{teo:cascadalarga} and Lemma \ref{lema:familias} (Sections \ref{sec:cubos} and \ref{sec:L4}) and the exact \emph{computations} of Remark \ref{obs:st3calculos}, including the $77$ max-flows, all with $b\le82$; for $b\ge401$ everything is Lemma \ref{lema:analiticast3}.
+
+\paragraph{Two layers with the condition ``full''}\label{sec:st3capas}
+
+\begin{defi}\label{defi:st3capas}
+Let $\Qb=(B_3^{\,b}\times\{0\})\cup(D_3^{\,b}\times\{1\})$, with rank $\operatorname{rg}(X,t)=|X|+t$, the covers of each layer and the \emph{copies} $(X,0)\lessdot(X,1)$; its level $e$ is $(B_3^{\,b})_e\times\{0\}\sqcup D_{e-1}\times\{1\}$, where $D_d=(D_3^{\,b})_d$. We define:
+\begin{itemize}
+\item $\Delta_3(b,e)$: there is an injection of level $e$ of $\Qb$ into level $e+1$ sending each element to one covering it, whose images in layer $0$ are full;
+\item $\Delta_3^+(b,e)$: the same with images in layer $0$ having some coordinate $[3]$ (these are full, so $\Delta_3^+\Rightarrow\Delta_3$);
+\item $\Delta_3^\downarrow(b,e)$: there is an injection of level $e+1$ of $\Qb$ into level $e$ sending each element to one covered by it.
+\end{itemize}
+We put $T(b)=\lfloor(3b^2-7b)/(2b-3)\rfloor$, and for $b\ge11$, $q_b=p_b-1$ if $b\in\mathfrak E$ and $q_b=p_b$ otherwise.
+\end{defi}
+
+$(R,X)\mapsto(X,0)$ if $R=[3]$ and $(R,X)\mapsto(X,1)$ if $R=\top$ identifies the layers $[3]$ and $\top$ of $\Lambda_{3,b}$ with $\Qb$, with their covers ($[3]\lessdot\top$ is the copy), subtracting $3$ from the rank. It is the analogue of $\mathcal P_b$ (Definition \ref{defi:doscapas}); the condition ``full'' leaves room for the copies of the layers $|R|=2$, and the stronger condition of $\Delta_3^+$ is invariant under the group $\mathfrak S_3\wr\mathfrak S_b$ (permuting coordinates and, in each coordinate separately, the letters), which preserves $\Qb$, its covers and copies; ``full'' is not. For $b\ge4$, $T(b)\ge b$ ($3b^2-7b\ge2b^2-3b$).
+
+\begin{lema}\label{lema:st3grados}
+Let $b\ge1$ and $1\le e\le(3b+1)/2$.
+\begin{enumerate}[{\rm (i)}]
+\item There is an injection $D_{e-1}\to D_e$ sending each vector to one covering it.
+\item If $2\le e\le b$, it can be chosen with no one-letter images.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+In $D_3$ an element $c$ covers at most $\operatorname{rg} c$ elements (an $i$-element set covers its $i$ subsets with $i-1$ elements, and $\top$ only $[3]$) and is covered by at least $3-\operatorname{rg} c$ (an $i$-element set by $3-i$). A cover of vectors changes a single coordinate into a cover of it, so $y\in D_e$ covers at most $e$ vectors, and $x\in D_{e-1}$ is covered by at least $3b-(e-1)\ge e$. For (ii), the one-letter vectors and the zero vector form an ideal; if $x\in D_{e-1}$ is not one-letter (nor zero, as $e\ge2$), no cover of it is one-letter, and if it is one-letter with letter $i$, the $2b$ vectors obtained by adding to a coordinate (which is $\emptyset$ or $\{i\}$) a letter $j\ne i$ are two-letter, and $2b\ge e$. In the bipartite graph of covers (without the one-letter targets, in (ii)) every source has degree $\ge e$ and every target degree $\le e$; by Hall, as in Lemma \ref{lema:dosbrazos}, there is a matching saturating the sources.
+\end{proof}
+
+\begin{lema}[Lower part]\label{lema:st3inferior}
+For $b\ge3$ and $0\le k\le b+1$ there is an injection $\mu_k:N_k\to N_{k+1}$ in $\Lambda_{3,b}$ sending each element to one covering it.
+\end{lema}
+\begin{proof}
+$\mu_0(\hat0)=(\{1\},\emptyset^b)$. Let $1\le k\le b+1$ and $i=k-1\in[0,b]$; $N_k$ consists of the $(R,X)$ with $|R|=1$, $|X|=i$; $|R|=2$, $|X|=i-1$; $R=[3]$, $|X|=i-2$; and $R=\top$, $|X|=i-3$. In the layer $[3]$, $\mu_k$ is the successor in a symmetric chain decomposition of $B_3^{\,b}\cong B_{3b}$ ($i-2<3b/2$); in the layer $\top$, the map of Lemma \ref{lema:st3grados}(i) ($e=i-2\le b$).
+\begin{itemize}
+\item If $2i<b$: in the layers $|R|=1$ and $|R|=2$, the successor in symmetric chains of $B_b$ and of $B_{2b}$ ($i<b/2$, $i-1<b$).
+\item If $2i\ge b$ (hence $i\ge2$): the cyclic copies $(\{1\},X)\mapsto(\{1,2\},X)$, $(\{2\},X)\mapsto(\{2,3\},X)$, $(\{3\},X)\mapsto(\{1,3\},X)$, whose images are one-letter ($X\ne\emptyset$), each layer $|R|=2$ receiving from a single layer $|R|=1$; and $(R,X)\mapsto(R,\psi_R(X))$ for $|R|=2$, with $\psi_R$ the map of Lemma \ref{lema:dosbrazos} for $d=i$ ($2\le i\le b$; the two letters of $R$ play the roles of $1$ and $2$), whose images are two-letter.
+\end{itemize}
+Images of different layers lie in different layers, except the copies, which are one-letter while those of $\psi_R$ are two-letter: $\mu_k$ is injective.
+\end{proof}
+
+\begin{teo}\label{teo:st3reduccion}
+Let $b\ge10$ and $p=p_b$, with $3b/2-2<p\le2b-2$ (true for every $b\ge10$: $p_b=\lfloor(16b+2)/9\rfloor$, Theorem \ref{teo:St3todo}).
+\begin{enumerate}[{\rm (i)}]
+\item If $\Delta_3(b,e)$ holds for $b-1\le e\le p$, then $\Lambda_{3,b}$ has order-matchings toward $N_{p+4}$.
+\item If $\Delta_3(b,e)$ holds for $b-1\le e\le p-1$ and $\Delta_3^\downarrow(b,p)$ holds, it has them toward $N_{p+3}$.
+\end{enumerate}
+In both cases $(St_3,St_b)$ and $(St_b,St_3)$ are Sperner, $\Lambda_{3,b}$ is rank-unimodal and $N_{p+4}$ (resp.\ $N_{p+3}$) is its unique largest level, of the size given in Theorem \ref{teo:St3todo}.
+\end{teo}
+\begin{proof}
+Let $K=p+4$ in (i) and $K=p+3$ in (ii). \emph{Below}, $k\le b+1$: Lemma \ref{lema:st3inferior}.
+
+\emph{In the middle}, $b+2\le k\le K-1$: let $e=k-3\in[b-1,K-4]$. The layers $|R|=1$ do not meet $N_k$ ($|X|=k-1>b$). An $(R,X)$ with $|R|=2$ has $|X|=k-2\ge b$; if $X$ is two-letter it goes to its copy $([3],X)$, and if it is one-letter (only if $k=b+2$: $X=(\{i\},\dots,\{i\})$) it goes to $(R,X')$ with $X'_1=R$ and $X'_j=X_j$ for $j\ge2$, a cover inside its layer. The layers $[3]$ and $\top$ go by the map of $\Delta_3(b,e)$. It is injective: a two-letter $X$ determines $R=\Le(X)$; the copies are two-letter and the images of $\Delta_3$ in the layer $[3]$ are full; and the six images in the layers $|R|=2$ are distinct ($R$ and $i$ are read off $X'_1$ and $X'_2$) and nothing else reaches those layers.
+
+\emph{Above}, maps $N_{k+1}\to N_k$ for $k\ge K$: in the layers $|R|=2$, $|X|=k-1\ge p+2>b$ and we use the predecessor in symmetric chains of $B_{2b}$; if $k\ge p+4$, in the layer $[3]$ we have $|X|=k-2\ge p+2>3b/2$ (predecessor in symmetric chains of $B_{3b}$) and in the layer $\top$, $|X|=k-3\ge p+1$ and the downward map $D_{k-3}\to D_{k-4}$ of Corollary \ref{corol:Dab}(ii) (PEN and log-concavity of $D_3^{\,b}$, Lemma \ref{lema:flujonormal}); in (ii), for $k=p+3$, the layers $[3]$ and $\top$ go by $\Delta_3^\downarrow(b,p)$. The layers $|R|\le1$ do not meet $N_{k+1}$.
+
+By the order-matching criterion (\cite[Prop.~4.4]{StaAC}, as in Section~\ref{sec:estrellas}) we get the Sperner property, unimodality and that $N_K$ is a largest level; duality gives the reversed pair. \emph{Uniqueness}: the map $N_{K-1}\to N_K$ copies all the layers $|R|=2$ of $N_{K-1}$, so it misses those of $N_K$, which are nonempty ($K-2\le p+2\le2b$); and the map $N_{K+1}\to N_K$ is not onto them, since $\binom{2b}{K-1}<\binom{2b}{K-2}$ ($K-2\ge p+1>b$). Hence $|N_{K\pm1}|<|N_K|$. The layers $|R|\le1$ do not meet $N_K$, whence the size.
+\end{proof}
+
+\paragraph{Trivial range and cuts}\label{sec:st3cortes}
+
+\begin{lema}[Trivial range]\label{lema:st3trivial}
+If $b\ge4$ and $b-1\le e\le T(b)$, then $\Delta_3(b,e)$ holds.
+\end{lema}
+\begin{proof}
+In layer $1$ we use the map $D_{e-1}\to D_e$ of Lemma \ref{lema:st3grados}, with no one-letter images if $e\le b$ (part (ii); $e\ge b-1\ge3$), since $e\le T(b)\le(3b-1)/2$. In layer $0$, the one-letter $X\in(B_3^{\,b})_e$ (only if $e\le b$) go to their copy $(X,1)$, which is not an image of layer $1$. For the others we define a flow toward the full $Y\in(B_3^{\,b})_{e+1}$: a full $X$ sends $1/(3b-e)$ to each of its $3b-e$ covers (all full), and a two-letter $X$, missing the letter $l$, sends $1/b$ to each of the $b$ vectors obtained by adding $l$ to one coordinate (full). Let $Y$ be full and $u\le3$ the number of letters occurring in a single coordinate of $Y$. The vectors covered by $Y$ are obtained by removing a letter from a coordinate, and they are two-letter if that letter occurred only there ($u$ cases) and full otherwise. The load of $Y$ is at most $u/b+(e+1-u)/(3b-e)$, linear in $u$; for $u=0$ it is $\le1$ if $2e+1\le3b$, and for $u=3$ if $3(3b-e)+b(e-2)\le b(3b-e)$, i.e.\ $e(2b-3)\le3b^2-7b$, which is $e\le T(b)$ (and implies the first). By Hall there is a matching of those $X$ into the full $Y$; with the above this gives $\Delta_3(b,e)$.
+\end{proof}
+
+\paragraph{Cuts.} As in Lemma \ref{lema:cortes2}, we cut $\Qb$ by the last coordinate $c\in D_3$: for $c\in B_3$, $(X',t)\mapsto(X',c,t)$ identifies $\mathcal Q_{b-1}$ with the \emph{slice} $c$, adding $|c|$ to the rank, and the slice $\top$ is $D_3^{\,b-1}\times\{1\}$, with $(X',\top,1)$ of rank $|X'|+5$.
+
+\begin{lema}[Cuts]\label{lema:st3cortes}
+Let $b\ge2$ and $e\ge4$. If $\Delta_3(b-1,e-j)$ holds for $j=0,1,2,3$ and, if $e\ge5$, there is an injection $(D_3^{\,b-1})_{e-5}\to(D_3^{\,b-1})_{e-4}$ along covers, then $\Delta_3(b,e)$ holds.
+\end{lema}
+\begin{proof}
+Let $\mu_j$ be the map of $\Delta_3(b-1,e-j)$ and $\sigma$ that of $D_3^{\,b-1}$. For $c\in B_3$ we put $\mu(X',c,t)=\mu_{|c|}(X',t)$ with $c$ appended, and $\mu(X',\top,1)=(\sigma(X'),\top,1)$. In the slice $c\in B_3$, $(X',t)$ has rank $e-|c|$ in $\mathcal Q_{b-1}$, and appending $c$ preserves the covers of each layer and the copies; an image $(Y',c,0)$ has $Y'$ full, hence $(Y',c)$ is full. Each $\mu_j$ and $\sigma$ is injective and $\mu$ preserves the last coordinate, so $\mu$ is injective.
+\end{proof}
+
+The restriction ``full'' is inherited because it is weaker in the slices ($(Y',c)$ is full if $Y'$ contains the letters not in $c$); that is why a single statement suffices.
+
+\begin{corol}[Reduction]\label{corol:st3reduccion}
+Let $b_0\ge10$, $B\ge b_0$ (or $B=\infty$) and integers $q_b\le p_b$ ($b_0\le b\le B$). If $\Delta_3(b_0,e)$ holds for $T(b_0)<e\le q_{b_0}$ and, for each $b_0<b\le B$, $\Delta_3(b,e)$ holds for $q_{b-1}<e\le q_b$, then $\Delta_3(b,e)$ holds for all $b_0\le b\le B$ and $b-1\le e\le q_b$.
+\end{corol}
+\begin{proof}
+Induction on $b$. If $e\le T(b)$, it is Lemma \ref{lema:st3trivial}; if $b=b_0$ or $e>q_{b-1}$, the hypothesis. There remain $b>b_0$ and $T(b)<e\le q_{b-1}$. For $j\le3$, $b-2\le T(b)-2<e-j\le q_{b-1}$, so $\Delta_3(b-1,e-j)$ holds by induction; $e-4<p_{b-1}$, so Corollary \ref{corol:Dab}(ii) ($b-1\ge5$) gives $(D_3^{\,b-1})_{e-5}\to(D_3^{\,b-1})_{e-4}$; and $e\ge T(b)+1\ge5$. Lemma \ref{lema:st3cortes} applies.
+\end{proof}
+
+\paragraph{The cascade in \texorpdfstring{$D_3^{\,b}$}{D3^b}}\label{sec:st3cascada}
+
+\begin{lema}\label{lema:st3estratos}
+Let $x\in D_3^{\,b}$ and $k=n_\top(x)$.
+\begin{enumerate}[{\rm (i)}]
+\item Exactly $k$ of the vectors covered by $x$ have $k-1$ coordinates $\top$ (those lowering a $\top$ to $[3]$), each with $n_3=n_3(x)+1$; the others have $k$. If $k=1$, $x$ covers a unique vector of $B_3^{\,b}$, its \emph{owner} $o(x)$.
+\item If $k\ge1$, the vectors covering $x$ have $k$ or $k+1$ coordinates $\top$: $k+1$ those raising a $[3]$ to $\top$ (with $n_3=n_3(x)-1$), and $k$ those raising another coordinate (with $n_3\in\{n_3(x),n_3(x)+1\}$).
+\item For $y\in B_3^{\,b}$, $|y|\le b+n_2(y)+2n_3(y)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+In $D_3$, $\top$ covers only $[3]$ and nothing covers $\top$; (i) and (ii) are then as in Lemma \ref{lema:estratosD}. (iii): $|y|=n_1+2n_2+3n_3\le(n_0+n_1+n_2+n_3)+n_2+2n_3$.
+\end{proof}
+
+This is Lemma \ref{lema:estratosm}(i),(ii) with $R=D_3^{\,b}$, $Q=B_3^{\,b}$, $t=[3]$ and $m=\top$. The difference with Section~\ref{sec:L4} is in stratum $0$: a $y\in B_3^{\,b}$ with few coordinates $[3]$ cannot use its star, and we \emph{displace} it by raising a two-element coordinate to $[3]$; the copy of layer $0$ thus occupied in turn raises a pair to $[3]$ inside its layer, where the target is full.
+
+\begin{teo}[Cascade for $a=3$]\label{teo:st3cascada}
+Let $b\ge5$, $b+1\le e\le p_b$, $s=(\delta_e-\delta_{e-1})/\delta_e$, $\ell(n)=e-1-b-2n$, $\varphi$ a profile (Definition \ref{defi:familia}) and $d=1-\varphi$. For $q\ge1$ let $\omega(q)=3q\,d(q-1)/\ell(q-1)$ ($0$ if $d(q-1)=0$), and $\omega(0)=0$. If
+\begin{gather}
+\ell(n)\ge1\ \text{for every $n$ with $d(n)>0$},\label{eq:st3G1}\\
+\omega(q)\le1\quad\text{and}\quad3(q+1)\,\omega(q)\le\ell(q)+1\qquad\text{for every $q$ with $\omega(q)>0$},\label{eq:st3G2}
+\end{gather}
+and there is an admissible family for $(\varphi,s)$, then $\Delta_3^+(b,e)$ holds, and hence $\Delta_3(b,e)$.
+\end{teo}
+\begin{proof}
+Let $r=1-s=\delta_{e-1}/\delta_e$ and $g$ a normalized flow from $D_{e-1}$ to $D_e$ (out-flow $1$, load $r$; Corollary \ref{corol:Dab}(ii) and Lemma \ref{lema:flujonormal}). Let $G$ be the graph of $\Delta_3^+(b,e)$: sources $(x,0)$, $x\in Q_e:=(B_3^{\,b})_e$, and $(y,1)$, $y\in D_{e-1}$; targets $(x',0)$, $x'\in Q^+_{e+1}$ (the vectors of $(B_3^{\,b})_{e+1}$ with $n_3\ge1$), and $(z,1)$, $z\in D_e$. We build a flow with out-flow $1$ at every source and load $\le1$ at every target, and apply Hall.
+
+\emph{1. Stratum $0$.} Let $y\in(B_3^{\,b})_{e-1}$ with $n=n_3(y)$. The source $(y,1)$ sends $\varphi(n)/n$ to each $(x,1)$ with $x$ in its \emph{star} (raise a coordinate $[3]$ to $\top$; $x\in D^{(1)}_e$; nothing if $\varphi(n)=0$, and $n\ge3$ if $\varphi(n)>0$) and $d(n)/n_2(y)$ to each $(x,1)$ with $x$ obtained from $y$ by raising a two-element coordinate to $[3]$ ($x\in Q_e$). By Lemma \ref{lema:st3estratos}(iii), $n_2(y)\ge\ell(n)\ge1$ if $d(n)>0$, by \eqref{eq:st3G1}. The out-flow is $\varphi(n)+d(n)=1$. Let $w(x)$ be what $(x,1)$, $x\in Q_e$, receives along these routes: the senders are the $y$ obtained from $x$ by removing a letter from a coordinate $[3]$, at most $3q$ with $q=n_3(x)$, each with $n_3(y)=q-1$ and $n_2(y)\ge\ell(q-1)$. So $w(x)\le\omega(q)\le1$, and $w(x)=0$ if $q=0$.
+
+\emph{2. Layer $0$.} The source $(x,0)$, $x\in Q_e$, sends $1-w(x)$ to its copy $(x,1)$ and, if $w(x)>0$, $w(x)/n_2(x)$ to each $(x',0)$ with $x'$ obtained from $x$ by raising a two-element coordinate to $[3]$ ($x'\in Q^+_{e+1}$). If $w(x)>0$, then $q=n_3(x)\ge1$, $\omega(q)>0$ and, by Lemma \ref{lema:st3estratos}(iii) and \eqref{eq:st3G2}, $n_2(x)\ge e-b-2q=\ell(q)+1\ge3(q+1)\omega(q)>0$. The out-flow is $1$.
+
+\emph{3. Strata $k\ge1$.} This is step 3 of the proof of Theorem \ref{teo:cascadalarga}, verbatim, with $R=D_3^{\,b}$, $Q=B_3^{\,b}$, $t=[3]$, $m=\top$, $n_t=n_3$, the given admissible family and $\sigma(x)=\varphi(n+1)/(n+1)\le L_1(n)$ for $x\in D^{(1)}_e$ with $n_3(x)=n$ (what its owner, which has $n_3=n+1$, sends to it). That proof only uses Lemma \ref{lema:estratosm}(i),(ii), which here is Lemma \ref{lema:st3estratos}(i),(ii), that $g$ is a normalized flow of load $r$, and the conditions of the family; it gives out-flow $1$ at the sources of the strata $k\ge1$ and, by the second and third items of its step 4, load $\le1$ at every $(z,1)$ with $z\in D^{(k)}_e$, $k\ge1$ (no vector of $B_3^{\,b}$ other than the owner lies below a $z\in D^{(1)}$).
+
+\emph{4. The remaining loads.} $(x,1)$, $x\in Q_e$: it is covered by its copy and by sources of stratum $0$ (those of strata $\ge1$ only reach strata $\ge1$, Lemma \ref{lema:st3estratos}(ii), and the stars lie in stratum $1$); its load is $w(x)+1-w(x)=1$. $(x',0)$, $x'\in Q^+_{e+1}$ with $q'=n_3(x')\ge1$: in $G$ only sources $(x,0)$ cover it, and by step 2 only the $x$ obtained from $x'$ by lowering a coordinate $[3]$ to a two-element one send to it: at most $3q'$, with $n_3(x)=q'-1=:q$ and $n_2(x)\ge\ell(q)+1$, each sending $w(x)/n_2(x)\le\omega(q)/(\ell(q)+1)$ (and nothing if $\omega(q)=0$). The load is $\le3(q+1)\omega(q)/(\ell(q)+1)\le1$ by \eqref{eq:st3G2}.
+\end{proof}
+
+\begin{obs}[Hard threshold]\label{obs:st3umbral}
+For $\varphi(n)=[n\ge N]$, $N\ge3$: since $\omega(q)=3q/(e+1-b-2q)$ for $q\le N$ and $0$ for $q>N$, conditions \eqref{eq:st3G1} and \eqref{eq:st3G2} are equivalent to
+$$3N\le e+1-b-2N\qquad\text{and}\qquad9N(N+1)\le(e+1-b-2N)(e-b-2N)$$
+(the left-hand side increases with $q$ and the right-hand side decreases), and Lemma \ref{lema:familias}(ii) gives the family. If it does not suffice, the script uses a greedy profile (defined in \fichero{scripts/shuffle_stars9.py}) with the explicit family of Lemma \ref{lema:familias}(i).
+\end{obs}
+
+\paragraph{The slack of \texorpdfstring{$D_3^{\,b}$}{D3^b}}\label{sec:st3holgura}
+
+Let $Y$ be the rank of a uniform element of $D_3$ minus $16/9$ (values $-\frac{16}9,-\frac79,\frac29,\frac{11}9,\frac{20}9$ with probabilities $\frac19,\frac39,\frac39,\frac19,\frac19$) and $\chi(\theta)=\mathbb E\,e^{i\theta Y}=e^{-16i\theta/9}f(e^{i\theta})/9$. Its moments are
+\begin{gather*}\sigma^2=\tfrac{104}{81},\quad m_3=\tfrac{470}{729},\quad m_4=\tfrac{9164}{2187},\quad \kappa_4=m_4-3\sigma^4=-\tfrac{1652}{2187},\\ \mathbb E|Y|^3=\tfrac{14480}{6561},\quad \mathbb E|Y|^5=\tfrac{4460144}{531441},\end{gather*}
+and we put $\tau=\frac12-\frac{m_3}{2\sigma^2}=\frac{233}{936}$, $V=\sigma^2b$, $\Lambda=V^{3/2}/\sqrt{2\pi}$. As in Section~\ref{sec:holguraD}, for $s=16b/9-e\in\frac19\mathbb Z$,
+$$I_0(s):=\int_{-\pi}^{\pi}\chi^be^{is\theta}d\theta=\frac{2\pi\delta_e}{9^b},\qquad I_1(s):=\int_{-\pi}^{\pi}\chi^b g\,d\theta=\frac{2\pi(\delta_e-\delta_{e-1})}{9^b},$$
+with $g=e^{is\theta}(1-e^{i\theta})$, and heuristically $\Lambda I_1(s)\approx s+\tau$. Since $s+\tau\in\frac{104\mathbb Z+233}{936}$, its values closest to $0$ are $\frac{25}{936}$ (the near tie, $b\equiv1\pmod 9$) and $-\frac{79}{936}$.
+
+\begin{lema}\label{lema:analiticast3}
+Let $b\ge400$ and $s\in\frac19\mathbb Z$ with $-\frac{11}9\le s\le\frac23$. Then
+$$\bigl|\Lambda I_1(s)-(s+\tau)\bigr|\le0.0134,\qquad \sqrt{V/2\pi}\;I_0(s)\le1.052 .$$
+\end{lema}
+\begin{proof}
+Let $\theta_0=\frac25$. \emph{Elementary bounds.}
+
+(1) $|f(e^{i\theta})|^2=21+32\cos\theta+18\cos2\theta+8\cos3\theta+2\cos4\theta$ (autocorrelations $21,16,9,4,1$ of $1,3,3,1,1$), which with $u=1-\cos\theta$ is $81P(u)$, $P(u)=1-\frac{208}{81}u+\frac{212}{81}u^2-\frac{96}{81}u^3+\frac{16}{81}u^4$. \emph{For $|\theta|\le\theta_0$, $|\chi|^b\le e^{-c_0b\theta^2}$ with $c_0=\frac{\sigma^2}2\bigl(1-\theta_0^2(\frac1{12}+\frac{53}{104})\bigr)=\frac{18356}{31590}\ge0.581$}: since $-96u^3+16u^4\le0$ for $u\le6$, $P(u)\le e^{h(u)}$ with $h(u)=-\frac{208}{81}u+\frac{212}{81}u^2$, decreasing for $u\le\frac{208}{424}$; and $\frac{\theta^2}2-\frac{\theta^4}{24}\le u\le\frac{\theta^2}2\le\frac2{25}$, so $h(u)\le-\frac{104}{81}\theta^2+\bigl(\frac{208}{81\cdot24}+\frac{212}{81\cdot4}\bigr)\theta^4\le-2c_0\theta^2$. Also $c_0\le\sigma^2/2$.
+
+(2) \emph{For $\theta_0\le|\theta|\le\pi$, $|\chi(\theta)|\le M:=0.9018$}: $81P'(u)=8(u-2)(8u^2-20u+13)<0$ on $[0,2)$ (the quadratic factor has no real roots), so $P\le P(1-\cos\theta_0)\le M^2$.
+
+(3) \emph{For $|\theta|\le\theta_0$, with $\psi=\operatorname{Log}\chi$, $\rho:=\psi+\frac{\sigma^2\theta^2}2+\frac{im_3\theta^3}6-\frac{\kappa_4\theta^4}{24}$ satisfies $|\rho|\le K_5|\theta|^5$ with}
+$$K_5=\frac{\mathbb E|Y|^5}{120}+\frac{\sigma^2m_3}{12}+\theta_0\Bigl(\frac{\sigma^2m_4}{48}+\frac{(\mathbb E|Y|^3)^2}{72}+\frac{\sigma^6}{24(1-\sigma^2\theta_0^2/2)}\Bigr)\le0.2502 .$$
+Let $h=\chi-1$, $h_2=-\sigma^2\theta^2/2$ and $h_3=-im_3\theta^3/6$; $|h|\le\sigma^2\theta^2/2\le0.103$, $|h-h_2-h_3-m_4\theta^4/24|\le\mathbb E|Y|^5|\theta|^5/120$, $|h-h_2-h_3|\le m_4\theta^4/24$ and $|h-h_2|\le\mathbb E|Y|^3|\theta|^3/6$. Since $\psi=h-h^2/2+R$ with $|R|\le|h|^3/(3(1-|h|))$ and $h^2-h_2^2=2h_2h_3+2h_2(h-h_2-h_3)+(h-h_2)^2$, we have $\rho=(h-h_2-h_3-\frac{m_4\theta^4}{24})-\frac12(h^2-h_2^2)+R$ (as $\frac{m_4}{24}-\frac{\sigma^4}8=\frac{\kappa_4}{24}$), and we bound each term, with $\theta^6\le\theta_0|\theta|^5$.
+
+(4) For $c>0$: $\int_{\mathbb R}|\theta|^me^{-c\theta^2}d\theta=\Gamma(\frac{m+1}2)c^{-(m+1)/2}$, and the tails are those of \ref{lema:analiticaD}(4); with $G=e^{-V\theta^2/2}$, $F(t)=\int G\cos t\theta=\sqrt{2\pi/V}e^{-t^2/2V}$ and $\int G\theta^3\sin t\theta=(3t/V^2-t^3/V^3)F(t)$.
+
+(5) $|g|=2|\sin\frac\theta2|\le|\theta|$ and $|\operatorname{Re}g|=|\cos s\theta-\cos(s+1)\theta|\le|2s+1|\theta^2/2\le\frac76\theta^2$ (as $|\cos a-\cos b|\le|a^2-b^2|/2$ and $|2s+1|\le\frac73$).
+
+\emph{Decomposition.} For $|\theta|\le\theta_0$, $\chi^b=Ge^z$ with $z=z_1+w$, $z_1=-ibm_3\theta^3/6$, $w=z_4+b\rho$ and $z_4=b\kappa_4\theta^4/24$ \emph{real}; by (3), $|w|\le k_4b\theta^4$ and $|z|\le k_3b|\theta|^3$ with $k_4=\frac{|\kappa_4|}{24}+\theta_0K_5\le0.1316$ and $k_3=\frac{m_3}6+\theta_0k_4\le0.1601$. As in \ref{lema:analiticaD}, $I_1=\mathrm{(P)}-\mathrm{(C)}+\mathrm{(R)}+\mathrm{(E)}$, with $\mathrm{(P)}=\int_{\mathbb R}G\operatorname{Re}[(1+z_1)g]$, $\mathrm{(C)}$ the same integral over $|\theta|>\theta_0$, $\mathrm{(R)}=\int_{|\theta|\le\theta_0}G\operatorname{Re}[(e^z-1-z_1)g]$ and $\mathrm{(E)}=\int_{\theta_0<|\theta|\le\pi}\operatorname{Re}[\chi^bg]$.
+
+\emph{Main term.} The formula for $\Lambda\mathrm{(P)}$ of \ref{lema:analiticaD} holds as it stands (with our $m_3,\sigma^2$), and gives $|\Lambda\mathrm{(P)}-(s+\tau)|\le\bigl(\frac{A_*^2}2+\frac{5m_3S_*}{12\sigma^2}\bigr)/V$ with $A_*=\max\frac{\max(s^2,(s+1)^2)}2=\frac{25}{18}$ and $S_*=\max(|s|^3+|s+1|^3)=\frac{133}{27}$; that is, $\le1.554/b$.
+
+\emph{Remainder.} $e^z-1-z_1=z_4+b\rho+\frac{z_1^2}2+z_1w+\frac{w^2}2+R_3$ with $|R_3|\le\frac{|z|^3}6\max(1,e^{\operatorname{Re}z})$. Since $z_4$ and $z_1^2$ are real, $\operatorname{Re}[z_4g]=z_4\operatorname{Re}g$ and $\operatorname{Re}[z_1^2g]=z_1^2\operatorname{Re}g$, and by (5)
+\begin{multline*}|\mathrm{(R)}|\le\int_{\mathbb R}G\Bigl[\frac{7b|\kappa_4|}{144}\theta^6+bK_5\theta^6+\frac{7b^2m_3^2}{432}\theta^8+\frac{bm_3|\theta|^4}6\Bigl(\frac{b|\kappa_4|\theta^4}{24}+bK_5|\theta|^5\Bigr)+\frac{k_4^2b^2|\theta|^9}2\Bigr]\\+\int_{\mathbb R}\frac{k_3^3b^3\theta^{10}}6e^{-c_0b\theta^2},\end{multline*}
+using $G\max(1,e^{\operatorname{Re}z})=\max(G,|\chi|^b)\le e^{-c_0b\theta^2}$ by (1). By (4), multiplying by $\Lambda$:
+\begin{align*}\Lambda|\mathrm{(R)}|&\le\frac1b\Bigl[\frac{35|\kappa_4|}{48\sigma^4}+\frac{15K_5}{\sigma^4}+\frac{245m_3^2}{144\sigma^6}+\frac{105m_3|\kappa_4|}{144\sigma^6}+\frac{\sigma^3k_3^3\Gamma(\frac{11}2)}{6\sqrt{2\pi}\,c_0^{11/2}}\Bigr]+\frac{128m_3K_5+384k_4^2}{\sqrt{2\pi}\,\sigma^7b^{3/2}}\\&\le\frac{0.335+2.277+0.335+0.168+0.412}b+\frac{3.435+1.106}{b^{3/2}} .\end{align*}
+
+\emph{Tails.} By (4) with $c=V/2$, $|\mathrm{(C)}|\le\int_{|\theta|>\theta_0}G(|\theta|+\frac{bm_3}6\theta^4)\le\frac2Ve^{-V\theta_0^2/2}+\frac{bm_3}6e^{-V\theta_0^2/4}\Gamma(\frac52)(\frac V4)^{-5/2}$, and by (2), $|\mathrm{(E)}|\le4(\pi-\theta_0)M^b$; at $b=400$, $\Lambda|\mathrm{(C)}|\le2\cdot10^{-9}$ and $\Lambda|\mathrm{(E)}|\le10^{-13}$.
+
+\emph{Sum.} All terms decrease for $b\ge400$ (negative powers of $b$; $\Lambda\frac2Ve^{-V\theta_0^2/2}$ is a multiple of $V^{1/2}e^{-V\theta_0^2/2}$, with $V\theta_0^2>1$; $\Lambda b\,e^{-V\theta_0^2/4}V^{-5/2}$ of $e^{-V\theta_0^2/4}$; and $\Lambda M^b$ of $b^{3/2}M^b$, with $(1+\frac1b)^{3/2}M<1$). At $b=400$ the sum is $\le\frac{5.1}{400}+\frac{4.6}{8000}+10^{-8}\le0.01333\le0.0134$.
+
+\emph{Denominator.} By (1) and (2), $I_0\le\int|\chi|^b\le\sqrt{\pi/(c_0b)}+2(\pi-\theta_0)M^b$, and $\sqrt{V/2\pi}\,I_0\le\sqrt{\sigma^2/(2c_0)}+2(\pi-\theta_0)M^b\sqrt{V/2\pi}\le1.0512+10^{-15}$.
+\end{proof}
+
+Unlike Lemma \ref{lema:analiticaD}, the error is $O(1/b)$ and not $O(1/\sqrt b)$: the $\theta^4$ term of $\psi$ and $z_1^2$ are real and combine with $\operatorname{Re}g=O(\theta^2)$. The exact values are well inside: $|\Lambda I_1-(s+\tau)|\le0.87/b$ for $400\le b\le800$ (the script; $800$ needs \texttt{--big}, the default run stops at $500$), against the bound $5.1/b+4.6/b^{3/2}$.
+
+\begin{corol}\label{corol:st3moda}
+Let $b\ge400$ and $n=\lfloor(16b+2)/9\rfloor$. Then $\delta_{n-1}<\delta_n>\delta_{n+1}$, $p_b=n$ is the unique largest level of $D_3^{\,b}$, and
+$$\frac{\delta_e-\delta_{e-1}}{\delta_e}\ \ge\ \frac{\delta_n-\delta_{n-1}}{\delta_n}\ \ge\ \frac{0.0098}b\qquad\text{for every }e\le n .$$
+\end{corol}
+\begin{proof}
+$s_n:=16b/9-n\in[-\frac29,\frac69]$ and $s_{n+1}=s_n-1$, so $s_n+\tau\ge\frac{25}{936}$ and $s_{n+1}+\tau\le-\frac{79}{936}$. By Lemma \ref{lema:analiticast3}, $\Lambda I_1(s_n)\ge\frac{25}{936}-0.0134>0$ and $\Lambda I_1(s_{n+1})\le-\frac{79}{936}+0.0134<0$. With log-concavity (Corollary \ref{corol:Dab}(ii)) one concludes as in Corollary \ref{corol:modaD}, and
+$$\frac{\delta_n-\delta_{n-1}}{\delta_n}=\frac{I_1(s_n)}{I_0(s_n)}\ge\frac{\frac{25}{936}-0.0134}{1.052\,V}\ge\frac{0.0098}b .\qedhere$$
+\end{proof}
+
+\begin{corol}\label{corol:st3superiores}
+For $b\ge401$ and $p_{b-1}<e\le p_b$, $\Delta_3^+(b,e)$ holds.
+\end{corol}
+\begin{proof}
+By Corollary \ref{corol:st3moda} (for $b-1$ and $b$), $e\ge p_{b-1}+1\ge(16b-13)/9$, hence $e-b\ge(7b-13)/9$, and $s\ge0.0098/b$. Let $N=\lfloor(e-b-3)/5\rfloor\ge(7b-76)/45$; then $e-b\ge5N+3$, whence $e+1-b-2N\ge3N+4$ and $(e+1-b-2N)(e-b-2N)\ge(3N+4)(3N+3)\ge9N(N+1)$: \eqref{eq:st3G1} and \eqref{eq:st3G2} hold (Remark \ref{obs:st3umbral}). For the family we use Lemma \ref{lema:familias}(ii) with $K=4$: $\beta_1=\frac1N$, $\beta_2=\frac2{(N-1)(N-2)}\le\frac1{25}$, $\beta_3=\frac{3\beta_2}{(1-\beta_2)(N-4)}$, which decrease ($N\ge60$), and
+$$4\beta_3=\frac{24}{(N-1)(N-2)(N-4)(1-\beta_2)}\le\frac{25}{(N-6)^3}\le s(N-6)\quad\text{if}\quad25\,b\le0.0098\,(N-6)^4 .$$
+Since $N-6\ge(7b-346)/45\ge0.13\,b$ for $b\ge301$, it suffices that $25\le0.0098\cdot0.13^4\,b^3$, which holds for $b\ge208$. Theorem \ref{teo:st3cascada} gives $\Delta_3^+(b,e)$.
+\end{proof}
+
+\paragraph{Computations and proof}\label{sec:st3calc}
+
+\begin{obs}[Computations]\label{obs:st3calculos}
+\fichero{scripts/shuffle_stars9.py} (about $40$ seconds; \texttt{all star9 checks passed}; with \texttt{--big}, larger ranges, a minute and a half) checks:
+\begin{enumerate}[{\rm (i)}]
+\item the formula for $|N_k|$ against the polynomial of Lemma \ref{lema:pegado} ($b\le30$); $p_b=\lfloor(16b+2)/9\rfloor$ for $3\le b\le400$; $D_3^{\,b}$ log-concave exactly for $b\ge5$ and PEN of $D_3^{\,5},\dots,D_3^{\,9}$ (bases of Corollary \ref{corol:Dab}(ii)); for $11\le b\le400$, $\Lambda_{3,b}$ is unimodal and its unique largest level is $N_{p_b+3}$ exactly for $b\in\mathfrak E$ and $N_{p_b+4}$ otherwise;
+\item on vectors: Lemmas \ref{lema:st3grados} and \ref{lema:st3estratos} ($b\le4$); the maps of the proof of Lemma \ref{lema:st3inferior} ($b=3,4,5$, all $k\le b+1$); the loads of Lemma \ref{lema:st3trivial} ($b=4,5,6$); $\Delta_3(5,e)$ assembled as in Lemma \ref{lema:st3cortes} from matchings of $\Delta_3(4,\cdot)$; and that the flow on the orbits of $\mathfrak S_3\wr\mathfrak S_b$ (Lemma \ref{lema:simetrizacion}; types $(n_0,\dots,n_3)$ and $(n_0,\dots,n_3,n_\top)$, with $\binom b{n_0,\dots}3^{n_1+n_2}$ elements) agrees with direct matching for $\Delta_3^+$ ($b=3,4$, all $e$);
+\item the criterion of Theorem \ref{teo:st3cascada} (Remark \ref{obs:st3umbral}; rational arithmetic with outward dyadic rounding, as in \fichero{scripts/shuffle_stars7.py}) at $p_{b-1}\le e\le p_b$ for $12\le b\le400$, and the displacement on types at four pairs;
+\item by exact max-flow on types: $\Delta_3^+(11,e)$ for $16\le e\le18$, and $\Delta_3^+(b,e)$ at the $73$ values $q_{b-1}<e\le p_b$ ($12\le b\le400$) where the criterion fails, all with $b\le82$ (the last ones, $(55,98)$, $(59,105)$, $(64,114)$, $(73,130)$, $(82,146)$): it holds at $64$ and fails exactly at the $(b,p_b)$, $b\in\mathfrak E\setminus\{11\}$ (and at $(11,19)$); these failures are only informative, since $q_b=p_b-1$; and $\Delta_3^\downarrow(b,p_b)$ for $b\in\mathfrak E$. The proof needs $3+64+10=77$ flows; the script runs $87$ (the $10$ informative failures of $\Delta_3^+$ in addition);
+\item $(St_3,St_b)$ for $b\le10$ directly (order-matchings toward the first largest level of $\Lambda_{3,b}$, orbits of $\mathfrak S_3\times\mathfrak S_b$, \fichero{scripts/shuffle_stars4.py});
+\item Lemma \ref{lema:analiticast3}: moments, $\tau$, the identity for $|f|^2$, the factorization of $P'$, $c_0$, $M$, $K_5$, the coefficients $5.1$ and $4.6$, the tails at $b=400$, the denominator and the inequalities of Corollary \ref{corol:st3superiores}, in exact rational arithmetic (rigorous rational bounds for $\sqrt{\ }$, $\pi$, $\cos\frac25$ and $\exp$); and, in floating point, the integral formula by quadrature ($b=30$) and the bound against the exact values for $400\le b\le500$ ($800$ with \texttt{--big}).
+\end{enumerate}
+\end{obs}
+
+\begin{proof}[Proof of Theorem \ref{teo:St3todo}]
+\emph{$p_b$.} For $3\le b\le400$ it is Remark \ref{obs:st3calculos}(i), and for $b\ge400$ Corollary \ref{corol:st3moda}.
+
+\emph{$b\le10$.} Remark \ref{obs:Stab}(i), repeated in Remark \ref{obs:st3calculos}(v).
+
+\emph{$b\ge11$.} We apply Corollary \ref{corol:st3reduccion} with $b_0=11$, $B=\infty$ and the $q_b$ of Definition \ref{defi:st3capas}. The base is $\Delta_3^+(11,e)$ for $T(11)=15<e\le18=q_{11}$ (Remark \ref{obs:st3calculos}(iv)). For $b\ge12$, at the values $q_{b-1}<e\le q_b$: if $b\le400$, Theorem \ref{teo:st3cascada} with the criterion of Remark \ref{obs:st3calculos}(iii) or, where it fails, $\Delta_3^+$ of Remark \ref{obs:st3calculos}(iv) (for $b\in\mathfrak E$ the value $p_b$ is not needed because $q_b=p_b-1$); if $b\ge401$, since $b,b-1\notin\mathfrak E$, these are the $p_{b-1}<e\le p_b$ and Corollary \ref{corol:st3superiores} applies. Thus $\Delta_3(b,e)$ holds for $b\ge11$ and $b-1\le e\le q_b$. For $b\notin\mathfrak E$ Theorem \ref{teo:st3reduccion}(i) applies, and for $b\in\mathfrak E$ part (ii), with $\Delta_3^\downarrow(b,p_b)$ of Remark \ref{obs:st3calculos}(iv); the hypothesis $3b/2-2<p_b\le2b-2$ follows from the formula for $p_b$. This gives everything stated, and duality the pair $(St_b,St_3)$.
+\end{proof}
+
+\begin{obs}[Lean and reproduction]\label{obs:st3lean}
+What is formalized in \fichero{lean/ShuffleStars9.lean} (no \texttt{sorry}, no new axioms) is in Table~\ref{0-tab:lean}; the flows (Hall), the cascade, the analytic lemma and the max-flows stay on paper. Reproduction: \texttt{python3 scripts/shuffle\_stars9.py}; \texttt{cd lean \&\& lake build ShuffleStars9}.
+\end{obs}
+
+\begin{obs}[$a\ge4$]\label{obs:st3general}
+\begin{enumerate}[{\rm (i)}]
+\item For $a=4$, $\mu_4=37/17>2$: the layers $|R|\le2$ end at rank $2b+2$, below the largest level ($\approx5+37b/17$), and at the top only the layers $|R|=3$, $[4]$ and $\top$ coexist. The reduction of Definition \ref{defi:st3capas} transfers literally (copy the layers $|R|=3$, whose images above $b$ miss a letter, and $\Delta_4(b,e)$ on $B_4^{\,b}\cup D_4^{\,b}$ with the condition ``full''), as do the cuts and the cascade (in $D_4$, $\top$ covers only $[4]$, and $D_4^{\,b}$ is PEN and log-concave for $b\ge7$, Corollary \ref{corol:Dab}). Missing are the lower part, which now has to cross the layers $|R|=2$ above their centre, the corresponding trivial range, an analytic lemma for $f_4=(1+q)^4+q^5$, and the computations; we have not done this.
+\item For $a\ge5$, $\mu_a<a-2$ and the layers $|R|=a-2$ also reach the largest level: a three-layer statement would be needed (like $D^{(3)}_m$ in Remark \ref{obs:capasj}), with two nested conditions.
+\item For $a\ge4$ the cascade needs a factor $D_a^{\,b}$ with the normalized matching property and log-concave rank numbers, known only for $a\le5$, $b\ge2a-1$ (Remark \ref{obs:Stab}(iii)), and a reduction to a band of levels (Remark \ref{obs:Stab}(ii)).
+\end{enumerate}
+\end{obs}
+
 \paragraph{Two stars in general.}
 
 \begin{obs}\label{obs:Stab}
 \begin{enumerate}[{\rm (i)}]
-\item \emph{Computed} (\fichero{scripts/shuffle_stars4.py}, exact flows between the orbits of $\mathfrak S_a\times\mathfrak S_b$, Lemma \ref{lema:simetrizacion}): $\Lambda_{a,b}$ is rank-unimodal and has order-matchings toward its first largest level, hence $(St_a,St_b)$ and $(St_b,St_a)$ are Sperner, for $a=2$ (up to $b\le60$ here; Theorem \ref{teo:St2calculo} reaches $400$), $a=3$ and $b\le14$, $a=4$ and $b\le7$ (\texttt{--big}; by default $b\le30,10,6$). The largest levels and widths of $(St_3,St_b)$ for $b=3,\dots,7$ are $(8;258)$, $(10;1863)$, $(11;14000)$, $(13;110612)$, $(15;879011)$; those of $(St_4,St_b)$ for $b=4,\dots,7$, $(12,13;25454)$, $(15;376386)$, $(17;5679460)$, $(19;86894429)$.
-\item The two-layer reduction is special to $a=2$. The mean rank of $D_a$ is $\mu_a=(a2^{a-1}+a+1)/(2^a+1)$ and the largest level of $\Lambda_{a,b}$ is near $a+1+\mu_ab$, while the layer $R=[a]\setminus\{i\}$ ends at rank $(a-1)(b+1)$. For $a=2$, $\mu_2=7/5>1$ and the simple layers do not reach the largest level; for $a\ge3$, $\mu_a<a-1$ ($\mu_3=16/9$, $\mu_4=37/17$) and at the high levels the layers with $|R|=a-1$, $|R|=a$ and $\top$ coexist, as in $(L_m,St_a)$ with $m\ge4$ (Remark \ref{obs:mgeneral}(iii)). Lemma \ref{lema:cortes2} generalizes (the slice $c\in D_a$ is the part of $\Lambda_{a,b-1}$ with $R\ge c$) and again reduces to a band of levels; we have not developed this.
+\item \emph{Computed} (\fichero{scripts/shuffle_stars4.py}, exact flows between the orbits of $\mathfrak S_a\times\mathfrak S_b$, Lemma \ref{lema:simetrizacion}): $\Lambda_{a,b}$ is rank-unimodal and has order-matchings toward its first largest level, hence $(St_a,St_b)$ and $(St_b,St_a)$ are Sperner, for $a=2$ (up to $b\le60$ here; Theorem \ref{teo:St2calculo} reaches $400$), $a=3$ and $b\le14$, $a=4$ and $b\le7$ (\texttt{--big}; by default $b\le30,10,6$); for $a=3$ Theorem \ref{teo:St3todo} gives every $b$. Those of $(St_3,St_b)$ are in Theorem \ref{teo:St3todo}; the largest levels and widths of $(St_4,St_b)$ for $b=4,\dots,7$, $(12,13;25454)$, $(15;376386)$, $(17;5679460)$, $(19;86894429)$.
+\item The two-layer reduction of Theorem \ref{teo:reduccionSt2} is special to $a=2$ (for $a=3$ it is replaced by a two-layer one with the condition ``full'' (Definition~\ref{defi:st3capas}). The mean rank of $D_a$ is $\mu_a=(a2^{a-1}+a+1)/(2^a+1)$ and the largest level of $\Lambda_{a,b}$ is near $a+1+\mu_ab$, while the layer $R=[a]\setminus\{i\}$ ends at rank $(a-1)(b+1)$. For $a=2$, $\mu_2=7/5>1$ and the simple layers do not reach the largest level; for $a\ge3$, $\mu_a<a-1$ and at the high levels the layers with $|R|=a-1$, $|R|=a$ and $\top$ coexist, as in $(L_m,St_a)$ with $m\ge4$ (Remark \ref{obs:mgeneral}(iii)). Lemma \ref{lema:cortes2} generalizes (the slice $c\in D_a$ is the part of $\Lambda_{a,b-1}$ with $R\ge c$) and again reduces to a band of levels; for $a\ge4$ we have not developed this (Remark \ref{obs:st3general}).
 \item The top layer $D_a^{\,b}$, however, is understood for $a\le5$ and $b\ge2a-1$ (Corollary \ref{corol:Dab}).
 \end{enumerate}
 \end{obs}
 
-\paragraph{What remains open.} For $(St_2,St_b)$, nothing: Theorem \ref{teo:St2todo} gives every $b$, and Conjecture \ref{conj:nmp2} remains open but is no longer needed. For $a\ge3$ everything outside the computed ranges remains open (Remark \ref{obs:Stab}); the cascade needs a factor $D_a^{\,b}$ with the normalized matching property and log-concave rank numbers, which Corollary \ref{corol:Dab} gives only for $a\le5$, $b\ge2a-1$, and a reduction to a band of levels (Remark \ref{obs:Stab}(ii)).
+\paragraph{What remains open.} For $(St_2,St_b)$ and $(St_3,St_b)$, nothing: Theorems \ref{teo:St2todo} and \ref{teo:St3todo} give every $b$ (given the computed cases), and Conjecture \ref{conj:nmp2} remains open but is no longer needed. For $a\ge4$ everything outside the computed ranges remains open (Remark \ref{obs:Stab}(i)); what is missing is in Remark \ref{obs:st3general}.
 
 \input{biblio_en}
 

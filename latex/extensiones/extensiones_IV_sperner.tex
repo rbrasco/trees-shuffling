@@ -10,6 +10,8 @@
 \externaldocument[III-]{extensiones_III_cadenas}[extensiones_III_cadenas.pdf]
 \externaldocument[V-]{extensiones_V_asociatividad}[extensiones_V_asociatividad.pdf]
 \prefijoparte{IV}
+\newcommand{\Qb}{\mathcal Q_b}
+\newcommand{\Le}{\operatorname{L}}
 
 \title{El producto tensorial de conjuntos dendroidales: extensiones\\[4pt] \Large Parte IV: La propiedad de Sperner}
 \author{Roger Brascó Garcés}
@@ -21,7 +23,7 @@
 \begin{abstract}
 \noindent Parte~IV de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
 
-Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ y $(L_5,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} y~\ref{teo:L5todo}), y $(St_2,St_b)$ para todo $b$ (Teorema~\ref{teo:St2todo}).
+Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ y $(L_5,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} y~\ref{teo:L5todo}), y $(St_2,St_b)$ y $(St_3,St_b)$ para todo $b$, dados los casos calculados (Teoremas~\ref{teo:St2todo} y~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -319,7 +321,7 @@ La Conjetura \ref{conj:estrellas} tiene tres casos: dos árboles lineales, un á
 \begin{itemize}
 \item $(L_m,L_n)$: es un teorema (Proposición \ref{prop:spernerfam}(i)). La orientación no importa: $V(L_m)$ es una cadena y una cadena es isomorfa a su opuesta, así que $P_{L_m,L_n}\cong[m]\times[n]$ y $\J(P_{L_m,L_n})=L(m,n)$, que es de Sperner por el teorema de Stanley \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; demostración con álgebra lineal en \cite{Pro82}).
 \item $(L_m,St_a)$: los casos $m=1$ (Proposición \ref{prop:spernerfam}(ii)) y $a=1$ (caso anterior) ya eran conocidos; el caso $m=2$, para todo $a$, es nuevo (Teorema \ref{teo:L2estrella}); los casos $m=3,4,5$ están demostrados para todo $a$ (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo} y \ref{teo:L5todo}, dados los casos calculados; apartados \ref{sec:cubos} y \ref{sec:L4}); el resto está comprobado por ordenador en el rango de la Observación \ref{obs:estrellasnuevas}.
-\item $(St_a,St_b)$: el caso $a=1$ es otra vez el Teorema \ref{teo:L2estrella}, porque $St_1=L_2$; el caso $a=2$, para todo $b$ (Teorema \ref{teo:St2todo}), y los demás rangos calculados: apartado \ref{sec:estrellasestrellas}; el resto está comprobado por ordenador en los rangos de las Observaciones \ref{obs:estrellasnuevas} y \ref{obs:Stab}.
+\item $(St_a,St_b)$: el caso $a=1$ es otra vez el Teorema \ref{teo:L2estrella}, porque $St_1=L_2$; los casos $a=2,3$, para todo $b$, dados los casos calculados (Teoremas \ref{teo:St2todo} y \ref{teo:St3todo}), y los demás rangos calculados: apartado \ref{sec:estrellasestrellas}; el resto está comprobado por ordenador en los rangos de las Observaciones \ref{obs:estrellasnuevas} y \ref{obs:Stab}.
 \end{itemize}
 Por la dualidad (Corolario \ref{II-cor:inversion}) cada afirmación vale igual para el par invertido.
 
@@ -435,7 +437,7 @@ Con un programa independiente del de la Observación \ref{obs:estrellas}, que tr
 La ejecución por defecto, de menos de dos minutos, hace lo mismo hasta $2\cdot10^6$ elementos ($(L_m,St_a)$ con $m\le180,51,23,13,9,6,4,3,3,2,2,2$ para $a=2,\dots,13$, y $(St_a,St_b)$ con $b\le8,6,4$ para $a=2,3,4$), además de comprobar los isomorfismos del Lema \ref{lema:coordestrellas} (explícitamente en catorce pares pequeños, y por los polinomios de rangos en todos los pares con a lo sumo $10^6$ elementos de los rangos anteriores) y el Lema \ref{lema:mitadsuperior} en el mismo rango. Los resultados coinciden con los de la Observación \ref{obs:estrellas} donde se solapan; para $m\ge3$ y $a$ mayor véanse el apartado \ref{sec:cubos} y la Observación \ref{obs:mgeneral}.
 \end{obs}
 
-\paragraph{Lo que queda abierto.} La Conjetura \ref{conj:estrellas} para $(L_m,St_a)$ con $m\ge6$ y $a\ge2$ (apartado \ref{sec:L4}), y para $(St_a,St_b)$ con $3\le a\le b$. Salvo los de $(St_a,St_a)$, estos retículos no son simétricos por rangos (Teorema \ref{II-teo:simcasos}), y en general no tienen la propiedad de los emparejamientos normalizados (falla ya para $(L_3,St_2)$; comprobado en el guion), de modo que no se aplican los teoremas sobre productos de conjuntos de Peck \cite{Can80,PSS80}; para $(L_m,St_a)$ con $a$ grande el Lema \ref{lema:mitadsuperior} reduce la cuestión a la mitad inferior, y para $m=3$ a un enunciado sobre los cubos $[0,2]^a\subset[0,3]^a$, análogo al Lema \ref{lema:trinomial}, que se demuestra en el apartado \ref{sec:cubos} (para $m=4,5$, en el apartado \ref{sec:L4}).
+\paragraph{Lo que queda abierto.} Para $(St_2,St_b)$ y $(St_3,St_b)$, nada: los Teoremas \ref{teo:St2todo} y \ref{teo:St3todo} dan todo $b$ (dados los casos calculados), y la Conjetura \ref{conj:nmp2} sigue abierta pero ya no hace falta. Para $a\ge4$ queda abierto todo lo que no está en los rangos calculados (Observación \ref{obs:Stab}(i)); lo que falta está en la Observación \ref{obs:st3general}.
 
 \section{Los dos cubos y \texorpdfstring{$(L_3,St_a)$}{(L\_3,St\_a)}}\label{sec:cubos}
 
@@ -1161,7 +1163,7 @@ Lo formalizado de este apartado y su reproducción están en la Tabla~\ref{0-tab
 Además de la Observación \ref{obs:calculos4}, \fichero{scripts/shuffle_stars6.py} comprueba: el Lema \ref{lema:estratosm} por fuerza bruta ($m=4$, $a\le5$; $m=5$, $a\le4$); el Lema \ref{lema:capas} construyendo sobre vectores, a partir de emparejamientos directos de $D_m$, $12$ emparejamientos $N_k\to N_{k+1}$ de $M_{m,a}$ ($(m,a)=(4,2),(4,3),(4,4),(5,2),(5,3)$); la Observación \ref{obs:Dmnecesario}(ii); la construcción de la demostración del Teorema \ref{teo:desplazamiento} sobre vectores con un flujo normalizado exacto en $(m,a,e)=(4,6,12)$ (con $60$ fuentes de tipo R3) y $(4,7,14)$, donde el criterio falla, verificando cada cota intermedia de la demostración ($\lambda\le1/N$, $\rho\le1/N$ con $n_{m-1}\ge N-2$, $w\le N/\nu+\vartheta\nu/\nu'$, la cota del estrato $2$ y la de la capa $m-1$); y sobre tipos (flujo normalizado invariante por máximo flujo entero, fracciones exactas) en $(4,34,51)$, $(4,34,60)$, $(4,34,67)$, $(4,40,79)$, $(4,81,162)$ y $(5,50,110)$ (con rutas R3), con todas las cargas $\le1$; las constantes del Lema \ref{lema:analitica4} en aritmética racional, y $a\,s_a\ge0.185$ exacto para $100\le a\le1200$; y la desigualdad de la unicidad.
 \end{obs}
 
-\section{Dos estrellas: \texorpdfstring{$(St_a,St_b)$}{(St\_a,St\_b)} y \texorpdfstring{$(St_2,St_b)$}{(St\_2,St\_b)}}\label{sec:estrellasestrellas}
+\section{Dos estrellas: \texorpdfstring{$(St_a,St_b)$}{(St\_a,St\_b)}, \texorpdfstring{$(St_2,St_b)$}{(St\_2,St\_b)} y \texorpdfstring{$(St_3,St_b)$}{(St\_3,St\_b)}}\label{sec:estrellasestrellas}
 
 Seguimos el apartado \ref{sec:estrellas}. $St_a$ tiene la raíz $\rho$ y $a$ hojas; $B_a$ es el retículo booleano de los subconjuntos de $[a]=\{1,\dots,a\}$, $D_a=B_a\oplus\hat1$ (un máximo $\top$ añadido, de rango $a+1$) y, nuevo aquí, $E_b=\hat0\oplus B_b$ (un mínimo $\hat0$ añadido; el rango de $y\in B_b$ en $E_b$ es $1+|y|$). Por el Lema \ref{lema:coordestrellas}(ii),
 $$\Lambda_{a,b}:=\J(P_{St_a,St_b})\cong\{(R,X_1,\dots,X_b)\in D_a^{1+b}:X_j\le R\},\qquad \operatorname{rg}(R,X)=|R|+\textstyle\sum_j|X_j|,$$
@@ -1331,7 +1333,7 @@ Para todo $b\ge1$ los pares $(St_2,St_b)$ y $(St_b,St_2)$ son de Sperner y $\Lam
 $$|N_{p_b+3}|=\delta_{p_b}+\binom{2b}{p_b+1}.$$
 \end{teo}
 
-\paragraph{Estado.} \emph{Demostrado}, con el Teorema \ref{teo:producto} (demostrado en el apartado \ref{sec:cubos}) y \emph{cálculos} exactos: la PEN y la log-concavidad de $D^3$, $D^4$, $D^5$ (base del Corolario \ref{corol:Dab}(iii)); $\Delta(8,e)$ para $8\le e\le11$ y $\Delta(b,e)$ en los valores superiores para $9\le b\le87$ (flujos hiperoctaédricos del Teorema \ref{teo:St2calculo}, ya en su ejecución por defecto); y, con enteros exactos, $p_b=\lfloor(7b+1)/5\rfloor$ y \eqref{eq:estrellaD} en los valores superiores para $88\le b\le1000$ (también en Lean). Para $b\ge1000$, la holgura y la posición de la moda se demuestran en papel (Lema \ref{lema:analiticaD}).
+\paragraph{Estado.} Todo lo anterior está \emph{demostrado}, dados el Teorema \ref{teo:producto}, el Teorema \ref{teo:cascadalarga} y el Lema \ref{lema:familias} (apartados \ref{sec:cubos} y \ref{sec:L4}) y los \emph{cálculos} exactos de la Observación \ref{obs:st3calculos}, incluidos los $77$ flujos máximos, todos con $b\le82$; para $b\ge401$ todo es el Lema \ref{lema:analiticast3}.
 
 \paragraph{Estratos.}
 
@@ -1486,17 +1488,261 @@ $p_b=\lfloor(7b+1)/5\rfloor$, como único nivel mayor de $D^b$: para $3\le b\le1
 \end{obs}
 
 
+\paragraph{El caso $a=3$: $(St_3,St_b)$ para todo $b$.}\label{sec:st3}
+Para $a\ge3$ la reducción del Teorema \ref{teo:reduccionSt2} falla porque las capas $|R|=a-1$ llegan al nivel mayor; para $a=3$ basta, sin embargo, \emph{copiar} las tres capas $|R|=2$ en la capa $[3]$: por encima del rango $b+2$ sus copias son exactamente los vectores de $B_3^{\,b}$ que no contienen las tres letras, y queda un enunciado de dos capas $\Delta_3(b,e)$ sobre $B_3^{\,b}\cup D_3^{\,b}$ con la condición \emph{lleno} en la capa inferior. Los cortes lo reducen a los valores superiores (como el Corolario \ref{corol:reduccion2}), y allí lo dan la cascada del Teorema \ref{teo:cascadalarga} en $D_3^{\,b}$ con un desplazamiento nuevo, un lema analítico para la holgura de $D_3^{\,b}$ ($\ge0.0098/b$ para $b\ge400$) y flujos máximos exactos (Observación \ref{obs:st3calculos}).
+
+
+Con la notación de este apartado y $a=3$, $D_3=B_3\oplus\hat1=\{\emptyset,1,2,3,12,13,23,[3],\top\}$, con rangos $0,1,1,1,2,2,2,3,4$; $\top$ solo cubre a $[3]$ y no está cubierto por nada. En $D_3^{\,b}$ (orden producto, $|x|=\sum_j\operatorname{rg} x_j$) ponemos
+$$\delta_i=|D_3^{\,b}|_i=[q^i]f^b,\qquad f(q)=(1+q)^3+q^4=1+3q+3q^2+q^3+q^4,$$
+$p_b$ es el primer nivel mayor de $D_3^{\,b}$, $B_3^{\,b}\subset D_3^{\,b}$ son los vectores sin $\top$, $n_i(x)$ ($0\le i\le3$) es el número de coordenadas de $x$ que son conjuntos de $i$ elementos, $n_\top(x)$ el de coordenadas $\top$, y el \emph{estrato} $k$ es $D^{(k)}=\{x:n_\top(x)=k\}$ (así $D^{(0)}=B_3^{\,b}$). Las \emph{letras} de $x$ son $\Le(x)=\bigcup_{x_j\ne\top}x_j\subseteq[3]$; $x$ es \emph{lleno} si $\Le(x)=[3]$, y un $x\in B_3^{\,b}$ es \emph{de una letra} o \emph{de dos letras} si $|\Le(x)|=1$ o $2$.
+
+Por el Lema \ref{lema:coordestrellas}(ii), $\Lambda_{3,b}=\{(R,X)\in D_3\times D_3^{\,b}:X_j\le R\}$, con rango $|R|+|X|$; sus \emph{capas} según $R$ son: $\hat0$; las tres capas $|R|=1$ ($X\in\{\emptyset,R\}^b\cong B_b$, rango $1+|X|$); las tres capas $|R|=2$ ($X\in B_R^{\,b}\cong B_{2b}$, rango $2+|X|$); la capa $[3]$ ($B_3^{\,b}$, rango $3+|X|$) y la capa $\top$ ($D_3^{\,b}$, rango $4+|X|$). Los cubrimientos son los de cada capa y las \emph{copias} $(R,X)\lessdot(R',X)$ con $R\lessdot R'$. Así
+$$|N_k|=[k=0]+3\tbinom b{k-1}+3\tbinom{2b}{k-2}+\tbinom{3b}{k-3}+\delta_{k-4}.$$
+El rango medio de $D_3$ es $\mu_3=16/9$: el nivel mayor está cerca de $4+16b/9$, las capas $|R|=1$ acaban en el rango $b+1$ y las $|R|=2$ en el $2b+2$, de modo que arriba conviven las capas $|R|=2$, $[3]$ y $\top$ (Observación \ref{obs:Stab}(ii)).
+
+\begin{teo}\label{teo:St3todo}
+Para todo $b\ge1$ los pares $(St_3,St_b)$ y $(St_b,St_3)$ son de Sperner y $\Lambda_{3,b}$ es unimodal por rangos. Para $b\ge3$, $p_b=\lfloor(16b+2)/9\rfloor$. Sea $\mathfrak E=\{11,12,13,14,17,18,19,23,28,37\}$. Para $b\ge11$, $b\notin\mathfrak E$, el único nivel mayor de $\Lambda_{3,b}$ es $N_{p_b+4}$, de tamaño
+$$|N_{p_b+4}|=3\tbinom{2b}{p_b+2}+\tbinom{3b}{p_b+1}+\delta_{p_b};$$
+para $b\in\mathfrak E$ lo es $N_{p_b+3}$, de tamaño $3\binom{2b}{p_b+1}+\binom{3b}{p_b}+\delta_{p_b-1}$.
+\end{teo}
+
+Para $b\le7$ los niveles mayores y anchuras son ($b$; nivel; anchura): $(1;3,4;7)$, $(2;6;38)$, $(3;8;258)$, $(4;10;1863)$, $(5;11;14000)$, $(6;13;110612)$, $(7;15;879011)$; \texttt{python3 scripts/shuffle\_stars9.py} imprime los de $b\le16$ (y más con \texttt{--big}). Para $b=10$ el nivel mayor es $N_{p_b+2}=N_{20}$ ($p_{10}=18$): $\Lambda_{3,10}$ alcanza su máximo en $N_{20}$.
+
+\paragraph{Estado.} \emph{Demostrado}: los Teoremas \ref{teo:st3reduccion} y \ref{teo:st3cascada}, los Lemas \ref{lema:st3inferior}, \ref{lema:st3grados}, \ref{lema:st3trivial}, \ref{lema:st3cortes} y \ref{lema:analiticast3}, los Corolarios \ref{corol:st3reduccion}, \ref{corol:st3moda} y \ref{corol:st3superiores} y el Teorema \ref{teo:St3todo} (con $\Lambda_{3,b}$ unimodal por rangos), dados el Teorema \ref{teo:producto}, el Teorema \ref{teo:cascadalarga} y el Lema \ref{lema:familias} (demostrados en los apartados \ref{sec:cubos} y \ref{sec:L4}) y los \emph{cálculos} exactos de la Observación \ref{obs:st3calculos}: los casos $b\le10$ (Observación \ref{obs:Stab}); la PEN y la log-concavidad de $D_3^{\,5},\dots,D_3^{\,9}$ (bases del Corolario \ref{corol:Dab}(ii)); $p_b=\lfloor(16b+2)/9\rfloor$ para $b\le400$; el criterio del Teorema \ref{teo:st3cascada} para $12\le b\le400$; y $77$ flujos máximos exactos, todos con $b\le82$: $3$ de $\Delta_3^+$ en la base $b=11$, $64$ de $\Delta_3^+$ en los pares en que falla el criterio (los últimos, $(55,98)$, $(59,105)$, $(64,114)$, $(73,130)$, $(82,146)$) y $10$ de $\Delta_3^\downarrow$ en los $b\in\mathfrak E$. Para $b\ge401$ todo es el Lema \ref{lema:analiticast3}.
+
+\paragraph{Dos capas con la condición ``lleno''}\label{sec:st3capas}
+
+\begin{defi}\label{defi:st3capas}
+Sea $\Qb=(B_3^{\,b}\times\{0\})\cup(D_3^{\,b}\times\{1\})$, con rango $\operatorname{rg}(X,t)=|X|+t$, los cubrimientos de cada capa y las \emph{copias} $(X,0)\lessdot(X,1)$; su nivel $e$ es $(B_3^{\,b})_e\times\{0\}\sqcup D_{e-1}\times\{1\}$, donde $D_d=(D_3^{\,b})_d$. Definimos:
+\begin{itemize}
+\item $\Delta_3(b,e)$: hay una aplicación inyectiva del nivel $e$ de $\Qb$ en el nivel $e+1$ que envía cada elemento a uno que lo cubre y cuyas imágenes en la capa $0$ son llenas;
+\item $\Delta_3^+(b,e)$: lo mismo con imágenes en la capa $0$ que tienen alguna coordenada $[3]$ (que son llenas, así que $\Delta_3^+\Rightarrow\Delta_3$);
+\item $\Delta_3^\downarrow(b,e)$: hay una aplicación inyectiva del nivel $e+1$ de $\Qb$ en el nivel $e$ que envía cada elemento a uno cubierto por él.
+\end{itemize}
+Ponemos $T(b)=\lfloor(3b^2-7b)/(2b-3)\rfloor$, y para $b\ge11$, $q_b=p_b-1$ si $b\in\mathfrak E$ y $q_b=p_b$ si no.
+\end{defi}
+
+$(R,X)\mapsto(X,0)$ si $R=[3]$ y $(R,X)\mapsto(X,1)$ si $R=\top$ identifica las capas $[3]$ y $\top$ de $\Lambda_{3,b}$ con $\Qb$, con sus cubrimientos ($[3]\lessdot\top$ es la copia), restando $3$ al rango. Es el análogo de $\mathcal P_b$ (Definición \ref{defi:doscapas}); la condición ``lleno'' deja sitio a las copias de las capas $|R|=2$, y la condición más fuerte de $\Delta_3^+$ es invariante por el grupo $\mathfrak S_3\wr\mathfrak S_b$ (permutar coordenadas y, en cada coordenada por separado, las letras), que conserva $\Qb$, los cubrimientos y las copias; ``lleno'' no lo es. Para $b\ge4$, $T(b)\ge b$ ($3b^2-7b\ge2b^2-3b$).
+
+\begin{lema}\label{lema:st3grados}
+Sean $b\ge1$ y $1\le e\le(3b+1)/2$.
+\begin{enumerate}[{\rm (i)}]
+\item Hay una aplicación inyectiva $D_{e-1}\to D_e$ que envía cada vector a uno que lo cubre.
+\item Si $2\le e\le b$, puede elegirse sin imágenes de una letra.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+En $D_3$ un elemento $c$ cubre a lo sumo $\operatorname{rg} c$ elementos (un conjunto de $i$ elementos cubre a sus $i$ subconjuntos de $i-1$, y $\top$ solo a $[3]$) y está cubierto por al menos $3-\operatorname{rg} c$ (un conjunto de $i$ elementos por $3-i$). Un cubrimiento de vectores cambia una sola coordenada por un cubrimiento suyo, así que un $y\in D_e$ cubre a lo sumo $e$ vectores, y un $x\in D_{e-1}$ está cubierto por al menos $3b-(e-1)\ge e$. Para (ii), los vectores de una letra y el nulo forman un ideal; si $x\in D_{e-1}$ no es de una letra (ni nulo, pues $e\ge2$), ningún cubrimiento suyo es de una letra, y si es de una letra $i$, los $2b$ vectores que se obtienen añadiendo a una coordenada (que es $\emptyset$ o $\{i\}$) una letra $j\ne i$ son de dos letras, y $2b\ge e$. En el grafo bipartito de los cubrimientos (sin los destinos de una letra, en (ii)) toda fuente tiene grado $\ge e$ y todo destino grado $\le e$; por Hall, como en el Lema \ref{lema:dosbrazos}, hay un emparejamiento que satura las fuentes.
+\end{proof}
+
+\begin{lema}[Parte inferior]\label{lema:st3inferior}
+Para $b\ge3$ y $0\le k\le b+1$ hay una aplicación inyectiva $\mu_k:N_k\to N_{k+1}$ en $\Lambda_{3,b}$ que envía cada elemento a uno que lo cubre.
+\end{lema}
+\begin{proof}
+$\mu_0(\hat0)=(\{1\},\emptyset^b)$. Sean $1\le k\le b+1$ e $i=k-1\in[0,b]$; $N_k$ consta de los $(R,X)$ con $|R|=1$, $|X|=i$; $|R|=2$, $|X|=i-1$; $R=[3]$, $|X|=i-2$; y $R=\top$, $|X|=i-3$. En la capa $[3]$, $\mu_k$ es el sucesor en una descomposición en cadenas simétricas de $B_3^{\,b}\cong B_{3b}$ ($i-2<3b/2$); en la capa $\top$, la aplicación del Lema \ref{lema:st3grados}(i) ($e=i-2\le b$).
+\begin{itemize}
+\item Si $2i<b$: en las capas $|R|=1$ y $|R|=2$, el sucesor en cadenas simétricas de $B_b$ y de $B_{2b}$ ($i<b/2$, $i-1<b$).
+\item Si $2i\ge b$ (luego $i\ge2$): las copias cíclicas $(\{1\},X)\mapsto(\{1,2\},X)$, $(\{2\},X)\mapsto(\{2,3\},X)$, $(\{3\},X)\mapsto(\{1,3\},X)$, cuyas imágenes son de una letra ($X\ne\emptyset$) y cada capa $|R|=2$ recibe de una sola capa $|R|=1$; y $(R,X)\mapsto(R,\psi_R(X))$ para $|R|=2$, con $\psi_R$ la aplicación del Lema \ref{lema:dosbrazos} para $d=i$ ($2\le i\le b$; las dos letras de $R$ hacen de $1$ y $2$), cuyas imágenes son de dos letras.
+\end{itemize}
+Las imágenes de capas distintas están en capas distintas, salvo las copias, que son de una letra mientras que las de $\psi_R$ son de dos: $\mu_k$ es inyectiva.
+\end{proof}
+
+\begin{teo}\label{teo:st3reduccion}
+Sean $b\ge10$ y $p=p_b$, con $3b/2-2<p\le2b-2$ (así es para todo $b\ge10$: $p_b=\lfloor(16b+2)/9\rfloor$, Teorema \ref{teo:St3todo}).
+\begin{enumerate}[{\rm (i)}]
+\item Si $\Delta_3(b,e)$ vale para $b-1\le e\le p$, $\Lambda_{3,b}$ tiene emparejamientos de orden hacia $N_{p+4}$.
+\item Si $\Delta_3(b,e)$ vale para $b-1\le e\le p-1$ y vale $\Delta_3^\downarrow(b,p)$, los tiene hacia $N_{p+3}$.
+\end{enumerate}
+En los dos casos $(St_3,St_b)$ y $(St_b,St_3)$ son de Sperner, $\Lambda_{3,b}$ es unimodal por rangos y $N_{p+4}$ (resp.\ $N_{p+3}$) es su único nivel mayor, con el tamaño del Teorema \ref{teo:St3todo}.
+\end{teo}
+\begin{proof}
+Sea $K=p+4$ en (i) y $K=p+3$ en (ii). \emph{Abajo}, $k\le b+1$: el Lema \ref{lema:st3inferior}.
+
+\emph{En medio}, $b+2\le k\le K-1$: sea $e=k-3\in[b-1,K-4]$. Las capas $|R|=1$ no cortan a $N_k$ ($|X|=k-1>b$). Un $(R,X)$ con $|R|=2$ tiene $|X|=k-2\ge b$; si $X$ es de dos letras va a su copia $([3],X)$, y si es de una letra (solo si $k=b+2$: $X=(\{i\},\dots,\{i\})$) va a $(R,X')$ con $X'_1=R$ y $X'_j=X_j$ para $j\ge2$, un cubrimiento dentro de su capa. Las capas $[3]$ y $\top$ van por la aplicación de $\Delta_3(b,e)$. Es inyectiva: un $X$ de dos letras determina $R=\Le(X)$; las copias son de dos letras y las imágenes de $\Delta_3$ en la capa $[3]$ son llenas; y las seis imágenes en las capas $|R|=2$ son distintas ($R$ e $i$ se leen en $X'_1$ y $X'_2$) y nada más llega a esas capas.
+
+\emph{Arriba}, aplicaciones $N_{k+1}\to N_k$ para $k\ge K$: en las capas $|R|=2$, $|X|=k-1\ge p+2>b$ y usamos el predecesor en cadenas simétricas de $B_{2b}$; si $k\ge p+4$, en la capa $[3]$ es $|X|=k-2\ge p+2>3b/2$ (predecesor en cadenas simétricas de $B_{3b}$) y en la capa $\top$ es $|X|=k-3\ge p+1$, y la aplicación $D_{k-3}\to D_{k-4}$ hacia abajo del Corolario \ref{corol:Dab}(ii) (PEN y log-concavidad de $D_3^{\,b}$, Lema \ref{lema:flujonormal}); en (ii), para $k=p+3$, las capas $[3]$ y $\top$ van por $\Delta_3^\downarrow(b,p)$. Las capas $|R|\le1$ no cortan a $N_{k+1}$.
+
+Por el criterio de los emparejamientos de orden (\cite[Prop.~4.4]{StaAC}, como en apartado~\ref{sec:estrellas}) se tiene la propiedad de Sperner, la unimodalidad y que $N_K$ es un nivel mayor; la dualidad da el par invertido. \emph{Unicidad}: la aplicación $N_{K-1}\to N_K$ copia todas las capas $|R|=2$ de $N_{K-1}$, así que no alcanza las de $N_K$, que no son vacías ($K-2\le p+2\le2b$); y la aplicación $N_{K+1}\to N_K$ no es sobreyectiva en ellas, pues $\binom{2b}{K-1}<\binom{2b}{K-2}$ ($K-2\ge p+1>b$). Luego $|N_{K\pm1}|<|N_K|$. Las capas $|R|\le1$ no cortan a $N_K$, de donde el tamaño.
+\end{proof}
+
+\paragraph{Rango trivial y cortes}\label{sec:st3cortes}
+
+\begin{lema}[Rango trivial]\label{lema:st3trivial}
+Si $b\ge4$ y $b-1\le e\le T(b)$, vale $\Delta_3(b,e)$.
+\end{lema}
+\begin{proof}
+En la capa $1$ usamos la aplicación $D_{e-1}\to D_e$ del Lema \ref{lema:st3grados}, sin imágenes de una letra si $e\le b$ (apartado (ii); $e\ge b-1\ge3$), pues $e\le T(b)\le(3b-1)/2$. En la capa $0$, los $X\in(B_3^{\,b})_e$ de una letra (solo si $e\le b$) van a su copia $(X,1)$, que no es imagen de la capa $1$. Para los demás definimos un flujo hacia los $Y\in(B_3^{\,b})_{e+1}$ llenos: un $X$ lleno envía $1/(3b-e)$ a cada uno de sus $3b-e$ cubrimientos (todos llenos), y un $X$ de dos letras, al que le falta la letra $l$, envía $1/b$ a cada uno de los $b$ vectores que se obtienen añadiendo $l$ a una coordenada (llenos). Sea $Y$ lleno y $u\le3$ el número de letras que aparecen en una sola coordenada de $Y$. Los vectores cubiertos por $Y$ se obtienen quitando una letra de una coordenada, y son de dos letras si la letra solo aparecía allí ($u$ casos) y llenos si no. La carga de $Y$ es a lo sumo $u/b+(e+1-u)/(3b-e)$, lineal en $u$; para $u=0$ es $\le1$ si $2e+1\le3b$, y para $u=3$ si $3(3b-e)+b(e-2)\le b(3b-e)$, es decir $e(2b-3)\le3b^2-7b$, que es $e\le T(b)$ (y esta implica la primera). Por Hall hay un emparejamiento de esos $X$ en los $Y$ llenos; con lo anterior se obtiene $\Delta_3(b,e)$.
+\end{proof}
+
+\paragraph{Cortes.} Como en el Lema \ref{lema:cortes2}, cortamos $\Qb$ por la última coordenada $c\in D_3$: para $c\in B_3$, $(X',t)\mapsto(X',c,t)$ identifica $\mathcal Q_{b-1}$ con la \emph{rebanada} $c$ sumando $|c|$ al rango, y la rebanada $\top$ es $D_3^{\,b-1}\times\{1\}$, con $(X',\top,1)$ de rango $|X'|+5$.
+
+\begin{lema}[Cortes]\label{lema:st3cortes}
+Sean $b\ge2$ y $e\ge4$. Si valen $\Delta_3(b-1,e-j)$ para $j=0,1,2,3$ y, si $e\ge5$, hay una aplicación inyectiva $(D_3^{\,b-1})_{e-5}\to(D_3^{\,b-1})_{e-4}$ por cubrimientos, vale $\Delta_3(b,e)$.
+\end{lema}
+\begin{proof}
+Sean $\mu_j$ la aplicación de $\Delta_3(b-1,e-j)$ y $\sigma$ la de $D_3^{\,b-1}$. Para $c\in B_3$ ponemos $\mu(X',c,t)=\mu_{|c|}(X',t)$ con $c$ añadida, y $\mu(X',\top,1)=(\sigma(X'),\top,1)$. En la rebanada $c\in B_3$, $(X',t)$ tiene rango $e-|c|$ en $\mathcal Q_{b-1}$, y añadir $c$ conserva los cubrimientos de cada capa y las copias; una imagen $(Y',c,0)$ tiene $Y'$ lleno, luego $(Y',c)$ es lleno. Cada $\mu_j$ y $\sigma$ es inyectiva y $\mu$ conserva la última coordenada, así que $\mu$ es inyectiva.
+\end{proof}
+
+La restricción ``lleno'' se hereda porque es más débil en las rebanadas ($(Y',c)$ es lleno si $Y'$ contiene las letras que no están en $c$); por eso basta un solo enunciado.
+
+\begin{corol}[Reducción]\label{corol:st3reduccion}
+Sean $b_0\ge10$, $B\ge b_0$ (o $B=\infty$) y enteros $q_b\le p_b$ ($b_0\le b\le B$). Si $\Delta_3(b_0,e)$ vale para $T(b_0)<e\le q_{b_0}$ y, para cada $b_0<b\le B$, $\Delta_3(b,e)$ vale para $q_{b-1}<e\le q_b$, entonces $\Delta_3(b,e)$ vale para todos $b_0\le b\le B$ y $b-1\le e\le q_b$.
+\end{corol}
+\begin{proof}
+Inducción sobre $b$. Si $e\le T(b)$, es el Lema \ref{lema:st3trivial}; si $b=b_0$ o $e>q_{b-1}$, la hipótesis. Queda $b>b_0$ y $T(b)<e\le q_{b-1}$. Para $j\le3$, $b-2\le T(b)-2<e-j\le q_{b-1}$, así que vale $\Delta_3(b-1,e-j)$ por inducción; $e-4<p_{b-1}$, así que el Corolario \ref{corol:Dab}(ii) ($b-1\ge5$) da $(D_3^{\,b-1})_{e-5}\to(D_3^{\,b-1})_{e-4}$; y $e\ge T(b)+1\ge5$. Se aplica el Lema \ref{lema:st3cortes}.
+\end{proof}
+
+\paragraph{La cascada en \texorpdfstring{$D_3^{\,b}$}{D3^b}}\label{sec:st3cascada}
+
+\begin{lema}\label{lema:st3estratos}
+Sean $x\in D_3^{\,b}$ y $k=n_\top(x)$.
+\begin{enumerate}[{\rm (i)}]
+\item Exactamente $k$ de los vectores cubiertos por $x$ tienen $k-1$ coordenadas $\top$ (los que bajan un $\top$ a $[3]$), y cada uno tiene $n_3=n_3(x)+1$; los demás tienen $k$. Si $k=1$, $x$ cubre a un único vector de $B_3^{\,b}$, su \emph{dueño} $o(x)$.
+\item Si $k\ge1$, los vectores que cubren a $x$ tienen $k$ o $k+1$ coordenadas $\top$: $k+1$ los que suben un $[3]$ a $\top$ (con $n_3=n_3(x)-1$), y $k$ los que suben otra coordenada (con $n_3\in\{n_3(x),n_3(x)+1\}$).
+\item Para $y\in B_3^{\,b}$, $|y|\le b+n_2(y)+2n_3(y)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+En $D_3$, $\top$ solo cubre a $[3]$ y nadie cubre a $\top$; (i) y (ii) son entonces como en el Lema \ref{lema:estratosD}. (iii): $|y|=n_1+2n_2+3n_3\le(n_0+n_1+n_2+n_3)+n_2+2n_3$.
+\end{proof}
+
+Es el Lema \ref{lema:estratosm}(i),(ii) con $R=D_3^{\,b}$, $Q=B_3^{\,b}$, $t=[3]$ y $m=\top$. La diferencia con apartado~\ref{sec:L4} está en el estrato $0$: un $y\in B_3^{\,b}$ con pocas coordenadas $[3]$ no puede usar su estrella, y lo \emph{desplazamos} subiendo una coordenada de dos elementos a $[3]$; la copia de la capa $0$ así ocupada sube a su vez un par a $[3]$ dentro de su capa, donde el destino es lleno.
+
+\begin{teo}[Cascada para $a=3$]\label{teo:st3cascada}
+Sean $b\ge5$, $b+1\le e\le p_b$, $s=(\delta_e-\delta_{e-1})/\delta_e$, $\ell(n)=e-1-b-2n$, $\varphi$ un perfil (Definición \ref{defi:familia}) y $d=1-\varphi$. Para $q\ge1$ sea $\omega(q)=3q\,d(q-1)/\ell(q-1)$ ($0$ si $d(q-1)=0$), y $\omega(0)=0$. Si
+\begin{gather}
+\ell(n)\ge1\ \text{para todo $n$ con $d(n)>0$},\label{eq:st3G1}\\
+\omega(q)\le1\quad\text{y}\quad3(q+1)\,\omega(q)\le\ell(q)+1\qquad\text{para todo $q$ con $\omega(q)>0$},\label{eq:st3G2}
+\end{gather}
+y hay una familia admisible para $(\varphi,s)$, entonces vale $\Delta_3^+(b,e)$, y por tanto $\Delta_3(b,e)$.
+\end{teo}
+\begin{proof}
+Sean $r=1-s=\delta_{e-1}/\delta_e$ y $g$ un flujo normalizado de $D_{e-1}$ en $D_e$ (salida $1$, carga $r$; Corolario \ref{corol:Dab}(ii) y Lema \ref{lema:flujonormal}). Sea $G$ el grafo de $\Delta_3^+(b,e)$: fuentes $(x,0)$, $x\in Q_e:=(B_3^{\,b})_e$, e $(y,1)$, $y\in D_{e-1}$; destinos $(x',0)$, $x'\in Q^+_{e+1}$ (los vectores de $(B_3^{\,b})_{e+1}$ con $n_3\ge1$), y $(z,1)$, $z\in D_e$. Construimos un flujo con salida $1$ en cada fuente y carga $\le1$ en cada destino, y aplicamos Hall.
+
+\emph{1. El estrato $0$.} Sea $y\in(B_3^{\,b})_{e-1}$ con $n=n_3(y)$. La fuente $(y,1)$ envía $\varphi(n)/n$ a cada $(x,1)$ con $x$ en su \emph{estrella} (subir una coordenada $[3]$ a $\top$; $x\in D^{(1)}_e$; nada si $\varphi(n)=0$, y $n\ge3$ si $\varphi(n)>0$) y $d(n)/n_2(y)$ a cada $(x,1)$ con $x$ obtenido de $y$ subiendo una coordenada de dos elementos a $[3]$ ($x\in Q_e$). Por el Lema \ref{lema:st3estratos}(iii), $n_2(y)\ge\ell(n)\ge1$ si $d(n)>0$, por \eqref{eq:st3G1}. La salida es $\varphi(n)+d(n)=1$. Sea $w(x)$ lo que recibe $(x,1)$, $x\in Q_e$, por estas rutas: le envían los $y$ que se obtienen de $x$ quitando una letra de una coordenada $[3]$, a lo sumo $3q$ con $q=n_3(x)$, cada uno con $n_3(y)=q-1$ y $n_2(y)\ge\ell(q-1)$. Así $w(x)\le\omega(q)\le1$, y $w(x)=0$ si $q=0$.
+
+\emph{2. La capa $0$.} La fuente $(x,0)$, $x\in Q_e$, envía $1-w(x)$ a su copia $(x,1)$ y, si $w(x)>0$, $w(x)/n_2(x)$ a cada $(x',0)$ con $x'$ obtenido de $x$ subiendo una coordenada de dos elementos a $[3]$ ($x'\in Q^+_{e+1}$). Si $w(x)>0$, entonces $q=n_3(x)\ge1$, $\omega(q)>0$ y, por el Lema \ref{lema:st3estratos}(iii) y \eqref{eq:st3G2}, $n_2(x)\ge e-b-2q=\ell(q)+1\ge3(q+1)\omega(q)>0$. La salida es $1$.
+
+\emph{3. Los estratos $k\ge1$.} Es el paso 3 de la demostración del Teorema \ref{teo:cascadalarga}, literalmente, con $R=D_3^{\,b}$, $Q=B_3^{\,b}$, $t=[3]$, $m=\top$, $n_t=n_3$, la familia admisible dada y $\sigma(x)=\varphi(n+1)/(n+1)\le L_1(n)$ para $x\in D^{(1)}_e$ con $n_3(x)=n$ (lo que le envía su dueño, que tiene $n_3=n+1$). Esa demostración solo usa el Lema \ref{lema:estratosm}(i),(ii), que aquí es el Lema \ref{lema:st3estratos}(i),(ii), que $g$ es un flujo normalizado de carga $r$ y las condiciones de la familia; da salida $1$ en las fuentes de los estratos $k\ge1$ y, por los apartados segundo y tercero de su paso 4, carga $\le1$ en todo $(z,1)$ con $z\in D^{(k)}_e$, $k\ge1$ (ningún vector de $B_3^{\,b}$ distinto del dueño está debajo de un $z\in D^{(1)}$).
+
+\emph{4. Las cargas restantes.} $(x,1)$, $x\in Q_e$: lo cubren su copia y fuentes del estrato $0$ (las de los estratos $\ge1$ solo alcanzan estratos $\ge1$, Lema \ref{lema:st3estratos}(ii), y las estrellas están en el estrato $1$); su carga es $w(x)+1-w(x)=1$. $(x',0)$, $x'\in Q^+_{e+1}$ con $q'=n_3(x')\ge1$: en $G$ solo lo cubren fuentes $(x,0)$, y por el paso 2 solo envían los $x$ que se obtienen de $x'$ bajando una coordenada $[3]$ a una de dos elementos: a lo sumo $3q'$, con $n_3(x)=q'-1=:q$ y $n_2(x)\ge\ell(q)+1$, cada uno $w(x)/n_2(x)\le\omega(q)/(\ell(q)+1)$ (y nada si $\omega(q)=0$). La carga es $\le3(q+1)\omega(q)/(\ell(q)+1)\le1$ por \eqref{eq:st3G2}.
+\end{proof}
+
+\begin{obs}[Umbral duro]\label{obs:st3umbral}
+Para $\varphi(n)=[n\ge N]$, $N\ge3$: como $\omega(q)=3q/(e+1-b-2q)$ para $q\le N$ y $0$ para $q>N$, las condiciones \eqref{eq:st3G1} y \eqref{eq:st3G2} equivalen a
+$$3N\le e+1-b-2N\qquad\text{y}\qquad9N(N+1)\le(e+1-b-2N)(e-b-2N)$$
+(el primer miembro crece con $q$ y el segundo decrece), y la familia la da el Lema \ref{lema:familias}(ii). Si no basta, el guion usa un perfil voraz (definido en \fichero{scripts/shuffle_stars9.py}) con la familia explícita del Lema \ref{lema:familias}(i).
+\end{obs}
+
+\paragraph{La holgura de \texorpdfstring{$D_3^{\,b}$}{D3^b}}\label{sec:st3holgura}
+
+Sea $Y$ el rango de un elemento uniforme de $D_3$ menos $16/9$ (valores $-\frac{16}9,-\frac79,\frac29,\frac{11}9,\frac{20}9$ con probabilidades $\frac19,\frac39,\frac39,\frac19,\frac19$) y $\chi(\theta)=\mathbb E\,e^{i\theta Y}=e^{-16i\theta/9}f(e^{i\theta})/9$. Sus momentos son
+\begin{gather*}\sigma^2=\tfrac{104}{81},\quad m_3=\tfrac{470}{729},\quad m_4=\tfrac{9164}{2187},\quad \kappa_4=m_4-3\sigma^4=-\tfrac{1652}{2187},\\ \mathbb E|Y|^3=\tfrac{14480}{6561},\quad \mathbb E|Y|^5=\tfrac{4460144}{531441},\end{gather*}
+y ponemos $\tau=\frac12-\frac{m_3}{2\sigma^2}=\frac{233}{936}$, $V=\sigma^2b$, $\Lambda=V^{3/2}/\sqrt{2\pi}$. Como en apartado~\ref{sec:holguraD}, para $s=16b/9-e\in\frac19\mathbb Z$,
+$$I_0(s):=\int_{-\pi}^{\pi}\chi^be^{is\theta}d\theta=\frac{2\pi\delta_e}{9^b},\qquad I_1(s):=\int_{-\pi}^{\pi}\chi^b g\,d\theta=\frac{2\pi(\delta_e-\delta_{e-1})}{9^b},$$
+con $g=e^{is\theta}(1-e^{i\theta})$,
+y heurísticamente $\Lambda I_1(s)\approx s+\tau$. Como $s+\tau\in\frac{104\mathbb Z+233}{936}$, sus valores más cercanos a $0$ son $\frac{25}{936}$ (el casi empate, $b\equiv1\pmod 9$) y $-\frac{79}{936}$.
+
+\begin{lema}\label{lema:analiticast3}
+Sean $b\ge400$ y $s\in\frac19\mathbb Z$ con $-\frac{11}9\le s\le\frac23$. Entonces
+$$\bigl|\Lambda I_1(s)-(s+\tau)\bigr|\le0.0134,\qquad \sqrt{V/2\pi}\;I_0(s)\le1.052 .$$
+\end{lema}
+\begin{proof}
+Sea $\theta_0=\frac25$. \emph{Cotas elementales.}
+
+(1) $|f(e^{i\theta})|^2=21+32\cos\theta+18\cos2\theta+8\cos3\theta+2\cos4\theta$ (autocorrelaciones $21,16,9,4,1$ de $1,3,3,1,1$), que con $u=1-\cos\theta$ es $81P(u)$, $P(u)=1-\frac{208}{81}u+\frac{212}{81}u^2-\frac{96}{81}u^3+\frac{16}{81}u^4$. \emph{Para $|\theta|\le\theta_0$, $|\chi|^b\le e^{-c_0b\theta^2}$ con $c_0=\frac{\sigma^2}2\bigl(1-\theta_0^2(\frac1{12}+\frac{53}{104})\bigr)=\frac{18356}{31590}\ge0.581$}: como $-96u^3+16u^4\le0$ para $u\le6$, $P(u)\le e^{h(u)}$ con $h(u)=-\frac{208}{81}u+\frac{212}{81}u^2$, decreciente para $u\le\frac{208}{424}$; y $\frac{\theta^2}2-\frac{\theta^4}{24}\le u\le\frac{\theta^2}2\le\frac2{25}$, así que $h(u)\le-\frac{104}{81}\theta^2+\bigl(\frac{208}{81\cdot24}+\frac{212}{81\cdot4}\bigr)\theta^4\le-2c_0\theta^2$. Además $c_0\le\sigma^2/2$.
+
+(2) \emph{Para $\theta_0\le|\theta|\le\pi$, $|\chi(\theta)|\le M:=0.9018$}: $81P'(u)=8(u-2)(8u^2-20u+13)<0$ en $[0,2)$ (el factor cuadrático no tiene raíces reales), así que $P\le P(1-\cos\theta_0)\le M^2$.
+
+(3) \emph{Para $|\theta|\le\theta_0$, con $\psi=\operatorname{Log}\chi$, $\rho:=\psi+\frac{\sigma^2\theta^2}2+\frac{im_3\theta^3}6-\frac{\kappa_4\theta^4}{24}$ cumple $|\rho|\le K_5|\theta|^5$ con}
+$$K_5=\frac{\mathbb E|Y|^5}{120}+\frac{\sigma^2m_3}{12}+\theta_0\Bigl(\frac{\sigma^2m_4}{48}+\frac{(\mathbb E|Y|^3)^2}{72}+\frac{\sigma^6}{24(1-\sigma^2\theta_0^2/2)}\Bigr)\le0.2502 .$$
+Sean $h=\chi-1$, $h_2=-\sigma^2\theta^2/2$ y $h_3=-im_3\theta^3/6$; $|h|\le\sigma^2\theta^2/2\le0.103$, $|h-h_2-h_3-m_4\theta^4/24|\le\mathbb E|Y|^5|\theta|^5/120$, $|h-h_2-h_3|\le m_4\theta^4/24$ y $|h-h_2|\le\mathbb E|Y|^3|\theta|^3/6$. Como $\psi=h-h^2/2+R$ con $|R|\le|h|^3/(3(1-|h|))$ y $h^2-h_2^2=2h_2h_3+2h_2(h-h_2-h_3)+(h-h_2)^2$, se tiene $\rho=(h-h_2-h_3-\frac{m_4\theta^4}{24})-\frac12(h^2-h_2^2)+R$ (pues $\frac{m_4}{24}-\frac{\sigma^4}8=\frac{\kappa_4}{24}$), y se acota cada término, con $\theta^6\le\theta_0|\theta|^5$.
+
+(4) Para $c>0$: $\int_{\mathbb R}|\theta|^me^{-c\theta^2}d\theta=\Gamma(\frac{m+1}2)c^{-(m+1)/2}$, y las colas son las de \ref{lema:analiticaD}(4); con $G=e^{-V\theta^2/2}$, $F(t)=\int G\cos t\theta=\sqrt{2\pi/V}e^{-t^2/2V}$ y $\int G\theta^3\sin t\theta=(3t/V^2-t^3/V^3)F(t)$.
+
+(5) $|g|=2|\sin\frac\theta2|\le|\theta|$ y $|\operatorname{Re}g|=|\cos s\theta-\cos(s+1)\theta|\le|2s+1|\theta^2/2\le\frac76\theta^2$ (pues $|\cos a-\cos b|\le|a^2-b^2|/2$ y $|2s+1|\le\frac73$).
+
+\emph{Descomposición.} Para $|\theta|\le\theta_0$, $\chi^b=Ge^z$ con $z=z_1+w$, $z_1=-ibm_3\theta^3/6$, $w=z_4+b\rho$ y $z_4=b\kappa_4\theta^4/24$ \emph{real}; por (3), $|w|\le k_4b\theta^4$ y $|z|\le k_3b|\theta|^3$ con $k_4=\frac{|\kappa_4|}{24}+\theta_0K_5\le0.1316$ y $k_3=\frac{m_3}6+\theta_0k_4\le0.1601$. Como en \ref{lema:analiticaD}, $I_1=\mathrm{(P)}-\mathrm{(C)}+\mathrm{(R)}+\mathrm{(E)}$, con $\mathrm{(P)}=\int_{\mathbb R}G\operatorname{Re}[(1+z_1)g]$, $\mathrm{(C)}$ la misma integral en $|\theta|>\theta_0$, $\mathrm{(R)}=\int_{|\theta|\le\theta_0}G\operatorname{Re}[(e^z-1-z_1)g]$ y $\mathrm{(E)}=\int_{\theta_0<|\theta|\le\pi}\operatorname{Re}[\chi^bg]$.
+
+\emph{Término principal.} La fórmula de $\Lambda\mathrm{(P)}$ de \ref{lema:analiticaD} vale tal cual (con nuestros $m_3,\sigma^2$), y da $|\Lambda\mathrm{(P)}-(s+\tau)|\le\bigl(\frac{A_*^2}2+\frac{5m_3S_*}{12\sigma^2}\bigr)/V$ con $A_*=\max\frac{\max(s^2,(s+1)^2)}2=\frac{25}{18}$ y $S_*=\max(|s|^3+|s+1|^3)=\frac{133}{27}$; es decir $\le1.554/b$.
+
+\emph{Resto.} $e^z-1-z_1=z_4+b\rho+\frac{z_1^2}2+z_1w+\frac{w^2}2+R_3$ con $|R_3|\le\frac{|z|^3}6\max(1,e^{\operatorname{Re}z})$. Como $z_4$ y $z_1^2$ son reales, $\operatorname{Re}[z_4g]=z_4\operatorname{Re}g$ y $\operatorname{Re}[z_1^2g]=z_1^2\operatorname{Re}g$, y por (5)
+\begin{multline*}|\mathrm{(R)}|\le\int_{\mathbb R}G\Bigl[\frac{7b|\kappa_4|}{144}\theta^6+bK_5\theta^6+\frac{7b^2m_3^2}{432}\theta^8+\frac{bm_3|\theta|^4}6\Bigl(\frac{b|\kappa_4|\theta^4}{24}+bK_5|\theta|^5\Bigr)+\frac{k_4^2b^2|\theta|^9}2\Bigr]\\+\int_{\mathbb R}\frac{k_3^3b^3\theta^{10}}6e^{-c_0b\theta^2},\end{multline*}
+usando $G\max(1,e^{\operatorname{Re}z})=\max(G,|\chi|^b)\le e^{-c_0b\theta^2}$ por (1). Por (4), multiplicando por $\Lambda$:
+\begin{align*}\Lambda|\mathrm{(R)}|&\le\frac1b\Bigl[\frac{35|\kappa_4|}{48\sigma^4}+\frac{15K_5}{\sigma^4}+\frac{245m_3^2}{144\sigma^6}+\frac{105m_3|\kappa_4|}{144\sigma^6}+\frac{\sigma^3k_3^3\Gamma(\frac{11}2)}{6\sqrt{2\pi}\,c_0^{11/2}}\Bigr]+\frac{128m_3K_5+384k_4^2}{\sqrt{2\pi}\,\sigma^7b^{3/2}}\\&\le\frac{0.335+2.277+0.335+0.168+0.412}b+\frac{3.435+1.106}{b^{3/2}} .\end{align*}
+
+\emph{Colas.} Por (4) con $c=V/2$, $|\mathrm{(C)}|\le\int_{|\theta|>\theta_0}G(|\theta|+\frac{bm_3}6\theta^4)\le\frac2Ve^{-V\theta_0^2/2}+\frac{bm_3}6e^{-V\theta_0^2/4}\Gamma(\frac52)(\frac V4)^{-5/2}$, y por (2), $|\mathrm{(E)}|\le4(\pi-\theta_0)M^b$; en $b=400$, $\Lambda|\mathrm{(C)}|\le2\cdot10^{-9}$ y $\Lambda|\mathrm{(E)}|\le10^{-13}$.
+
+\emph{Suma.} Todos los términos decrecen en $b\ge400$ (potencias negativas de $b$; $\Lambda\frac2Ve^{-V\theta_0^2/2}$ es múltiplo de $V^{1/2}e^{-V\theta_0^2/2}$, con $V\theta_0^2>1$; $\Lambda b\,e^{-V\theta_0^2/4}V^{-5/2}$ de $e^{-V\theta_0^2/4}$; y $\Lambda M^b$ de $b^{3/2}M^b$, con $(1+\frac1b)^{3/2}M<1$). En $b=400$ la suma es $\le\frac{5.1}{400}+\frac{4.6}{8000}+10^{-8}\le0.01333\le0.0134$.
+
+\emph{Denominador.} Por (1) y (2), $I_0\le\int|\chi|^b\le\sqrt{\pi/(c_0b)}+2(\pi-\theta_0)M^b$, y $\sqrt{V/2\pi}\,I_0\le\sqrt{\sigma^2/(2c_0)}+2(\pi-\theta_0)M^b\sqrt{V/2\pi}\le1.0512+10^{-15}$.
+\end{proof}
+
+A diferencia del Lema \ref{lema:analiticaD}, el error es $O(1/b)$ y no $O(1/\sqrt b)$: el término $\theta^4$ de $\psi$ y $z_1^2$ son reales y se combinan con $\operatorname{Re}g=O(\theta^2)$. Los valores exactos están muy por dentro: $|\Lambda I_1-(s+\tau)|\le0.87/b$ para $400\le b\le800$ (el guion; $800$ necesita \texttt{--big}, la ejecución por defecto llega a $500$), frente a la cota $5.1/b+4.6/b^{3/2}$.
+
+\begin{corol}\label{corol:st3moda}
+Sean $b\ge400$ y $n=\lfloor(16b+2)/9\rfloor$. Entonces $\delta_{n-1}<\delta_n>\delta_{n+1}$, $p_b=n$ es el único nivel mayor de $D_3^{\,b}$, y
+$$\frac{\delta_e-\delta_{e-1}}{\delta_e}\ \ge\ \frac{\delta_n-\delta_{n-1}}{\delta_n}\ \ge\ \frac{0.0098}b\qquad\text{para todo }e\le n .$$
+\end{corol}
+\begin{proof}
+$s_n:=16b/9-n\in[-\frac29,\frac69]$ y $s_{n+1}=s_n-1$, así que $s_n+\tau\ge\frac{25}{936}$ y $s_{n+1}+\tau\le-\frac{79}{936}$. Por el Lema \ref{lema:analiticast3}, $\Lambda I_1(s_n)\ge\frac{25}{936}-0.0134>0$ y $\Lambda I_1(s_{n+1})\le-\frac{79}{936}+0.0134<0$. Con la log-concavidad (Corolario \ref{corol:Dab}(ii)) se concluye como en el Corolario \ref{corol:modaD}, y
+$$\frac{\delta_n-\delta_{n-1}}{\delta_n}=\frac{I_1(s_n)}{I_0(s_n)}\ge\frac{\frac{25}{936}-0.0134}{1.052\,V}\ge\frac{0.0098}b .\qedhere$$
+\end{proof}
+
+\begin{corol}\label{corol:st3superiores}
+Para $b\ge401$ y $p_{b-1}<e\le p_b$ vale $\Delta_3^+(b,e)$.
+\end{corol}
+\begin{proof}
+Por el Corolario \ref{corol:st3moda} (para $b-1$ y $b$), $e\ge p_{b-1}+1\ge(16b-13)/9$, luego $e-b\ge(7b-13)/9$, y $s\ge0.0098/b$. Sea $N=\lfloor(e-b-3)/5\rfloor\ge(7b-76)/45$; entonces $e-b\ge5N+3$, de donde $e+1-b-2N\ge3N+4$ y $(e+1-b-2N)(e-b-2N)\ge(3N+4)(3N+3)\ge9N(N+1)$: valen \eqref{eq:st3G1} y \eqref{eq:st3G2} (Observación \ref{obs:st3umbral}). Para la familia usamos el Lema \ref{lema:familias}(ii) con $K=4$: $\beta_1=\frac1N$, $\beta_2=\frac2{(N-1)(N-2)}\le\frac1{25}$, $\beta_3=\frac{3\beta_2}{(1-\beta_2)(N-4)}$, que decrecen ($N\ge60$), y
+$$4\beta_3=\frac{24}{(N-1)(N-2)(N-4)(1-\beta_2)}\le\frac{25}{(N-6)^3}\le s(N-6)\quad\text{si}\quad25\,b\le0.0098\,(N-6)^4 .$$
+Como $N-6\ge(7b-346)/45\ge0.13\,b$ para $b\ge301$, basta $25\le0.0098\cdot0.13^4\,b^3$, que vale para $b\ge208$. El Teorema \ref{teo:st3cascada} da $\Delta_3^+(b,e)$.
+\end{proof}
+
+\paragraph{Cálculos y demostración}\label{sec:st3calc}
+
+\begin{obs}[Cálculos]\label{obs:st3calculos}
+\fichero{scripts/shuffle_stars9.py} (unos $40$ segundos; \texttt{all star9 checks passed}; con \texttt{--big}, rangos mayores, minuto y medio) comprueba:
+\begin{enumerate}[{\rm (i)}]
+\item la fórmula de $|N_k|$ frente al polinomio del Lema \ref{lema:pegado} ($b\le30$); $p_b=\lfloor(16b+2)/9\rfloor$ para $3\le b\le400$; $D_3^{\,b}$ log-cóncavo exactamente para $b\ge5$ y la PEN de $D_3^{\,5},\dots,D_3^{\,9}$ (bases del Corolario \ref{corol:Dab}(ii)); para $11\le b\le400$, $\Lambda_{3,b}$ es unimodal y su único nivel mayor es $N_{p_b+3}$ exactamente para $b\in\mathfrak E$ y $N_{p_b+4}$ en los demás;
+\item sobre vectores: los Lemas \ref{lema:st3grados} y \ref{lema:st3estratos} ($b\le4$); las aplicaciones de la demostración del Lema \ref{lema:st3inferior} ($b=3,4,5$, todos los $k\le b+1$); las cargas del Lema \ref{lema:st3trivial} ($b=4,5,6$); $\Delta_3(5,e)$ montado como en el Lema \ref{lema:st3cortes} a partir de emparejamientos de $\Delta_3(4,\cdot)$; y que el flujo sobre las órbitas de $\mathfrak S_3\wr\mathfrak S_b$ (Lema \ref{lema:simetrizacion}; tipos $(n_0,\dots,n_3)$ y $(n_0,\dots,n_3,n_\top)$, con $\binom b{n_0,\dots}3^{n_1+n_2}$ elementos) coincide con el emparejamiento directo para $\Delta_3^+$ ($b=3,4$, todos los $e$);
+\item el criterio del Teorema \ref{teo:st3cascada} (Observación \ref{obs:st3umbral}; aritmética racional con redondeo diádico hacia fuera, como \fichero{scripts/shuffle_stars7.py}) en $p_{b-1}\le e\le p_b$ para $12\le b\le400$, y el desplazamiento sobre tipos en cuatro pares;
+\item por flujo máximo exacto sobre tipos: $\Delta_3^+(11,e)$ para $16\le e\le18$, y $\Delta_3^+(b,e)$ en los $73$ valores $q_{b-1}<e\le p_b$ ($12\le b\le400$) en que falla el criterio, todos con $b\le82$ (los últimos, $(55,98)$, $(59,105)$, $(64,114)$, $(73,130)$, $(82,146)$): vale en $64$ y falla exactamente en los $(b,p_b)$, $b\in\mathfrak E\setminus\{11\}$ (y en $(11,19)$); esos fallos son solo informativos, pues $q_b=p_b-1$; y $\Delta_3^\downarrow(b,p_b)$ para $b\in\mathfrak E$. Hacen falta $3+64+10=77$ flujos; el guion ejecuta $87$ (los $10$ fallos informativos de $\Delta_3^+$ además);
+\item $(St_3,St_b)$ para $b\le10$ directamente (emparejamientos de orden hacia el primer nivel mayor de $\Lambda_{3,b}$, órbitas de $\mathfrak S_3\times\mathfrak S_b$, \fichero{scripts/shuffle_stars4.py});
+\item el Lema \ref{lema:analiticast3}: momentos, $\tau$, la identidad de $|f|^2$, la factorización de $P'$, $c_0$, $M$, $K_5$, los coeficientes $5.1$ y $4.6$, las colas en $b=400$, el denominador y las desigualdades del Corolario \ref{corol:st3superiores}, en aritmética racional exacta (cotas racionales rigurosas de $\sqrt{\ }$, $\pi$, $\cos\frac25$ y $\exp$); y, en coma flotante, la fórmula integral por cuadratura ($b=30$) y la cota frente a los valores exactos para $400\le b\le500$ ($800$ con \texttt{--big}).
+\end{enumerate}
+\end{obs}
+
+\begin{proof}[Demostración del Teorema \ref{teo:St3todo}]
+\emph{$p_b$.} Para $3\le b\le400$ es la Observación \ref{obs:st3calculos}(i), y para $b\ge400$ el Corolario \ref{corol:st3moda}.
+
+\emph{$b\le10$.} La Observación \ref{obs:Stab}(i), repetida en la Observación \ref{obs:st3calculos}(v).
+
+\emph{$b\ge11$.} Aplicamos el Corolario \ref{corol:st3reduccion} con $b_0=11$, $B=\infty$ y los $q_b$ de la Definición \ref{defi:st3capas}. La base es $\Delta_3^+(11,e)$ para $T(11)=15<e\le18=q_{11}$ (Observación \ref{obs:st3calculos}(iv)). Para $b\ge12$, en los valores $q_{b-1}<e\le q_b$: si $b\le400$, el Teorema \ref{teo:st3cascada} con el criterio de la Observación \ref{obs:st3calculos}(iii) o, donde falla, $\Delta_3^+$ de la Observación \ref{obs:st3calculos}(iv) (para $b\in\mathfrak E$ el valor $p_b$ no hace falta porque $q_b=p_b-1$); si $b\ge401$, como $b,b-1\notin\mathfrak E$, son los $p_{b-1}<e\le p_b$ y vale el Corolario \ref{corol:st3superiores}. Así $\Delta_3(b,e)$ vale para $b\ge11$ y $b-1\le e\le q_b$. Para $b\notin\mathfrak E$ se aplica el Teorema \ref{teo:st3reduccion}(i) y para $b\in\mathfrak E$ el (ii), con $\Delta_3^\downarrow(b,p_b)$ de la Observación \ref{obs:st3calculos}(iv); la hipótesis $3b/2-2<p_b\le2b-2$ sale de la fórmula de $p_b$. Eso da todo lo enunciado, y la dualidad el par $(St_b,St_3)$.
+\end{proof}
+
+\begin{obs}[Lean y reproducción]\label{obs:st3lean}
+Lo formalizado en \fichero{lean/ShuffleStars9.lean} (sin \texttt{sorry} ni axiomas nuevos) está en la Tabla~\ref{0-tab:lean}; los flujos (Hall), la cascada, el lema analítico y los flujos máximos quedan en papel. Reproducción: \texttt{python3 scripts/shuffle\_stars9.py}; \texttt{cd lean \&\& lake build ShuffleStars9}.
+\end{obs}
+
+\begin{obs}[$a\ge4$]\label{obs:st3general}
+\begin{enumerate}[{\rm (i)}]
+\item Para $a=4$, $\mu_4=37/17>2$: las capas $|R|\le2$ acaban en el rango $2b+2$, por debajo del nivel mayor ($\approx5+37b/17$), y arriba solo conviven las capas $|R|=3$, $[4]$ y $\top$. La reducción de la Definición \ref{defi:st3capas} se traslada literalmente (copiar las capas $|R|=3$, de imágenes no llenas por encima de $b$ en cada letra que falta, y $\Delta_4(b,e)$ sobre $B_4^{\,b}\cup D_4^{\,b}$ con la condición ``lleno''), igual que los cortes y la cascada (en $D_4$, $\top$ solo cubre a $[4]$, y $D_4^{\,b}$ es PEN y log-cóncavo para $b\ge7$, Corolario \ref{corol:Dab}). Faltan la parte inferior, que ahora tiene que atravesar las capas $|R|=2$ por encima de su centro, el rango trivial correspondiente, un lema analítico para $f_4=(1+q)^4+q^5$ y los cálculos; no lo hemos hecho.
+\item Para $a\ge5$, $\mu_a<a-2$ y también las capas $|R|=a-2$ llegan al nivel mayor: haría falta un enunciado de tres capas (como $D^{(3)}_m$ en la Observación \ref{obs:capasj}), con dos condiciones encajadas.
+\item Para $a\ge4$ la cascada necesita un factor $D_a^{\,b}$ con la propiedad de los emparejamientos normalizados y los números de rango log-cóncavos, que solo se conoce para $a\le5$, $b\ge2a-1$ (Observación \ref{obs:Stab}(iii)), y una reducción a una banda de niveles (Observación \ref{obs:Stab}(ii)).
+\end{enumerate}
+\end{obs}
+
 \paragraph{Dos estrellas en general.}
 
 \begin{obs}\label{obs:Stab}
 \begin{enumerate}[{\rm (i)}]
-\item \emph{Calculado} (\fichero{scripts/shuffle_stars4.py}, flujos exactos entre las órbitas de $\mathfrak S_a\times\mathfrak S_b$, Lema \ref{lema:simetrizacion}): $\Lambda_{a,b}$ es unimodal por rangos y tiene emparejamientos de orden hacia su primer nivel mayor, luego $(St_a,St_b)$ y $(St_b,St_a)$ son de Sperner, para $a=2$ (hasta $b\le60$ aquí; el Teorema \ref{teo:St2calculo} llega a $400$), $a=3$ y $b\le14$, $a=4$ y $b\le7$ (\texttt{--big}; por defecto $b\le30,10,6$). Los niveles mayores y anchuras de $(St_3,St_b)$ para $b=3,\dots,7$ son $(8;258)$, $(10;1863)$, $(11;14000)$, $(13;110612)$, $(15;879011)$; los de $(St_4,St_b)$ para $b=4,\dots,7$, $(12,13;25454)$, $(15;376386)$, $(17;5679460)$, $(19;86894429)$.
-\item La reducción a dos capas es propia de $a=2$. El rango medio de $D_a$ es $\mu_a=(a2^{a-1}+a+1)/(2^a+1)$ y el nivel mayor de $\Lambda_{a,b}$ está cerca de $a+1+\mu_ab$, mientras que la capa $R=[a]\setminus\{i\}$ acaba en el rango $(a-1)(b+1)$. Para $a=2$, $\mu_2=7/5>1$ y las capas simples no llegan al nivel mayor; para $a\ge3$, $\mu_a<a-1$ ($\mu_3=16/9$, $\mu_4=37/17$) y en los niveles altos conviven las capas con $|R|=a-1$, $|R|=a$ y $\top$, como en $(L_m,St_a)$ con $m\ge4$ (Observación \ref{obs:mgeneral}(iii)). El Lema \ref{lema:cortes2} se generaliza (la rebanada $c\in D_a$ es la parte de $\Lambda_{a,b-1}$ con $R\ge c$) y reduce de nuevo a una banda de niveles; no lo hemos desarrollado.
+\item \emph{Calculado} (\fichero{scripts/shuffle_stars4.py}, flujos exactos entre las órbitas de $\mathfrak S_a\times\mathfrak S_b$, Lema \ref{lema:simetrizacion}): $\Lambda_{a,b}$ es unimodal por rangos y tiene emparejamientos de orden hacia su primer nivel mayor, luego $(St_a,St_b)$ y $(St_b,St_a)$ son de Sperner, para $a=2$ (hasta $b\le60$ aquí; el Teorema \ref{teo:St2calculo} llega a $400$), $a=3$ y $b\le14$, $a=4$ y $b\le7$ (\texttt{--big}; por defecto $b\le30,10,6$); para $a=3$ el Teorema \ref{teo:St3todo} da todo $b$. Los de $(St_3,St_b)$ están en el Teorema \ref{teo:St3todo}; los niveles mayores y anchuras de $(St_4,St_b)$ para $b=4,\dots,7$, $(12,13;25454)$, $(15;376386)$, $(17;5679460)$, $(19;86894429)$.
+\item La reducción a dos capas del Teorema \ref{teo:reduccionSt2} es propia de $a=2$ (para $a=3$ se sustituye por una de dos capas con la condición ``lleno'' (Definición~\ref{defi:st3capas}). El rango medio de $D_a$ es $\mu_a=(a2^{a-1}+a+1)/(2^a+1)$ y el nivel mayor de $\Lambda_{a,b}$ está cerca de $a+1+\mu_ab$, mientras que la capa $R=[a]\setminus\{i\}$ acaba en el rango $(a-1)(b+1)$. Para $a=2$, $\mu_2=7/5>1$ y las capas simples no llegan al nivel mayor; para $a\ge3$, $\mu_a<a-1$ y en los niveles altos conviven las capas con $|R|=a-1$, $|R|=a$ y $\top$, como en $(L_m,St_a)$ con $m\ge4$ (Observación \ref{obs:mgeneral}(iii)). El Lema \ref{lema:cortes2} se generaliza (la rebanada $c\in D_a$ es la parte de $\Lambda_{a,b-1}$ con $R\ge c$) y reduce de nuevo a una banda de niveles; para $a\ge4$ no lo hemos desarrollado (Observación \ref{obs:st3general}).
 \item La capa superior $D_a^{\,b}$ sí es conocida para $a\le5$ y $b\ge2a-1$ (Corolario \ref{corol:Dab}).
 \end{enumerate}
 \end{obs}
 
-\paragraph{Lo que queda abierto.} Para $(St_2,St_b)$, nada: el Teorema \ref{teo:St2todo} da todo $b$, y la Conjetura \ref{conj:nmp2} sigue abierta pero ya no hace falta. Para $a\ge3$ queda abierto todo lo que no está en los rangos calculados (Observación \ref{obs:Stab}); la cascada necesita un factor $D_a^{\,b}$ con la propiedad de los emparejamientos normalizados y los números de rango log-cóncavos, que el Corolario \ref{corol:Dab} da solo para $a\le5$, $b\ge2a-1$, y una reducción a una banda de niveles (Observación \ref{obs:Stab}(ii)).
+\paragraph{Lo que queda abierto.} Para $(St_2,St_b)$ y $(St_3,St_b)$, nada: los Teoremas \ref{teo:St2todo} y \ref{teo:St3todo} dan todo $b$ (dados los casos calculados), y la Conjetura \ref{conj:nmp2} sigue abierta pero ya no hace falta. Para $a\ge4$ queda abierto todo lo que no está en los rangos calculados (Observación \ref{obs:Stab}): $a=4$ tiene la misma forma de dos capas ($\mu_4=37/17>2$) y $a\ge5$ necesitaría tres (Observación \ref{obs:st3general}); la cascada necesita un factor $D_a^{\,b}$ con la propiedad de los emparejamientos normalizados y los números de rango log-cóncavos, que el Corolario \ref{corol:Dab} da solo para $a\le5$, $b\ge2a-1$, y una reducción a una banda de niveles (Observación \ref{obs:Stab}(ii)).
 
 \input{biblio}
 

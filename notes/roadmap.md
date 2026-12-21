@@ -60,16 +60,16 @@ Labels below are those of the part files (cite across parts as `II-teo:...`).
   new `(L_2,T_10)`, `(L_2,T'_10)`); complete list for `n_S+n_T ≤ 12` (`teo:sperner12`, computed);
   `n_S+n_T = 13` all but 4 pairs (`obs:sperner13`); `prop:spernerfam`, `prop:tallosL2`. For all
   `a`: `(L_2,St_a)` (`teo:L2estrella`, width = central trinomial), `(L_3,St_a)` (`teo:L3todo`),
-  `(L_4,St_a)` (`teo:L4todo`), `(L_5,St_a)` (`teo:L5todo`), and `(St_2,St_b)` for all `b`
-  (`teo:St2todo`); `L_3`–`L_5` and `St_2` given computed base cases. Tools: product theorem
+  `(L_4,St_a)` (`teo:L4todo`), `(L_5,St_a)` (`teo:L5todo`), and `(St_2,St_b)`, `(St_3,St_b)` for
+  all `b` (`teo:St2todo`, `teo:St3todo`); `L_3`–`L_5`, `St_2`, `St_3` given computed base cases. Tools: product theorem
   `teo:producto` (Harper; Hsieh–Kleitman) and `corol:productocadenas`, cascades `teo:cascada`,
   `teo:cascadalarga`, `teo:cascadaD`, displacement `teo:desplazamiento`. `prop:m7`: `D_m` fails
   for `m ≥ 7`, so `conj:Dm` is stated for `3 ≤ m ≤ 6` and superseded by `conj:Dmbis`.
 - Open: `conj:estrellas` — `(L_m,St_a)`, `m ≥ 6` (`conj:Dmbis`; `m = 6` checked `3 ≤ a ≤ 24`;
-  what is missing: `obs:mseis`) and `(St_a,St_b)`, `a ≥ 3` (computed `b ≤ 14`, `7` for `a = 3, 4`;
-  `obs:Stab`); `preg:sperner2`; `conj:L2`; `conj:nmp`, `conj:nmp2` (no longer needed); a
+  what is missing: `obs:mseis`) and `(St_a,St_b)`, `a ≥ 4` (computed `b ≤ 7` for `a = 4`; `obs:Stab`;
+  `a = 4` has the same two-layer shape as `a = 3`, `μ_4 = 37/17 > 2`, `obs:st3general`; `a ≥ 5` needs three layers); `preg:sperner2`; `conj:L2`; `conj:nmp`, `conj:nmp2` (no longer needed); a
   characterisation of Sperner pairs.
-- Lean: `ShuffleSperner{,2}`, `ShuffleStars{,General,2,…,7}`, `ShuffleProduct` (`teo:producto`).
+- Lean: `ShuffleSperner{,2}`, `ShuffleStars{,General,2,…,7,9}`, `ShuffleProduct` (`teo:producto`).
 
 ### 5. Several trees and associativity — Part V (`extensiones_V_asociatividad.tex`)
 - Proved: k-fold recursion `prop:reck` (leaf edges matter for `k ≥ 3`, `obs:hojas`); iterated

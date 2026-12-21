@@ -788,6 +788,14 @@ Arithmetic: `cover_poly`, `cover_a` (`corol:criterio5todo`), `disp_q`, `disp_top
 `native_decide` example: slack `200 ≤ a ≤ 400`. Paper only: `teo:cascadalarga`, `lema:familias`,
 `lema:analitica5`, max-flows; `scripts/shuffle_stars7.py` (about 100-120 s; `--big` about 5 min, outside `check_all.sh`).
 
+### `ShuffleStars9.lean`
+
+Namespace `StarStar3` (no imports): `(St_3, St_b)`. `vdowns_length_le`, `vups_length_ge` (`lema:st3grados`: degrees
+of `D_3^b`), `one_letter_rank` (rank of a one-letter vector `≤ b`), `rank_le_counts` (`|y| ≤ b + n_2 + 2 n_3`),
+`reduction` (`corol:st3reduccion`, abstract induction). `native_decide` examples: `p_b = ⌊(16b+2)/9⌋` and the peak
+`N_{p_b+3}` / `N_{p_b+4}`, `b ≤ 300`. Paper only: flows, cascade, analytic lemma, max-flows; `scripts/shuffle_stars9.py`
+(about 40 s; `--big` about 95 s).
+
 ### `ShuffleCorrelation4.lean`
 
 Namespace `Cor4`: polynomial certificates for `conj:simetrica3` beyond the arborescent class. Integer
