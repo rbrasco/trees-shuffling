@@ -248,6 +248,12 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   (`C_1^k[X]`, `k ≥ n_X-1`; `lema:desc`, `cor:desc`); `scripts/shuffle_symmetry5.py`,
   `lean/ShuffleSymmetry5.lean`. [ ] Open: `C_1^k[X]` with `k ≤ n_X-2`; case (B)
   for tops with `ν_2(X)=0` that are not stars; separation beyond 14 vertices.
+  [x] Round 18 (§`sec:tallolargo`): `teo:sim6B` (case (B) never occurs: factorisation
+  `lema:sim6fact`, levels 3..7, by hand), `cor:sim6largos` (`conj:simetria` for `C_1^k[X]`,
+  `k ≥ n_X-1`, `n_X ≤ 16`), `cor:sim6umbral` (`k ≥ max(μ_X+1,6)`: companions are `C_1^k[Z]`),
+  `obs:sim6escobas` (`teo:escobas3` by hand except nine pairs `(m,k)`); `scripts/shuffle_symmetry6.py`,
+  `lean/ShuffleSymmetry6.lean`. [ ] Open: case (A) for `n_X ≥ 17`; case (a) of `prop:reduccionX`
+  for `max(μ_X+1,6) ≤ k ≤ n_X-2`; the nine broom pairs.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the
@@ -378,12 +384,17 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   Lean in general (`ShuffleProduct.lean`).
   Open: `conj:nmp` and `conj:nmp2` (no longer needed); general m; `preg:sperner2`
   (every S has a non-Sperner partner? a pair with n_S, n_T >= 3? `(St_a, L_n)` for
-  n >= 4?), `conj:L2` (spiders, <= 2 leaves; infinitely many T), `conj:estrellas` for
-  (L_m, St_a) with m >= 5, a >= 2 (`conj:Dm`) and (St_a, St_b) with a >= 3 beyond the computed ranges.
+  n >= 6?), `conj:L2` (spiders, <= 2 leaves; infinitely many T), `conj:estrellas` for
+  (L_m, St_a) with m >= 6, a >= 2 (`conj:Dmbis`) and (St_a, St_b) with a >= 3 beyond the computed ranges.
   [x] Round 17 (§`sec:L4`, `scripts/shuffle_stars6.py`, `lean/ShuffleStars6.lean`): (L_4, St_a) and
   (St_a, L_4) Sperner for EVERY a (`teo:L4todo`: `lema:capas`, `teo:induccion`, displacement
   `teo:desplazamiento`, `lema:analitica4`; computed a <= 8, 212 exceptional pairs, criterion
   81 <= a <= 419). Open: (L_m, St_a) for m >= 5 (`conj:Dm`).
+  [x] Round 18 (§`sec:L4`, `scripts/shuffle_stars7.py`, `lean/ShuffleStars7.lean`): (L_5, St_a) and (St_a, L_5)
+  Sperner for EVERY a (`teo:L5todo`, given `teo:L4todo` and the computed cases: `teo:cascadalarga` long cascade
+  with profile, `lema:familias`, `lema:analitica5`, `corol:criterio5todo`, 262 max-flows). `prop:m7`: `D_m` fails
+  in the lower band for m >= 7, so `conj:Dm` is restricted to 3 <= m <= 6 (false for m = 7, 8); `conj:Dmbis`
+  (j-layer version, `obs:capasj`) is open. [ ] Open: (L_m, St_a) for m >= 6.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that

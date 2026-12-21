@@ -345,6 +345,15 @@ over the components of the crown) and `eqBelow_stem_eqLegs`; the arithmetic
 `not_palindromic_Bfar` (case (e), all `k ≥ 3`), `not_palindromic_F2`, `not_palindromic_T23`.
 Paper only: `lema:desc`, `cor:desc`, the case analysis; evidence in `scripts/shuffle_symmetry5.py`.
 
+### `ShuffleSymmetry6.lean`
+
+Paper §`sec:tallolargo`, `teo:sim6B` (case (B) of `teo:largos` for any top). The arithmetic
+of the levels as general statements: `sim6_delta3_pos`, `sim6_delta3_zero`, `sim6_level_sigma`,
+`sim6_level5`, `sim6_level6`, `sim6_level7a`, `sim6_level7b`. Kernel certificates, for all `k ≥ 6`
+at once: `not_palindromic_sim6a`, `not_palindromic_sim6b`, `not_palindromic_sim6broom` (one tree
+per case). Paper only: the factorisation `lema:sim6fact` and the level equations; evidence in
+`scripts/shuffle_symmetry6.py` (`--nx`).
+
 `ShuffleAssoc2.lean` continues `ShuffleAssoc.lean` (copied literally):
 `lam2_nil_pos`, `Lcount_pos`; monotonicity `lam2_mono_cons`,
 `Lcount_mono_cons`, `Lam_mono_cons`; strict growth `Lcount_lt_cons_leaf`,
@@ -769,6 +778,15 @@ classical injections of `[0,m+1]^a` and `D_m`; `ordmatch_L4` is `m = 3` (with `t
 only, below `K`. Strata facts for an arbitrary top value: `lowers_strata_gen`, `count_lowers_drop_gen`,
 `owner_eq_gen`, `top_up_gen`, `sum_le_top2/3`. `native_decide` examples: criterion for `81 ≤ a ≤ 419`.
 Paper only: displacement cascade, analytic lemma, upper half; `scripts/shuffle_stars6.py`.
+
+### `ShuffleStars7.lean`
+
+Namespace `Cubos.LmSt` (imports `ShuffleStars6`): `(L_5, St_a)`. `ordmatch_L5` is the assembly of `teo:L5todo`
+(order-matchings of `M_{4,a}` below `K(4,a)`, the injections of `[0,5]^a` and `D_5` on the band give those of
+`M_{5,a}` below `K(5,a)`). `not_DT_low` (`prop:m7`, all `m ≥ 4`, pigeonhole) and `not_DT_seven` (`D_7(a,3a+1)`).
+Arithmetic: `cover_poly`, `cover_a` (`corol:criterio5todo`), `disp_q`, `disp_top` (`corol:desplaz5`);
+`native_decide` example: slack `200 ≤ a ≤ 400`. Paper only: `teo:cascadalarga`, `lema:familias`,
+`lema:analitica5`, max-flows; `scripts/shuffle_stars7.py` (about 100-120 s; `--big` about 5 min, outside `check_all.sh`).
 
 ### `ShuffleCorrelation4.lean`
 
