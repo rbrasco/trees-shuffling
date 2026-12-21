@@ -335,6 +335,16 @@ exactly `B1`…`B6`), the reduction of `prop:grande` to the three identities,
 `scripts/shuffle_symmetry4.py` and is not formalised; so `teo:escobas3`
 itself is not in Lean.
 
+### `ShuffleSymmetry5.lean`
+
+Paper §`sec:tallolargo` (long stems). General lemmas: `crownPoly`,
+`eqBelow_crownPoly` (`cor:truncacion`(iii): `F_{S,T} ≡ ∏_K F_{K,T}` mod `q^{m+1}`
+over the components of the crown) and `eqBelow_stem_eqLegs`; the arithmetic
+`caseC_ineq`, `caseB_far_pos`, `caseB_eq_first/second`, `caseB_split`. Certificates:
+`not_palindromic_caseC_family` (paper's case (b); 16 + 1 kernel computations),
+`not_palindromic_Bfar` (case (e), all `k ≥ 3`), `not_palindromic_F2`, `not_palindromic_T23`.
+Paper only: `lema:desc`, `cor:desc`, the case analysis; evidence in `scripts/shuffle_symmetry5.py`.
+
 `ShuffleAssoc2.lean` continues `ShuffleAssoc.lean` (copied literally):
 `lam2_nil_pos`, `Lcount_pos`; monotonicity `lam2_mono_cons`,
 `Lcount_mono_cons`, `Lam_mono_cons`; strict growth `Lcount_lt_cons_leaf`,

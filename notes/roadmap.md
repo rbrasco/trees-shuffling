@@ -244,6 +244,11 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   stabilisation, uniqueness of `k`, `ideals_B1..B6`, `trunk2/5/6_impossible`,
   `not_palindromic_E1/E2`). [ ] Open: `conj:simetria` in general;
   formalising the search and the combinatorial part of `teo:escobas3`.
+  [x] Round 14 (§`sec:tallolargo`): `teo:aranastallo2` (one tree with at
+  most one branching vertex suffices), `corol:w2` (w ≤ 2), `teo:largos`
+  (`C_1^k[X]`, `k ≥ n_X-1`; `lema:desc`, `cor:desc`); `scripts/shuffle_symmetry5.py`,
+  `lean/ShuffleSymmetry5.lean`. [ ] Open: `C_1^k[X]` with `k ≤ n_X-2`; case (B)
+  for tops with `ν_2(X)=0` that are not stars; separation beyond 14 vertices.
 - [x] Maximal chains = linear extensions of `V(S)^op × V(T)`; hook-length
   formula for linear trees checked; 4 634 056 for the annex example. Lean:
   `lean/ShuffleFamilies.lean` proves that covers add one cell and the
