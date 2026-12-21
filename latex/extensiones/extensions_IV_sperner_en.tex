@@ -23,7 +23,7 @@
 \begin{abstract}
 \noindent Part~IV of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
 
-A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ and $(L_5,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} and~\ref{teo:L5todo}), and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
+A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ and $(L_6,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and~\ref{teo:L6todo}; the last three given the computed cases), and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -309,7 +309,7 @@ If each of $S$ and $T$ is linear or a star, the pair $(S,T)$ is Sperner.
 \begin{enumerate}[{\rm (i)}]
 \item Is there, for every tree $S$, a tree $T$ such that $(S,T)$ is not Sperner? This is so for $S=C$ and $S=L_2$ (Theorem \ref{teo:nosperner}). With $S=C$ there are infinitely many: lengthening the path under the root of $T$ adds a chain from below and changes neither the width nor the largest level; see also the trees $T_m$ of \cite{VW07}, another infinite family of pairs $(C,T_m)$ that are not Sperner (Remark \ref{obs:nosperner}(i)). With $S=L_2$ lengthening the stem only works a finite number of times (Proposition \ref{prop:tallosL2} and Remark \ref{obs:familiasL2}), and we do not know whether there are infinitely many (Conjecture \ref{conj:L2}).
 \item Is there any pair with $n_S,n_T\ge3$ that is not Sperner? There is none with $n_S+n_T\le13$ (except, perhaps, among the four unchecked pairs of Remark \ref{obs:sperner13}), nor with $S=L_3$ and $n_T\le12$, nor with $S=St_2$ and $n_T\le12$.
-\item Are all pairs $(St_a,L_n)$ Sperner, and in general those of Conjecture \ref{conj:estrellas}? For $a=1$ it is Proposition \ref{prop:spernerfam}(i), for $n=2$ it is Theorem \ref{teo:L2estrella} (all $a$); for $n=3,4,5$ they are Theorems \ref{teo:L3todo}, \ref{teo:L4todo} and \ref{teo:L5todo} (all $a$, the last two given the computed cases; Sections \ref{sec:cubos} and \ref{sec:L4}); it is open for $n\ge6$ (Section \ref{sec:estrellas}), and Remark \ref{obs:estrellas} gives the computed cases; for two stars see Section \ref{sec:estrellasestrellas}.
+\item Are all pairs $(St_a,L_n)$ Sperner, and in general those of Conjecture \ref{conj:estrellas}? For $a=1$ it is Proposition \ref{prop:spernerfam}(i), for $n=2$ it is Theorem \ref{teo:L2estrella} (all $a$); for $n=3,\dots,6$ they are Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo} (all $a$, the last three given the computed cases; Sections \ref{sec:cubos} and \ref{sec:L4}); it is open for $n\ge7$ (Conjecture \ref{conj:Dmbis}), and Remark \ref{obs:estrellas} gives the computed cases; for two stars see Section \ref{sec:estrellasestrellas}.
 \end{enumerate}
 \end{preg}
 
@@ -320,7 +320,7 @@ If each of $S$ and $T$ is linear or a star, the pair $(S,T)$ is Sperner.
 Conjecture \ref{conj:estrellas} has three cases: two linear trees, a linear tree and a star, and two stars. Recall that $L_m$ has $m$ vertices and $St_a$ has $a+1$ (the root and $a$ maximal vertices), so that $St_1=L_2$ and $L_1=C$. The status of the conjecture is as follows.
 \begin{itemize}
 \item $(L_m,L_n)$: a theorem (Proposition \ref{prop:spernerfam}(i)). The orientation does not matter: $V(L_m)$ is a chain and a chain is isomorphic to its opposite, so $P_{L_m,L_n}\cong[m]\times[n]$ and $\J(P_{L_m,L_n})=L(m,n)$, which is Sperner by Stanley's theorem \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; a linear-algebra proof is in \cite{Pro82}).
-\item $(L_m,St_a)$: the cases $m=1$ (Proposition \ref{prop:spernerfam}(ii)) and $a=1$ (previous case) were known; the case $m=2$, for every $a$, is new (Theorem \ref{teo:L2estrella}); the cases $m=3,4,5$ are proved for every $a$ (Theorems \ref{teo:L3todo}, \ref{teo:L4todo} and \ref{teo:L5todo}, given the computed cases; Sections \ref{sec:cubos} and \ref{sec:L4}); the rest is checked by computer in the range of Remark \ref{obs:estrellasnuevas}.
+\item $(L_m,St_a)$: the cases $m=1$ (Proposition \ref{prop:spernerfam}(ii)) and $a=1$ (previous case) were known; the case $m=2$, for every $a$, is new and fully proved (Theorem \ref{teo:L2estrella}); the cases $m=3,\dots,6$ are proved for every $a$ (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo}; all four depend on computations: $m=3$ on the superior values with $6\le a\le28$, $m=4$ also on Remark \ref{obs:calculos4}, $m=5$ on Remark \ref{obs:calculos5} and $m=6$ on Remark \ref{obs:calculos6}; Sections \ref{sec:cubos} and \ref{sec:L4}); the rest ($m\ge7$, Conjecture \ref{conj:Dmbis}) is checked by computer in the range of Remark \ref{obs:estrellasnuevas}.
 \item $(St_a,St_b)$: the case $a=1$ is again Theorem \ref{teo:L2estrella}, because $St_1=L_2$; the cases $a=2,3$, for every $b$, given the computed cases (Theorems \ref{teo:St2todo} and \ref{teo:St3todo}), and the other computed ranges: Section \ref{sec:estrellasestrellas}; the rest is checked by computer in the ranges of Remarks \ref{obs:estrellasnuevas} and \ref{obs:Stab}.
 \end{itemize}
 By duality (Corollary \ref{II-cor:inversion}) every statement holds equally for the reversed pair.
@@ -437,7 +437,7 @@ With a program independent of that of Remark \ref{obs:estrellas}, which works in
 The default run, under two minutes, does the same up to $2\cdot10^6$ elements ($(L_m,St_a)$ with $m\le180,51,23,13,9,6,4,3,3,2,2,2$ for $a=2,\dots,13$, and $(St_a,St_b)$ with $b\le8,6,4$ for $a=2,3,4$), and also checks the isomorphisms of Lemma \ref{lema:coordestrellas} (explicitly in fourteen small pairs, and through the rank polynomials in all pairs with at most $10^6$ elements of the ranges above) and Lemma \ref{lema:mitadsuperior} in the same range. The results agree with those of Remark \ref{obs:estrellas} where they overlap; for $m\ge3$ and larger $a$ see Section \ref{sec:cubos} and Remark \ref{obs:mgeneral}.
 \end{obs}
 
-\paragraph{What remains open.} Conjecture \ref{conj:estrellas} for $(L_m,St_a)$ with $m\ge6$ and $a\ge2$ (Section \ref{sec:L4}), and for $(St_a,St_b)$ with $4\le a\le b$. Except for those of $(St_a,St_a)$, these lattices are not rank-symmetric (Theorem \ref{II-teo:simcasos}), and in general they do not have the normalized matching property (it already fails for $(L_3,St_2)$; checked in the script), so the product theorems for Peck posets \cite{Can80,PSS80} do not apply; for $(L_m,St_a)$ with large $a$, Lemma \ref{lema:mitadsuperior} reduces the question to the lower half, and for $m=3$ to a statement about the cubes $[0,2]^a\subset[0,3]^a$, analogous to Lemma \ref{lema:trinomial}, which is proved in Section \ref{sec:cubos} (for $m=4,5$, in Section \ref{sec:L4}).
+\paragraph{What remains open.} Conjecture \ref{conj:estrellas} for $(L_m,St_a)$ with $m\ge7$ and $a\ge2$ (Section \ref{sec:L4}; Conjecture \ref{conj:Dmbis}), and for $(St_a,St_b)$ with $4\le a\le b$. Except for those of $(St_a,St_a)$, these lattices are not rank-symmetric (Theorem \ref{II-teo:simcasos}), and in general they do not have the normalized matching property (it already fails for $(L_3,St_2)$; checked in the script), so the product theorems for Peck posets \cite{Can80,PSS80} do not apply; for $(L_m,St_a)$ with large $a$, Lemma \ref{lema:mitadsuperior} reduces the question to the lower half, and for $m=3$ to a statement about the cubes $[0,2]^a\subset[0,3]^a$, analogous to Lemma \ref{lema:trinomial}, which is proved in Section \ref{sec:cubos} (for $m=4,5,6$, in Section \ref{sec:L4}).
 
 \section{The two cubes and \texorpdfstring{$(L_3,St_a)$}{(L\_3,St\_a)}}\label{sec:cubos}
 
@@ -751,7 +751,7 @@ The cascade misses $a\le28$ narrowly: at $e=3a/2$ the slack is $\approx0.4/a$ an
 \begin{enumerate}[{\rm (i)}]
 \item Corollary \ref{corol:tipos} holds for the whole $M_{m,a}$. With it, \fichero{scripts/shuffle_stars2.py} checks that $(L_m,St_a)$ is rank-unimodal and has order-matchings toward the first largest level (hence is Sperner) for $m=3,\dots,10$ and $a\le100,50,30,20,16,13,11,10$ respectively (\texttt{--big}; by default $a\le50,25,18,14,11,10$ for $m=3,\dots,8$); the levels $k\ge K$ are covered by Lemma \ref{lema:mitadsuperior}. For instance, for $a=10$ it reaches $m=10$, against $m\le4$ in Remark \ref{obs:estrellasnuevas}.
 \item From the rank numbers (computed in the script for $a\le200$), $N_K$ is a largest level of $(L_m,St_a)$ exactly for: $m=2$, $a\ge2$; $m=3$, $a\in\{1,2\}$ or $a\ge5$ (every $a$, by Theorem \ref{teo:unimodal}); $m=4$, $a\ge9$; $m=5$, $a\in\{9,11\}$ or $a\ge13$; $m=6$, $a\ge17$; $m=7$, $a\in\{17,19\}$ or $a\ge21$; $m=8$, $a\ge26$. All are rank-unimodal.
-\item For fixed $m$ and large $a$, the levels $k\ge(m-2)(a+1)+1$ meet only the layers $m-1$ and $m$, and what is needed up to $N_K$ is the two-cube statement for $[0,m-1]^a\subset[0,m]^a$, with $e\le\lfloor ma/2\rfloor$. Copying everything (Lemma \ref{lema:copia}) no longer works for $m\ge4$: it would require every vector of level $e-1$ with no coordinate $m$ to have some coordinate $m-1$, which forces $e\ge(m-2)a+2>\lfloor ma/2\rfloor$. Lemma \ref{lema:cortes} generalizes by cutting the last coordinate (the slice $c$ is the part of $M_{m,a-1}$ formed by the layers $r\ge c$), and again reduces the problem to a band of top levels; we have not developed this. Instead, Section \ref{sec:L4} copies the layers $r\le m-2$ (Lemma \ref{lema:capas}) and leaves only the two top layers on the band of $m$.
+\item For fixed $m$ and large $a$, the levels $k\ge(m-2)(a+1)+1$ meet only the layers $m-1$ and $m$, and what is needed up to $N_K$ is the two-cube statement for $[0,m-1]^a\subset[0,m]^a$, with $e\le\lfloor ma/2\rfloor$. Copying everything (Lemma \ref{lema:copia}) no longer works for $m\ge4$: it would require every vector of level $e-1$ with no coordinate $m$ to have some coordinate $m-1$, which forces $e\ge(m-2)a+2>\lfloor ma/2\rfloor$. Lemma \ref{lema:cortes} generalizes by cutting the last coordinate (the slice $c$ is the part of $M_{m,a-1}$ formed by the layers $r\ge c$), and again reduces the problem to a band of top levels; this is Lemma \ref{lema:cortesm} (for $m=6$, Theorem \ref{teo:L6todo}). In addition, Section \ref{sec:L4} copies the layers $r\le m-2$ (Lemma \ref{lema:capas}) and leaves only the two top layers on the band of $m$.
 \end{enumerate}
 \end{obs}
 
@@ -823,7 +823,7 @@ For $m=3$ hypothesis (a) is Theorem \ref{teo:L2estrella} ($K(2,a)=a+2$) and (b) 
 For $3\le m\le6$ and $a\ge2$, $D_m(a,e)$ holds on the whole band of $m$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
 \end{conj}
 
-For $m=3$ it is true (Theorems \ref{teo:unimodal} and \ref{teo:L3todo}). For $m=4$ it is true: for $a\ge9$ by Theorem \ref{teo:L4todo} ($N_K$ is a largest level, Remark \ref{obs:mgeneral}(ii), and $D_4$ holds on the band); for $5\le a\le8$ by Remark \ref{obs:Dmnecesario}(i) ($N_K$ is not largest and $D_4$ fails); and for $a=2,3,4$ by direct computation of the lattice, where (i) does not apply because hypothesis (a) fails (the unique largest level of $M_{3,a}$ is $N_{K-1}$) and $D_4$ fails at $(a,e)=(2,3),(3,6),(4,8)$. Remark \ref{obs:Dmnecesario}(ii) also checks it for $m=4$ in the range stated there. For $m=5$ it is true (Theorem \ref{teo:L5todo}); for $m=6$ it is open; and for $m=7,8$ it is false (Proposition \ref{prop:m7}), hence the restriction to $3\le m\le6$ (Conjecture \ref{conj:Dmbis} replaces it for every $m$).
+For $m=3$ it is true (Theorems \ref{teo:unimodal} and \ref{teo:L3todo}). For $m=4$ it is true: for $a\ge9$ by Theorem \ref{teo:L4todo} ($N_K$ is a largest level, Remark \ref{obs:mgeneral}(ii), and $D_4$ holds on the band); for $5\le a\le8$ by Remark \ref{obs:Dmnecesario}(i) ($N_K$ is not largest and $D_4$ fails); and for $a=2,3,4$ by direct computation of the lattice, where (i) does not apply because hypothesis (a) fails (the unique largest level of $M_{3,a}$ is $N_{K-1}$) and $D_4$ fails at $(a,e)=(2,3),(3,6),(4,8)$. Remark \ref{obs:Dmnecesario}(ii) also checks it for $m=4$ in the range stated there. For $m=5,6$ it is true (Theorems \ref{teo:L5todo} and \ref{teo:L6todo}, given the computed cases); and for $m=7,8$ it is false (Proposition \ref{prop:m7}), hence the restriction to $3\le m\le6$ (Conjecture \ref{conj:Dmbis} replaces it for every $m$).
 
 \paragraph{Strata and displacement}\label{sec:lmdesplaz}
 
@@ -973,7 +973,7 @@ With the notation above (the band $\lfloor(m-1)a/2\rfloor\le e\le\lfloor ma/2\rf
 $$s=s(a,e)=\frac{c_e-c_{e-1}}{c_e},\qquad D=e-(m-3)a .$$
 Since $(c_d)$ is log-concave and symmetric about $ma/2$ (Corollary \ref{corol:productocadenas}), $s(a,e)\ge s(a,\lfloor ma/2\rfloor)>0$ for $1\le e\le\lfloor ma/2\rfloor$. We use Lemma \ref{lema:estratosm} without citing it each time: (i) $x\in R^{(k)}$ covers exactly $k$ vectors of $R^{(k-1)}$ (those lowering an $m$ to $t$), with $n_t=n_t(x)+1$; if $k=1$, a single vector of $Q$, its owner $o(x)$; (ii) the vectors covering one of $R^{(k)}$, $k\ge1$, lie in $R^{(k)}\cup R^{(k+1)}$; (iii) for $y\in Q$, $|y|\le(m-3)a+n_u(y)+2n_t(y)$ and $|y|\le(m-4)a+n_v(y)+2n_u(y)+3n_t(y)$.
 
-\emph{Status.} All of the above is proved, except for the computations of Remarks \ref{obs:calculos5} and \ref{obs:capasj} (computed); open: $(L_m,St_a)$ for $m\ge6$.
+\emph{Status.} All of the above is proved, except for the computations of Remarks \ref{obs:calculos5}, \ref{obs:calculos6} and \ref{obs:capasj} (computed); open: $(L_m,St_a)$ for $m\ge7$ (Conjecture \ref{conj:Dmbis}).
 
 \begin{teo}\label{teo:L5todo}
 For every $a\ge1$ the pairs $(L_5,St_a)$ and $(St_a,L_5)$ are Sperner. For $a\ge13$ the lattice $M_{5,a}$ is rank-unimodal and $N_K$, with $K=5+\lfloor5a/2\rfloor$, is a largest level, of width
@@ -1124,7 +1124,155 @@ Let $N=\lfloor a/12\rfloor\ge17$, so $12N\le a<12(N+1)$. By log-concavity and Le
 \emph{$a\ge13$.} Theorem \ref{teo:induccion} with $m=5$. Hypothesis (a) is the injections along covers of $M_{4,a}$ below $K(4,a)$, given by the proof of Theorem \ref{teo:L4todo} for $a\ge9$. Hypothesis (b), $D_5(a,e)$ for $2a\le e\le\lfloor5a/2\rfloor$: for $a\ge204$, Corollary \ref{corol:criterio5todo}; for $13\le a\le210$, Theorem \ref{teo:cascadalarga} with the criterion of Remark \ref{obs:calculos5}(i) outside the $262$ pairs, and Remark \ref{obs:calculos5}(ii) at them. Theorem \ref{teo:induccion} gives rank-unimodality, that $N_K$ is a largest level, and the Sperner property; duality gives $(St_a,L_5)$. The layer $2$ ends at rank $2a+2<K$ and the layer $3$ meets $N_K$ in $[0,3]^a_{K-3}$: hence the width. Conjecture \ref{conj:Dm} for $m=5$: if $a\ge13$, both conditions hold; if $2\le a\le12$, Remark \ref{obs:calculos5}(v) (and Remark \ref{obs:Dmnecesario}(ii)).
 \end{proof}
 
-\paragraph{\texorpdfstring{$m\ge6$}{m>=6}: the two top layers do not suffice}\label{sec:m5m}
+\paragraph{\texorpdfstring{$(L_6,St_a)$}{(L\_6,St\_a)}: slicing, refined cascade and weighted displacement}\label{sec:m6}
+
+We follow \ref{sec:m5} (with $t=m-1$, $u=m-2$, $v=m-3$, $s=s(a,e)$ and $D=e-(m-3)a$). For $m=6$ the band is $\lfloor5a/2\rfloor\le e\le3a$, $D\le0$ and $c_d=|[0,6]^a_d|$. What is new with respect to $m=5$: a slicing lemma for $D_m$ that reduces the band to five values for each $a$ (Corollary \ref{corol:cortes6}); a modular and slightly sharper version of the long cascade (Theorem \ref{teo:cascadamod}); a weighted displacement whose bounds depend only on $(n_t,n_u,n_v)$ (Lemma \ref{lema:ponderado}); and the central slack of $[0,6]^a$ (Lemma \ref{lema:analitica6}).
+
+\begin{teo}\label{teo:L6todo}
+For every $a\ge1$ the pairs $(L_6,St_a)$ and $(St_a,L_6)$ are Sperner. For $a\ge17$ the lattice $M_{6,a}$ is rank-unimodal and $N_K$, with $K=3a+6$, is a largest level, of width
+$$|N_K|=\bigl|[0,4]^a_{3a+2}\bigr|+\bigl|[0,5]^a_{3a+1}\bigr|+\bigl|[0,6]^a_{3a}\bigr|$$
+($11542428716480$, $78083639798830$, $529581622082529$, $3599740725638331$ for $a=17,\dots,20$; computed: it is the unique largest level for $17\le a\le150$). Conjecture \ref{conj:Dm} holds for $m=6$; hence it holds in its whole range $3\le m\le6$.
+\end{teo}
+
+\paragraph{Slicing}
+
+Let $D^\natural_m(a,e)$ be the statement $D_m(a,e)$ without the condition on the layer $m-1$: targets $\{m-1\}\times Q_{e+1}\sqcup\{m\}\times R_e$. Clearly $D_m(a,e)\Rightarrow D^\natural_m(a,e)$; and if $2e<(m-1)a$, $D^\natural_m(a,e)$ always holds: the successors in symmetric chain decompositions of $Q$ and of $R$ (Lemma \ref{lema:scdproducto}) map $Q_e$ into $Q_{e+1}$ and $R_{e-1}$ into $R_e$ ($2(e-1)<ma$), in different layers.
+
+\begin{lema}[Slicing for $D_m$]\label{lema:cortesm}
+Let $m\ge3$, $a\ge2$ and $e\ge1$. If $D_m(a-1,e-c)$ holds for $0\le c\le m-2$ with $c\le e$, $D^\natural_m(a-1,e-m+1)$ holds and $2(e-m-1)<m(a-1)$, then $D_m(a,e)$ holds.
+\end{lema}
+\begin{proof}
+As in Lemma \ref{lema:cortes}, we cut by the last coordinate $c$: the elements $(r,(x',c))$ with $r\in\{m-1,m\}$ form the \emph{slice} $c$. For $c\le m-2$, $(r,x')\mapsto(r,(x',c))$ identifies the graph of $D_m(a-1,e-c)$ with the slice $c$ of that of $D_m(a,e)$ (with the covers that do not touch the last coordinate): the sources of rank $e+m-1$ of the slice are those of rank $e-c+m-1$ of $M_{m,a-1}$, and a target $(m-1,(x'',c))$ has a coordinate $m-1$ if and only if $x''$ has one. For $c=m-1$ the same happens with $D^\natural_m(a-1,e-m+1)$, because every $(m-1,(x'',m-1))$ has the coordinate $m-1$. The slice $c=m$ lies in the layer $m$: its sources are the $(m,(y',m))$ with $y'\in[0,m]^{a-1}_{e-1-m}$, and the successor of a symmetric chain decomposition of $[0,m]^{a-1}$ maps them injectively to $(m,(y'',m))$, $|y''|=e-m$, because $2(e-1-m)<m(a-1)$. The union of these maps preserves $c$, hence is injective, and maps every source to a target covering it.
+\end{proof}
+
+\begin{corol}\label{corol:cortes6}
+Let $a\ge2$ and assume that $D_6(a-1,e')$ holds on the whole band of $a-1$. Then $D_6(a,e)$ holds for $\lfloor5(a-1)/2\rfloor+4\le e\le3a-3$. The other values of the band of $a$, which we call \emph{superior}, are $3a-2,3a-1,3a$ and $\lfloor5a/2\rfloor$ ($a$ even) or $\lfloor5a/2\rfloor,\lfloor5a/2\rfloor+1$ ($a$ odd).
+\end{corol}
+\begin{proof}
+For $c\le4$, $\lfloor5(a-1)/2\rfloor\le e-4\le e-c\le3(a-1)$. If $2(e-5)<5(a-1)$, $D^\natural_6(a-1,e-5)$ always holds; otherwise $\lfloor5(a-1)/2\rfloor\le e-5\le3(a-1)$ and it holds because $D_6(a-1,e-5)$ does. And $2(e-7)<6(a-1)$ because $e\le3a-3$. Lemma \ref{lema:cortesm} applies. Finally, $\lfloor5(a-1)/2\rfloor+4$ is $\lfloor5a/2\rfloor+1$ if $a$ is even and $\lfloor5a/2\rfloor+2$ if it is odd.
+\end{proof}
+
+\paragraph{The long cascade, modular version}
+
+\begin{defi}\label{defi:familiaref}
+Let $\varphi:\mathbb Z_{\ge0}\to[0,1]$ with $\varphi(0)=0$, and $s\in[0,1)$. A \emph{refined admissible family} for $(\varphi,s)$ consists of $L_k,P_k$ as in Definition \ref{defi:familia}, with $L_k(0)=L_k(1)=0$, \eqref{eq:F3} and, instead of \eqref{eq:F1} and \eqref{eq:F4},
+\begin{gather}
+L_1(n)\ge\frac1{1-s}\Bigl(\frac{\varphi(n+1)}{n+1}-s\Bigr)^+,\label{eq:F1r}\\
+L_{k+1}(n)\ge1-\Bigl(1-s+\frac{(k+1)\,P_k(n+1)}{n+1}\Bigr)^{-1}.\label{eq:F4r}
+\end{gather}
+\end{defi}
+
+Every admissible family is refined: $(\sigma-s)^+/(1-s)\le\sigma$ if $\sigma\le1$, and $1-1/(1-s+E)\le(E-s)^+$. Now $\varphi(1)$ and $\varphi(2)$ may be positive (at most $s$ and $2s$).
+
+\begin{lema}\label{lema:familiasref}
+Lemma \ref{lema:familias}(i) holds for refined families, taking $L_1(n)=(\varphi(n+1)/(n+1)-s)^+/(1-s)$ and, if the process does not stop, $L_{k+1}(n)=\bigl(1-(1-s+(k+1)P_k(n+1)/(n+1))^{-1}\bigr)^+$; the stopping rule is the same.
+\end{lema}
+\begin{proof}
+That of Lemma \ref{lema:familias}(i): at the stop, $(k+1)P_k(n+1)/(n+1)\le s$ makes the right-hand side of \eqref{eq:F4r} $\le0$; in the other steps \eqref{eq:F4r} holds with equality, and \eqref{eq:F3} is checked in the same way.
+\end{proof}
+
+\begin{defi}\label{defi:desplazamiento}
+Let $m\ge4$, $e\ge1$ and $\delta:\mathbb Z_{\ge0}\to[0,1]$. A \emph{displacement} for $\delta$ is a function $f\ge0$ on the covers $(m,y)\lessdot(m,x)$, $y\in Q_{e-1}$, $x\in Q_e$, and $(m-1,x)\lessdot(m-1,x')$, $x\in Q_e$, $x'\in Q^+_{e+1}$, such that: every $(m,y)$ sends $\delta(n_t(y))$; every $(m,x)$ receives $w(x)\le1$; every $(m-1,x)$ sends $w(x)$ inside its layer; and every $(m-1,x')$ receives $\le1$.
+\end{defi}
+
+\begin{teo}[Modular long cascade]\label{teo:cascadamod}
+Let $m\ge4$, $a\ge1$, $1\le e\le\lfloor ma/2\rfloor$, $s=s(a,e)$ and $\varphi:\mathbb Z_{\ge0}\to[0,1]$ with $\varphi(0)=0$. If there are a refined admissible family for $(\varphi,s)$ and a displacement for $\delta=1-\varphi$, then $D_m(a,e)$ holds. Steps 1 and 2 of the proof of Theorem \ref{teo:cascadalarga} are a displacement when \eqref{eq:D0}--\eqref{eq:D2} hold.
+\end{teo}
+\begin{proof}
+It is the proof of Theorem \ref{teo:cascadalarga} with steps 1 and 2 replaced by the displacement: $(m,y)$, $y\in Q_{e-1}$, sends $\varphi(n)/n$ to each element of its star ($n=n_t(y)$) and what $f$ prescribes; $(m-1,x)$ sends $1-w(x)$ to its copy and what $f$ prescribes. The loads of $(m,x)$, $x\in Q_e$, and of $(m-1,x')$ are $1$ and $\le1$. Step 3 has two changes. For $x\in R^{(1)}_e$, since $J(x)\le r=1-s$ and $\lambda=\max(0,1-(1-\sigma)/J)$ increases with $J$, $\lambda(x)\le(\sigma(x)-s)^+/(1-s)\le L_1(n_t(x))$ by \eqref{eq:F1r}. For $z\in R^{(k+1)}_e$ with $n_t(z)=n$, $E^\pi(z)\le(k+1)P_k(n+1)/(n+1)$ and $T\mapsto1-1/T$ is increasing, so $\lambda^\pi(z)=\max(0,1-1/(r+E^\pi(z)))\le L_{k+1}(n)$ by \eqref{eq:F4r}. The rest ($T$ maps $\Pi$ into $\Pi$, the fixed point, outflows and loads of the strata) is unchanged. The last statement is what steps 1 and 2 and the bound on $w$ there prove.
+\end{proof}
+
+\paragraph{The weighted displacement}
+
+For $y\in Q$ we call $\tau(y)=(n_t,n_u,n_v)(y)$ the \emph{triple} of $y$, and \emph{low} its coordinates $\le m-4$, which are $l(y)=a-n_t-n_u-n_v$ in number and add up to $R(y)=|y|-tn_t-un_u-vn_v$. A triple $(q,p,o)$ \emph{is realized} at level $d$ if $l=a-q-p-o\ge0$ and $0\le R=d-tq-up-vo\le(m-4)l$. We fix weights $\rho,\rho'>0$ and $\epsilon,\epsilon'\ge0$ and, for a triple $\tau=(q,p,o)$ of level $e$,
+\begin{gather*}
+A(\tau)=\frac{q\rho}{\rho(p+1)+o+\epsilon l},\qquad\Delta'(\tau)=\rho'p+[q\ge1](o+\epsilon'l),\\
+B(\tau)=\frac p{\rho(p-1)+o+1+\epsilon l}+\frac{o\,\epsilon}{\rho p+o-1+\epsilon(l+1)}+\frac{\min(l,R)\,\epsilon}{\rho p+o+\epsilon l},\\
+\omega(\tau)=\delta(q-1)A(\tau)+\delta(q)B(\tau)
+\end{gather*}
+(a summand with zero numerator is $0$; $\delta(-1)=0$), and for a triple $\tau'=(q',p',o')$ of level $e+1$ with $q'\ge1$
+\begin{multline*}
+\Lambda(\tau')=q'\rho'\,\widehat\omega(q'-1,p'+1,o')+p'\,\widehat\omega(q',p'-1,o'+1)\\
++o'\epsilon'\,\widehat\omega(q',p',o'-1)+\min(l',R')\,\epsilon'\,\widehat\omega(q',p',o'),
+\end{multline*}
+where $\widehat\omega=\omega/\Delta'$ on the triples realized at level $e$ with $\omega>0$, and $\widehat\omega=0$ on the others.
+
+\begin{lema}[Weighted displacement]\label{lema:ponderado}
+Let $m\ge4$, $e\ge1$ and $\delta:\mathbb Z_{\ge0}\to[0,1]$. Assume:
+\begin{gather}
+\text{if }\delta(n)>0,\ \rho p+o+\epsilon l>0\text{ for every triple }(n,p,o)\text{ realized at level }e-1;\label{eq:W0}\\
+\omega(\tau)\le1\quad\text{and}\quad\bigl(\omega(\tau)>0\Rightarrow\Delta'(\tau)>0\bigr)\quad\text{for every triple realized at level }e;\label{eq:W1}\\
+\Lambda(\tau')\le1\quad\text{for every triple with }q'\ge1\text{ realized at level }e+1.\label{eq:W2}
+\end{gather}
+Then there is a displacement for $\delta$.
+\end{lema}
+\begin{proof}
+Let $\kappa(u)=\rho$, $\kappa(v)=1$ and $\kappa(i)=\epsilon$ for $i\le m-4$. Every $(m,y)$, $y\in Q_{e-1}$, sends $\delta(n_t(y))\kappa(y_j)/\Delta(y)$ to $(m,y+e_j)$ for each $j$ with $y_j\le u$, where $\Delta(y)=\rho n_u(y)+n_v(y)+\epsilon l(y)$ is the sum of the weights ($>0$ if $\delta>0$, by \eqref{eq:W0}); its outflow is $\delta(n_t(y))$. Let $x\in Q_e$ with $\tau(x)=(q,p,o)$, $l=l(x)$, $R=R(x)$. The $y=x-e_j$ sending something to it are: if $x_j=t$ ($q$ cases), $\tau(y)=(q-1,p+1,o)$, $l(y)=l$, and they send $\delta(q-1)\rho/(\rho(p+1)+o+\epsilon l)$; if $x_j=u$ ($p$ cases), $\tau(y)=(q,p-1,o+1)$ and they send $\delta(q)/(\rho(p-1)+o+1+\epsilon l)$; if $x_j=v$ ($o$ cases), $\tau(y)=(q,p,o-1)$, $l(y)=l+1$, and they send $\delta(q)\epsilon/(\rho p+o-1+\epsilon(l+1))$; if $x_j$ is low and $x_j\ge1$, $\tau(y)=\tau(x)$ and they send $\delta(q)\epsilon/(\rho p+o+\epsilon l)$, and there are at most $\min(l,R)$ such $j$. Hence $w(x)\le\omega(\tau(x))\le1$.
+
+Let $\kappa'(u)=\rho'$ and, if $n_t(x)\ge1$, $\kappa'(v)=1$ and $\kappa'(i)=\epsilon'$ ($i\le m-4$); if $n_t(x)=0$, $\kappa'=0$ outside $u$. If $w(x)>0$, $(m-1,x)$ sends $w(x)\kappa'(x_l)/\Delta'(\tau(x))$ to $(m-1,x+e_l)$ for each $l$ with $x_l\le u$; $\Delta'(\tau(x))$ is the sum of the weights, positive by \eqref{eq:W1} because $\omega(\tau(x))\ge w(x)>0$. The images lie in $Q^+_{e+1}$: either $x$ has a $t$, or a $u$ is raised. The outflow is $w(x)$, and $w(x)/\Delta'(\tau(x))\le\widehat\omega(\tau(x))$. Let $x'\in Q^+_{e+1}$ with $\tau(x')=(q',p',o')$, $q'\ge1$. In $G$ it is covered only by the $(m-1,x'-e_l)$; according as $x'_l$ is $t$, $u$, $v$ or low ($\ge1$), $x=x'-e_l$ has triple $(q'-1,p'+1,o')$, $(q',p'-1,o'+1)$, $(q',p',o'-1)$ or $(q',p',o')$, and raises a $u$ (weight $\rho'$), a $v$ (weight $1$, as $n_t(x)=q'\ge1$), a coordinate $m-4$ or a low one (weight $\epsilon'$); there are $q'$, $p'$, $o'$ and at most $\min(l',R')$ cases. The load is $\le\Lambda(\tau')\le1$ by \eqref{eq:W2}.
+\end{proof}
+
+With $\epsilon=\epsilon'=0$ the bounds are exact (only the coordinates $v$ and $u$ are raised, and $w$ and the loads depend only on the triples). Compared with \eqref{eq:D0}--\eqref{eq:D2}, which depend only on $n_t$ and on the worst case in $(n_u,n_v)$, the proportional split avoids the hard R2/R3 choice with the threshold $\nu$; in practice $(\rho,\epsilon,\rho',\epsilon')=(2,0,1,\frac12)$ almost always works.
+
+\paragraph{The case $m=6$}
+
+\begin{corol}\label{corol:desplaz6}
+Let $N\ge10$, $a\ge24N$, $\lfloor5a/2\rfloor\le e\le3a$, $\varphi(n)=[n\ge N]$ and $\nu=2N$. Then \eqref{eq:D0}, \eqref{eq:D1} and \eqref{eq:D2} hold (with $m=6$).
+\end{corol}
+\begin{proof}
+That of Corollary \ref{corol:desplaz5}. Now $D=e-3a\le0$, so $\ell_2(n)=\nu=2N$ and $\rho_3\equiv1$, and $\ell_3(n)=e+1-2a-4N-3n\ge\lfloor a/2\rfloor+1-4N-3n\ge5N+4$ for $n\le N-1$ (as $\lfloor a/2\rfloor\ge12N$), with $\ell_3(0)\ge8N+1$. The bounds on $\omega$ are the same, and $a-q+1\ge a-N\ge23N\ge11N$ for $q\le N+1$.
+\end{proof}
+
+\begin{lema}\label{lema:analitica6}
+For $a\ge300$, $s(a,3a)=(c_{3a}-c_{3a-1})/c_{3a}\ge0.115/a$.
+\end{lema}
+\begin{proof}
+As in Lemma \ref{lema:analitica4}: $\sum_{j=0}^6e^{ij\theta}=e^{3i\theta}(1+2\cos\theta+2\cos2\theta+2\cos3\theta)$, so $c_k=\frac{7^a}{2\pi}\int_{-\pi}^\pi\varphi^a\cos((3a-k)\theta)\,d\theta$ with
+$$\varphi(\theta)=\tfrac17(1+2\cos\theta+2\cos2\theta+2\cos3\theta)=\frac{\sin(7\theta/2)}{7\sin(\theta/2)},$$
+and $s=J_1/J_0$ with $J_0=\int\varphi^a$, $J_1=\int\varphi^a(1-\cos\theta)$. Let $I=\{|\theta|\le\frac15\}$.
+(1) On $I$, $\varphi\le1-2\theta^2+\frac76\theta^4\le1-\beta\theta^2\le e^{-\beta\theta^2}$ with $\beta=2-\frac7{150}=\frac{293}{150}$ (by $\cos x\le1-\frac{x^2}2+\frac{x^4}{24}$).
+(2) On $I$, $\varphi\ge1-2\theta^2=1-w$ with $0\le w\le\frac2{25}$, and $-\log(1-w)\le w+\frac{w^2}{2(1-w)}\le\frac{24}{23}w$: $\varphi\ge e^{-b\theta^2}$, $b=\frac{48}{23}$.
+(3) On $I$, $1-\cos\theta\ge c\,\theta^2$ with $c=\frac12-\frac1{600}=\frac{299}{600}$; and $0\le1-\cos\theta\le2$.
+(4) For $\frac15\le|\theta|\le\pi$, $|\varphi|\le M:=0.9219$: $\varphi'=-\frac27(\sin\theta+2\sin2\theta+3\sin3\theta)<0$ on $(0,\frac\pi3)$ and $\varphi(\frac{2\pi}7)=0$, so $0\le\varphi\le\varphi(\frac15)\le\frac17(1+2\cos^+\frac15+2\cos^+\frac25+2\cos^+\frac35)\le0.9219$ on $[\frac15,\frac{2\pi}7]$ ($\cos^+x=1-\frac{x^2}2+\frac{x^4}{24}$), and $|\varphi|\le1/(7\sin\frac\pi7)<0.33$ on $[\frac{2\pi}7,\pi]$.
+(5) $\int_{1/5}^\infty\theta^2e^{-B\theta^2}\le T(B):=e^{-B/25}\bigl(\frac1{10B}+\frac5{4B^2}\bigr)$ (by parts).
+Thus, as in Lemma \ref{lema:analitica4} (the complement of $I$ has length $2\pi-\frac25$), $a^{3/2}J_1\ge A_1-\varepsilon_1(a)$ and $a^{1/2}J_0\le A_0+\varepsilon_0(a)$ with $A_1=c\sqrt\pi/(2b^{3/2})\ge0.14648$, $A_0=\sqrt{\pi/\beta}\le1.26820$, $\varepsilon_1(a)=a^{3/2}\bigl(2cT(ba)+2(2\pi-\frac25)M^a\bigr)$ and $\varepsilon_0(a)=a^{1/2}(2\pi-\frac25)M^a$. At $a=300$, $\varepsilon_1\le10^{-5}$ and $\varepsilon_0\le10^{-6}$, and they decrease for $a\ge300$ (as there). Hence $a\,s\ge(0.14648-10^{-5})/(1.26820+10^{-6})\ge0.1154$. The constants are checked in exact rational arithmetic in the script.
+\end{proof}
+
+The exact value of $a\,s(a,3a)$ is $\ge0.1247$ for $300\le a\le1000$ and tends to $\frac18$ (the variance of $[0,6]^a$ is $4a$).
+
+\begin{corol}\label{corol:criterio6todo}
+For $a\ge456$ and $\lfloor5a/2\rfloor\le e\le3a$, $D_6(a,e)$ holds.
+\end{corol}
+\begin{proof}
+Let $N=\lfloor a/24\rfloor\ge19$, so that $24N\le a<24(N+1)$, and $X=N(N-3)(N-4)$. By log-concavity and Lemma \ref{lema:analitica6}, $s(a,e)\ge s(a,3a)\ge0.115/a$. We use Lemma \ref{lema:familias}(ii) with $K=5$: $\beta_2=\frac2{(N-1)(N-2)}$, $\beta_3=\frac6X$, $\beta_4=\frac{24}{(X-6)(N-6)}$, decreasing for $N\ge11$ ($2N\le(N-1)(N-2)$, $3(N-1)(N-2)\le X$, $X(N-10)\ge6(N-6)$), and $N\ge9$. The condition $5\beta_4\le s(N-8)$ follows from $576000(N+1)\le23(N-8)(N-6)(X-6)$, which holds for $N\ge19$ because the right-hand side is $\ge23\cdot143\,(240N-6)$. Corollary \ref{corol:desplaz6} gives \eqref{eq:D0}--\eqref{eq:D2} with $\nu=2N$, and Theorem \ref{teo:cascadalarga} gives $D_6(a,e)$.
+\end{proof}
+
+\begin{obs}[Computations]\label{obs:calculos6}
+\fichero{scripts/shuffle_stars8.py} (exact arithmetic: the decisive checks, the weighted displacement included, use \texttt{fractions.Fraction}; about four minutes, \texttt{all star8 checks passed}) checks:
+\begin{enumerate}[{\rm (i)}]
+\item the superior values for $18\le a\le455$: for $a\le96$, Theorem \ref{teo:cascadamod} with Lemma \ref{lema:familiasref} and Lemma \ref{lema:ponderado} (a hard threshold, or a greedy dyadic profile $\delta$ with denominator $2^{12}$; $257$ pairs); for $97\le a\le455$, Theorem \ref{teo:cascadalarga} with the criterion of \fichero{scripts/shuffle_stars7.py} ($1616$ pairs). Exactly $98$ pairs remain uncovered, all with $a\le52$ (the script lists them);
+\item $D_6(a,e)$ on the whole band for $a=17$ and at those $98$ pairs, by symmetrized max-flow (Corollary \ref{corol:tipos}): by default the $31$ with $a\le24$; the other $67$ ($25\le a\le52$) are checked only with \texttt{--big} (about twelve minutes, outside \fichero{scripts/check_all.sh});
+\item the script also checks the lemmas' constructions on small vectors;
+\item the constants of Lemma \ref{lema:analitica6}, the covering of Corollary \ref{corol:criterio6todo} and the exact value of $a\,s(a,3a)$ for $300\le a\le400$ ($\le1000$ with \texttt{--big});
+\item for $2\le a\le16$, that $N_K$ is not a largest level of $M_{6,a}$ and that $D_6$ fails on the band (always at $e=3a$); for $a=15,16$, order-matchings of $M_{6,a}$ toward $N_{K-1}$ (\fichero{scripts/shuffle_stars2.py}); the rank numbers of $M_{6,a}$ for $17\le a\le150$: unimodal, with $N_K$ the unique largest level.
+\end{enumerate}
+\end{obs}
+
+\begin{proof}[Proof of Theorem \ref{teo:L6todo}]
+\emph{$a\le16$.} $a=1$ is $(L_6,L_2)$, Proposition \ref{prop:spernerfam}(i); $2\le a\le14$ is Remark \ref{obs:mgeneral}(i), and $a=15,16$ is Remark \ref{obs:calculos6}(v) (symmetrized order-matchings toward the first largest level, $N_{K-1}$); $(St_a,L_6)$ follows by duality (Corollary \ref{II-cor:inversion}).
+
+\emph{$a\ge17$.} Theorem \ref{teo:induccion} with $m=6$. Hypothesis (a) is the injections along covers of $M_{5,a}$ below $K(5,a)$, given by the proof of Theorem \ref{teo:L5todo} ($a\ge13$). Hypothesis (b), $D_6(a,e)$ on the band: for $a\ge456$ it is Corollary \ref{corol:criterio6todo}; for $17\le a\le455$, by induction on $a$: $a=17$ is Remark \ref{obs:calculos6}(ii), and for $a\ge18$ Corollary \ref{corol:cortes6} gives the non-superior values from $a-1$, and Remark \ref{obs:calculos6}(i) and (ii) the superior ones. Theorem \ref{teo:induccion} gives rank-unimodality, that $N_K$ is a largest level and the Sperner property; duality gives $(St_a,L_6)$. The layer $3$ ends at rank $3a+3<K$ and the layer $r\ge4$ meets $N_K$ in $[0,r]^a_{K-r}$: hence the width; uniqueness for $a\le150$ is Remark \ref{obs:calculos6}(v).
+
+\emph{Conjecture \ref{conj:Dm} for $m=6$.} If $a\ge17$ both conditions hold; if $2\le a\le16$ both fail (Remark \ref{obs:calculos6}(v)).
+\end{proof}
+
+\begin{obs}\label{obs:m6com}
+\begin{enumerate}[{\rm (i)}]
+\item The bottleneck was not the slack (for $a\ge97$ the criterion of $m=5$ suffices, and the analytic one from $a=456$) but the superior values for $a<97$, where the worst-case bounds of \eqref{eq:D0}--\eqref{eq:D2} fail; the weighted displacement and the refined family bring them down to $a\le52$, and slicing avoids treating the rest of the band. The max-flows of $D_6$ on types take about $40$ seconds at $a=50$, against a few tenths of a second for the criterion.
+\end{enumerate}
+\end{obs}
+
+\paragraph{\texorpdfstring{$m\ge7$}{m>=7}: the two top layers do not suffice}\label{sec:m5m}
 
 \begin{prop}\label{prop:m7}
 Let $m\ge4$, $a\ge1$ and $1\le e\le(m-4)a+1$. Then $D_m(a,e)$ is false. If $m\ge7$, this happens in the lower part of the band, $\lfloor(m-1)a/2\rfloor\le e\le(m-4)a+1$: for $m=7$, at $e=3a$ and, if $a\ge2$, at $e=3a+1$; for $m\ge8$, $(m-4)a+1>\lfloor ma/2\rfloor$, and $D_m$ fails on the whole band.
@@ -1143,13 +1291,10 @@ For $2\le j\le m$, let $D^{(j)}_m(a,k)$ be the statement: there is an injection,
 Let $m\ge3$, $a\ge2$ and $j=j(m)$ as in Remark \ref{obs:capasj}. Then $D^{(j)}_m(a,k)$ holds for every $k$ with $K(m-1,a)\le k<K(m,a)$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
 \end{conj}
 
-It replaces Conjecture \ref{conj:Dm}, with which it agrees for $m\le6$. It holds for $m=3,4,5$ (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo}); for $m=6$ it has been checked for $3\le a\le24$ (Remark \ref{obs:Dmnecesario}(ii) up to $a=18$; \texttt{--big} up to $24$) and for $m=7$ in the cases of Remark \ref{obs:capasj}.
+It replaces Conjecture \ref{conj:Dm}, with which it agrees for $m\le6$. It holds for $m=3,\dots,6$, given the computed cases (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo}) and has been checked for $m=7$ in the cases of Remark \ref{obs:capasj}.
 
-\begin{obs}[What is missing for $m\ge6$]\label{obs:mseis}
-\begin{enumerate}[{\rm (i)}]
-\item $m=6$: Theorem \ref{teo:cascadalarga} applies as it stands (now $\ell_3(n)\ge\frac a2+1-2\nu-3n$), and the analogue of Corollary \ref{corol:desplaz5} holds with the same proof for $\nu=2N$ and $a\ge24N$; the central slack of $[0,6]^a$ is $\approx\frac1{8a}$ (variance $4a$) and $N\approx\log a$ suffices. Missing are an analytic lemma for $[0,6]^a$ (like Lemma \ref{lema:analitica5}), the exact check of the criterion in a moderate range, and max-flows for small $a$ ($N_K$ is largest from $a=17$ on). Computed (informative): the criterion covers the whole band of $6$ for $a=100,150$ and leaves $11$ values uncovered for $a=60$.
-\item $m\ge7$: $D^{(j)}_m$ with $j\ge3$ is needed (Remark \ref{obs:capasj}). The cascade lives in the layer $m$ and does not change, and Lemma \ref{lema:analitica5} generalizes without difficulty (central slack $\approx6/(m(m+2)a)$). Missing is a displacement theorem for chains through $j$ layers (routes going down one layer and raising one coordinate at each step, with bounds analogous to \eqref{eq:D0}--\eqref{eq:D2}), and then the same scheme: analytic for $a\ge A_m$, exact criterion and max-flow below.
-\end{enumerate}
+\begin{obs}[What is missing for $m\ge7$]\label{obs:mseis}
+$D^{(j)}_m$ with $j\ge3$ is needed (Remark \ref{obs:capasj}). The cascade lives in the layer $m$ and does not change, and Lemmas \ref{lema:analitica5} and \ref{lema:analitica6} generalize without difficulty (central slack $\approx6/(m(m+2)a)$). Missing is a displacement theorem for chains through $j$ layers (routes going down one layer and raising one coordinate at each step, with bounds analogous to \eqref{eq:D0}--\eqref{eq:D2}), and then the same scheme as for $m=6$ (Lemma \ref{lema:cortesm}): analytic for $a\ge A_m$, exact criterion and max-flow below.
 \end{obs}
 
 \begin{obs}[Lean and reproduction]\label{obs:m5lean}

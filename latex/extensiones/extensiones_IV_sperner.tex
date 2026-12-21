@@ -23,7 +23,7 @@
 \begin{abstract}
 \noindent Parte~IV de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
 
-Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$ y $(L_5,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo} y~\ref{teo:L5todo}), y $(St_2,St_b)$ y $(St_3,St_b)$ para todo $b$, dados los casos calculados (Teoremas~\ref{teo:St2todo} y~\ref{teo:St3todo}).
+Un conjunto ordenado graduado es \emph{de Sperner} si ninguna anticadena supera el tamaño del mayor de sus niveles. Esta parte muestra que el retículo de shuffles no es en general de Sperner (Teorema~\ref{teo:nosperner}) y determina los pares que no lo son con $n_S+n_T\le12$ (Teorema~\ref{teo:sperner12}); en cambio, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ y $(L_6,St_a)$ son de Sperner para todo $a$ (Teoremas~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y~\ref{teo:L6todo}; los tres últimos, dados los casos calculados), y $(St_2,St_b)$ y $(St_3,St_b)$ para todo $b$, dados los casos calculados (Teoremas~\ref{teo:St2todo} y~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -309,7 +309,7 @@ Si cada uno de $S$ y $T$ es lineal o una estrella, el par $(S,T)$ es de Sperner.
 \begin{enumerate}[{\rm (i)}]
 \item ¿Hay, para cada árbol $S$, un árbol $T$ tal que $(S,T)$ no es de Sperner? Es así para $S=C$ y $S=L_2$ (Teorema \ref{teo:nosperner}). Con $S=C$ hay infinitos: alargar el camino bajo la raíz de $T$ añade una cadena por debajo y no cambia ni la anchura ni el nivel mayor; véanse también los árboles $T_m$ de \cite{VW07}, otra familia infinita de pares $(C,T_m)$ que no son de Sperner (Observación \ref{obs:nosperner}(i)). Con $S=L_2$ alargar el tallo solo funciona un número finito de veces (Proposición \ref{prop:tallosL2} y Observación \ref{obs:familiasL2}), y no sabemos si hay infinitos (Conjetura \ref{conj:L2}).
 \item ¿Hay algún par con $n_S,n_T\ge3$ que no sea de Sperner? No lo hay con $n_S+n_T\le13$ (salvo, quizá, entre los cuatro pares sin comprobar de la Observación \ref{obs:sperner13}), ni con $S=L_3$ y $n_T\le12$, ni con $S=St_2$ y $n_T\le12$.
-\item ¿Son de Sperner todos los pares $(St_a,L_n)$, y en general los de la Conjetura \ref{conj:estrellas}? Para $a=1$ es la Proposición \ref{prop:spernerfam}(i), y para $n=2$ es el Teorema \ref{teo:L2estrella} (para todo $a$); para $n=3,4,5$ son los Teoremas \ref{teo:L3todo}, \ref{teo:L4todo} y \ref{teo:L5todo} (para todo $a$, los dos últimos dados los casos calculados; apartados \ref{sec:cubos} y \ref{sec:L4}); queda abierto para $n\ge6$ (apartado \ref{sec:estrellas}), y la Observación \ref{obs:estrellas} da los casos calculados; para dos estrellas véase el apartado \ref{sec:estrellasestrellas}.
+\item ¿Son de Sperner todos los pares $(St_a,L_n)$, y en general los de la Conjetura \ref{conj:estrellas}? Para $a=1$ es la Proposición \ref{prop:spernerfam}(i), y para $n=2$ es el Teorema \ref{teo:L2estrella} (para todo $a$); para $n=3,\dots,6$ son los Teoremas \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y \ref{teo:L6todo} (para todo $a$, los tres últimos dados los casos calculados; apartados \ref{sec:cubos} y \ref{sec:L4}); queda abierto para $n\ge7$ (Conjetura \ref{conj:Dmbis}), y la Observación \ref{obs:estrellas} da los casos calculados; para dos estrellas véase el apartado \ref{sec:estrellasestrellas}.
 \end{enumerate}
 \end{preg}
 
@@ -320,7 +320,7 @@ Si cada uno de $S$ y $T$ es lineal o una estrella, el par $(S,T)$ es de Sperner.
 La Conjetura \ref{conj:estrellas} tiene tres casos: dos árboles lineales, un árbol lineal y una estrella, y dos estrellas. Recordemos que $L_m$ tiene $m$ vértices y $St_a$ tiene $a+1$ (la raíz y $a$ vértices maximales), de modo que $St_1=L_2$ y $L_1=C$. El estado de la conjetura es el siguiente.
 \begin{itemize}
 \item $(L_m,L_n)$: es un teorema (Proposición \ref{prop:spernerfam}(i)). La orientación no importa: $V(L_m)$ es una cadena y una cadena es isomorfa a su opuesta, así que $P_{L_m,L_n}\cong[m]\times[n]$ y $\J(P_{L_m,L_n})=L(m,n)$, que es de Sperner por el teorema de Stanley \cite{Sta80} (\cite[Cor.~6.10]{StaAC}; demostración con álgebra lineal en \cite{Pro82}).
-\item $(L_m,St_a)$: los casos $m=1$ (Proposición \ref{prop:spernerfam}(ii)) y $a=1$ (caso anterior) ya eran conocidos; el caso $m=2$, para todo $a$, es nuevo (Teorema \ref{teo:L2estrella}); los casos $m=3,4,5$ están demostrados para todo $a$ (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo} y \ref{teo:L5todo}, dados los casos calculados; apartados \ref{sec:cubos} y \ref{sec:L4}); el resto está comprobado por ordenador en el rango de la Observación \ref{obs:estrellasnuevas}.
+\item $(L_m,St_a)$: los casos $m=1$ (Proposición \ref{prop:spernerfam}(ii)) y $a=1$ (caso anterior) ya eran conocidos; el caso $m=2$, para todo $a$, es nuevo y está demostrado por completo (Teorema \ref{teo:L2estrella}); los casos $m=3,\dots,6$ están demostrados para todo $a$ (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y \ref{teo:L6todo}; los cuatro dependen de cálculos: $m=3$ de los valores superiores con $6\le a\le28$, $m=4$ además de la Observación \ref{obs:calculos4}, $m=5$ de la Observación \ref{obs:calculos5} y $m=6$ de la Observación \ref{obs:calculos6}; apartados \ref{sec:cubos} y \ref{sec:L4}); el resto ($m\ge7$, Conjetura \ref{conj:Dmbis}) está comprobado por ordenador en el rango de la Observación \ref{obs:estrellasnuevas}.
 \item $(St_a,St_b)$: el caso $a=1$ es otra vez el Teorema \ref{teo:L2estrella}, porque $St_1=L_2$; los casos $a=2,3$, para todo $b$, dados los casos calculados (Teoremas \ref{teo:St2todo} y \ref{teo:St3todo}), y los demás rangos calculados: apartado \ref{sec:estrellasestrellas}; el resto está comprobado por ordenador en los rangos de las Observaciones \ref{obs:estrellasnuevas} y \ref{obs:Stab}.
 \end{itemize}
 Por la dualidad (Corolario \ref{II-cor:inversion}) cada afirmación vale igual para el par invertido.
@@ -751,7 +751,7 @@ La cascada no llega a $a\le28$ por poco: en $e=3a/2$ la holgura es $\approx0.4/a
 \begin{enumerate}[{\rm (i)}]
 \item El Corolario \ref{corol:tipos} vale para $M_{m,a}$ entero. Con él, \fichero{scripts/shuffle_stars2.py} comprueba que $(L_m,St_a)$ es unimodal por rangos y tiene emparejamientos de orden hacia el primer nivel mayor (luego es de Sperner) para $m=3,\dots,10$ y $a\le100,50,30,20,16,13,11,10$ respectivamente (\texttt{--big}; por defecto $a\le50,25,18,14,11,10$ para $m=3,\dots,8$); los niveles $k\ge K$ los cubre el Lema \ref{lema:mitadsuperior}. Por ejemplo, para $a=10$ llega a $m=10$, frente a $m\le4$ en la Observación \ref{obs:estrellasnuevas}.
 \item Por los números de rangos (calculados en el guion para $a\le200$), $N_K$ es un nivel mayor de $(L_m,St_a)$ exactamente para: $m=2$, $a\ge2$; $m=3$, $a\in\{1,2\}$ o $a\ge5$ (todo $a$, por el Teorema \ref{teo:unimodal}); $m=4$, $a\ge9$; $m=5$, $a\in\{9,11\}$ o $a\ge13$; $m=6$, $a\ge17$; $m=7$, $a\in\{17,19\}$ o $a\ge21$; $m=8$, $a\ge26$. Todos son unimodales por rangos.
-\item Para $m$ fijo y $a$ grande, los niveles $k\ge(m-2)(a+1)+1$ solo cortan a las capas $m-1$ y $m$, y lo que hace falta hasta $N_K$ es el enunciado de los dos cubos para $[0,m-1]^a\subset[0,m]^a$, con $e\le\lfloor ma/2\rfloor$. Copiar todo (Lema \ref{lema:copia}) ya no sirve para $m\ge4$: exigiría que todo vector de nivel $e-1$ sin ninguna coordenada $m$ tuviera alguna $m-1$, lo que obliga a $e\ge(m-2)a+2>\lfloor ma/2\rfloor$. El Lema \ref{lema:cortes} se generaliza cortando por la última coordenada (la rebanada $c$ es la parte de $M_{m,a-1}$ formada por las capas $r\ge c$), y reduce de nuevo el problema a una banda de niveles superiores; no lo hemos desarrollado. En su lugar, el apartado \ref{sec:L4} copia las capas $r\le m-2$ (Lema \ref{lema:capas}) y deja solo las dos capas superiores en la banda de $m$.
+\item Para $m$ fijo y $a$ grande, los niveles $k\ge(m-2)(a+1)+1$ solo cortan a las capas $m-1$ y $m$, y lo que hace falta hasta $N_K$ es el enunciado de los dos cubos para $[0,m-1]^a\subset[0,m]^a$, con $e\le\lfloor ma/2\rfloor$. Copiar todo (Lema \ref{lema:copia}) ya no sirve para $m\ge4$: exigiría que todo vector de nivel $e-1$ sin ninguna coordenada $m$ tuviera alguna $m-1$, lo que obliga a $e\ge(m-2)a+2>\lfloor ma/2\rfloor$. El Lema \ref{lema:cortes} se generaliza cortando por la última coordenada (la rebanada $c$ es la parte de $M_{m,a-1}$ formada por las capas $r\ge c$), y reduce de nuevo el problema a una banda de niveles superiores; es el Lema \ref{lema:cortesm} (para $m=6$, Teorema \ref{teo:L6todo}). Además, el apartado \ref{sec:L4} copia las capas $r\le m-2$ (Lema \ref{lema:capas}) y deja solo las dos capas superiores en la banda de $m$.
 \end{enumerate}
 \end{obs}
 
@@ -824,7 +824,7 @@ Para $m=3$ la hipótesis (a) es el Teorema \ref{teo:L2estrella} ($K(2,a)=a+2$) y
 Para $3\le m\le6$ y $a\ge2$, $D_m(a,e)$ vale en toda la banda de $m$ si y solo si $N_{K(m,a)}$ es un nivel mayor de $M_{m,a}$.
 \end{conj}
 
-Para $m=3$ es cierta (Teoremas \ref{teo:unimodal} y \ref{teo:L3todo}). Para $m=4$ es cierta: para $a\ge9$ por el Teorema \ref{teo:L4todo} ($N_K$ es mayor, Observación \ref{obs:mgeneral}(ii), y $D_4$ vale en la banda); para $5\le a\le8$ por la Observación \ref{obs:Dmnecesario}(i) ($N_K$ no es mayor y $D_4$ falla); y para $a=2,3,4$ por el cálculo directo del retículo, donde (i) no se aplica porque falla la hipótesis (a) ($N_{K-1}$ es el único nivel mayor de $M_{3,a}$) y $D_4$ falla en $(a,e)=(2,3),(3,6),(4,8)$. La Observación \ref{obs:Dmnecesario}(ii) lo comprueba además para $m=4$ en el rango allí indicado. Para $m=5$ es cierta (Teorema \ref{teo:L5todo}); para $m=6$ está abierta; y para $m=7,8$ es falsa (Proposición \ref{prop:m7}), de ahí la restricción a $3\le m\le6$ (la Conjetura \ref{conj:Dmbis} la sustituye para todo $m$).
+Para $m=3$ es cierta (Teoremas \ref{teo:unimodal} y \ref{teo:L3todo}). Para $m=4$ es cierta: para $a\ge9$ por el Teorema \ref{teo:L4todo} ($N_K$ es mayor, Observación \ref{obs:mgeneral}(ii), y $D_4$ vale en la banda); para $5\le a\le8$ por la Observación \ref{obs:Dmnecesario}(i) ($N_K$ no es mayor y $D_4$ falla); y para $a=2,3,4$ por el cálculo directo del retículo, donde (i) no se aplica porque falla la hipótesis (a) ($N_{K-1}$ es el único nivel mayor de $M_{3,a}$) y $D_4$ falla en $(a,e)=(2,3),(3,6),(4,8)$. La Observación \ref{obs:Dmnecesario}(ii) lo comprueba además para $m=4$ en el rango allí indicado. Para $m=5,6$ es cierta (Teoremas \ref{teo:L5todo} y \ref{teo:L6todo}, dados los casos calculados); y para $m=7,8$ es falsa (Proposición \ref{prop:m7}), de ahí la restricción a $3\le m\le6$ (la Conjetura \ref{conj:Dmbis} la sustituye para todo $m$).
 
 \paragraph{Estratos y desplazamiento}\label{sec:lmdesplaz}
 
@@ -974,7 +974,7 @@ Con las notaciones anteriores (la banda $\lfloor(m-1)a/2\rfloor\le e\le\lfloor m
 $$s=s(a,e)=\frac{c_e-c_{e-1}}{c_e},\qquad D=e-(m-3)a .$$
 Como $(c_d)$ es log-cóncava y simétrica respecto de $ma/2$ (Corolario \ref{corol:productocadenas}), $s(a,e)\ge s(a,\lfloor ma/2\rfloor)>0$ para $1\le e\le\lfloor ma/2\rfloor$. Usaremos sin citarlo cada vez el Lema \ref{lema:estratosm}: (i) $x\in R^{(k)}$ cubre exactamente $k$ vectores de $R^{(k-1)}$ (los que bajan una $m$ a $t$), con $n_t=n_t(x)+1$; si $k=1$, a un único vector de $Q$, su dueño $o(x)$; (ii) los vectores que cubren a uno de $R^{(k)}$, $k\ge1$, están en $R^{(k)}\cup R^{(k+1)}$; (iii) para $y\in Q$, $|y|\le(m-3)a+n_u(y)+2n_t(y)$ y $|y|\le(m-4)a+n_v(y)+2n_u(y)+3n_t(y)$.
 
-\emph{Estado.} Todo lo anterior está demostrado, salvo los cálculos de las Observaciones \ref{obs:calculos5} y \ref{obs:capasj} (calculados); abierto: $(L_m,St_a)$ con $m\ge6$.
+\emph{Estado.} Todo lo anterior está demostrado, salvo los cálculos de las Observaciones \ref{obs:calculos5}, \ref{obs:calculos6} y \ref{obs:capasj} (calculados); abierto: $(L_m,St_a)$ con $m\ge7$ (Conjetura \ref{conj:Dmbis}).
 
 \begin{teo}\label{teo:L5todo}
 Para todo $a\ge1$ los pares $(L_5,St_a)$ y $(St_a,L_5)$ son de Sperner. Para $a\ge13$ el retículo $M_{5,a}$ es unimodal por rangos y $N_K$, con $K=5+\lfloor5a/2\rfloor$, es un nivel mayor, de anchura
@@ -1125,7 +1125,155 @@ Sea $N=\lfloor a/12\rfloor\ge17$, así que $12N\le a<12(N+1)$. Por la log-concav
 \emph{$a\ge13$.} Teorema \ref{teo:induccion} con $m=5$. La hipótesis (a) son las aplicaciones inyectivas por cubrimientos de $M_{4,a}$ por debajo de $K(4,a)$, que da la demostración del Teorema \ref{teo:L4todo} para $a\ge9$. La hipótesis (b), $D_5(a,e)$ para $2a\le e\le\lfloor5a/2\rfloor$: para $a\ge204$, el Corolario \ref{corol:criterio5todo}; para $13\le a\le210$, el Teorema \ref{teo:cascadalarga} con el criterio de la Observación \ref{obs:calculos5}(i) fuera de los $262$ pares, y la Observación \ref{obs:calculos5}(ii) en ellos. El Teorema \ref{teo:induccion} da la unimodalidad, que $N_K$ es un nivel mayor y la propiedad de Sperner; la dualidad da $(St_a,L_5)$. La capa $2$ acaba en el rango $2a+2<K$ y la capa $3$ corta a $N_K$ en $[0,3]^a_{K-3}$: de ahí la anchura. La Conjetura \ref{conj:Dm} para $m=5$: si $a\ge13$, las dos condiciones valen; si $2\le a\le12$, Observación \ref{obs:calculos5}(v) (y Observación \ref{obs:Dmnecesario}(ii)).
 \end{proof}
 
-\paragraph{\texorpdfstring{$m\ge6$}{m>=6}: las dos capas superiores no bastan}\label{sec:m5m}
+\paragraph{\texorpdfstring{$(L_6,St_a)$}{(L\_6,St\_a)}: cortes, cascada refinada y desplazamiento ponderado}\label{sec:m6}
+
+Seguimos \ref{sec:m5} (con $t=m-1$, $u=m-2$, $v=m-3$, $s=s(a,e)$ y $D=e-(m-3)a$). Para $m=6$ la banda es $\lfloor5a/2\rfloor\le e\le3a$, $D\le0$ y $c_d=|[0,6]^a_d|$. Lo nuevo respecto de $m=5$: un lema de cortes para $D_m$ que reduce la banda a cinco valores por cada $a$ (Corolario \ref{corol:cortes6}); una versión modular y algo más fina de la cascada larga (Teorema \ref{teo:cascadamod}); un desplazamiento ponderado cuyas cotas dependen solo de $(n_t,n_u,n_v)$ (Lema \ref{lema:ponderado}); y la holgura central de $[0,6]^a$ (Lema \ref{lema:analitica6}).
+
+\begin{teo}\label{teo:L6todo}
+Para todo $a\ge1$ los pares $(L_6,St_a)$ y $(St_a,L_6)$ son de Sperner. Para $a\ge17$ el retículo $M_{6,a}$ es unimodal por rangos y $N_K$, con $K=3a+6$, es un nivel mayor, de anchura
+$$|N_K|=\bigl|[0,4]^a_{3a+2}\bigr|+\bigl|[0,5]^a_{3a+1}\bigr|+\bigl|[0,6]^a_{3a}\bigr|$$
+($11542428716480$, $78083639798830$, $529581622082529$, $3599740725638331$ para $a=17,\dots,20$; calculado: es el único nivel mayor para $17\le a\le150$). La Conjetura \ref{conj:Dm} es cierta para $m=6$; por tanto lo es en todo su rango $3\le m\le6$.
+\end{teo}
+
+\paragraph{Cortes}
+
+Sea $D^\natural_m(a,e)$ el enunciado $D_m(a,e)$ sin la condición sobre la capa $m-1$: destinos $\{m-1\}\times Q_{e+1}\sqcup\{m\}\times R_e$. Evidentemente $D_m(a,e)\Rightarrow D^\natural_m(a,e)$; y si $2e<(m-1)a$, $D^\natural_m(a,e)$ vale siempre: los sucesores en descomposiciones en cadenas simétricas de $Q$ y de $R$ (Lema \ref{lema:scdproducto}) envían $Q_e$ en $Q_{e+1}$ y $R_{e-1}$ en $R_e$ ($2(e-1)<ma$), en capas distintas.
+
+\begin{lema}[Cortes para $D_m$]\label{lema:cortesm}
+Sean $m\ge3$, $a\ge2$ y $e\ge1$. Si valen $D_m(a-1,e-c)$ para $0\le c\le m-2$ con $c\le e$, y $D^\natural_m(a-1,e-m+1)$, y $2(e-m-1)<m(a-1)$, vale $D_m(a,e)$.
+\end{lema}
+\begin{proof}
+Como en el Lema \ref{lema:cortes}, cortamos por la última coordenada $c$: los elementos $(r,(x',c))$ con $r\in\{m-1,m\}$ forman la \emph{rebanada} $c$. Para $c\le m-2$, $(r,x')\mapsto(r,(x',c))$ identifica el grafo de $D_m(a-1,e-c)$ con la rebanada $c$ del de $D_m(a,e)$ (con los cubrimientos que no tocan la última coordenada): las fuentes de rango $e+m-1$ de la rebanada son las de rango $e-c+m-1$ de $M_{m,a-1}$, y un destino $(m-1,(x'',c))$ tiene una coordenada $m-1$ si y solo si la tiene $x''$. Para $c=m-1$ ocurre lo mismo con $D^\natural_m(a-1,e-m+1)$, porque todo $(m-1,(x'',m-1))$ tiene la coordenada $m-1$. La rebanada $c=m$ está en la capa $m$: sus fuentes son los $(m,(y',m))$ con $y'\in[0,m]^{a-1}_{e-1-m}$, y el sucesor de una descomposición en cadenas simétricas de $[0,m]^{a-1}$ los envía inyectivamente a $(m,(y'',m))$, $|y''|=e-m$, porque $2(e-1-m)<m(a-1)$. La unión de estas aplicaciones conserva $c$, luego es inyectiva, y envía cada fuente a un destino que la cubre.
+\end{proof}
+
+\begin{corol}\label{corol:cortes6}
+Sea $a\ge2$ y supongamos que $D_6(a-1,e')$ vale en toda la banda de $a-1$. Entonces $D_6(a,e)$ vale para $\lfloor5(a-1)/2\rfloor+4\le e\le3a-3$. Los demás valores de la banda de $a$, que llamamos \emph{superiores}, son $3a-2,3a-1,3a$ y $\lfloor5a/2\rfloor$ ($a$ par) o $\lfloor5a/2\rfloor,\lfloor5a/2\rfloor+1$ ($a$ impar).
+\end{corol}
+\begin{proof}
+Para $c\le4$, $\lfloor5(a-1)/2\rfloor\le e-4\le e-c\le3(a-1)$. Si $2(e-5)<5(a-1)$, $D^\natural_6(a-1,e-5)$ vale siempre; si no, $\lfloor5(a-1)/2\rfloor\le e-5\le3(a-1)$ y vale porque vale $D_6(a-1,e-5)$. Y $2(e-7)<6(a-1)$ porque $e\le3a-3$. Se aplica el Lema \ref{lema:cortesm}. Por último, $\lfloor5(a-1)/2\rfloor+4$ es $\lfloor5a/2\rfloor+1$ si $a$ es par y $\lfloor5a/2\rfloor+2$ si es impar.
+\end{proof}
+
+\paragraph{La cascada larga, versión modular}
+
+\begin{defi}\label{defi:familiaref}
+Sea $\varphi:\mathbb Z_{\ge0}\to[0,1]$ con $\varphi(0)=0$, y $s\in[0,1)$. Una \emph{familia admisible refinada} para $(\varphi,s)$ son $L_k,P_k$ como en la Definición \ref{defi:familia}, con $L_k(0)=L_k(1)=0$, \eqref{eq:F3} y, en lugar de \eqref{eq:F1} y \eqref{eq:F4},
+\begin{gather}
+L_1(n)\ge\frac1{1-s}\Bigl(\frac{\varphi(n+1)}{n+1}-s\Bigr)^+,\label{eq:F1r}\\
+L_{k+1}(n)\ge1-\Bigl(1-s+\frac{(k+1)\,P_k(n+1)}{n+1}\Bigr)^{-1}.\label{eq:F4r}
+\end{gather}
+\end{defi}
+
+Toda familia admisible es refinada: $(\sigma-s)^+/(1-s)\le\sigma$ si $\sigma\le1$, y $1-1/(1-s+E)\le(E-s)^+$. Ahora $\varphi(1)$ y $\varphi(2)$ pueden ser positivos (a lo sumo $s$ y $2s$).
+
+\begin{lema}\label{lema:familiasref}
+El Lema \ref{lema:familias}(i) vale para familias refinadas tomando $L_1(n)=(\varphi(n+1)/(n+1)-s)^+/(1-s)$ y, si no se para, $L_{k+1}(n)=\bigl(1-(1-s+(k+1)P_k(n+1)/(n+1))^{-1}\bigr)^+$; la regla de parada es la misma.
+\end{lema}
+\begin{proof}
+La del Lema \ref{lema:familias}(i): en la parada, $(k+1)P_k(n+1)/(n+1)\le s$ hace que el lado derecho de \eqref{eq:F4r} sea $\le0$; en los demás pasos \eqref{eq:F4r} vale con igualdad, y \eqref{eq:F3} se comprueba igual.
+\end{proof}
+
+\begin{defi}\label{defi:desplazamiento}
+Sean $m\ge4$, $e\ge1$ y $\delta:\mathbb Z_{\ge0}\to[0,1]$. Un \emph{desplazamiento} para $\delta$ es una función $f\ge0$ sobre los cubrimientos $(m,y)\lessdot(m,x)$, $y\in Q_{e-1}$, $x\in Q_e$, y $(m-1,x)\lessdot(m-1,x')$, $x\in Q_e$, $x'\in Q^+_{e+1}$, tal que: cada $(m,y)$ envía $\delta(n_t(y))$; cada $(m,x)$ recibe $w(x)\le1$; cada $(m-1,x)$ envía $w(x)$ dentro de su capa; y cada $(m-1,x')$ recibe $\le1$.
+\end{defi}
+
+\begin{teo}[Cascada larga modular]\label{teo:cascadamod}
+Sean $m\ge4$, $a\ge1$, $1\le e\le\lfloor ma/2\rfloor$, $s=s(a,e)$ y $\varphi:\mathbb Z_{\ge0}\to[0,1]$ con $\varphi(0)=0$. Si hay una familia admisible refinada para $(\varphi,s)$ y un desplazamiento para $\delta=1-\varphi$, vale $D_m(a,e)$. Los pasos 1 y 2 de la demostración del Teorema \ref{teo:cascadalarga} son un desplazamiento cuando valen \eqref{eq:D0}--\eqref{eq:D2}.
+\end{teo}
+\begin{proof}
+Es la demostración del Teorema \ref{teo:cascadalarga} con los pasos 1 y 2 sustituidos por el desplazamiento: $(m,y)$, $y\in Q_{e-1}$, envía $\varphi(n)/n$ a cada elemento de su estrella ($n=n_t(y)$) y lo que indica $f$; $(m-1,x)$ envía $1-w(x)$ a su copia y lo que indica $f$. Las cargas de $(m,x)$, $x\in Q_e$, y de $(m-1,x')$ son $1$ y $\le1$. En el paso 3 hay dos cambios. Para $x\in R^{(1)}_e$, como $J(x)\le r=1-s$ y $\lambda=\max(0,1-(1-\sigma)/J)$ crece con $J$, $\lambda(x)\le(\sigma(x)-s)^+/(1-s)\le L_1(n_t(x))$ por \eqref{eq:F1r}. Para $z\in R^{(k+1)}_e$ con $n_t(z)=n$, $E^\pi(z)\le(k+1)P_k(n+1)/(n+1)$ y $T\mapsto1-1/T$ es creciente, así que $\lambda^\pi(z)=\max(0,1-1/(r+E^\pi(z)))\le L_{k+1}(n)$ por \eqref{eq:F4r}. Lo demás (que $T$ lleva $\Pi$ en $\Pi$, el punto fijo, salidas y cargas de los estratos) no cambia. La última afirmación es lo que demuestran los pasos 1 y 2 y la cota de $w$ allí.
+\end{proof}
+
+\paragraph{El desplazamiento ponderado}
+
+Para $y\in Q$ llamamos \emph{terna} de $y$ a $\tau(y)=(n_t,n_u,n_v)(y)$, y \emph{bajas} a sus coordenadas $\le m-4$, que son $l(y)=a-n_t-n_u-n_v$ y suman $R(y)=|y|-tn_t-un_u-vn_v$. Una terna $(q,p,o)$ \emph{se realiza} en el nivel $d$ si $l=a-q-p-o\ge0$ y $0\le R=d-tq-up-vo\le(m-4)l$. Fijamos pesos $\rho,\rho'>0$ y $\epsilon,\epsilon'\ge0$ y, para una terna $\tau=(q,p,o)$ del nivel $e$,
+\begin{gather*}
+A(\tau)=\frac{q\rho}{\rho(p+1)+o+\epsilon l},\qquad\Delta'(\tau)=\rho'p+[q\ge1](o+\epsilon'l),\\
+B(\tau)=\frac p{\rho(p-1)+o+1+\epsilon l}+\frac{o\,\epsilon}{\rho p+o-1+\epsilon(l+1)}+\frac{\min(l,R)\,\epsilon}{\rho p+o+\epsilon l},\\
+\omega(\tau)=\delta(q-1)A(\tau)+\delta(q)B(\tau)
+\end{gather*}
+(un sumando con numerador nulo vale $0$; $\delta(-1)=0$), y para una terna $\tau'=(q',p',o')$ del nivel $e+1$ con $q'\ge1$
+\begin{multline*}
+\Lambda(\tau')=q'\rho'\,\widehat\omega(q'-1,p'+1,o')+p'\,\widehat\omega(q',p'-1,o'+1)\\
++o'\epsilon'\,\widehat\omega(q',p',o'-1)+\min(l',R')\,\epsilon'\,\widehat\omega(q',p',o'),
+\end{multline*}
+donde $\widehat\omega=\omega/\Delta'$ en las ternas que se realizan en el nivel $e$ con $\omega>0$, y $\widehat\omega=0$ en las demás.
+
+\begin{lema}[Desplazamiento ponderado]\label{lema:ponderado}
+Sean $m\ge4$, $e\ge1$ y $\delta:\mathbb Z_{\ge0}\to[0,1]$. Supongamos:
+\begin{gather}
+\text{si }\delta(n)>0,\ \rho p+o+\epsilon l>0\text{ para toda terna }(n,p,o)\text{ que se realiza en el nivel }e-1;\label{eq:W0}\\
+\omega(\tau)\le1\quad\text{y}\quad\bigl(\omega(\tau)>0\Rightarrow\Delta'(\tau)>0\bigr)\quad\text{para toda terna que se realiza en el nivel }e;\label{eq:W1}\\
+\Lambda(\tau')\le1\quad\text{para toda terna con }q'\ge1\text{ que se realiza en el nivel }e+1.\label{eq:W2}
+\end{gather}
+Entonces hay un desplazamiento para $\delta$.
+\end{lema}
+\begin{proof}
+Sea $\kappa(u)=\rho$, $\kappa(v)=1$ y $\kappa(i)=\epsilon$ para $i\le m-4$. Cada $(m,y)$, $y\in Q_{e-1}$, envía $\delta(n_t(y))\kappa(y_j)/\Delta(y)$ a $(m,y+e_j)$ para cada $j$ con $y_j\le u$, donde $\Delta(y)=\rho n_u(y)+n_v(y)+\epsilon l(y)$ es la suma de los pesos ($>0$ si $\delta>0$, por \eqref{eq:W0}); su salida es $\delta(n_t(y))$. Sea $x\in Q_e$ con $\tau(x)=(q,p,o)$, $l=l(x)$, $R=R(x)$. Los $y=x-e_j$ que le envían algo son: si $x_j=t$ ($q$ casos), $\tau(y)=(q-1,p+1,o)$, $l(y)=l$, y envían $\delta(q-1)\rho/(\rho(p+1)+o+\epsilon l)$; si $x_j=u$ ($p$ casos), $\tau(y)=(q,p-1,o+1)$ y envían $\delta(q)/(\rho(p-1)+o+1+\epsilon l)$; si $x_j=v$ ($o$ casos), $\tau(y)=(q,p,o-1)$, $l(y)=l+1$, y envían $\delta(q)\epsilon/(\rho p+o-1+\epsilon(l+1))$; si $x_j$ es baja y $x_j\ge1$, $\tau(y)=\tau(x)$ y envían $\delta(q)\epsilon/(\rho p+o+\epsilon l)$, y hay a lo sumo $\min(l,R)$ de esas $j$. Así $w(x)\le\omega(\tau(x))\le1$.
+
+Sea $\kappa'(u)=\rho'$ y, si $n_t(x)\ge1$, $\kappa'(v)=1$ y $\kappa'(i)=\epsilon'$ ($i\le m-4$); si $n_t(x)=0$, $\kappa'=0$ fuera de $u$. Si $w(x)>0$, $(m-1,x)$ envía $w(x)\kappa'(x_l)/\Delta'(\tau(x))$ a $(m-1,x+e_l)$ para cada $l$ con $x_l\le u$; $\Delta'(\tau(x))$ es la suma de los pesos, positiva por \eqref{eq:W1} porque $\omega(\tau(x))\ge w(x)>0$. Las imágenes están en $Q^+_{e+1}$: o $x$ tiene una $t$, o se sube una $u$. La salida es $w(x)$, y $w(x)/\Delta'(\tau(x))\le\widehat\omega(\tau(x))$. Sea $x'\in Q^+_{e+1}$ con $\tau(x')=(q',p',o')$, $q'\ge1$. En $G$ solo lo cubren los $(m-1,x'-e_l)$; según $x'_l$ sea $t$, $u$, $v$ o baja ($\ge1$), $x=x'-e_l$ tiene terna $(q'-1,p'+1,o')$, $(q',p'-1,o'+1)$, $(q',p',o'-1)$ o $(q',p',o')$, y sube una $u$ (peso $\rho'$), una $v$ (peso $1$, pues $n_t(x)=q'\ge1$), una coordenada $m-4$ o una baja (peso $\epsilon'$); hay $q'$, $p'$, $o'$ y a lo sumo $\min(l',R')$ casos. La carga es $\le\Lambda(\tau')\le1$ por \eqref{eq:W2}.
+\end{proof}
+
+Con $\epsilon=\epsilon'=0$ las cotas son exactas (solo se suben las coordenadas $v$ y $u$, y $w$ y las cargas dependen solo de las ternas). Frente a \eqref{eq:D0}--\eqref{eq:D2}, que dependen solo de $n_t$ y del peor caso en $(n_u,n_v)$, el reparto proporcional evita la elección dura R2/R3 con el umbral $\nu$; en la práctica $(\rho,\epsilon,\rho',\epsilon')=(2,0,1,\frac12)$ casi siempre sirve.
+
+\paragraph{El caso $m=6$}
+
+\begin{corol}\label{corol:desplaz6}
+Sean $N\ge10$, $a\ge24N$, $\lfloor5a/2\rfloor\le e\le3a$, $\varphi(n)=[n\ge N]$ y $\nu=2N$. Entonces se cumplen \eqref{eq:D0}, \eqref{eq:D1} y \eqref{eq:D2} (con $m=6$).
+\end{corol}
+\begin{proof}
+La del Corolario \ref{corol:desplaz5}. Ahora $D=e-3a\le0$, así que $\ell_2(n)=\nu=2N$ y $\rho_3\equiv1$, y $\ell_3(n)=e+1-2a-4N-3n\ge\lfloor a/2\rfloor+1-4N-3n\ge5N+4$ para $n\le N-1$ (pues $\lfloor a/2\rfloor\ge12N$), con $\ell_3(0)\ge8N+1$. Las cotas de $\omega$ son las mismas, y $a-q+1\ge a-N\ge23N\ge11N$ para $q\le N+1$.
+\end{proof}
+
+\begin{lema}\label{lema:analitica6}
+Para $a\ge300$, $s(a,3a)=(c_{3a}-c_{3a-1})/c_{3a}\ge0.115/a$.
+\end{lema}
+\begin{proof}
+Como en el Lema \ref{lema:analitica4}: $\sum_{j=0}^6e^{ij\theta}=e^{3i\theta}(1+2\cos\theta+2\cos2\theta+2\cos3\theta)$, así que $c_k=\frac{7^a}{2\pi}\int_{-\pi}^\pi\varphi^a\cos((3a-k)\theta)\,d\theta$ con
+$$\varphi(\theta)=\tfrac17(1+2\cos\theta+2\cos2\theta+2\cos3\theta)=\frac{\sin(7\theta/2)}{7\sin(\theta/2)},$$
+y $s=J_1/J_0$ con $J_0=\int\varphi^a$, $J_1=\int\varphi^a(1-\cos\theta)$. Sea $I=\{|\theta|\le\frac15\}$.
+(1) En $I$, $\varphi\le1-2\theta^2+\frac76\theta^4\le1-\beta\theta^2\le e^{-\beta\theta^2}$ con $\beta=2-\frac7{150}=\frac{293}{150}$ (por $\cos x\le1-\frac{x^2}2+\frac{x^4}{24}$).
+(2) En $I$, $\varphi\ge1-2\theta^2=1-w$ con $0\le w\le\frac2{25}$, y $-\log(1-w)\le w+\frac{w^2}{2(1-w)}\le\frac{24}{23}w$: $\varphi\ge e^{-b\theta^2}$, $b=\frac{48}{23}$.
+(3) En $I$, $1-\cos\theta\ge c\,\theta^2$ con $c=\frac12-\frac1{600}=\frac{299}{600}$; y $0\le1-\cos\theta\le2$.
+(4) Para $\frac15\le|\theta|\le\pi$, $|\varphi|\le M:=0.9219$: $\varphi'=-\frac27(\sin\theta+2\sin2\theta+3\sin3\theta)<0$ en $(0,\frac\pi3)$ y $\varphi(\frac{2\pi}7)=0$, así que $0\le\varphi\le\varphi(\frac15)\le\frac17(1+2\cos^+\frac15+2\cos^+\frac25+2\cos^+\frac35)\le0.9219$ en $[\frac15,\frac{2\pi}7]$ ($\cos^+x=1-\frac{x^2}2+\frac{x^4}{24}$), y $|\varphi|\le1/(7\sin\frac\pi7)<0.33$ en $[\frac{2\pi}7,\pi]$.
+(5) $\int_{1/5}^\infty\theta^2e^{-B\theta^2}\le T(B):=e^{-B/25}\bigl(\frac1{10B}+\frac5{4B^2}\bigr)$ (por partes).
+Así, como en el Lema \ref{lema:analitica4} (el complemento de $I$ mide $2\pi-\frac25$), $a^{3/2}J_1\ge A_1-\varepsilon_1(a)$ y $a^{1/2}J_0\le A_0+\varepsilon_0(a)$ con $A_1=c\sqrt\pi/(2b^{3/2})\ge0.14648$, $A_0=\sqrt{\pi/\beta}\le1.26820$, $\varepsilon_1(a)=a^{3/2}\bigl(2cT(ba)+2(2\pi-\frac25)M^a\bigr)$ y $\varepsilon_0(a)=a^{1/2}(2\pi-\frac25)M^a$. En $a=300$, $\varepsilon_1\le10^{-5}$ y $\varepsilon_0\le10^{-6}$, y decrecen para $a\ge300$ (como allí). Por tanto $a\,s\ge(0.14648-10^{-5})/(1.26820+10^{-6})\ge0.1154$. Las constantes están comprobadas en aritmética racional exacta en el guion.
+\end{proof}
+
+El valor exacto de $a\,s(a,3a)$ es $\ge0.1247$ para $300\le a\le1000$ y tiende a $\frac18$ (la varianza de $[0,6]^a$ es $4a$).
+
+\begin{corol}\label{corol:criterio6todo}
+Para $a\ge456$ y $\lfloor5a/2\rfloor\le e\le3a$ vale $D_6(a,e)$.
+\end{corol}
+\begin{proof}
+Sea $N=\lfloor a/24\rfloor\ge19$, así que $24N\le a<24(N+1)$, y $X=N(N-3)(N-4)$. Por la log-concavidad y el Lema \ref{lema:analitica6}, $s(a,e)\ge s(a,3a)\ge0.115/a$. Usamos el Lema \ref{lema:familias}(ii) con $K=5$: $\beta_2=\frac2{(N-1)(N-2)}$, $\beta_3=\frac6X$, $\beta_4=\frac{24}{(X-6)(N-6)}$, decrecientes para $N\ge11$ ($2N\le(N-1)(N-2)$, $3(N-1)(N-2)\le X$, $X(N-10)\ge6(N-6)$), y $N\ge9$. La condición $5\beta_4\le s(N-8)$ se sigue de $576000(N+1)\le23(N-8)(N-6)(X-6)$, que vale para $N\ge19$ porque el lado derecho es $\ge23\cdot143\,(240N-6)$. El Corolario \ref{corol:desplaz6} da \eqref{eq:D0}--\eqref{eq:D2} con $\nu=2N$, y el Teorema \ref{teo:cascadalarga} da $D_6(a,e)$.
+\end{proof}
+
+\begin{obs}[Cálculos]\label{obs:calculos6}
+\fichero{scripts/shuffle_stars8.py} (aritmética exacta: las comprobaciones decisivas, incluido el desplazamiento ponderado, usan \texttt{fractions.Fraction}; unos cuatro minutos, \texttt{all star8 checks passed}) comprueba:
+\begin{enumerate}[{\rm (i)}]
+\item los valores superiores para $18\le a\le455$: para $a\le96$, el Teorema \ref{teo:cascadamod} con el Lema \ref{lema:familiasref} y el Lema \ref{lema:ponderado} (un umbral duro, o un perfil voraz $\delta$ diádico con denominador $2^{12}$; $257$ pares); para $97\le a\le455$, el Teorema \ref{teo:cascadalarga} con el criterio de \fichero{scripts/shuffle_stars7.py} ($1616$ pares). Quedan sin cubrir exactamente $98$ pares, todos con $a\le52$ (el guion los lista);
+\item $D_6(a,e)$ en toda la banda para $a=17$ y en esos $98$ pares, por flujo máximo simetrizado (Corolario \ref{corol:tipos}): por defecto los $31$ con $a\le24$; los otros $67$ ($25\le a\le52$) solo se comprueban con \texttt{--big} (unos doce minutos, fuera de \fichero{scripts/check_all.sh});
+\item el guion comprueba además las construcciones de los lemas en vectores pequeños;
+\item las constantes del Lema \ref{lema:analitica6}, el recubrimiento del Corolario \ref{corol:criterio6todo} y el valor exacto de $a\,s(a,3a)$ para $300\le a\le400$ ($\le1000$ con \texttt{--big});
+\item para $2\le a\le16$, que $N_K$ no es un nivel mayor de $M_{6,a}$ y que $D_6$ falla en la banda (siempre en $e=3a$); para $a=15,16$, emparejamientos de orden de $M_{6,a}$ hacia $N_{K-1}$ (\fichero{scripts/shuffle_stars2.py}); los números de rangos de $M_{6,a}$ para $17\le a\le150$: unimodales, con $N_K$ el único nivel mayor.
+\end{enumerate}
+\end{obs}
+
+\begin{proof}[Demostración del Teorema \ref{teo:L6todo}]
+\emph{$a\le16$.} $a=1$ es $(L_6,L_2)$, Proposición \ref{prop:spernerfam}(i); $2\le a\le14$ es la Observación \ref{obs:mgeneral}(i), y $a=15,16$ la Observación \ref{obs:calculos6}(v) (emparejamientos de orden simetrizados hacia el primer nivel mayor, $N_{K-1}$); $(St_a,L_6)$ se sigue por dualidad (Corolario \ref{II-cor:inversion}).
+
+\emph{$a\ge17$.} Teorema \ref{teo:induccion} con $m=6$. La hipótesis (a) son las aplicaciones inyectivas por cubrimientos de $M_{5,a}$ por debajo de $K(5,a)$, que da la demostración del Teorema \ref{teo:L5todo} ($a\ge13$). La hipótesis (b), $D_6(a,e)$ en la banda: para $a\ge456$ es el Corolario \ref{corol:criterio6todo}; para $17\le a\le455$, por inducción sobre $a$: $a=17$ es la Observación \ref{obs:calculos6}(ii), y para $a\ge18$ el Corolario \ref{corol:cortes6} da los valores no superiores a partir de $a-1$, y la Observación \ref{obs:calculos6}(i) y (ii) los superiores. El Teorema \ref{teo:induccion} da la unimodalidad, que $N_K$ es un nivel mayor y la propiedad de Sperner; la dualidad da $(St_a,L_6)$. La capa $3$ acaba en el rango $3a+3<K$ y la capa $r\ge4$ corta a $N_K$ en $[0,r]^a_{K-r}$: de ahí la anchura; la unicidad para $a\le150$ es la Observación \ref{obs:calculos6}(v).
+
+\emph{La Conjetura \ref{conj:Dm} para $m=6$.} Si $a\ge17$ valen las dos condiciones; si $2\le a\le16$ fallan las dos (Observación \ref{obs:calculos6}(v)).
+\end{proof}
+
+\begin{obs}\label{obs:m6com}
+\begin{enumerate}[{\rm (i)}]
+\item El cuello de botella no era la holgura (para $a\ge97$ basta el criterio de $m=5$, y el analítico desde $a=456$) sino los valores superiores para $a<97$, donde las cotas de peor caso de \eqref{eq:D0}--\eqref{eq:D2} fallan; el desplazamiento ponderado y la familia refinada los bajan a $a\le52$, y los cortes evitan tratar el resto de la banda. Los flujos máximos de $D_6$ sobre tipos cuestan unos $40$ segundos en $a=50$, frente a unas décimas de segundo para el criterio.
+\end{enumerate}
+\end{obs}
+
+\paragraph{\texorpdfstring{$m\ge7$}{m>=7}: las dos capas superiores no bastan}\label{sec:m5m}
 
 \begin{prop}\label{prop:m7}
 Sean $m\ge4$, $a\ge1$ y $1\le e\le(m-4)a+1$. Entonces $D_m(a,e)$ es falso. Si $m\ge7$, esto ocurre en la parte baja de la banda, $\lfloor(m-1)a/2\rfloor\le e\le(m-4)a+1$: para $m=7$, en $e=3a$ y, si $a\ge2$, en $e=3a+1$; para $m\ge8$, $(m-4)a+1>\lfloor ma/2\rfloor$, y $D_m$ falla en toda la banda.
@@ -1144,13 +1292,10 @@ Para $2\le j\le m$, sea $D^{(j)}_m(a,k)$ el enunciado: hay una aplicación inyec
 Sean $m\ge3$, $a\ge2$ y $j=j(m)$ como en la Observación \ref{obs:capasj}. Entonces $D^{(j)}_m(a,k)$ vale para todo $k$ con $K(m-1,a)\le k<K(m,a)$ si y solo si $N_{K(m,a)}$ es un nivel mayor de $M_{m,a}$.
 \end{conj}
 
-Sustituye a la Conjetura \ref{conj:Dm}, con la que coincide para $m\le6$. Es cierta para $m=3,4,5$ (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo}); para $m=6$ está comprobada para $3\le a\le24$ (Observación \ref{obs:Dmnecesario}(ii) hasta $a=18$; \texttt{--big} hasta $24$) y para $m=7$ en los casos de la Observación \ref{obs:capasj}.
+Sustituye a la Conjetura \ref{conj:Dm}, con la que coincide para $m\le6$. Es cierta para $m=3,\dots,6$, dados los casos calculados (Teoremas \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} y \ref{teo:L6todo}) y está comprobada para $m=7$ en los casos de la Observación \ref{obs:capasj}.
 
-\begin{obs}[Lo que falta para $m\ge6$]\label{obs:mseis}
-\begin{enumerate}[{\rm (i)}]
-\item $m=6$: el Teorema \ref{teo:cascadalarga} se aplica tal cual (ahora $\ell_3(n)\ge\frac a2+1-2\nu-3n$), y el análogo del Corolario \ref{corol:desplaz5} vale con la misma demostración para $\nu=2N$ y $a\ge24N$; la holgura central de $[0,6]^a$ es $\approx\frac1{8a}$ (varianza $4a$) y $N\approx\log a$ basta. Faltan un lema analítico para $[0,6]^a$ (como el Lema \ref{lema:analitica5}), la comprobación exacta del criterio en un rango moderado y flujos máximos para $a$ pequeño ($N_K$ es mayor desde $a=17$). Calculado (informativo): el criterio cubre toda la banda de $6$ para $a=100,150$ y deja $11$ valores sin cubrir para $a=60$.
-\item $m\ge7$: hace falta $D^{(j)}_m$ con $j\ge3$ (Observación \ref{obs:capasj}). La cascada vive en la capa $m$ y no cambia, y el Lema \ref{lema:analitica5} se generaliza sin dificultad (holgura central $\approx6/(m(m+2)a)$). Falta un teorema de desplazamiento por cadenas a través de $j$ capas (rutas que bajan de capa y suben una coordenada en cada paso, con cotas análogas a \eqref{eq:D0}--\eqref{eq:D2}) y después el mismo esquema: analítico para $a\ge A_m$, criterio exacto y flujo máximo por debajo.
-\end{enumerate}
+\begin{obs}[Lo que falta para $m\ge7$]\label{obs:mseis}
+Hace falta $D^{(j)}_m$ con $j\ge3$ (Observación \ref{obs:capasj}). La cascada vive en la capa $m$ y no cambia, y los Lemas \ref{lema:analitica5} y \ref{lema:analitica6} se generalizan sin dificultad (holgura central $\approx6/(m(m+2)a)$). Falta un teorema de desplazamiento por cadenas a través de $j$ capas (rutas que bajan de capa y suben una coordenada en cada paso, con cotas análogas a \eqref{eq:D0}--\eqref{eq:D2}) y después el mismo esquema que para $m=6$ (Lema \ref{lema:cortesm}): analítico para $a\ge A_m$, criterio exacto y flujo máximo por debajo.
 \end{obs}
 
 \begin{obs}[Lean y reproducción]\label{obs:m5lean}

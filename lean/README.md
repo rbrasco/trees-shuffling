@@ -788,6 +788,14 @@ Arithmetic: `cover_poly`, `cover_a` (`corol:criterio5todo`), `disp_q`, `disp_top
 `native_decide` example: slack `200 ≤ a ≤ 400`. Paper only: `teo:cascadalarga`, `lema:familias`,
 `lema:analitica5`, max-flows; `scripts/shuffle_stars7.py` (about 100-120 s; `--big` about 5 min, outside `check_all.sh`).
 
+### `ShuffleStars8.lean`
+
+Namespace `Cubos.LmSt` (imports `ShuffleStars7`): `(L_6, St_a)`. `DT_cut` is the cut lemma `lema:cortesm` for every `m`
+(slices by the first coordinate); `slices6` is the arithmetic of `corol:cortes6`, `ordmatch_L6` the assembly of `teo:L6todo`
+from `D_6` on the band, `ell3_six` and `cover6` the arithmetic of `corol:desplaz6` and `corol:criterio6todo`;
+`native_decide` example: slack `300 ≤ a ≤ 400`. Paper only: cascade, `lema:analitica6`, criteria, max-flows;
+`scripts/shuffle_stars8.py` (about 4 min; `--big` about 12 min, outside `check_all.sh`).
+
 ### `ShuffleStars9.lean`
 
 Namespace `StarStar3` (no imports): `(St_3, St_b)`. `vdowns_length_le`, `vups_length_ge` (`lema:st3grados`: degrees
