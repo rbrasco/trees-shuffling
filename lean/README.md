@@ -712,3 +712,13 @@ has at most `T a` elements), `sperner_St1_St`, `sperner_L2_St1`; the lemmas
 (`lema:scdproducto`), `scd_singular`, `trinomial`, `antichain_le_of_matchings`
 (order-matchings ⇒ width bound), `unimodal_M`. Paper only: the dual pairs
 `(St_a, L_2)`, the closed form of `T_a` (values for `a ≤ 8` checked).
+
+### `ShuffleStars2.lean`
+
+Namespace `Cubos`: the reduction of the two-cube statement `D(a,e)` (matching
+`[0,2]^a_e ⊔ [0,3]^a_{e-1} → [0,2]^a_{e+1} ⊔ [0,3]^a_e`) of `sec:cubos` to the
+top values of `e`, for all `a`: `slicing` (`lema:cortes`), `trivial_range`
+(`lema:trivial`), `slicingH`, `copy_all` (`lema:copia`), `step`,
+`reduction_upto`, `reduction` (`corol:reduccion`). The classical injections of
+the symmetric chain decompositions (de Bruijn et al.) enter as hypotheses. Paper
+only: the link with `M_{3,a}` and Sperner, unimodality, the computation (`scripts/shuffle_stars2.py`).

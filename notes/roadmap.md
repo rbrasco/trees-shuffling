@@ -340,9 +340,15 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   width = central trinomial coefficient; hence (St_1, St_a)); `lema:coordestrellas`
   coordinates, `lema:mitadsuperior`; computed (L_m, St_a) a <= 15 and (St_a, St_b)
   up to (St_2, St_10) (`obs:estrellasnuevas`).
-  Open: `preg:sperner2` (every S has a non-Sperner partner? a pair with
+  [x] Round 14 (§`sec:cubos`, `scripts/shuffle_stars2.py`, Lean
+  `lean/ShuffleStars2.lean`): (L_3, St_a) Sperner for a <= 400 (two-cube statement:
+  slicing reduction to the top values `corol:reduccion` + exact symmetrized flow,
+  `teo:calculo`); `teo:unimodal` (N_K largest level, all a >= 5); `obs:mgeneral`
+  ((L_m, St_a) Sperner for m <= 10, small a).
+  Open: top levels of the two-cube statement for a > 400; `conj:nmp`; general m;
+  `preg:sperner2` (every S has a non-Sperner partner? a pair with
   n_S, n_T >= 3? `(St_a, L_n)` for n >= 3?), `conj:L2` (spiders, <= 2 leaves;
-  infinitely many T), `conj:estrellas` for (L_m, St_a) with m >= 3, a >= 2 and
+  infinitely many T), `conj:estrellas` for (L_m, St_a) with m >= 4 (m = 3: a > 400), a >= 2 and
   (St_a, St_b) with 2 <= a <= b.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
