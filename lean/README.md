@@ -789,3 +789,14 @@ the convolved Whitney numbers; `corol_productocadenas` (products of chains,
 unconditional); `pen_of_flow` (`lema:flujonormal`, flow ⇒ PEN); `cube_flow`
 (the starting flow of `teo:cascada` on `Cubos.Box`/`Cubos.Cov`). Paper only:
 PEN ⇒ flow (Hall), and `W d = c_d` of `Cascada.cube4`.
+
+### `ShuffleAssoc4.lean`
+
+`teo:tamnp` (`sec:tam`), the inequalities only (core Lean 4, no Mathlib).
+`low`, `top` define the extreme-size recursions of `lema:tamgrados` on open
+trees; `tam_key` is `(1+K)^p + 2K^p <= 2^p K^p + 2` (`lema:tamelem`);
+`low_inv`, `top_inv`, `delta_low_nonneg`, `delta_top_nonneg` give
+`phi >= kappa^p >= 1`, `psi >= 2 phi` (and `psi' >= 2^(p+1) phi'` if `nu >= 1`)
+for every `p >= 2` (`prop:tambajo`, `prop:tamalto`). Paper only: that the
+recursions equal the min/max over ideals and the polynomial coefficients, the
+zero sets `Z_lo`, `Z_hi`, `lema:tamunario`. Checks: `scripts/shuffle_assoc4.py`.

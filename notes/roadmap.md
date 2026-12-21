@@ -115,8 +115,7 @@ iff `η` among the three, `S ≅ U`, or `S`, `U` linear; checked on 1322
 small triples (5750 in an exploratory run, not in the repo), and on the 22
 coincidences of the search) and its strengthening `conj:tamanos` (size
 polynomials differ); description of the triples with `λ_L = λ_R`
-(`preg:coinciden`; `conj:tamanos` open in general and in the class
-`(S, C_n, C_p)`, notably `n = p`; is `L(S,T,U)` always a sublattice, and is
+(`preg:coinciden`; `conj:tamanos` proved for `n = p` (`teo:tamnp`, §`sec:tam`: all `(S, C_p, C_p)` and `(C_p, C_p, U)`; Lean `ShuffleAssoc4.lean`, script `scripts/shuffle_assoc4.py`), open for `n ≠ p` and in general (extended search `scripts/shuffle_assoc4_big.py`: 457 coincidences, all separated); is `L(S,T,U)` always a sublattice, and is
 there an analogue of `teo:fijos` for non-corolla `U`?; the corolla pattern of the eight small examples does not
 persist, e.g. 616 for `(C_1[C_2[L_2,η]], L_1, C_1[C_2[L_1,η]])`); identification
 with maximal dendrices beyond the `(L_1,L_1,C_2)` example (starting point:
