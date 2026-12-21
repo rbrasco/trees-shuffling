@@ -722,3 +722,13 @@ top values of `e`, for all `a`: `slicing` (`lema:cortes`), `trivial_range`
 `reduction_upto`, `reduction` (`corol:reduccion`). The classical injections of
 the symmetric chain decompositions (de Bruijn et al.) enter as hypotheses. Paper
 only: the link with `M_{3,a}` and Sperner, unimodality, the computation (`scripts/shuffle_stars2.py`).
+
+### `ShuffleStars3.lean`
+
+Namespace `Cubos.Cascada`: the strata lemma of `lema:estratos` (`sec:cubos`) for all `a`
+(`count_lowers_drop`, `owner_eq`, `star_one_three`, `three_up`, `lowers_strata`, with
+`mem_lowers` tying the covered vectors to `Cubos.Cov`) and the final `assembly`: from the
+computed base cases `a ≤ 28`, `H(a,e)` at the top values for `a ≥ 29` and the classical
+injections below the middle, `D(a,e)` for all `a ≥ 5` (uses `Cubos.copy_all`, `Cubos.reduction`).
+The inequality `eq:estrella` for `29 ≤ a ≤ 99` is checked by `native_decide`. Paper only:
+the cascade theorem (fractional flows), the analytic lemma, the product theorem of chains.
