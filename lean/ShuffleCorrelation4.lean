@@ -3,28 +3,16 @@ import ShuffleCorrelation3
 /-!
 # Polynomial certificates for the symmetric row/column correlation (Lean 4 core, no Mathlib)
 
-Companion of `wip/round17/cor4/cor4.tex` (conj:simetrica3 of
-`latex/extensiones/extensiones_III_cadenas.tex`: `F_{X,Q}(K) = Ω_{X×Q}(K) K^{nm} - Ω_X(K)^m Ω_Q(K)^n ≥ 0`).
-Imports `ShuffleCorrelation3.lean` (and through it `Om`, `prodRel` of
-`ShuffleCorrelationFull.lean`).
+conj:simetrica3 (`extensiones_III_cadenas.tex`): `F_{X,Q}(K) = Ω_{X×Q}(K) K^{nm} - Ω_X(K)^m Ω_Q(K)^n ≥ 0`.
+* §1 integer polynomials as coefficient lists (`evalP`, `addP`), the Taylor shift
+  `shift1 p = p(z+1)` (**`evalP_shift1`**) and **`cert_nonneg`** (lema:certC4): if `p(1+z)` has
+  coefficients `≥ 0` then `p(K) ≥ 0` for all integers `K ≥ 1`; **`cert_nonneg_shift`** with `p(k+z)`.
+* §2 (teo:pequenosC4) for `(X,Q) = (N,N), (N,K_{2,2}), (K_{2,2},K_{2,2})` the polynomials `D·F_{X,Q}`
+  of `scripts/shuffle_correlation4.py --lean` are certified `≥ 0` (`native_decide`, in `example`s)
+  and agree with the brute-force counts at `K = 1, 2`.
 
-**Formalised** (`sorry`-free; `native_decide` only in `example`s):
-* §1 (general) integer polynomials as coefficient lists (`evalP`, `addP`), the Taylor
-  shift `shift1 p = p(z+1)` with **`evalP_shift1`**, and the certificate principle
-  **`cert_nonneg`**: if all coefficients of `p(1+z)` are `≥ 0` then `p(K) ≥ 0` for every
-  integer `K ≥ 1` (lema:certC4); **`cert_nonneg_shift`**: the same with `p(k+z)` and the
-  values `p(1), …, p(k-1)`.
-* §2 (instances) for `(X,Q) = (N,N), (N,K_{2,2}), (K_{2,2},K_{2,2})`: the integer polynomials
-  `D·F_{X,Q}` computed by `scripts/shuffle_correlation4.py --lean` are `≥ 0` at every integer
-  `K ≥ 1` (the certificate is checked by `native_decide`), and they agree with the brute-force
-  counts `D·(Om(X×Q,K) K^{nm} - Om(X,K)^m Om(Q,K)^n)` (FNN checked at `K = 1`, FNN, FNK and
-  FKK at `K = 2`).
-
-**Not formalised:** that `D·F_{X,Q}` is the polynomial `D·(Ω_{X×Q}(K)K^{nm} - …)` for all `K`
-(it is obtained in the script by interpolating `Ω_{X×Q}` at `K = 0,…,nm`, computed by multichains
-of order ideals; `polorden` in `ShuffleCorrelationFull.lean` shows that `Om` is a polynomial of
-degree `≤ p`, but the `ē_s` of a `16`-element poset are out of reach of brute force), and the
-`5`- and `6`-element cases of teo:pequenosC4.
+**Not formalised:** that `D·F_{X,Q}` equals `D·(Ω_{X×Q}(K)K^{nm} - …)` for every `K` (obtained by
+interpolation in the script), and the `5`- and `6`-element cases of teo:pequenosC4.
 -/
 
 namespace Cor4
@@ -45,10 +33,7 @@ def addP : List Int → List Int → List Int
 theorem evalP_addP : ∀ (p q : List Int) (x : Int), evalP (addP p q) x = evalP p x + evalP q x
   | [], q, x => by simp [addP, evalP]
   | a :: p, [], x => by simp [addP, evalP]
-  | a :: p, b :: q, x => by
-    simp only [addP, evalP]
-    rw [evalP_addP p q x, Int.mul_add]
-    omega
+  | a :: p, b :: q, x => by simp only [addP, evalP, evalP_addP p q x, Int.mul_add]; omega
 
 /-- Coefficients of `p(z+1)`. -/
 def shift1 : List Int → List Int
@@ -58,10 +43,7 @@ def shift1 : List Int → List Int
 theorem evalP_shift1 : ∀ (p : List Int) (x : Int), evalP (shift1 p) x = evalP p (x + 1)
   | [], x => rfl
   | c :: cs, x => by
-    have ih := evalP_shift1 cs x
-    simp only [shift1, evalP, evalP_addP]
-    rw [ih, Int.add_mul, Int.one_mul]
-    omega
+    simp only [shift1, evalP, evalP_addP, evalP_shift1 cs x, Int.add_mul, Int.one_mul]; omega
 
 /-- Iterated shift: coefficients of `p(z+k)`. -/
 def shiftN : Nat → List Int → List Int
@@ -71,19 +53,13 @@ def shiftN : Nat → List Int → List Int
 theorem evalP_shiftN : ∀ (k : Nat) (p : List Int) (x : Int), evalP (shiftN k p) x = evalP p (x + k)
   | 0, p, x => by simp [shiftN]
   | k + 1, p, x => by
-    simp only [shiftN]
-    rw [evalP_shift1, evalP_shiftN k p (x + 1)]
-    congr 1
-    omega
+    simp only [shiftN, evalP_shift1, evalP_shiftN k p (x + 1)]; congr 1; omega
 
 theorem evalP_nonneg : ∀ (p : List Int) (x : Int), 0 ≤ x → (∀ c, c ∈ p → 0 ≤ c) → 0 ≤ evalP p x
   | [], _, _, _ => by simp [evalP]
   | c :: cs, x, hx, h => by
-    simp only [evalP]
-    have h1 : 0 ≤ c := h c (List.Mem.head _)
-    have h2 : 0 ≤ evalP cs x := evalP_nonneg cs x hx (fun d hd => h d (List.Mem.tail _ hd))
-    have h3 : 0 ≤ x * evalP cs x := Int.mul_nonneg hx h2
-    omega
+    have := Int.mul_nonneg hx (evalP_nonneg cs x hx fun d hd => h d (.tail _ hd))
+    have := h c (.head _); simp only [evalP]; omega
 
 /-- Boolean form of "all coefficients are `≥ 0`" (for `native_decide`). -/
 def allNonneg : List Int → Bool
@@ -101,8 +77,7 @@ theorem allNonneg_mem : ∀ (p : List Int), allNonneg p = true → ∀ c, c ∈ 
 /-- **lema:certC4.** If `p(1+z)` has nonnegative coefficients, then `p(K) ≥ 0` for all `K ≥ 1`. -/
 theorem cert_nonneg (p : List Int) (h : allNonneg (shift1 p) = true) (K : Int) (hK : 1 ≤ K) :
     0 ≤ evalP p K := by
-  have e : K = (K - 1) + 1 := by omega
-  rw [e, ← evalP_shift1]
+  rw [show K = (K - 1) + 1 by omega, ← evalP_shift1]
   exact evalP_nonneg _ _ (by omega) (allNonneg_mem _ h)
 
 /-- With a shift `k`: nonnegative coefficients of `p(k+z)` and `p(1), …, p(k-1) ≥ 0`. -/
@@ -110,10 +85,8 @@ theorem cert_nonneg_shift (p : List Int) (k : Nat) (h : allNonneg (shiftN k p) =
     (hsmall : ∀ K : Nat, 1 ≤ K → K < k → 0 ≤ evalP p K) (K : Int) (hK : 1 ≤ K) :
     0 ≤ evalP p K := by
   by_cases hk : K < k
-  · have : K = ((K.toNat : Nat) : Int) := by omega
-    rw [this]; exact hsmall K.toNat (by omega) (by omega)
-  · have e : K = (K - k) + (k : Int) := by omega
-    rw [e, ← evalP_shiftN]
+  · rw [show K = ((K.toNat : Nat) : Int) by omega]; exact hsmall K.toNat (by omega) (by omega)
+  · rw [show K = (K - k) + (k : Int) by omega, ← evalP_shiftN]
     exact evalP_nonneg _ _ (by omega) (allNonneg_mem _ h)
 
 /-! ## 2. The three smallest pairs outside the arborescent class -/

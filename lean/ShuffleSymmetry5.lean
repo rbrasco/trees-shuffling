@@ -4,38 +4,21 @@ import ShuffleSymmetry4
 # Palindromic rank polynomials V: the crown of the first tree; spiders with a stem
 (Lean 4 core, no Mathlib)
 
-Imports `ShuffleSymmetry4.lean` (`rankPoly`, the reversal law, `palindromic_iff_comm`,
-`EqBelow`, the truncation lemmas, `eqBelow_root`, `stem`, the evaluator `rankPolyT` with
-`coeff_rankPolyT`, `not_pal_of_coeff`, `not_palindromic_stem_of_coeff`).
+Companion of `wip/round14/simetria/simetria.tex`, on top of `ShuffleSymmetry4`. Proved here:
+* **the crown lemma** (`crownPoly`, `eqBelow_crownPoly`; Cor. `cor:truncacion`(iii)):
+  `F_{S,T} ≡ ∏_K F_{K,T} (mod q^{m+1})` over the components `K` of `S^{(m)} = {v : |S_v| ≤ m}`;
+  `crownPoly_stem`: the crown of `C₁^k[X]` is that of `X` when `m < |X|`;
+* **multichains for spiders with a stem** (`eqBelow_stem_eqLegs`, last claim of
+  `lema:multicadenas`): `F_{C₁^k[C_r[L_{a+1}^r]],T} ≡ F_{L_{a+1},T}^r (mod q^{r(a+1)+1})`;
+* the arithmetic of the new cases (`caseC_ineq`, `caseB_far_pos`, `caseB_eq_first`,
+  `caseB_eq_second`, `caseB_split`), all `∀`;
+* kernel certificates (`decide +kernel`): `not_palindromic_Bfar` (case B/(e), all `k ≥ 3` by
+  stem stabilisation), `not_palindromic_caseC`, `not_palindromic_F2`, `not_palindromic_T23`;
+* **case (C)/(b) as an infinite family** (`not_palindromic_caseC_family`: `k = 1`, `r = 3`,
+  legs `≥ 3`, every `j`), reduced by the crown and truncation lemmas to 16 + 1 kernel computations.
 
-Companion of `wip/round14/simetria/simetria.tex` (spiders with a stem against every tree;
-long stems with any top). Proved here:
-
-* **the crown of the first tree** (`crownPoly`, `eqBelow_crownPoly`; paper:
-  Cor. `cor:truncacion`(iii), of which only the root step and its iteration along a stem were
-  formalized before): for every `m`, `F_{S,T} ≡ ∏_K F_{K,T} (mod q^{m+1})`, the product over
-  the components `K` of the crown `S^{(m)} = {v : |S_v| ≤ m}`.  `crownPoly m T S` is that
-  product, computed recursively: `F_{S,T}` if `|S| ≤ m`, else the product over the children;
-* `crownPoly_stem`: the crown of `C₁^k[X]` is that of `X` as soon as `m < |X|`;
-* **multichains for spiders with a stem** (`eqBelow_stem_eqLegs`; paper: the last claim of
-  `lema:multicadenas`): if the top of `S = C₁^k[C_r[L_{a+1}, …, L_{a+1}]]` is `r` legs with
-  `a + 1` vertices, then `F_{S,T} ≡ F_{L_{a+1},T}^r (mod q^{r(a+1)+1})` for every `T` and `k`;
-* the arithmetic that closes the new cases of the draft (`caseC_ineq`, `caseB_far_pos`,
-  `caseB_eq_first`, `caseB_eq_second`, `caseB_split`): general statements, all `∀`;
-* kernel certificates (no `native_decide`) for one representative of each new case:
-  `not_palindromic_Bfar` (case B, the paper's case (e), with `k ≥ c + 1`, all `k ≥ 3` at once by the stabilisation
-  of the stem), `not_palindromic_caseC`, `not_palindromic_F2`, `not_palindromic_T23`
-  (the family `T_{c,r}` with `(c,r) = (2,3)`, first asymmetric coefficient `c₇`);
-* **an infinite family of case (C)** (the paper's case (b)) (`not_palindromic_caseC_family`): for `k = 1`, `r = 3`,
-  every leg length `≥ 3` and every `j`, reduced by the crown lemma (`crownPoly_chain`,
-  `crownPoly_SCa`, `crownPoly_TCj`) and the truncation lemma to 16 + 1 kernel computations (the +1 is `c₄(T₀, S) = 72`).
-
-The general theorems of the draft (`teo:aranastallo2`, `teo:largos`) are proved on paper;
-their coefficient formulas (the stem decomposition) are checked by
-`scripts/shuffle_symmetry5.py`, not in Lean.
-
-No `sorry`, only Lean's standard axioms; `native_decide` appears only in the `example`s
-at the end.
+`teo:aranastallo2` and `teo:largos` are proved on paper (coefficients checked by
+`scripts/shuffle_symmetry5.py`). `native_decide` only in the final `example`s.
 -/
 
 namespace Tree
@@ -61,14 +44,10 @@ theorem eqBelow_crownPoly (m : Nat) (T : Tree) :
     rw [crownPoly]
     split
     · exact eqBelow_refl _ _
-    · rename_i h
-      have h1 := eqBelow_root ss T
-      have h2 : EqBelow (m + 1) (polyProd (ss.map fun s => rankPoly s T))
-          (polyProd (ss.map fun s => crownPoly m T s)) :=
-        eqBelow_polyProd_map _ _ _ ss fun s hs => by
-          have := size_lt_of_mem hs
-          exact eqBelow_crownPoly m T s
-      exact eqBelow_trans (eqBelow_mono h1 (by omega)) h2
+    · refine eqBelow_trans (eqBelow_mono (eqBelow_root ss T) (by omega))
+        (eqBelow_polyProd_map _ _ _ ss fun s hs => ?_)
+      have := size_lt_of_mem hs
+      exact eqBelow_crownPoly m T s
 termination_by S => S.size
 
 /-- Two trees with the same crown polynomial have the same `c_j(·,T)`, `j ≤ m`. -/
@@ -86,12 +65,8 @@ theorem crownPoly_stem (m : Nat) (T X : Tree) (hX : m < X.size) :
   | k + 1 => by
     show crownPoly m T (node [stem k X]) = _
     rw [crownPoly]
-    have hs : ¬ (node [stem k X]).size ≤ m := by
-      have := size_stem X (k + 1)
-      simp only [stem] at this
-      omega
-    rw [ite_eq_right hs, List.map, List.map, polyProd_single]
-    exact crownPoly_stem m T X hX k
+    have := size_stem X (k + 1); simp only [stem] at this
+    rw [ite_eq_right (by omega), List.map, List.map, polyProd_single, crownPoly_stem m T X hX k]
 
 /-- `C_r[L_{a+1}, …, L_{a+1}]`: `r` legs with `a + 1` vertices each. -/
 def eqLegs (r a : Nat) : Tree := node (List.replicate r (chain a))
@@ -111,9 +86,7 @@ theorem crownPoly_eqLegs (r a : Nat) (T : Tree) (hr : 1 ≤ r) :
   rw [crownPoly, ite_eq_right hs, List.map_replicate]
   congr 2
   have hc : (chain a).size ≤ r * (a + 1) := by
-    rw [size_chain]
-    have : 1 * (a + 1) ≤ r * (a + 1) := Nat.mul_le_mul_right _ hr
-    omega
+    have := Nat.mul_le_mul_right (a + 1) hr; rw [size_chain]; omega
   match h : chain a with
   | node cs => rw [crownPoly, ite_eq_left (h ▸ hc)]
 
@@ -124,21 +97,18 @@ theorem eqBelow_stem_eqLegs (k r a : Nat) (hr : 1 ≤ r) (T : Tree) :
     EqBelow (r * (a + 1) + 1) (rankPoly (stem k (eqLegs r a)) T)
       (polyProd (List.replicate r (rankPoly (chain a) T))) := by
   have h := eqBelow_crownPoly (r * (a + 1)) T (stem k (eqLegs r a))
-  rw [crownPoly_stem _ T _ (by rw [size_eqLegs]; omega), crownPoly_eqLegs r a T hr] at h
-  exact h
+  rwa [crownPoly_stem _ T _ (by rw [size_eqLegs]; omega), crownPoly_eqLegs r a T hr] at h
 
 /-! ## The arithmetic of the new cases -/
 
 /-- Case (C): `Δ_{k+3} = N - r² + r[j = 0] < 0`, since `N ≤ r` and `r ≥ 3`. -/
 theorem caseC_ineq (N r : Nat) (hN : N ≤ r) (hr : 3 ≤ r) : N + r < r * r := by
-  have : 3 * r ≤ r * r := Nat.mul_le_mul_right r hr
-  omega
+  have := Nat.mul_le_mul_right r hr; omega
 
 /-- Case (B) with `k ≥ c + 1`: `Δ_{c+2} = w δ_{c+2}(T) - ν_{c+2}(T) > 0`, since
 `δ_{c+2}(T) ≥ 2` and `ν_{c+2}(T) ≤ w`. -/
 theorem caseB_far_pos (w δ ν : Nat) (hw : 1 ≤ w) (hδ : 2 ≤ δ) (hν : ν ≤ w) : ν < w * δ := by
-  have : w * 2 ≤ w * δ := Nat.mul_le_mul_left w hδ
-  omega
+  have := Nat.mul_le_mul_left w hδ; omega
 
 /-- Case (B) with `k = c`, first step (`lema:Bc1`): `Δ_{c+2} = r δ - ν - r(r-1) = 0` with
 `2 ≤ δ ≤ r` and `ν ≤ r` forces `(δ, ν) = (r-1, 0)` or `(r, r)` (here `r = s + 3`). -/
@@ -157,18 +127,12 @@ theorem caseB_eq_first (s δ ν : Nat) (hδ : δ ≤ s + 3) (hν : ν ≤ s + 3)
 `δ_{c+3} ≤ r`; written with `d₁ = a + 1`, `d₂ = b + 1`, `r = a + b + 3` and doubled. -/
 theorem caseB_eq_second (a b d : Nat) (hd : d ≤ a + b + 3) :
     2 * (a + b + 2) + (a + 1) * a + (b + 1) * b + 2 * d < (a + b + 3) * (a + b + 4) := by
-  simp only [Nat.add_mul, Nat.mul_add]
-  omega
+  simp only [Nat.add_mul, Nat.mul_add]; omega
 
 /-- Case (B) (the paper's case (e)) with `k = c`, structured trees (`lema:Bforma`): `Δ_{c+3} = (r - N) - r(d₁-1)(d₂-1)`
 vanishes with `N ≤ r` and `d₁, d₂ ≥ 2` only if `(d₁-1)(d₂-1) = 1`, i.e. `d₁ = d₂ = 2`. -/
-theorem caseB_split (x y : Nat) (h : x * y = 1) : x = 1 ∧ y = 1 := by
-  rcases x with _ | _ | x
-  · simp at h
-  · simp at h; omega
-  · rcases y with _ | y
-    · simp at h
-    · simp [Nat.succ_mul, Nat.mul_succ] at h; omega
+theorem caseB_split (x y : Nat) (h : x * y = 1) : x = 1 ∧ y = 1 :=
+  ⟨Nat.eq_one_of_mul_eq_one_right h, Nat.eq_one_of_mul_eq_one_left h⟩
 
 /-! ## Kernel certificates for one representative of each new case -/
 
@@ -219,30 +183,26 @@ theorem not_palindromic_Bfar : ∀ k : Nat, 3 ≤ k → ¬ Palindromic (rankPoly
   refine not_palindromic_stem_of_coeff (eqLegs 3 1) TBfar (k := 3) (j := 4) (by omega) ?_
   show coeff (rankPoly (S3c2 3) TBfar) 4 ≠ coeff (rankPoly TBfar (S3c2 3)) 4
   rw [coeff_rankPolyT (K := 5) (by omega) s,
-    coeff_rankPolyT (K := 5) (by omega) (by rw [Nat.add_comm]; exact s),
-    cert_Bfar.1, cert_Bfar.2]
-  decide
+    coeff_rankPolyT (K := 5) (k := 30) (by omega) (by omega),
+    cert_Bfar.1, cert_Bfar.2]; decide
 
 theorem not_palindromic_caseC : ¬ Palindromic (rankPoly SC TC) := by
   have s : SC.size + TC.size ≤ 30 := by rw [size_SC, size_TC]; omega
   apply not_pal_of_coeff 4
   rw [coeff_rankPolyT (K := 5) (by omega) s,
-    coeff_rankPolyT (K := 5) (by omega) (by rw [Nat.add_comm]; exact s), cert_C.1, cert_C.2]
-  decide
+    coeff_rankPolyT (K := 5) (k := 30) (by omega) (by omega), cert_C.1, cert_C.2]; decide
 
 theorem not_palindromic_F2 : ¬ Palindromic (rankPoly SF2 TF2) := by
   have s : SF2.size + TF2.size ≤ 50 := by rw [size_SF2, size_TF2]; omega
   apply not_pal_of_coeff 7
   rw [coeff_rankPolyT (K := 8) (by omega) s,
-    coeff_rankPolyT (K := 8) (by omega) (by rw [Nat.add_comm]; exact s), cert_F2.1, cert_F2.2]
-  decide
+    coeff_rankPolyT (K := 8) (k := 50) (by omega) (by omega), cert_F2.1, cert_F2.2]; decide
 
 theorem not_palindromic_T23 : ¬ Palindromic (rankPoly ST23 TT23) := by
   have s : ST23.size + TT23.size ≤ 30 := by rw [size_ST23, size_TT23]; omega
   apply not_pal_of_coeff 7
   rw [coeff_rankPolyT (K := 8) (by omega) s,
-    coeff_rankPolyT (K := 8) (by omega) (by rw [Nat.add_comm]; exact s), cert_T23.1, cert_T23.2]
-  decide
+    coeff_rankPolyT (K := 8) (k := 30) (by omega) (by omega), cert_T23.1, cert_T23.2]; decide
 
 
 /-! ## Case (C) for `k = 1`, `r = 3`: an infinite family, via the crown lemma
@@ -261,16 +221,11 @@ theorem crownPoly_chain (m : Nat) (T : Tree) (hm : 1 ≤ m) :
     rw [crownPoly, ite_eq_left (by rw [size_nil]; omega), Nat.zero_min]; rfl
   | a + 1 => by
     show crownPoly m T (node [chain a]) = _
+    have : (node [chain a]).size = a + 2 := size_chain (a + 1)
     by_cases h : (node [chain a]).size ≤ m
-    · rw [crownPoly, ite_eq_left h]
-      have : (node [chain a]).size = a + 2 := by
-        have := size_chain (a + 1); exact this
-      rw [show min (a + 1) (m - 1) = a + 1 by omega]; rfl
+    · rw [crownPoly, ite_eq_left h, show min (a + 1) (m - 1) = a + 1 by omega]; rfl
     · rw [crownPoly, ite_eq_right h, List.map, List.map, polyProd_single,
-        crownPoly_chain m T hm a]
-      have : (node [chain a]).size = a + 2 := by
-        have := size_chain (a + 1); exact this
-      rw [show min (a + 1) (m - 1) = min a (m - 1) by omega]
+        crownPoly_chain m T hm a, show min (a + 1) (m - 1) = min a (m - 1) by omega]
 
 def SCa (a₁ a₂ a₃ : Nat) : Tree := stem 1 (node [chain a₁, chain a₂, chain a₃])
 

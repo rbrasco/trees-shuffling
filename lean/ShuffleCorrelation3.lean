@@ -3,31 +3,18 @@ import ShuffleCorrelationFull
 /-!
 # The symmetric discrete row/column correlation for stars (Lean 4 core, no Mathlib)
 
-Companion of `wip/round15/correlacion3/correlacion3.tex` (the symmetric discrete version
-`Ω_{X×Q}(K) K^{nm} ≥ Ω_X(K)^m Ω_Q(K)^n` of `obs:correlacion2b`(iii) of
-`latex/extensiones/extensiones_III_cadenas.tex`, proved there when `X` or `Q` is arborescent).
-Imports `ShuffleCorrelationFull.lean` (`bsum`, `AD_box`, `mono`, `Om`, `prodRel`, …).
+`Ω_{X×Q}(K) K^{nm} ≥ Ω_X(K)^m Ω_Q(K)^n` (obs:correlacion2b(iii), `extensiones_III_cadenas.tex`)
+for `Q` a star. Formalised (`native_decide` only in `example`s):
+* §1 **`riemann`** (lema:riemann3, over `Rat`), with `tangent` and step (a) `riemann_a`;
+* §2 `riemann_pow` (`P(j) = j^e`, in `Nat`), `bern`, **`apow_mono`** (eq:Mestrella3);
+* §3 bounded lattices `L_β(Y)` (`inL`) of a naturally labelled poset, `inL_snoc`,
+  **`harris_tau`** (lema:harris3, from `AD_box`) and **`star_bound`** (lema:estrella3 for
+  `P(j) = j^e`): `|L_β|^{e+1} ∏_i (1^e + … + β_i^e) ≤ (∑_{g ∈ L_β} |L_{β,≤g}|^e) ∏_i β_i^{e+1}`;
+* §4 **`simetrica_star`** (teo:simetrica3 for `Q = Λ_e`) and **`simetrica_C2`** (`m = 2`);
+  `starL = Ω_{X×Λ_e}` is checked against `Om (prodRel …)` in `example`s.
 
-**Formalised** (`sorry`-free; `native_decide` only in `example`s):
-* §1 **`riemann`** (lema:riemann3, in general, over `Rat`): if `j P(j+1) ≥ (j+r) P(j)` and
-  `0 ≤ d_1 ≤ … ≤ d_B`, then `S_B^{r+1} ∑_j P(j) ≤ B^{r+1} ∑_j (P(j)/j^r) d_j S_j^r`; with the
-  tangent-line inequality `tangent` and step (a) `riemann_a`.
-* §2 `riemann_pow` (the case `P(j) = j^e`, in `Nat`), `bern` (Bernoulli), and
-  **`apow_mono`** (eq:Mestrella3: `c(b) = (1^e + … + b^e)/b^{e+1}` is nonincreasing).
-* §3 bounded lattices `L_β(Y)` (`inL`: order-preserving, `f i < β i`) of a naturally
-  labelled poset `Y` (`rel i j → i < j`); `inL_snoc` (removing the maximal element `p`);
-  **`harris_tau`** (lema:harris3 for the ideals used, from `AD_box`).
-* §3 **`star_bound`** (lema:estrella3 for `P(j) = j^e`, i.e. teo:acotada3 for the star
-  `Λ_e`, with arbitrary bounds `1 ≤ β_i ≤ K`):
-  `|L_β|^{e+1} ∏_i (1^e + … + β_i^e) ≤ (∑_{g ∈ L_β} |L_{β, ≤ g}|^e) ∏_i β_i^{e+1}`.
-* §4 **`simetrica_star`** (teo:simetrica3 for `Q = Λ_e`) and **`simetrica_C2`** (the case
-  `m = 2`): `Ω_X(K)^2 (K(K+1))^n ≤ #{g ≤ h in L_K(X)} (2K^2)^n`.
-  `starL rel n K (fun _ => K) e = |Hom(Λ_e, L_K(X))| = Ω_{X×Λ_e}(K)` is checked against
-  `Om (prodRel …)` in `example`s.
-
-**Not formalised:** lema:estrella3 with general weights `Π`, lema:PM3, the recursion over
-the class of arborescent posets (teo:acotada3 and teo:simetrica3 in general), and the
-identification `|Hom(Q, L_K(X))| = Ω_{X×Q}(K)` in general.
+**Not formalised:** lema:estrella3 with general weights, lema:PM3, teo:acotada3 and
+teo:simetrica3 for general arborescent `Q`, and `|Hom(Q, L_K(X))| = Ω_{X×Q}(K)` in general.
 -/
 
 set_option linter.deprecated false
@@ -38,62 +25,42 @@ def qsum (f : Nat → Rat) : Nat → Rat
   | 0 => 0
   | n + 1 => qsum f n + f n
 
-theorem natCast_nonneg' (n : Nat) : (0 : Rat) ≤ (n : Rat) := by exact_mod_cast Nat.zero_le n
-
 theorem qsum_nonneg (f : Nat → Rat) : ∀ n, (∀ i, i < n → 0 ≤ f i) → 0 ≤ qsum f n
   | 0, _ => by simp [qsum]
   | n + 1, h => by
-    simp only [qsum]
-    have h1 := qsum_nonneg f n (fun i hi => h i (by omega))
-    have h2 := h n (by omega)
-    grind
+    have := qsum_nonneg f n (fun i hi => h i (by omega)); have := h n (by omega)
+    simp only [qsum]; grind
 
 theorem qsum_le_mul (f : Nat → Rat) (D : Rat) : ∀ n, (∀ i, i < n → f i ≤ D) → qsum f n ≤ (n : Rat) * D
   | 0, _ => by simp [qsum]
   | n + 1, h => by
-    simp only [qsum]
-    have h1 := qsum_le_mul f D n (fun i hi => h i (by omega))
-    have h2 := h n (by omega)
-    push_cast; grind
+    have := qsum_le_mul f D n (fun i hi => h i (by omega)); have := h n (by omega)
+    simp only [qsum]; push_cast; grind
 
 theorem sq_nonneg' (a : Rat) : 0 ≤ a * a := by
   rcases @Rat.le_total 0 a with h | h
   · exact Rat.mul_nonneg h h
-  · have h' : 0 ≤ -a := by grind
-    have := Rat.mul_nonneg h' h'
-    grind
+  · have := Rat.mul_nonneg (a := -a) (b := -a) (by grind) (by grind); grind
 
 theorem mul_pow' (a b : Rat) : ∀ n : Nat, (a * b) ^ n = a ^ n * b ^ n
   | 0 => by simp
   | n + 1 => by rw [Rat.pow_succ, Rat.pow_succ, Rat.pow_succ, mul_pow' a b n]; grind
 
-theorem one_pow' : ∀ n : Nat, (1 : Rat) ^ n = 1
-  | 0 => by simp
-  | n + 1 => by rw [Rat.pow_succ, one_pow' n]; grind
-
 theorem chain_le (d : Nat → Rat) (n : Nat) (hd : ∀ i, i + 1 < n → d i ≤ d (i + 1)) :
     ∀ k i, i + k < n → d i ≤ d (i + k)
   | 0, i, _ => by simp
   | k + 1, i, h => by
-    have h1 := chain_le d n hd k i (by omega)
-    have h2 := hd (i + k) (by omega)
-    rw [← Nat.add_assoc]; exact Rat.le_trans h1 h2
+    rw [← Nat.add_assoc]; exact Rat.le_trans (chain_le d n hd k i (by omega)) (hd (i + k) (by omega))
 
 /-- The tangent-line inequality `x^r ((r+1) y - r x) ≤ y^(r+1)` for `x, y ≥ 0`. -/
 theorem tangent (x y : Rat) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     ∀ r : Nat, x ^ r * (((r : Rat) + 1) * y - (r : Rat) * x) ≤ y ^ (r + 1)
   | 0 => by simp; grind
   | r + 1 => by
-    have ih := tangent x y hx hy r
-    have H1 : x ^ r * (((r : Rat) + 1) * y - r * x) * y ≤ y ^ (r + 1) * y :=
-      Rat.mul_le_mul_of_nonneg_right ih hy
-    have hr : (0 : Rat) ≤ (r : Rat) + 1 := by have := natCast_nonneg' r; grind
-    have hsq : (0 : Rat) ≤ (y - x) * (y - x) := sq_nonneg' (y - x)
-    have H2 : 0 ≤ x ^ r * (((r : Rat) + 1) * ((y - x) * (y - x))) :=
-      Rat.mul_nonneg (Rat.pow_nonneg hx) (Rat.mul_nonneg hr hsq)
-    rw [Rat.pow_succ x r, Rat.pow_succ y (r + 1)]
-    push_cast
-    grind
+    have := Rat.mul_le_mul_of_nonneg_right (tangent x y hx hy r) hy
+    have : 0 ≤ x ^ r * (((r : Rat) + 1) * ((y - x) * (y - x))) :=
+      Rat.mul_nonneg (Rat.pow_nonneg hx) (Rat.mul_nonneg (by grind) (sq_nonneg' _))
+    rw [Rat.pow_succ x r, Rat.pow_succ y (r + 1)]; push_cast; grind
 
 /-- Step (a): `(r+1) (P_0 + … + P_{b-1}) ≤ b P_b`. -/
 theorem riemann_a (r : Nat) (P : Nat → Rat) (B : Nat)
@@ -101,10 +68,8 @@ theorem riemann_a (r : Nat) (P : Nat → Rat) (B : Nat)
     ∀ b, b < B → ((r : Rat) + 1) * qsum P b ≤ (b : Rat) * P b
   | 0, _ => by simp [qsum]
   | b + 1, hb => by
-    have ih := riemann_a r P B hP b (by omega)
-    have h := hP b hb
-    simp only [qsum]; push_cast
-    grind
+    have := riemann_a r P B hP b (by omega); have := hP b hb
+    simp only [qsum]; push_cast; grind
 
 /-- **lema:riemann3** (index `i` stands for `j = i + 1`; `Pi i = Π(i+1)`,
 `P(j) = Π(j) j^r`): if `j P(j+1) ≥ (j+r) P(j)` and `0 ≤ d_1 ≤ … ≤ d_B`, then
@@ -122,42 +87,30 @@ theorem riemann (r : Nat) (Pi d : Nat → Rat) : ∀ B : Nat,
       (fun i hi => hd0 i (by omega)) (fun i hi => hd i (by omega))
     have hPP : ∀ i, i + 1 < B + 1 → ((i : Rat) + 1 + r) * (Pi i * ((i : Rat) + 1) ^ r)
         ≤ ((i : Rat) + 1) * (Pi (i + 1) * (((i + 1 : Nat) : Rat) + 1) ^ r) := by
-      intro i hi
-      have e : (((i + 1 : Nat) : Rat) + 1) = (i : Rat) + 2 := by push_cast; grind
-      rw [e]; exact hP i hi
+      intro i hi; rw [show (((i + 1 : Nat) : Rat) + 1) = (i : Rat) + 2 by push_cast; grind]
+      exact hP i hi
     have ha := riemann_a r (fun i => Pi i * ((i : Rat) + 1) ^ r) (B + 1) hPP B (by omega)
     -- `S' ≤ B d_B`
     have hS' : qsum d B ≤ (B : Rat) * d B :=
       qsum_le_mul d (d B) B (fun i hi => by
         have := chain_le d (B + 1) hd (B - i) i (by omega)
         rwa [show i + (B - i) = B by omega] at this)
-    -- abbreviations
-    have e1 : qsum d (B + 1) = qsum d B + d B := rfl
-    have e2 : qsum (fun i => Pi i * ((i : Rat) + 1) ^ r) (B + 1)
-        = qsum (fun i => Pi i * ((i : Rat) + 1) ^ r) B + Pi B * ((B : Rat) + 1) ^ r := rfl
-    have e3 : qsum (fun i => Pi i * d i * (qsum d (i + 1)) ^ r) (B + 1)
-        = qsum (fun i => Pi i * d i * (qsum d (i + 1)) ^ r) B + Pi B * d B * (qsum d (B + 1)) ^ r := rfl
-    rw [e2, e3, e1]
+    simp only [qsum.eq_2 _ B]
     generalize hS : qsum d B = S' at ih hS' ⊢
     generalize hA : qsum (fun i => Pi i * ((i : Rat) + 1) ^ r) B = A at ih ha ⊢
     generalize hU : qsum (fun i => Pi i * d i * (qsum d (i + 1)) ^ r) B = U at ih ⊢
     have hdB := hd0 B (by omega)
     have hPB := hPi B (by omega)
-    have hB0 := natCast_nonneg' B
+    have hB0 : (0 : Rat) ≤ B := Rat.natCast_nonneg
     have hS'0 : 0 ≤ S' := by rw [← hS]; exact qsum_nonneg d B (fun i hi => hd0 i (by omega))
     have hA0 : 0 ≤ A := by
       rw [← hA]; exact qsum_nonneg _ B (fun i hi => Rat.mul_nonneg (hPi i (by omega))
-        (Rat.pow_nonneg (by have := natCast_nonneg' i; grind)))
+        (Rat.pow_nonneg (by grind)))
     push_cast
     rcases Nat.eq_zero_or_pos B with h0 | hpos
     · -- `B = 0`: both sides are `Π_0 d_0^{r+1}`
-      subst h0
-      have h1 : S' = 0 := by rw [← hS]; rfl
-      have h2 : A = 0 := by rw [← hA]; rfl
-      have h3 : U = 0 := by rw [← hU]; rfl
-      rw [h1, h2, h3]
-      have e : ((0 : Nat) : Rat) + 1 = 1 := by simp; grind
-      rw [e, one_pow', one_pow', Rat.pow_succ]; grind
+      subst h0 hS hA hU
+      simp only [qsum, Rat.zero_add, Rat.pow_succ]; grind
     -- `B ≥ 1`
     have hBpos : (0 : Rat) < (B : Rat) := by exact_mod_cast hpos
     -- the tangent inequality at y = (B+1) S', x = B S
@@ -195,16 +148,9 @@ theorem cast_sumTo (f : Nat → Nat) : ∀ n, ((sumTo f n : Nat) : Rat) = qsum (
 theorem bern (a : Nat) : ∀ e, a ^ e * (a + e) ≤ (a + 1) ^ e * a
   | 0 => by simp
   | e + 1 => by
-    have ih := bern a e
-    have h1 : (a + 1) * (a ^ e * (a + e)) ≤ (a + 1) * ((a + 1) ^ e * a) := Nat.mul_le_mul_left _ ih
-    have h2 : a ^ e * (a * (a + e + 1)) ≤ a ^ e * ((a + 1) * (a + e)) :=
-      Nat.mul_le_mul_left _ (by grind)
-    rw [Nat.pow_succ, Nat.pow_succ]
-    calc a ^ e * a * (a + (e + 1)) = a ^ e * (a * (a + e + 1)) := by grind
-      _ ≤ a ^ e * ((a + 1) * (a + e)) := h2
-      _ = (a + 1) * (a ^ e * (a + e)) := by grind
-      _ ≤ (a + 1) * ((a + 1) ^ e * a) := h1
-      _ = (a + 1) ^ e * (a + 1) * a := by grind
+    have := Nat.mul_le_mul_left (a + 1) (bern a e)
+    have : a ^ e * (a * (a + e + 1)) ≤ a ^ e * ((a + 1) * (a + e)) := Nat.mul_le_mul_left _ (by grind)
+    rw [Nat.pow_succ, Nat.pow_succ]; grind
 
 /-- `Apow e b = 1^e + 2^e + … + b^e`. -/
 def Apow (e b : Nat) : Nat := sumTo (fun j => (j + 1) ^ e) b
@@ -214,26 +160,19 @@ def Apow (e b : Nat) : Nat := sumTo (fun j => (j + 1) ^ e) b
 theorem riemann_pow (e : Nat) (d : Nat → Nat) (B : Nat) (hd : ∀ i, i + 1 < B → d i ≤ d (i + 1)) :
     (sumTo d B) ^ (e + 1) * Apow e B ≤ B ^ (e + 1) * sumTo (fun t => d t * (sumTo d (t + 1)) ^ e) B := by
   have h := riemann e (fun _ => 1) (fun i => (d i : Rat)) B (fun _ _ => by grind)
-    (fun i hi => by
-      have hb := bern (i + 1) e
-      have hb' : (((i + 1) ^ e * (i + 1 + e) : Nat) : Rat) ≤ (((i + 1 + 1) ^ e * (i + 1) : Nat) : Rat) := by
-        exact_mod_cast hb
-      push_cast at hb'
-      have e2 : ((i : Rat) + 1 + 1) = (i : Rat) + 2 := by grind
-      rw [e2] at hb'
-      grind)
-    (fun i _ => natCast_nonneg' _) (fun i hi => by exact_mod_cast hd i hi)
+    (fun i _ => by
+      have hb : (((i + 1) ^ e * (i + 1 + e) : Nat) : Rat) ≤ (((i + 1 + 1) ^ e * (i + 1) : Nat) : Rat) := by
+        exact_mod_cast bern (i + 1) e
+      push_cast at hb; rw [show (i : Rat) + 1 + 1 = (i : Rat) + 2 by grind] at hb; grind)
+    (fun _ _ => Rat.natCast_nonneg) (fun i hi => by exact_mod_cast hd i hi)
   have c1 := cast_sumTo d B
   have c2 := cast_sumTo (fun j => (j + 1) ^ e) B
   have c3 := cast_sumTo (fun t => d t * (sumTo d (t + 1)) ^ e) B
-  have c4 : ∀ t, ((d t * (sumTo d (t + 1)) ^ e : Nat) : Rat) = 1 * (d t : Rat) * (qsum (fun i => (d i : Rat)) (t + 1)) ^ e := by
-    intro t; push_cast; rw [cast_sumTo d (t + 1)]; grind
-  have c5 : ∀ j, (((j + 1) ^ e : Nat) : Rat) = 1 * ((j : Rat) + 1) ^ e := by intro j; push_cast; grind
   have q1 : qsum (fun t => ((d t * (sumTo d (t + 1)) ^ e : Nat) : Rat)) B
       = qsum (fun i => 1 * (d i : Rat) * (qsum (fun i => (d i : Rat)) (i + 1)) ^ e) B := by
-    congr 1; funext t; exact c4 t
+    congr 1; funext t; push_cast; rw [cast_sumTo d (t + 1)]; grind
   have q2 : qsum (fun j => (((j + 1) ^ e : Nat) : Rat)) B = qsum (fun i => 1 * ((i : Rat) + 1) ^ e) B := by
-    congr 1; funext j; exact c5 j
+    congr 1; funext j; push_cast; grind
   rw [← c1, ← q2, ← c2, ← q1, ← c3] at h
   exact_mod_cast h
 
@@ -252,29 +191,19 @@ theorem apow_step (e b : Nat) : b ^ (e + 1) * Apow e (b + 1) ≤ (b + 1) ^ (e + 
   have h := riemann_pow e d (b + 1) (fun i _ => by simp only [d]; split <;> split <;> omega)
   rw [hS b] at h
   have hsum : sumTo (fun t => d t * (sumTo d (t + 1)) ^ e) (b + 1) = Apow e b := by
-    rw [sumTo_shift1]
-    simp only [d, hS]
-    simp only [Apow]
-    rw [sumTo_congr b (g := fun j => (j + 1) ^ e) (fun t _ => by simp)]
-    simp
-  rw [hsum] at h
-  exact h
+    rw [sumTo_shift1]; simp only [d, hS, Apow]
+    rw [sumTo_congr b (g := fun j => (j + 1) ^ e) (fun t _ => by simp)]; simp
+  rwa [hsum] at h
 
 /-- (Mestrella3): `c(b) = A(b)/b^{e+1}` is nonincreasing:
 `a^{e+1} A(b) ≤ b^{e+1} A(a)` for `1 ≤ a ≤ b`. -/
 theorem apow_mono (e a : Nat) (ha : 1 ≤ a) : ∀ k, a ^ (e + 1) * Apow e (a + k) ≤ (a + k) ^ (e + 1) * Apow e a
   | 0 => by simp
   | k + 1 => by
-    have ih := apow_mono e a ha k
-    have st := apow_step e (a + k)
-    have hpos : 0 < (a + k) ^ (e + 1) := Nat.pow_pos (by omega)
-    apply Nat.le_of_mul_le_mul_left _ hpos
-    calc (a + k) ^ (e + 1) * (a ^ (e + 1) * Apow e (a + (k + 1)))
-        = a ^ (e + 1) * ((a + k) ^ (e + 1) * Apow e (a + k + 1)) := by grind
-      _ ≤ a ^ (e + 1) * ((a + k + 1) ^ (e + 1) * Apow e (a + k)) := Nat.mul_le_mul_left _ st
-      _ = (a + k + 1) ^ (e + 1) * (a ^ (e + 1) * Apow e (a + k)) := by grind
-      _ ≤ (a + k + 1) ^ (e + 1) * ((a + k) ^ (e + 1) * Apow e a) := Nat.mul_le_mul_left _ ih
-      _ = (a + k) ^ (e + 1) * ((a + (k + 1)) ^ (e + 1) * Apow e a) := by grind
+    have := Nat.mul_le_mul_left (a ^ (e + 1)) (apow_step e (a + k))
+    have := Nat.mul_le_mul_left ((a + k + 1) ^ (e + 1)) (apow_mono e a ha k)
+    apply Nat.le_of_mul_le_mul_left _ (Nat.pow_pos (n := e + 1) (show 0 < a + k by omega))
+    rw [← Nat.add_assoc]; grind
 
 /-! ## 3. Bounded lattices `L_β(Y)`, Harris, and the star lemma (lema:estrella3 with `P(j) = j^e`) -/
 
@@ -325,12 +254,8 @@ theorem prodL_cross (a b c d : Nat → Nat) : ∀ m, (∀ i, i < m → a i * b i
     prodL a m * prodL b m ≤ prodL c m * prodL d m
   | 0, _ => by simp [prodL]
   | m + 1, h => by
-    have ih := prodL_cross a b c d m (fun i hi => h i (by omega))
-    have hm := h m (by omega)
-    simp only [prodL]
-    calc prodL a m * a m * (prodL b m * b m) = (prodL a m * prodL b m) * (a m * b m) := by grind
-      _ ≤ (prodL c m * prodL d m) * (c m * d m) := Nat.mul_le_mul ih hm
-      _ = prodL c m * c m * (prodL d m * d m) := by grind
+    have := Nat.mul_le_mul (prodL_cross a b c d m (fun i hi => h i (by omega))) (h m (by omega))
+    simp only [prodL]; grind
 
 theorem prodL_congr (f g : Nat → Nat) : ∀ m, (∀ i, i < m → f i = g i) → prodL f m = prodL g m
   | 0, _ => rfl
@@ -340,23 +265,19 @@ theorem le_sumTo (f : Nat → Nat) : ∀ n a, a < n → f a ≤ sumTo f n
   | 0, _, h => absurd h (Nat.not_lt_zero _)
   | n + 1, a, h => by
     simp only [sumTo]
-    rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | h
+    rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | rfl
     · have := le_sumTo f n a h; omega
-    · subst h; omega
+    · omega
 
 theorem le_bsum (K : Nat) : ∀ p (F : List Nat → Nat) (v : List Nat), v.length = p → (∀ x ∈ v, x < K) →
     F v ≤ bsum K p F
-  | 0, F, v, hv, _ => by
-    have : v = [] := List.eq_nil_of_length_eq_zero hv
-    subst this; exact Nat.le_refl _
+  | 0, F, v, hv, _ => by rw [List.eq_nil_of_length_eq_zero hv]; exact Nat.le_refl _
   | p + 1, F, v, hv, hx => by
     match v, hv with
     | x :: v', hv =>
-      simp only [bsum]
-      have h1 := le_bsum K p (fun u => F (x :: u)) v' (by simpa using hv)
-        (fun y hy => hx y (List.mem_cons_of_mem _ hy))
-      have h2 := le_sumTo (fun t => bsum K p (fun u => F (t :: u))) K x (hx x (List.mem_cons_self))
-      exact Nat.le_trans h1 h2
+      exact Nat.le_trans (le_bsum K p (fun u => F (x :: u)) v' (by simpa using hv)
+        (fun y hy => hx y (List.mem_cons_of_mem _ hy)))
+        (le_sumTo (fun t => bsum K p (fun u => F (t :: u))) K x (hx x List.mem_cons_self))
 
 variable {rel}
 
@@ -373,16 +294,15 @@ theorem cntL_pos (p K : Nat) (β : Nat → Nat) (hβ : ∀ i, i < p → 1 ≤ β
       rcases hK with h0 | hK
       · subst h0; simp at hx
       · rw [List.eq_of_mem_replicate hx]; omega)
-  have hin : inL rel p β (List.replicate p 0) := by
-    refine ⟨fun i _ j _ _ => by rw [nth_rep0, nth_rep0]; exact Nat.le_refl _, fun i hi => by rw [nth_rep0]; exact hβ i hi⟩
-  rw [ind_pos hin] at h
-  exact h
+  have hin : inL rel p β (List.replicate p 0) :=
+    ⟨fun i _ j _ _ => by rw [nth_rep0, nth_rep0]; exact Nat.le_refl _, fun i hi => by rw [nth_rep0]; exact hβ i hi⟩
+  rwa [ind_pos hin] at h
 
 theorem nth_snoc_lt (u : List Nat) (t i : Nat) (hi : i < u.length) : nth (u ++ [t]) i = nth u i :=
   nth_append_lt u [t] i hi
 
 theorem nth_snoc_len (u : List Nat) (t : Nat) : nth (u ++ [t]) u.length = t := by
-  have := nth_append_len u [t] 0; simpa [nth] using this
+  simpa [nth] using nth_append_len u [t] 0
 
 /-- Splitting off the maximal element `p` (natural labelling: `rel i j → i < j`). -/
 theorem inL_snoc (hnat : ∀ i j, rel i j = true → i < j) (p : Nat) (β : Nat → Nat) (u : List Nat)
@@ -507,10 +427,8 @@ theorem vL_snoc (hnat : ∀ i j, rel i j = true → i < j) (p K : Nat) (β : Nat
     apply bsum_congr; intro h hh _
     have e1 := inL_snoc hnat p β h hh s
     have e2 := leL_snoc p h u hh hu s t
-    apply ind_iff
-    constructor
-    · rintro ⟨h1, h2⟩; exact ⟨(e1.mp h1).1, (e2.mp h2).1⟩
-    · rintro ⟨h1, h2⟩; exact ⟨e1.mpr ⟨h1, by omega⟩, e2.mpr ⟨h2, by omega⟩⟩
+    exact ind_iff ⟨fun ⟨h1, h2⟩ => ⟨(e1.mp h1).1, (e2.mp h2).1⟩,
+      fun ⟨h1, h2⟩ => ⟨e1.mpr ⟨h1, by omega⟩, e2.mpr ⟨h2, by omega⟩⟩⟩
   · rw [if_neg hs]
     refine Eq.trans ?_ (bsum_zero K p)
     apply bsum_congr; intro h hh _
@@ -526,9 +444,8 @@ theorem harris_sum (hnat : ∀ i j, rel i j = true → i < j) (p K : Nat) (β : 
     sumTo (fun s => cntL rel p K (tau rel p β s)) (t + 1) * vL rel p K (tau rel p β t) u
       ≤ cntL rel p K (tau rel p β t) * vL rel (p + 1) K β (u ++ [t]) := by
   rw [vL_snoc hnat p K β u hu t ht hβK, sumTo_mul, Nat.mul_comm, sumTo_mul]
-  apply sumTo_le; intro s hs
-  have := harris_tau (rel := rel) p K β (show s ≤ t by omega) u
-  exact Nat.le_trans this (Nat.le_of_eq (Nat.mul_comm _ _))
+  exact sumTo_le _ fun s hs => Nat.le_trans (harris_tau (rel := rel) p K β (show s ≤ t by omega) u)
+    (Nat.le_of_eq (Nat.mul_comm _ _))
 
 /-- **lema:estrella3 for the star `Λ_e`** (`P(j) = j^e`, `Π ≡ 1`): for every naturally
 labelled poset `Y = ({0,…,p-1}, rel)` and bounds `1 ≤ β_i ≤ K`,
@@ -552,11 +469,9 @@ theorem star_bound (hnat : ∀ i j, rel i j = true → i < j) (K e : Nat) : ∀ 
     have hB1 := hβ1 p (by omega)
     have hBK := hβK p (by omega)
     have hcnt : cntL rel (p + 1) K β = sumTo d (β p) := by
-      have := split_last hnat p K β hBK (fun _ => 1)
-      simp only [Nat.mul_one] at this
-      exact this
-    have hstar : starL rel (p + 1) K β e = sumTo X (β p) := by
-      exact split_last hnat p K β hBK (fun g => vL rel (p + 1) K β g ^ e)
+      have := split_last hnat p K β hBK (fun _ => 1); simp only [Nat.mul_one] at this; exact this
+    have hstar : starL rel (p + 1) K β e = sumTo X (β p) :=
+      split_last hnat p K β hBK (fun g => vL rel (p + 1) K β g ^ e)
     -- the inequality for each value `t` of the maximal element
     have step : ∀ t, t < β p → (sumTo d (t + 1)) ^ e * d t * Aβ ≤ X t * Bβ := by
       intro t ht
@@ -566,29 +481,20 @@ theorem star_bound (hnat : ∀ i j, rel i j = true → i < j) (K e : Nat) : ∀ 
       have IH := star_bound hnat K e p (tau rel p β t) hτ1 hτK
       let At := prodL (fun i => Apow e (tau rel p β t i)) p
       let Bt := prodL (fun i => tau rel p β t i ^ (e + 1)) p
-      have hmono : Aβ * Bt ≤ At * Bβ := by
-        apply prodL_cross; intro i hi
-        have ha := hτ1 i hi
+      have hmono : Aβ * Bt ≤ At * Bβ := prodL_cross _ _ _ _ p fun i hi => by
         have hk := tau_le (rel := rel) p β t i
-        have := apow_mono e (tau rel p β t i) ha (β i - tau rel p β t i)
+        have := apow_mono e (tau rel p β t i) (hτ1 i hi) (β i - tau rel p β t i)
         rw [show tau rel p β t i + (β i - tau rel p β t i) = β i by omega] at this
-        calc Apow e (β i) * tau rel p β t i ^ (e + 1) = tau rel p β t i ^ (e + 1) * Apow e (β i) := Nat.mul_comm _ _
-          _ ≤ β i ^ (e + 1) * Apow e (tau rel p β t i) := this
-          _ = Apow e (tau rel p β t i) * β i ^ (e + 1) := Nat.mul_comm _ _
+        rw [Nat.mul_comm, Nat.mul_comm (Apow _ _)]; exact this
       have hD4 : (sumTo d (t + 1)) ^ e * starL rel p K (tau rel p β t) e ≤ d t ^ e * X t := by
         simp only [starL, X]
         rw [Nat.mul_comm, bsum_mul, Nat.mul_comm, bsum_mul]
         apply bsum_le; intro u hu _
         by_cases hin : inL rel p (tau rel p β t) u
         · rw [ind_pos hin]
-          have hh := harris_sum hnat p K β u hu t ht hBK
-          have hp := Nat.pow_le_pow_left hh e
+          have hp := Nat.pow_le_pow_left (harris_sum hnat p K β u hu t ht hBK) e
           rw [Nat.mul_pow, Nat.mul_pow] at hp
-          simp only [Nat.one_mul]
-          calc vL rel p K (tau rel p β t) u ^ e * sumTo d (t + 1) ^ e
-              = sumTo d (t + 1) ^ e * vL rel p K (tau rel p β t) u ^ e := Nat.mul_comm _ _
-            _ ≤ d t ^ e * vL rel (p + 1) K β (u ++ [t]) ^ e := hp
-            _ = vL rel (p + 1) K β (u ++ [t]) ^ e * d t ^ e := Nat.mul_comm _ _
+          rw [Nat.one_mul, Nat.one_mul, Nat.mul_comm, Nat.mul_comm (_ ^ e) (d t ^ e)]; exact hp
         · rw [ind_neg hin]; simp
       have hd1 : 1 ≤ d t := cntL_pos p K (tau rel p β t) hτ1 (Or.inr (by omega))
       have hBt : 0 < Bt := prodL_pos _ p (fun i hi => Nat.pow_pos (hτ1 i hi))
@@ -599,29 +505,20 @@ theorem star_bound (hnat : ∀ i j, rel i j = true → i < j) (K e : Nat) : ∀ 
       change d t ^ (e + 1) * At ≤ Z * Bt at IH
       generalize d t = D at IH hD4 hd1 hpos ⊢
       generalize X t = Xt at hD4 ⊢
-      calc S ^ e * D * Aβ * (D ^ e * Bt) = S ^ e * D ^ (e + 1) * (Aβ * Bt) := by rw [Nat.pow_succ]; grind
-        _ ≤ S ^ e * D ^ (e + 1) * (At * Bβ) := Nat.mul_le_mul_left _ hmono
-        _ = S ^ e * Bβ * (D ^ (e + 1) * At) := by grind
-        _ ≤ S ^ e * Bβ * (Z * Bt) := Nat.mul_le_mul_left _ IH
-        _ = Bt * Bβ * (S ^ e * Z) := by grind
-        _ ≤ Bt * Bβ * (D ^ e * Xt) := Nat.mul_le_mul_left _ hD4
-        _ = Xt * Bβ * (D ^ e * Bt) := by grind
+      rw [Nat.pow_succ] at IH
+      have := Nat.mul_le_mul_left (S ^ e * (D ^ e * D)) hmono
+      have := Nat.mul_le_mul_left (S ^ e * Bβ) IH
+      have := Nat.mul_le_mul_left (Bt * Bβ) hD4
+      grind
     -- summing over `t`, and lema:riemann3
     have hsum : Aβ * sumTo (fun t => d t * (sumTo d (t + 1)) ^ e) (β p) ≤ starL rel (p + 1) K β e * Bβ := by
       rw [hstar, sumTo_mul, Nat.mul_comm, sumTo_mul]
-      apply sumTo_le; intro t ht
-      have := step t ht
-      calc d t * sumTo d (t + 1) ^ e * Aβ = sumTo d (t + 1) ^ e * d t * Aβ := by grind
-        _ ≤ X t * Bβ := this
+      exact sumTo_le _ fun t ht => by have := step t ht; grind
     have hR := riemann_pow e d (β p) (fun i _ => cntL_mono p K β (by omega))
     show cntL rel (p + 1) K β ^ (e + 1) * (Aβ * Apow e (β p)) ≤ starL rel (p + 1) K β e * (Bβ * β p ^ (e + 1))
-    rw [hcnt]
-    calc sumTo d (β p) ^ (e + 1) * (Aβ * Apow e (β p))
-        = Aβ * (sumTo d (β p) ^ (e + 1) * Apow e (β p)) := by grind
-      _ ≤ Aβ * (β p ^ (e + 1) * sumTo (fun t => d t * sumTo d (t + 1) ^ e) (β p)) := Nat.mul_le_mul_left _ hR
-      _ = β p ^ (e + 1) * (Aβ * sumTo (fun t => d t * sumTo d (t + 1) ^ e) (β p)) := by grind
-      _ ≤ β p ^ (e + 1) * (starL rel (p + 1) K β e * Bβ) := Nat.mul_le_mul_left _ hsum
-      _ = starL rel (p + 1) K β e * (Bβ * β p ^ (e + 1)) := by grind
+    have := Nat.mul_le_mul_left Aβ hR
+    have := Nat.mul_le_mul_left (β p ^ (e + 1)) hsum
+    rw [hcnt]; grind
 
 end StarMain
 
@@ -629,15 +526,11 @@ end StarMain
 
 theorem prodL_const (c : Nat) : ∀ m, prodL (fun _ => c) m = c ^ m
   | 0 => rfl
-  | m + 1 => by simp only [prodL]; rw [prodL_const c m, Nat.pow_succ]
+  | m + 1 => by simp only [prodL, prodL_const c m, Nat.pow_succ]
 
 theorem cntL_full {rel : Nat → Nat → Bool} (n K : Nat) : cntL rel n K (fun _ => K) = Om rel n K := by
   unfold cntL Om
-  apply bsum_congr; intro u hu hx
-  apply ind_iff
-  constructor
-  · exact fun h => h.1
-  · exact fun h => ⟨h, fun i hi => hx _ (nth_mem u i (by omega))⟩
+  exact bsum_congr _ fun u hu hx => ind_iff ⟨fun h => h.1, fun h => ⟨h, fun i hi => hx _ (nth_mem u i (by omega))⟩⟩
 
 /-- **teo:simetrica3 for `Q = Λ_e`** (a top element over an antichain of `e` elements; `e = 1`
 is the chain `C_2`, the case `m = 2`): for every naturally labelled poset `X` on
@@ -649,8 +542,7 @@ theorem simetrica_star (rel : Nat → Nat → Bool) (hnat : ∀ i j, rel i j = t
     (n K e : Nat) (hK : 1 ≤ K) :
     Om rel n K ^ (e + 1) * Apow e K ^ n ≤ starL rel n K (fun _ => K) e * (K ^ (e + 1)) ^ n := by
   have h := star_bound hnat K e n (fun _ => K) (fun _ _ => hK) (fun _ _ => Nat.le_refl _)
-  rw [prodL_const, prodL_const, cntL_full] at h
-  exact h
+  rwa [prodL_const, prodL_const, cntL_full] at h
 
 /-- The case `m = 2` (`Q = C_2`): the proportion of comparable pairs in `L_K(X)` is at
 least `((K+1)/(2K))^n`. -/
@@ -664,10 +556,8 @@ theorem simetrica_C2 (rel : Nat → Nat → Bool) (hnat : ∀ i j, rel i j = tru
     | succ b ih => simp only [Apow, sumTo] at ih ⊢; grind
   have e1 : (K * (K + 1)) ^ n = 2 ^ n * Apow 1 K ^ n := by rw [← hA K, Nat.mul_pow]
   have e2 : (2 * K ^ 2) ^ n = 2 ^ n * (K ^ (1 + 1)) ^ n := by rw [Nat.mul_pow]
-  rw [e1, e2]
-  calc Om rel n K ^ 2 * (2 ^ n * Apow 1 K ^ n) = 2 ^ n * (Om rel n K ^ (1 + 1) * Apow 1 K ^ n) := by grind
-    _ ≤ 2 ^ n * (starL rel n K (fun _ => K) 1 * (K ^ (1 + 1)) ^ n) := Nat.mul_le_mul_left _ h
-    _ = starL rel n K (fun _ => K) 1 * (2 ^ n * (K ^ (1 + 1)) ^ n) := by grind
+  have := Nat.mul_le_mul_left (2 ^ n) h
+  rw [e1, e2]; grind
 
 /-! ### Sanity checks (`native_decide` only in `example`s): `starL = Ω_{X × Λ_e}` -/
 
