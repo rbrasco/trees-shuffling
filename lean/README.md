@@ -849,3 +849,9 @@ Core Lean 4, no Mathlib: `n5:diag` in general (`nxt_cover`, `nxt_mem`, `tp_inj`,
 `copy_tp`, with `rank_eq`, `pos_le`) and the centre arithmetic of `n5:cajas`(iii) (`box_centre`).
 Paper only: `n5:trinomial`, `n5:caja`, `n5:esquina`, the layer-1 bound `o_t+1+s <= K-1`, the rest.
 Checks: `scripts/shuffle_spiders.py` (about 60 s; `--big` about 42 min in parts, outside `check_all.sh`).
+
+### `ShuffleQSeries.lean`
+
+Core Lean 4, no Mathlib: `rankPoly_L_succ` in general (the paper's `eq:qrec` with `T = L_m`, `m >= 2`; Lean's `L (n+1)` is `L_{n+2}`).
+`native_decide` examples: vanishing of the `x^p`, `x^{p+1}` numerator coefficients, `W_{St_3}` up to `x^2`, `F_{L_n,St_a}`, `F_{St_a,St_b}`. Rest: paper.
+Checks: `scripts/shuffle_qseries.py` (about 5 s).

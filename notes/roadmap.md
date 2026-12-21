@@ -112,7 +112,7 @@ Beyond the open problems of the paper. Difficulty: S (a round), M (2–3 rounds)
 Quick check (2026-12-21, not in repo): with the q-recursion, `F_{S,L_n}` is unimodal for all
 `S` with ≤ 7 vertices and `n ≤ 12` except `n = 2` for `T`, `T'` of `prop:nounimodal` and
 `C_1[T]`, `C_1[T']`; and `F_{S,S}` is unimodal for all `S` with ≤ 7 vertices.
-- **N1. q-shuffle series.** *Statement:* `Σ_n F_{S,L_n}(q) x^n = W_S(q,x) / ∏_{i=0}^{n_S}(1 − x q^i)`,
+- **N1. q-shuffle series. DONE** (`II-sec:n1`: `teo:n1serie`, `prop:n1calculo`, `cor:n1gancho`, `teo:n1reciprocidad`, `teo:n1palindromo` (known, Stanley; direct proof), `prop:n1familias`, `obs:n1invariante` (computed); Lean `ShuffleQSeries.lean`; `scripts/shuffle_qseries.py`, ~5 s, in `check_all.sh`). *Open:* `preg:n1L2` (does `F_{S,L_2}` determine `S`?). Original plan: *Statement:* `Σ_n F_{S,L_n}(q) x^n = W_S(q,x) / ∏_{i=0}^{n_S}(1 − x q^i)`,
   with `W_S = Σ_{σ ∈ L(V(S))} x^{des σ} q^{maj σ}` (suitable labelling); give `W_S` for forests and
   q-versions of `cor:estrella`, `prop:dp`. *Why:* q-refines the shuffle series of ADS (`obs:series`)
   and the order-polynomial formula; `W_S(q,1)` is Björner–Wachs's q-hook formula, already used in

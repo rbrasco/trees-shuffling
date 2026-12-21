@@ -15,6 +15,7 @@
 \author{Roger Brascó Garcés}
 \date{2026}
 
+\newcommand{\GG}{\mathcal G}
 \begin{document}
 \maketitle
 
@@ -462,6 +463,186 @@ Write $c_m=\sum_UA_U(m)$ as in Proposition \ref{prop:n3tallo}, with $A_U=q^{ku}F
 \begin{obs}[Reproduction]\label{obs:n3guion}
 \fichero{scripts/shuffle_unimodal.py} (about $8$\,s; \texttt{all unimodal checks passed}; with \texttt{--full}, about $75$\,s) checks what this section states as computed; the list is in the Computation paragraph of the overview (Part 0). The formalization \fichero{lean/ShuffleUnimodal.lean} (Lean 4 without Mathlib) proves the sign argument of Propositions \ref{prop:n2ventana} and \ref{prop:n3amplitud} and checks with \texttt{native\_decide}, in examples only, unimodality for the trees with $\le4$ vertices ($n\le12$) and Example \ref{ex:n3contra}(i) for $3\le k\le12$.
 \end{obs}
+
+\section{The graded shuffle series}\label{sec:n1}
+
+\emph{Status.} Proved: Lemma \ref{lema:n1aplic}, Theorems \ref{teo:n1serie}, \ref{teo:n1reciprocidad} and \ref{teo:n1palindromo}, Proposition \ref{prop:n1calculo}, Corollaries \ref{cor:n1ADS} and \ref{cor:n1gancho} and Proposition \ref{prop:n1familias}. Known: Theorem \ref{teo:n1serie}(i) and Theorem \ref{teo:n1reciprocidad} for arbitrary posets are Stanley's theory of $P$-partitions \cite{Sta72}, \cite[\S3.15]{Sta12}, the star polynomials (Proposition \ref{prop:n1familias}(ii)) are Carlitz's \cite{Car54}, and the equivalence (a)$\Leftrightarrow$(b) of Theorem \ref{teo:n1palindromo} and its $q$-form for graded posets is Stanley's \cite{Sta72}, \cite[\S3.15]{Sta12} (known; we give a direct proof); we prove everything self-containedly in the language of shuffles. Computed: Remark \ref{obs:n1invariante}. Open: Question \ref{preg:n1L2}. The checks are in \fichero{scripts/shuffle_qseries.py} (Remark \ref{obs:n1guion}).
+
+\paragraph{Notation.} That of \ref{sec:n2ley}: $V(S)$ with the root as minimum, $p=n_S$, $h_v$ the hook of $v$ (number of vertices of the subtree rooted at $v$), $\delta(v)$ the depth, $\mathcal L(S)$ the linear extensions and $\des$, $\maj$, $\comaj$ with respect to a natural labelling $\omega$; $h_S$ is the height (number of vertices of the longest path from the root to a leaf), not to be confused with the hooks. We use the same for a finite poset $P$ with $k$ elements and a natural labelling $\omega\colon P\to\{1,\dots,k\}$ ($v<v'\Rightarrow\omega(v)<\omega(v')$). $(x;q)_m=\prod_{i=0}^{m-1}(1-xq^i)$, $[m]_q=1+q+\dots+q^{m-1}$, $[m]_q!=[1]_q\cdots[m]_q$, and $\qbin Mk$ is the Gaussian binomial, zero if $M<k$. $\mathcal A_n(P)$ is the set of increasing ($v\le v'\Rightarrow f(v)\le f(v')$) maps $f\colon P\to\{0,\dots,n\}$ and $\bar{\mathcal A}_n(P)$ that of strictly increasing ones ($v<v'\Rightarrow f(v)<f(v')$); $|f|=\sum_vf(v)$. We define
+$$\GG_P(q,x)=\sum_{n\ge0}x^n\sum_{f\in\mathcal A_n(P)}q^{|f|},\qquad\bar\GG_P(q,x)=\sum_{n\ge0}x^n\sum_{f\in\bar{\mathcal A}_n(P)}q^{|f|},$$
+formal series in $x$ with polynomial coefficients in $q$, and $W_P(q,x)=\sum_{\sigma\in\mathcal L(P)}x^{\des\sigma}q^{\comaj\sigma}$. For a tree we write $\GG_S=\GG_{V(S)}$, $W_S=W_{V(S)}$, and $L_0=\eta$.
+
+\begin{lema}\label{lema:n1aplic}
+$\GG_S(q,x)=\sum_{n\ge0}F_{S,L_n}(q)\,x^n$.
+\end{lema}
+\begin{proof}
+This is \ref{lema:n2coord}: the shuffles of $(S,L_n)$ are in bijection with $\mathcal A_n(V(S))$ and $h(R)=|f|$; for $n=0$, $F_{S,\eta}=1$ and $\mathcal A_0$ has only the zero map.
+\end{proof}
+
+\subsection{The rational form}
+
+\begin{teo}\label{teo:n1serie}
+Let $P$ be a finite poset with $k\ge1$ elements and a natural labelling.
+\begin{enumerate}[{\rm (i)}]
+\item $\displaystyle\sum_{f\in\mathcal A_n(P)}q^{|f|}=\sum_{\sigma\in\mathcal L(P)}q^{\comaj\sigma}\qbin{n-\des\sigma+k}{k}$ and $\displaystyle\GG_P(q,x)=\frac{W_P(q,x)}{(x;q)_{k+1}}$.
+\item $W_P(q,0)=1$, $W_P(1,1)=e(P)$, and $W_P$ has degree $k-c$ in $x$, with $c$ the maximum size of a chain of $P$.
+\item For a tree $S$ with $p$ vertices,
+$$\sum_{n\ge0}F_{S,L_n}(q)\,x^n=\frac{\sum_\sigma x^{\des\sigma}q^{\comaj\sigma}}{(x;q)_{p+1}},\qquad\sum_{n\ge0}F_{L_n,S}(q)\,x^n=\frac{\sum_\sigma x^{\des\sigma}q^{\maj\sigma}}{(x;q)_{p+1}},$$
+and both numerators have degree $p-h_S$ in $x$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(i) This is the argument of \ref{prop:n2ppart}, which does not use that $P$ is a tree; we repeat it. Given $f\in\mathcal A_n(P)$, order $P$ lexicographically by $(f(v),\omega(v))$: this gives a linear extension $\sigma$ (if $v<v'$, then $f(v)\le f(v')$ and $\omega(v)<\omega(v')$) with $f(\sigma_1)\le\dots\le f(\sigma_k)$ and $f(\sigma_j)<f(\sigma_{j+1})$ if $j\in\mathrm{Des}\,\sigma$ (at a descent $\omega$ drops, so $f$ cannot tie). It is the only $\sigma$ with these properties, because inside a block of equal values of $f$ there are no descents and $\omega$ increases; conversely every sequence $f(\sigma_1)\le\dots\le f(\sigma_k)$, strict at the descents of some $\sigma\in\mathcal L(P)$, defines an increasing $f$ (if $v=\sigma_i<v'=\sigma_l$ then $i<l$). With $z_j=f(\sigma_j)-|\mathrm{Des}\,\sigma\cap[1,j-1]|$, the $f$ of $\sigma$ are the sequences $0\le z_1\le\dots\le z_k\le n-\des\sigma$, and $|f|=\sum_jz_j+\sum_{i\in\mathrm{Des}\,\sigma}(k-i)=\sum_jz_j+\comaj\sigma$. The generating function of these $z$ by their sum is $\qbin{n-\des\sigma+k}k$ (partitions in a $k\times(n-\des\sigma)$ box). For the series it suffices to have
+$$\sum_{N\ge0}\qbin{N+k}k x^N=\prod_{i=0}^k\frac1{1-xq^i}=\frac1{(x;q)_{k+1}},$$
+since the coefficient of $x^N$ in the product is $\sum q^{\sum_ii\,m_i}$ over the $(m_0,\dots,m_k)$ with $\sum m_i=N$, that is, over the sequences $0\le z_1\le\dots\le z_N\le k$ (with $m_i$ occurrences of $i$), and this is $\qbin{N+k}N=\qbin{N+k}k$. Multiplying by $x^{\des\sigma}q^{\comaj\sigma}$ and summing over $\sigma$ (with $N=n-\des\sigma$) gives $\GG_P=W_P/(x;q)_{k+1}$.
+
+(ii) The only $\sigma$ without descents is $\omega^{-1}$, which is a linear extension; $W_P(1,1)=|\mathcal L(P)|$. The degree is read off Theorem \ref{teo:n1reciprocidad}(i): $\bar\GG_P=\bar W_P/(x;q)_{k+1}$ with $\bar W_P=\sum_\sigma x^{k-1-\des\sigma}q^{\binom k2-\comaj\sigma}$, and the lowest power of $x$ in $\bar W_P$ is that of $\bar\GG_P$, which is the least $n$ with $\bar{\mathcal A}_n(P)\ne\emptyset$, namely $c-1$: a strict map takes distinct values on a chain, and $f(v)=$ (maximum size of a chain ending at $v$) $-1$ is strict with values $\le c-1$. Hence $\min_\sigma(k-1-\des\sigma)=c-1$.
+
+(iii) The first identity is (i) with Lemma \ref{lema:n1aplic}. For the second, the inversion law \ref{cor:inversion} gives $F_{L_n,S}(q)=q^{pn}F_{S,L_n}(1/q)$, so
+$$\sum_nF_{L_n,S}(q)x^n=\GG_S(1/q,xq^p)=\frac{\sum_\sigma x^{\des\sigma}q^{p\des\sigma-\comaj\sigma}}{\prod_{i=0}^p(1-xq^{p-i})},$$
+and $p\des\sigma-\comaj\sigma=\maj\sigma$. In a tree $c=h_S$.
+\end{proof}
+
+\begin{corol}[Shuffle series]\label{cor:n1ADS}
+$\displaystyle\sum_{n\ge0}\sh(S,L_n)\,x^n=\frac{A_S(x)}{(1-x)^{p+1}}$, with $A_S(x)=W_S(1,x)=\sum_{\sigma\in\mathcal L(S)}x^{\des\sigma}$, of degree $p-h_S$, and $A_S(1)=e(S)=p!/\prod_vh_v$.
+\end{corol}
+\begin{proof}
+Theorem \ref{teo:n1serie} at $q=1$, with the hook-length formula for $e(S)$.
+\end{proof}
+
+\begin{obs}\label{obs:n1ADS}
+The left-hand side is the shuffle series $\mathrm{SH}(S)$ of \cite{ADS} (\ref{I-obs:series}); $A_S$ is the $h^*$-polynomial of the order polytope of $V(S)$ \cite[\S3.15]{Sta12}, so the Corollary is the closed form of that series which the calculus of \cite{ADS} produces step by step. Theorem \ref{teo:n1serie} refines it: the coefficient of $x^n$ in $\GG_S$ is the rank polynomial of the shuffle lattice of $(S,L_n)$, not only its number of elements. Taking $X=V(S)$ in \ref{III-prop:qcorrelacion}, $A_X(t)=\lim_nF_{S,L_n}(t)=W_S(t,1)/(t;t)_p$ (coefficientwise; that of $t^m$ is stable for $n\ge m$), and by Corollary \ref{cor:n1gancho} Reiner's inequality is an equality for $V(S)$.
+\end{obs}
+
+\subsection{The series-parallel calculus with $q$}
+
+For series $A=\sum_na_n(q)x^n$ and $B=\sum_nb_n(q)x^n$ we write $A\odot B=\sum_na_nb_n\,x^n$ (Hadamard product in $x$). $P\sqcup Q$ is the disjoint union and $P\oplus Q$ the ordinal sum ($P$ below $Q$).
+
+\begin{prop}\label{prop:n1calculo}
+Let $P$ and $Q$ be nonempty finite posets.
+\begin{enumerate}[{\rm (i)}]
+\item $\GG_{\mathrm{pt}}=\dfrac1{(1-x)(1-xq)}$ and $\GG_{P\sqcup Q}=\GG_P\odot\GG_Q$.
+\item $\GG_{P\oplus Q}(q,x)=(1-xq^{|Q|})\,\GG_P(q,xq^{|Q|})\,\GG_Q(q,x)$.
+\item If $S=C_m[S_1,\dots,S_m]$ and $p=n_S$, then $\GG_S=\dfrac{\GG_{S_1}\odot\cdots\odot\GG_{S_m}}{1-xq^p}$ (with $\GG_\eta=1/(1-x)$, the unit of $\odot$), and $W_S=W_{V(S)\setminus\{r_S\}}$.
+\item At $q=1$, (i)--(ii) are the rules of \cite{ADS}: $\mathrm{SH}(\mathrm{pt})=(1-x)^{-2}$, Hadamard, and $(f,g)\mapsto f\,(1-x)\,g$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) $\sum_{f\in\mathcal A_n(\mathrm{pt})}q^{|f|}=[n+1]_q$, and $\sum_n[n+1]_qx^n=1/((1-x)(1-xq))$ is Theorem \ref{teo:n1serie} with $k=1$. An increasing map of $P\sqcup Q$ is a pair of increasing maps, with $|f|$ additive.
+
+(ii) Let $f\in\mathcal A_n(P\oplus Q)$ and $a=\max f|_P$. Then $f|_P$ is an increasing map $P\to\{0,\dots,a\}$ attaining $a$, and $f|_Q-a$ is an increasing map $Q\to\{0,\dots,n-a\}$, with $|f|=|f|_P|+a|Q|+|f|_Q-a|$; conversely any such pair defines an increasing $f$, since every element of $Q$ lies above every element of $P$. With $\alpha_a=\sum_{g\in\mathcal A_a(P)}q^{|g|}$ (and $\alpha_{-1}=0$), the former have generating function $\alpha_a-\alpha_{a-1}$, and $\sum_a(\alpha_a-\alpha_{a-1})y^a=(1-y)\GG_P(q,y)$. Hence
+$$\GG_{P\oplus Q}=\sum_{a,m\ge0}(\alpha_a-\alpha_{a-1})\,q^{a|Q|}x^a\cdot\Big(\sum_{g\in\mathcal A_m(Q)}q^{|g|}\Big)x^m=(1-xq^{|Q|})\,\GG_P(q,xq^{|Q|})\,\GG_Q(q,x).$$
+
+(iii) $V(S)=\mathrm{pt}\oplus(V(S_1)\sqcup\dots\sqcup V(S_m))$; by (i)--(ii), with $|Q|=p-1$, $(1-xq^{p-1})\GG_{\mathrm{pt}}(q,xq^{p-1})=1/(1-xq^p)$. (This is also the recursion \ref{eq:qrec} with $T=L_n$: $F_{S,L_n}=\prod_iF_{S_i,L_n}+q^pF_{S,L_{n-1}}$, multiplied by $x^n$ and summed.) Since $(x;q)_{p+1}=(x;q)_p(1-xq^p)$, Theorem \ref{teo:n1serie} gives $W_S=W_{V(S)\setminus\{r_S\}}$ (also directly: every linear extension starts with the root, and removing it changes neither $\des$ nor $\comaj$). (iv) Put $q=1$.
+\end{proof}
+
+Thus $W_S$ for a tree is the $W$ of the forest of its subtrees, and that of a forest is obtained by Hadamard products: $W_{P\sqcup Q}=(x;q)_{|P|+|Q|+1}\,\big(\GG_P\odot\GG_Q\big)$; combinatorially, it is the sum over the interleavings of a linear extension of $P$ and one of $Q$, with the labelling of $P$ followed by that of $Q$.
+
+\subsection{Hooks and the role of $\des$}
+
+\begin{corol}[$q$-hook-length formula]\label{cor:n1gancho}
+$$W_S(q,1)=\sum_{\sigma\in\mathcal L(S)}q^{\comaj\sigma}=\frac{[p]_q!}{\prod_{v\in V(S)}[h_v]_q},\qquad\lim_{n\to\infty}F_{S,L_n}(q)=\prod_v\frac1{1-q^{h_v}}.$$
+On the other hand $\sum_\sigma q^{\maj\sigma}$ is not $[p]_q!/\prod_v[h_v]_q$ in general, and $W_S(q,x)$ is not determined by $W_S(q,1)$.
+\end{corol}
+\begin{proof}
+Increasing maps $f\colon V(S)\to\mathbb N$ are in bijection with arbitrary $g\colon V(S)\to\mathbb N$ via $g(v)=f(v)-f(\text{parent of }v)$ ($g(r_S)=f(r_S)$), and $|f|=\sum_vg(v)h_v$, because $f(v)=\sum_{u\le v}g(u)$. So $\sum_fq^{|f|}=\prod_v(1-q^{h_v})^{-1}$. On the other hand, in Theorem \ref{teo:n1serie}(i) with $n\to\infty$ (the coefficient of $q^m$ does not depend on $n$ for $n\ge m$), $\sum_fq^{|f|}=\sum_\sigma q^{\comaj\sigma}/(q;q)_p$, because $\qbin{N+p}p\to1/(q;q)_p$. Since $(q;q)_p/\prod_v(1-q^{h_v})=[p]_q!/\prod_v[h_v]_q$, the formula follows. For the claw $C_2[C_1,C_1]$ ($p=3$, extensions $(r,a,b)$ and $(r,b,a)$) we get $\sum q^{\comaj}=1+q=[3]_q!/[3]_q$, but $\sum q^{\maj}=1+q^2$. For the last claim, let $S$ be the root with three children, two of them leaves and the third the first vertex of a chain of three, and $S'$ the root with two children, one with one child and the other with two leaves: both have $6$ vertices and hooks $\{6,3,2,1,1,1\}$, hence the same $W(q,1)$, but $W_S$ has degree $2=6-h_S$ in $x$ and $W_{S'}$ degree $3=6-h_{S'}$.
+\end{proof}
+
+\begin{obs}\label{obs:n1BW}
+The formula is that of Björner and Wachs \cite{BW89} (and Stanley) for forests, reading $\sigma$ backwards with the labelling $p+1-\omega$. At $x=1$ no $\des$ is needed, but $W_S(q,x)$ carries more information than the hooks (the Corollary), determines $F_{S,L_n}$ for every $n$, and does not factor: $W_{St_3}=1+(2q+2q^2)x+q^3x^2$, and $1+4x+x^2$ is irreducible over $\mathbb Q$.
+\end{obs}
+
+\subsection{Reciprocity and symmetry}
+
+\begin{teo}[Reciprocity]\label{teo:n1reciprocidad}
+Let $P$ be a finite poset with $k\ge1$ elements and a natural labelling.
+\begin{enumerate}[{\rm (i)}]
+\item $\displaystyle\bar\GG_P(q,x)=\frac{\bar W_P(q,x)}{(x;q)_{k+1}}$, with
+$$\bar W_P=\sum_\sigma x^{k-1-\des\sigma}q^{\binom k2-\comaj\sigma}=x^{k-1}q^{\binom k2}W_P(1/q,1/x).$$
+\item As rational functions,
+$$\GG_P(1/q,1/x)=(-1)^{k+1}x^2q^k\,\bar\GG_P(q,x)=(-1)^{k+1}\sum_{n\ge1}x^n\!\!\sum_{\substack{f\colon P\to\{1,\dots,n-1\}\\\text{strict}}}\!\!q^{|f|}.$$
+\item For a tree $S$, the formula (\ref{prop:n2ppart})
+$$F_{S,L_n}(q)=\sum_\sigma q^{\comaj\sigma}\prod_{i=1}^p\frac{1-q^{n-\des\sigma+i}}{1-q^i}$$
+defines $F_{S,L_n}$ for every $n\in\mathbb Z$, and for $m\ge1$
+$$F_{S,L_{-m}}(1/q)=(-1)^p\sum_{f\colon V(S)\to\{1,\dots,m-1\}\text{ strict}}q^{|f|}.$$
+At $q=1$ this is Stanley's reciprocity $\Omega_P(-t)=(-1)^{|P|}\bar\Omega_P(t)$ \cite{Sta72}, \cite[\S3.15]{Sta12}, with $\Omega_{V(S)}(n+1)=\sh(S,L_n)$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(i) As in Theorem \ref{teo:n1serie}, but ordering by $(f(v),-\omega(v))$: for $f\in\bar{\mathcal A}_n(P)$ ties only occur between incomparable elements, so one gets a linear extension $\sigma$, the only one with $f(\sigma_1)\le\dots\le f(\sigma_k)$ and strict inequality at the ascents $j\notin\mathrm{Des}\,\sigma$ ($j<k$). Conversely, such a sequence is strict: if $v=\sigma_i<v'=\sigma_l$, there is an ascent between $i$ and $l$, for otherwise $\omega(\sigma_i)>\dots>\omega(\sigma_l)$, against $\omega(v)<\omega(v')$. There are $k-1-\des\sigma$ ascents and $\sum_{j\text{ ascent}}(k-j)=\binom k2-\comaj\sigma$, and one concludes as there.
+
+(ii) $(1/x;1/q)_{k+1}=\prod_{i=0}^k(-x^{-1}q^{-i})(1-xq^i)=(-1)^{k+1}x^{-k-1}q^{-\binom{k+1}2}(x;q)_{k+1}$, hence
+$$\GG_P(1/q,1/x)=(-1)^{k+1}x^{k+1}q^{\binom{k+1}2}\frac{W_P(1/q,1/x)}{(x;q)_{k+1}}=(-1)^{k+1}x^2q^k\frac{\bar W_P(q,x)}{(x;q)_{k+1}},$$
+by (i) and $\binom{k+1}2=\binom k2+k$. Finally $f\mapsto f+1$ maps $\bar{\mathcal A}_n(P)$ onto the strict maps $P\to\{1,\dots,n+1\}$ and multiplies $q^{|f|}$ by $q^k$.
+
+(iii) For fixed $q$, $\prod_{i=1}^p(1-q^{N+i})/(1-q^i)$ is a polynomial of degree $p$ in $q^N$ which equals $\qbin{N+p}p$ if $N\ge0$ and $0$ if $-p\le N<0$; thus $F_{S,L_n}(q)=\sum_{i=0}^pc_i(q)q^{in}$ for all $n\ge0$, with $c_i\in\mathbb Q(q)$. For a sequence $a(n)=\sum_ic_i\lambda_i^n$, $\sum_{n\ge0}a(n)x^n=R(x)$ and $\sum_{n\ge1}a(-n)x^n=-R(1/x)$ as rational functions, because for a single term $\sum_{n\ge1}\lambda^{-n}x^n=x/(\lambda-x)=-1/(1-\lambda/x)$. With $R=\GG_S(q,\cdot)$, $\sum_{n\ge1}F_{S,L_{-n}}(q)x^n=-\GG_S(q,1/x)$; replacing $q$ by $1/q$ and using (ii) with $k=p$ gives the formula.
+\end{proof}
+
+\begin{teo}[Symmetry]\label{teo:n1palindromo}
+Let $S$ be a tree with $p$ vertices and height $h_S$. The following are equivalent:
+\begin{enumerate}[{\rm (a)}]
+\item all maximal vertices of $V(S)$ are at depth $h_S-1$;
+\item $A_S(x)=W_S(1,x)$ is palindromic: $x^{p-h_S}A_S(1/x)=A_S(x)$;
+\item $W_S(q,x)=x^{p-h_S}\,q^{\binom p2-\sum_v\delta(v)}\,W_S(1/q,1/x)$.
+\end{enumerate}
+In that case, for every $n\in\mathbb Z$ (with the extension of Theorem \ref{teo:n1reciprocidad}(iii)),
+$$F_{S,L_{-n-h_S-1}}(1/q)=(-1)^p\,q^{\,p+\sum_v\delta(v)}\,F_{S,L_n}(q).$$
+\end{teo}
+\begin{proof}
+By Theorem \ref{teo:n1serie}(ii), $W_S$ has degree $p-h_S$ in $x$ and constant term $1$, and by Theorem \ref{teo:n1reciprocidad}(i) its leading coefficient $[x^{p-h_S}]W_S(1,x)$ is that of $x^{h_S-1}$ in $\bar W_S(1,x)$, that is, the number of strict maps $V(S)\to\{0,\dots,h_S-1\}$.
+
+(a)$\Rightarrow$(c). If all leaves are at depth $r=h_S-1$, a strict map $f\colon V(S)\to\{0,\dots,n\}$ satisfies $\delta(v)\le f(v)\le n-(r-\delta(v))$ (by the chains from the root to $v$ and from $v$ to a leaf, of length $r-\delta(v)$), and $f\mapsto f-\delta$ is a bijection from $\bar{\mathcal A}_n(V(S))$ onto $\mathcal A_{n-r}(V(S))$: if $v\lessdot v'$, then $\delta(v')=\delta(v)+1$, so $f(v)<f(v')$ is equivalent to $f(v)-\delta(v)\le f(v')-\delta(v')$. Therefore $\bar\GG_S=q^{\sum\delta}x^r\GG_S$, and by Theorem \ref{teo:n1reciprocidad}(i), $x^{p-1}q^{\binom p2}W_S(1/q,1/x)=q^{\sum\delta}x^{h_S-1}W_S(q,x)$, which is (c).
+
+(c)$\Rightarrow$(b): $q=1$. (b)$\Rightarrow$(a): if $A_S$ is palindromic, its leading coefficient is its constant term, $1$, so there is exactly one strict map $V(S)\to\{0,\dots,h_S-1\}$. But $\delta$ is one, and if a leaf $\ell$ had $\delta(\ell)<h_S-1$, changing the value at $\ell$ to $h_S-1$ would give another ($\ell$ is maximal).
+
+For the functional equation: by Theorem \ref{teo:n1reciprocidad}(iii) and the bijection above, with $m=n+h_S+1$, $F_{S,L_{-m}}(1/q)=(-1)^pq^p\sum_{f\in\bar{\mathcal A}_{m-2}}q^{|f|}=(-1)^pq^{p+\sum\delta}F_{S,L_{m-2-r}}(q)$ and $m-2-r=n$. This holds for $n\ge0$; since both sides are combinations of the $q^{in}$ ($0\le i\le p$) that agree for every $n\ge0$, they agree for every $n\in\mathbb Z$.
+\end{proof}
+
+For instance, $L_p$ ($W=1$, $h=p$, $\sum\delta=\binom p2$) gives $F_{L_p,L_{-n-p-1}}(1/q)=(-1)^pq^{\binom{p+1}2}\qbin{n+p}p$, and the star $St_a$ ($h=2$) gives the symmetry $x^{a-1}q^{\binom a2}A_a(1/x,1/q)=A_a(x,q)$ of Carlitz's polynomial (below). This is the $q$-form of the known fact that the $h^*$-polynomial of the order polytope of $P$ is symmetric exactly when $P$ is graded \cite{Sta72}, \cite[\S3.15]{Sta12}; we give a direct proof.
+
+\subsection{Families}
+
+\begin{prop}\label{prop:n1familias}
+\begin{enumerate}[{\rm (i)}]
+\item (Two chains.) $W_{L_m}=1$, $\sum_nF_{L_m,L_n}x^n=1/(x;q)_{m+1}$ and $\sum_{m,n\ge0}F_{L_m,L_n}x^ny^m=\sum_{m\ge0}y^m/(x;q)_{m+1}=\sum_{n\ge0}x^n/(y;q)_{n+1}$.
+\item (Stars.) $W_{St_a}=A_a(x,q):=\sum_{\pi\in\mathfrak S_a}x^{\des\pi}q^{\maj\pi}$ (Carlitz's Eulerian polynomial \cite{Car54}; the $(\des,\maj)$ interpretation is also due to Carlitz), and
+$$\sum_nF_{St_a,L_n}x^n=\frac{A_a(x,q)}{(x;q)_{a+2}},\quad\sum_nF_{L_n,St_a}x^n=\frac{A_a(xq,q)}{(x;q)_{a+2}},\quad F_{L_n,St_a}=\sum_{i=1}^{n+1}q^{i-1}[i]_q^a,$$
+and $F_{St_a,L_n}=\sum_{i=1}^{n+1}q^{(n+1-i)(a+1)}[i]_q^a$. Carlitz's identity $\sum_n[n+1]_q^ax^n=A_a(x,q)/(x;q)_{a+1}$ is recovered.
+\item ($q$-version of \ref{I-prop:dp} and \ref{I-cor:estrella}.) Let $T=C_n[T_1,\dots,T_n]$. With $g_\eta=1$ and $g_T(A)=\sum_{A'\in\up A}q^{p-|A'|}\prod_jg_{T_j}(A')$,
+$$F_{S,T}(q)=\sum_{A\in\J(V(S))}q^{p-|A|}\prod_jg_{T_j}(A),\qquad F_{S,St_b}(q)=\sum_{A\in\J(V(S))}q^{p-|A|}\,u_A(q)^b,$$
+with $u_A=\sum_{A'\in\up A}q^{p-|A'|}$; hence $\sum_bF_{S,St_b}y^b=\sum_Aq^{p-|A|}/(1-y\,u_A)$.
+\item (Two stars.) $F_{St_a,St_b}=\bigl(1+q(1+q)^b\bigr)^a+q^{a+1}\bigl((1+q)^a+q^{a+1}\bigr)^b$, and
+$$\sum_{a\ge0}F_{St_a,St_b}\,x^a=\frac1{1-x\bigl(1+q(1+q)^b\bigr)}+\sum_{k=0}^b\binom bk\frac{q^{k+1}}{1-xq^{k+1}(1+q)^{b-k}}.$$
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) $V(L_m)$ is a chain, with a single linear extension and no descents; the double series is $\sum_my^m\sum_n\qbin{m+n}mx^n$, symmetric because $\qbin{m+n}m=\qbin{m+n}n$.
+
+(ii) By Proposition \ref{prop:n1calculo}(iii), $W_{St_a}=W_{\mathrm{ac}_a}$ with $\mathrm{ac}_a$ the antichain of $a$ elements, whose linear extensions are the permutations; $\comaj$ and $\maj$ are exchanged by $\pi\mapsto\pi^{rc}$ ($\pi^{rc}_i=a+1-\pi_{a+1-i}$), which preserves $\des$ and maps a descent at $j$ to one at $a-j$. Since $\GG_{\mathrm{ac}_a}=\GG_{\mathrm{pt}}^{\odot a}=\sum_n[n+1]_q^ax^n$, Theorem \ref{teo:n1serie}(i) gives Carlitz's identity, and $\GG_{St_a}=\GG_{\mathrm{ac}_a}/(1-xq^{a+1})$ the first series. The formula for $F_{St_a,L_n}$ is the expansion of that series: the value at the root is $j=n+1-i$ and the leaves take values in $\{j,\dots,n\}$. That for $F_{L_n,St_a}$ follows from the inversion \ref{cor:inversion}, $q^{n(a+1)}q^{-(n+1-i)(a+1)}q^{-(i-1)a}=q^{i-1}$, and its series is $\frac1{1-x}\sum_ix^{i-1}q^{i-1}[i]^a=\frac{A_a(xq,q)}{(1-x)(xq;q)_{a+1}}$. (It is also Theorem \ref{teo:n1serie}(iii): in $V(St_a)$, $\maj=\maj\pi+\des\pi$.)
+
+(iii) As in \ref{I-prop:exacto}, $R$ corresponds to the increasing family $w\mapsto A_w\in\J(V(S))$ with $A_w=\{v:(v,w)\notin B_R\}$, and $h(R)=|B_R|=\sum_w(p-|A_w|)$; $g_T(A)$ is the sum of $q^{\sum_w(p-|A_w|)}$ over the increasing families on $T$ with $A_{r_T}\supseteq A$, by induction. For $T=St_b$, $g_{T_j}=u$. The series in $y$ is geometric.
+
+(iv) By \ref{eq:qrec}, $F_{St_a,St_b}=F_{L_1,St_b}^a+q^{a+1}F_{St_a,L_1}^b$ and, again by \ref{eq:qrec}, $F_{L_1,St_b}=1+qF_{L_1,L_1}^b=1+q(1+q)^b$ and $F_{St_a,L_1}=F_{L_1,L_1}^a+q^{a+1}=(1+q)^a+q^{a+1}$. Expanding the second summand by the binomial theorem, $q^{a+1}\bigl((1+q)^a+q^{a+1}\bigr)^b=\sum_k\binom bkq^{k+1}\bigl(q^{k+1}(1+q)^{b-k}\bigr)^a$, and each term is geometric in $a$.
+\end{proof}
+
+At $q=1$, (ii)--(iv) give \ref{I-cor:estrella} and \ref{I-prop:dp}: $\sh(St_a,St_b)=(1+2^b)^a+(1+2^a)^b$ and $\sh(L_n,St_a)=\sum_{i\le n+1}i^a$. When both trees grow the double series is not rational in general: $\sum_{m,n}\qbin{m+n}mx^ny^m$ is $1/(1-x-y)$ at $q=1$, but for $q$ an indeterminate (not a root of unity) the series $\sum_my^m/(x;q)_{m+1}$ is not rational: if it were $P/Q$ with $P,Q\in\mathbb Q(q)[x,y]$, every coefficient of $y^m$ would have denominator dividing $Q(x,0)^{m+1}$ (we may assume $Q(x,0)\ne0$; otherwise factor out a power of $y$; write $Q=Q(x,0)(1+yR)$ and invert as a series in $y$), so $(x;q)_{m+1}\mid Q(x,0)^{m+1}$ for all $m$; this forces each factor $1-xq^i$ ($i\le m$), being prime in $\mathbb Q(q)[x]$, to divide $Q(x,0)$, and these are infinitely many pairwise distinct primes: a contradiction.
+
+\subsection{An invariant}
+
+\begin{obs}\label{obs:n1invariante}
+$\GG_S$ (equivalently, $(n_S,W_S)$, or the $F_{S,L_n}$ with $n<p$) separates trees much better than its specialisation $q=1$, which already fails at $5$ vertices (``root with two children, each with one child'' and ``root with one child carrying three leaves'' both have $A_S=1+4x+x^2$, but $W_S=1+(q+2q^2+q^3)x+q^4x^2$ and $1+(2q+2q^2)x+q^3x^2$). By computation, the single polynomial $F_{S,L_2}$ separates all trees with at most $14$ vertices; $F_{S,L_1}$ does not suffice (it fails at $7$).
+\end{obs}
+
+\begin{preg}\label{preg:n1L2}
+Does $F_{S,L_2}(q)$ (or, more weakly, $\GG_S$, that is, the pair $(n_S,W_S)$) determine the tree $S$?
+\end{preg}
+
+The size $n_S$ is needed (Proposition \ref{prop:n1calculo}(iii): $W_{C_1[S]}=W_S$); an affirmative answer for $\GG_S$ would follow from uniqueness of the factorisation of the products $\Phi_{S_1}\cdots\Phi_{S_m}$ of polynomials in $Q=q^n$ (Proposition \ref{prop:n1calculo}), which is not obvious because $\Phi_{L_m}$ is reducible.
+
+\begin{obs}[Reproduction]\label{obs:n1guion}
+\fichero{scripts/shuffle_qseries.py} (about $5$\,s; \texttt{all qseries checks passed}) checks all results of this part and Remark \ref{obs:n1invariante} (trees with at most $8$ vertices, and direct enumeration or exact arithmetic in small cases). In Lean, \fichero{lean/ShuffleQSeries.lean} proves the form of \ref{eq:qrec} with $T=L_m$ (giving Proposition \ref{prop:n1calculo}(iii)) and checks several small cases by evaluation.
+\end{obs}
+
 
 \section{Symmetry}\label{sec:simetriarangos}
 
