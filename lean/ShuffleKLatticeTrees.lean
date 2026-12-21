@@ -5,66 +5,37 @@ import ShuffleKLattice
 (Lean 4 core, no Mathlib)
 
 Companion to `teo:kreticulo` of `latex/extensiones/extensiones_V_asociatividad.tex`. Imports
-`ShuffleKLattice.lean`: Part 1 (the abstract `GreedySystem` and its theorems) and the
-type definitions `PT`, `Sh`, `Letter`, `PT.size`, `PT.sizeL`, `prodLists` (and, in the
-faithfulness section, `State`, `PT.sub`, `PT.isLeaf`, `push`, `cur`, `gen`, `fuelOf`,
-`init`, `allSh`, `kidAt`, `headTree`, `arityOf`, `rootEx`, `up`, `upL`).
+`ShuffleKLattice.lean` (the abstract `GreedySystem` and the definitions `PT`, `Sh`, `Letter`,
+`State`, `allSh`, `rootEx`, `up`, ...).
 
-**Main theorem.** `exchange_isLattice ts hsf a b`: for every list `ts` of
-stump-free trees (`hsf : ∀ t ∈ ts, t.SF`) and all k-fold shuffles `a b` of
-`ts`, `a` and `b` have a join and a meet for `exLe ts`, the reflexive-transitive
-closure of the ascending exchanges. It is obtained by instantiating Part 1
-(`system ts : GreedySystem (ShOf ts) Tri`), every hypothesis of which is proved
-here for actual shuffles; no step uses `native_decide` or examples. Also:
-`exLe_iff_inv_subset` / `exLe_iff_invW_subset` (Thm. kreticulo (i), Cor.
-kmultinomial), `lazy_isLUB` (Thm. kreticulo (ii)), `lazy_inv_self`
-(`G(Inv R) = R`), `inv_injective`, `word_injective`.
+**Main theorem.** `exchange_isLattice ts hsf a b`: for a list `ts` of stump-free trees
+(`hsf : ∀ t ∈ ts, t.SF`) and k-fold shuffles `a b` of `ts`, `a` and `b` have a join and a meet
+for `exLe ts` (the closure of the ascending exchanges), by instantiating
+`system ts : GreedySystem (ShOf ts) Tri`. Also `exLe_iff_inv_subset` / `exLe_iff_invW_subset`
+(Thm. kreticulo (i), Cor. kmultinomial), `lazy_isLUB` (Thm. kreticulo (ii)), `lazy_inv_self`,
+`inv_injective`, `word_injective`.
 
-**The model.** Everything is stated *relative to the current subtrees*: a
-list `ts : List PT` plays the role of `(S_1[e_1], …, S_k[e_k])` at a state `e`
-(`tr ts i`, with `η` out of range), and crossing the root of `ts[i]` through its
-input `a` gives `descend ts i a`. At the top level (`e` = the root edges) the
-current subtrees are the trees themselves and relative paths are absolute.
+**The model.** Everything is relative to the current subtrees: `ts : List PT` plays the role of
+`(S_1[e_1], …, S_k[e_k])` (`tr ts i`, `η` out of range); crossing the root of `ts[i]` through
+input `a` gives `descend ts i a`.
 
-* `IsSh ts R` (k-fold shuffles): `R = η` if all trees are `η`; otherwise
-  `R = node i cs` with `tr ts i = node ds`, `|cs| = |ds|` and `cs[a]` a shuffle
-  of `descend ts i a`. This is the root decomposition used in the paper
-  (proof of Prop. reck): the root of a shuffle is a copy of the root `r_i` of
-  some non-trivial `S_i`, and above its input `a` sits a shuffle of
-  `S^(i,a)`. `mem_allSh_iff` proves that `IsSh ts R ↔ R ∈ allSh ts`, the
-  executable generator of `ShuffleKLattice.lean` (Part 2), written with
-  absolute states. The bijection between these terms and the paper's trees
-  with k-tuple edges (Def. of k-fold shuffle) is the same one as there:
-  `node i cs` is the vertex `(e_1, …, v_i, …, e_k)` with `v_i` the root of
-  `S_i[e_i]`, the state `e` being recorded by the path from the root.
-* `Step R R'` (ascending exchange, Def. kintercambio): `root` is the exchange
-  at the root, `lowerSh i j m n G → upperSh i j m n G` with `i < j`, `m ≥ 1`:
-  a copy of `v ∈ S_i` with inputs `a < m`, each carrying a copy of the same
-  `w ∈ S_j` with inputs `b < n` and `G a b` above, becomes a copy of `w`
-  carrying copies of `v`, with `G a b` above the input `(a, b)`; `cong` performs
-  an exchange inside the shuffle above one input (exchange at a non-root
-  vertex). `isSh_step`: exchanges map shuffles to shuffles. `step_iff_up`:
-  on shuffles, `Step R R'` iff `R' ∈ up R`, the executable exchange function
-  of `ShuffleKLattice.lean`. The order is
-  `exLe ts := Le (fun x y : ShOf ts => Step x.1 y.1)` on
-  `ShOf ts = {R // IsSh ts R}`.
-* `Inv ts R` (branch inversions): a triple `(λ, u, u')` is a branch `λ` (one
-  leaf path per tree, as a function `Nat → List Nat`) and two letters
-  `(tree, vertex path)`. `Inv` is defined recursively (`Root`: the inversions
-  `(λ, u, v_i)` created by the root; `lift`: those above an input, with paths
-  prefixed). `inv_iff_invW` proves it equals `InvW`, the paper's definition:
-  `λ` a branch, `t(u) < t(u')` and `u'` before `u` in the word `W_λ(R)`.
-* `greedyF` is the lazy shuffle `G(X)` of Def. kperezoso for
-  `X = ⋃_{R ∈ L} Inv(R)`: `Blocked ts L i` iff some `(λ, v_i, u') ∈ X`;
-  `choice` picks the least non-trivial non-blocked index.
+* `IsSh ts R`: `R = η` if all trees are `η`; else `R = node i cs` with `tr ts i = node ds`,
+  `|cs| = |ds|` and `cs[a]` a shuffle of `descend ts i a` (root decomposition, Prop. reck).
+  `mem_allSh_iff`: `IsSh ts R ↔ R ∈ allSh ts`.
+* `Step R R'` (Def. kintercambio): `root` is the exchange `lowerSh i j m n G → upperSh i j m n G`
+  at the root; `cong` exchanges inside the shuffle above one input. `isSh_step`: exchanges map
+  shuffles to shuffles; `step_iff_up`: on shuffles `Step R R' ↔ R' ∈ up R`. The order is
+  `exLe ts := Le (fun x y : ShOf ts => Step x.1 y.1)` on `ShOf ts = {R // IsSh ts R}`.
+* `Inv ts R`: triples `(λ, u, u')` with `λ` a branch (one leaf path per tree) and `u, u'`
+  letters `(tree, vertex path)`, defined recursively (`Root`, `lift`). `inv_iff_invW`: it equals
+  `InvW`, the paper's definition via the word `W_λ(R)`.
+* `greedyF` is the lazy shuffle `G(X)` of Def. kperezoso, `X = ⋃_{R ∈ L} Inv(R)`;
+  `Blocked ts L i` iff some `(λ, v_i, u') ∈ X`; `choice` picks the least non-blocked index.
 
-**Proof outline** (it departs from the paper in some places).
-`step_inv` (Prop. korden (i)); `greedyF_isSh`, `greedyF_cover` (Lemma
-kperezoso (i)); `inv_decomp`, `inv_of_restr`, `restr_of_inv` (restriction of
-a shuffle to the state above an input, `restr`); `blocked_restr` (Step 1 of
-Lemma kclave, by induction along the shuffle instead of Prop. kfamilias (i));
-`descent` (Lemma kclave, by induction on the fuel/size); `exists_enum`
-(finiteness); potential `rankSh R` = number of shuffles whose `Inv` is
+**Proof outline.** `step_inv` (Prop. korden (i)); `greedyF_isSh`, `greedyF_cover` (Lemma
+kperezoso (i)); `inv_decomp`, `inv_of_restr`, `restr_of_inv` (restriction `restr` to the state
+above an input); `blocked_restr` (Step 1 of Lemma kclave); `descent` (Lemma kclave, induction on
+the size); `exists_enum` (finiteness); potential `rankSh R` = number of shuffles whose `Inv` is
 contained in `Inv R`.
 -/
 
@@ -89,13 +60,8 @@ def descend (ts : List PT) (i a : Nat) : List PT := ts.set i ((tr ts i).kid a)
 theorem tr_descend (ts : List PT) (i a l : Nat) :
     tr (descend ts i a) l = if l = i then (tr ts i).kid a else tr ts l := by
   unfold descend tr
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set]
-  by_cases h : i = l
-  · subst h
-    by_cases hi : i < ts.length
-    · simp [hi]
-    · simp [hi, List.getD_eq_getElem?_getD, PT.kid]
-  · simp [h, Ne.symm h, List.getD_eq_getElem?_getD]
+  by_cases h : i = l <;> by_cases hi : i < ts.length <;>
+    simp_all [List.getD_eq_getElem?_getD, PT.kid, Ne.symm]
 
 theorem tr_descend_ne {ts : List PT} {i a l : Nat} (h : l ≠ i) :
     tr (descend ts i a) l = tr ts l := by
@@ -193,16 +159,11 @@ theorem upd_upd (lam : Br) (i : Nat) (p q : List Nat) : upd (upd lam i p) i q = 
   funext l; simp only [upd]; split <;> rfl
 
 theorem upd_eq_self {lam : Br} {i : Nat} {p : List Nat} (h : lam i = p) : upd lam i p = lam := by
-  funext l; simp only [upd]; split
-  · subst_vars; rfl
-  · rfl
+  funext l; simp only [upd]; split <;> simp_all
 
 theorem upd_comm (lam : Br) {i j : Nat} (p q : List Nat) (h : i ≠ j) :
     upd (upd lam i p) j q = upd (upd lam j q) i p := by
-  funext l; simp only [upd]
-  by_cases h1 : l = j
-  · subst h1; simp [Ne.symm h]
-  · simp [h1]
+  funext l; by_cases h1 : l = j <;> by_cases h2 : l = i <;> simp_all [upd]
 
 theorem branch_descend {ts : List PT} {lam : Br} {l : Nat} {dl : List PT}
     (hb : IsBranch ts lam) (hl : tr ts l = .node dl) :
@@ -251,9 +212,7 @@ theorem liftL_of_ne {i a : Nat} {u : Letter} (h : u.1 ≠ i) : liftL i a u = u :
 
 theorem liftL_ne_root (i a : Nat) (u : Letter) : liftL i a u ≠ (i, []) := by
   unfold liftL
-  split
-  · intro h; cases h
-  · intro h; subst h; simp_all
+  split <;> intro h <;> simp_all
 
 theorem liftL_eq_root {i a l : Nat} {u : Letter} (h : liftL i a u = (l, [])) (hl : l ≠ i) :
     u = (l, []) := by
@@ -270,10 +229,8 @@ theorem liftL_inj {i a : Nat} {u v : Letter} (h : liftL i a u = liftL i a v) : u
 
 theorem liftL_comm {i j : Nat} (a b : Nat) (u : Letter) (h : i ≠ j) :
     liftL i a (liftL j b u) = liftL j b (liftL i a u) := by
-  by_cases hi : u.1 = i
-  · have hj : u.1 ≠ j := fun e => h (hi ▸ e)
-    rw [liftL_of_ne hj, liftL_of_ne (u := liftL i a u) (by rw [liftL_fst]; exact hj)]
-  · rw [liftL_of_ne (u := liftL j b u) (by rw [liftL_fst]; exact hi), liftL_of_ne hi]
+  obtain ⟨u1, u2⟩ := u
+  by_cases hi : u1 = i <;> by_cases hj : u1 = j <;> simp_all [liftL]
 
 theorem liftT_fst_at (i a : Nat) (g : Tri) : (liftT i a g).1 i = a :: g.1 i := by
   simp [liftT, upd_same]
@@ -287,13 +244,10 @@ theorem liftT_inj {i a b : Nat} {g g' : Tri} (h : liftT i a g = liftT i b g') :
   obtain ⟨lam, u, u'⟩ := g; obtain ⟨mu, v, v'⟩ := g'
   simp only [liftT, Prod.mk.injEq] at h
   obtain ⟨h1, h2, h3⟩ := h
-  have hl : lam = mu := by
-    funext l
+  have hl : lam = mu := funext fun l => by
     by_cases hl : l = i
     · subst hl; exact h0
-    · have := congrFun h1 l
-      simp only [upd, hl] at this
-      exact this
+    · simpa [upd, hl] using congrFun h1 l
   rw [hl, liftL_inj h2, liftL_inj h3]
 
 theorem liftT_comm {i j : Nat} (a b : Nat) (g : Tri) (h : i ≠ j) :
@@ -310,12 +264,8 @@ theorem inChain_lift {lam : Br} {u : Letter} (h : InChain lam u) (i a : Nat) :
     InChain (upd lam i (a :: lam i)) (liftL i a u) := by
   obtain ⟨r, hr, he⟩ := h
   refine ⟨r, hr, ?_⟩
-  unfold liftL
-  by_cases hu : u.1 = i
-  · obtain ⟨u1, u2⟩ := u
-    simp only at hu he; subst hu
-    simp [upd_same, he]
-  · simp only [hu, ite_false]; rw [upd_ne _ _ hu, he]
+  obtain ⟨u1, u2⟩ := u
+  by_cases hu : u1 = i <;> simp_all [liftL, upd]
 
 theorem inChain_unlift {lam : Br} {u : Letter} {i b : Nat} {p : List Nat}
     (h : InChain lam u) (hi : lam i = b :: p) (hu : u ≠ (i, [])) :
@@ -338,7 +288,7 @@ theorem branch_ne_nil {ts : List PT} {lam : Br} {i : Nat} {ds : List PT}
   have h := hb i
   rw [hi] at h
   obtain ⟨b, d, q, hq, _, _⟩ := h.node_inv
-  rw [hq]; exact List.cons_ne_nil _ _
+  simp [hq]
 
 theorem inChain_root {lam : Br} {i : Nat} (h : lam i ≠ []) : InChain lam (i, []) :=
   ⟨lam i, h, rfl⟩
@@ -352,11 +302,8 @@ theorem root_lift {ts : List PT} {i l b : Nat} {dl : List PT} {g : Tri} (hil : i
     (hl : tr ts l = .node dl) (hb : b < dl.length) (h : Root (descend ts l b) i g) :
     Root ts i (liftT l b g) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨?_, branch_ascend h2 hl hb, ?_, inChain_lift h4 l b⟩
-  · show liftL l b g.2.2 = (i, [])
-    rw [h1, liftL_of_ne hil]
-  · show (liftL l b g.2.1).1 < i
-    rw [liftL_fst]; exact h3
+  exact ⟨by simp [liftT, h1, liftL_of_ne (u := (i, [])) hil], branch_ascend h2 hl hb,
+    by simpa [liftT, liftL_fst] using h3, inChain_lift h4 l b⟩
 
 theorem root_unlift {ts : List PT} {i l : Nat} {dl : List PT} {g : Tri} (hil : i ≠ l)
     (hl : tr ts l = .node dl) (h : Root ts i g) (hu : g.2.1 ≠ (l, [])) :
@@ -388,8 +335,7 @@ inductive IsSh : List PT → Sh → Prop
 theorem IsSh.node_inv {ts : List PT} {i : Nat} {cs : List Sh} (h : IsSh ts (.node i cs)) :
     ∃ ds, tr ts i = .node ds ∧ cs.length = ds.length ∧
       ∀ a c, cs[a]? = some c → IsSh (descend ts i a) c := by
-  cases h with
-  | node h1 h2 h3 => exact ⟨_, h1, h2, h3⟩
+  cases h with | node h1 h2 h3 => exact ⟨_, h1, h2, h3⟩
 
 theorem IsSh.eq_leaf {ts : List PT} {R : Sh} (h : IsSh ts R) (hl : ∀ l, tr ts l = .leaf) :
     R = .leaf := by
@@ -398,8 +344,7 @@ theorem IsSh.eq_leaf {ts : List PT} {R : Sh} (h : IsSh ts R) (hl : ∀ l, tr ts 
   | node h1 => rw [hl] at h1; cases h1
 
 theorem IsSh.leaf_inv {ts : List PT} (h : IsSh ts .leaf) : ∀ l, tr ts l = .leaf := by
-  cases h with
-  | leaf h => exact h
+  cases h with | leaf h => exact h
 
 /-- Branch inversions `Inv(R)` (Prop. korden): at a vertex crossing the root
 `v_i` of the `i`-th current tree, the root inversions `(λ, u, v_i)`; above
@@ -409,8 +354,7 @@ inductive Inv : List PT → Sh → Tri → Prop
   | lift {ts : List PT} {i a : Nat} {cs : List Sh} {c : Sh} {g : Tri} :
       cs[a]? = some c → Inv (descend ts i a) c g → Inv ts (.node i cs) (liftT i a g)
 
-theorem not_inv_leaf {ts : List PT} {g : Tri} : ¬ Inv ts .leaf g := by
-  intro h; cases h
+theorem not_inv_leaf {ts : List PT} {g : Tri} : ¬ Inv ts .leaf g := nofun
 
 theorem inv_node_iff {ts : List PT} {i : Nat} {cs : List Sh} {g : Tri} :
     Inv ts (.node i cs) g ↔ Root ts i g ∨
@@ -420,9 +364,7 @@ theorem inv_node_iff {ts : List PT} {i : Nat} {cs : List Sh} {g : Tri} :
     cases h with
     | root h => exact .inl h
     | lift hc h => exact .inr ⟨_, _, _, hc, rfl, h⟩
-  · rintro (h | ⟨a, c, g', hc, rfl, h⟩)
-    · exact .root h
-    · exact .lift hc h
+  · rintro (h | ⟨a, c, g', hc, rfl, h⟩) <;> first | exact .root h | exact .lift hc h
 
 /-- The root letter of a vertex is crossed first on every branch above it. -/
 theorem inv_node_fst_ne {ts : List PT} {i : Nat} {cs : List Sh} {g : Tri}
@@ -459,9 +401,7 @@ def restrL (j b : Nat) : List Sh → List Sh
 end
 
 theorem restrL_eq (j b : Nat) (cs : List Sh) : restrL j b cs = cs.map (restr j b) := by
-  induction cs with
-  | nil => rfl
-  | cons c cs ih => simp [restrL, ih]
+  induction cs <;> simp [restrL, *]
 
 theorem restr_self {j b : Nat} {cs : List Sh} {c : Sh} (h : cs[b]? = some c) :
     restr j b (.node j cs) = c := by
@@ -473,14 +413,13 @@ theorem restr_ne {j b m : Nat} (cs : List Sh) (h : m ≠ j) :
 
 theorem getElem?_map_eq {α β : Type} {f : α → β} {l : List α} {a : Nat} {y : β}
     (h : (l.map f)[a]? = some y) : ∃ x, l[a]? = some x ∧ y = f x := by
-  rw [List.getElem?_map] at h
-  cases hx : l[a]? with
-  | none => rw [hx] at h; cases h
-  | some x => rw [hx] at h; cases h; exact ⟨x, rfl, rfl⟩
+  rw [List.getElem?_map, Option.map_eq_some_iff] at h
+  obtain ⟨x, hx, rfl⟩ := h
+  exact ⟨x, hx, rfl⟩
 
 theorem getElem?_map_of {α β : Type} {f : α → β} {l : List α} {a : Nat} {x : α}
     (h : l[a]? = some x) : (l.map f)[a]? = some (f x) := by
-  rw [List.getElem?_map, h]; rfl
+  simp [h]
 
 theorem lt_of_getElem? {α : Type} {l : List α} {a : Nat} {x : α} (h : l[a]? = some x) :
     a < l.length := (List.getElem?_eq_some_iff.mp h).1
@@ -596,13 +535,13 @@ theorem getElem?_range_map {β : Type} {f : Nat → β} {m a : Nat} {y : β}
     (h : ((List.range m).map f)[a]? = some y) : a < m ∧ y = f a := by
   obtain ⟨x, hx, rfl⟩ := getElem?_map_eq h
   have ha := lt_of_getElem? hx
-  rw [List.length_range] at ha
-  rw [List.getElem?_range ha] at hx
-  cases hx; exact ⟨ha, rfl⟩
+  simp only [List.length_range] at ha
+  simp [List.getElem?_range ha] at hx
+  exact ⟨ha, by rw [hx]⟩
 
 theorem getElem?_range_map_of {β : Type} (f : Nat → β) {m a : Nat} (h : a < m) :
     ((List.range m).map f)[a]? = some (f a) := by
-  rw [List.getElem?_map, List.getElem?_range h]; rfl
+  simp [List.getElem?_range h]
 
 section rootExchange
 variable {ts : List PT} {i j m n : Nat} {G : Nat → Nat → Sh} {di dj : List PT}
@@ -685,9 +624,7 @@ theorem step_inv {R R' : Sh} (hs : Step R R') : ∀ ts, SFL ts → IsSh ts R →
 /-! ### Sizes -/
 
 theorem lt_length_of_tr {ts : List PT} {i : Nat} (h : tr ts i ≠ .leaf) : i < ts.length := by
-  apply Classical.byContradiction
-  intro hi
-  apply h
+  refine Classical.byContradiction fun hi => h ?_
   simp [tr, List.getD_eq_getElem?_getD, List.getElem?_eq_none (Nat.le_of_not_lt hi)]
 
 theorem sizeL_set : ∀ (ts : List PT) (i : Nat) (d : PT), i < ts.length →
@@ -780,8 +717,8 @@ theorem okB_iff {ts : List PT} {L : List Sh} {i : Nat} :
   unfold okB; exact @decide_eq_true_iff _ (Classical.propDecidable _)
 
 theorem okB_false {ts : List PT} {L : List Sh} {i : Nat} (h : okB ts L i = false) :
-    ¬ (tr ts i ≠ .leaf ∧ ¬ Blocked ts L i) := by
-  intro h'; rw [okB_iff.mpr h'] at h; cases h
+    ¬ (tr ts i ≠ .leaf ∧ ¬ Blocked ts L i) :=
+  fun h' => by simp [okB_iff.mpr h'] at h
 
 /-- The index crossed by the lazy shuffle: the least non-trivial index not blocked. -/
 noncomputable def choice (ts : List PT) (L : List Sh) : Option Nat :=
@@ -844,19 +781,14 @@ noncomputable def greedyF : Nat → List PT → List Sh → Sh
 
 theorem greedyF_some {f : Nat} {ts : List PT} {L : List Sh} {l : Nat} (h : choice ts L = some l) :
     greedyF (f + 1) ts L = .node l ((List.range (tr ts l).arity).map fun b =>
-        greedyF f (descend ts l b) (L.map (restr l b))) := by
-  simp only [greedyF, h]
+        greedyF f (descend ts l b) (L.map (restr l b))) := by simp only [greedyF, h]
 
 theorem greedyF_none {f : Nat} {ts : List PT} {L : List Sh} (h : choice ts L = none) :
-    greedyF (f + 1) ts L = .leaf := by
-  simp only [greedyF, h]
+    greedyF (f + 1) ts L = .leaf := by simp only [greedyF, h]
 
 theorem all_leaf_of_none {ts : List PT} {L : List Sh} (hL : ∀ R ∈ L, IsSh ts R)
     (h : choice ts L = none) : ∀ l, tr ts l = .leaf := by
-  intro l
-  apply Classical.byContradiction
-  intro hl
-  exact choice_ne_none hL hl h
+  exact fun l => Classical.byContradiction fun hl => choice_ne_none hL hl h
 
 theorem restr_mem {L : List Sh} {ts : List PT} (hL : ∀ R ∈ L, IsSh ts R) {l b : Nat}
     {dl : List PT} (hl : tr ts l = .node dl) (hb : b < dl.length) :
@@ -974,24 +906,14 @@ theorem root_not_blocked {ts : List PT} {L : List Sh} {j : Nat} {cs : List Sh}
 
 theorem range_map_getD {l : List Sh} {m : Nat} (h : l.length = m) :
     (List.range m).map (fun a => l.getD a .leaf) = l := by
-  apply List.ext_getElem?
-  intro k
-  by_cases hk : k < m
-  · rw [getElem?_range_map_of _ hk, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (h ▸ hk)]; rfl
-  · rw [List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by omega)]
+  subst h
+  apply List.ext_getElem <;> simp [List.getD_eq_getElem?_getD]
+  intro i _ h; simp [h]
 
 theorem set_self_of {α : Type} {cs : List α} {b : Nat} {c : α} (hc : cs[b]? = some c) :
     cs.set b c = cs := by
-  apply List.ext_getElem?
-  intro k
-  rw [List.getElem?_set]
-  by_cases e : b = k
-  · subst e
-    simp [lt_of_getElem? hc]
-    obtain ⟨_, h⟩ := List.getElem?_eq_some_iff.mp hc
-    exact h.symm
-  · simp [e]
+  obtain ⟨h, rfl⟩ := List.getElem?_eq_some_iff.mp hc
+  exact List.set_getElem_self h
 
 theorem getElem?_set_of {α : Type} {cs : List α} {b : Nat} {c c₀ : α} (hc : cs[b]? = some c) :
     (cs.set b c₀)[b]? = some c₀ := List.getElem?_set_self (lt_of_getElem? hc)
@@ -1055,9 +977,7 @@ theorem descent : ∀ f ts, PT.sizeL ts < f → SFL ts → ∀ L, (∀ R ∈ L, 
               have h2 := restr_of_inv hR hj (hX a ha _ hg)
               rw [restr_self hcs] at h2
               exact .lift (by rw [List.getElem?_set_ne (Ne.symm e)]; exact hcs) h2
-      have hlj : l ≤ j := by
-        apply Classical.byContradiction; intro h
-        exact hjb (hmin j (by omega) (by rw [hj]; intro e; cases e))
+      have hlj : l ≤ j := Classical.byContradiction fun h => hjb (hmin j (by omega) (by simp [hj]))
       cases hl : tr ts l with
       | leaf => exact absurd hl hn
       | node dl =>
@@ -1098,8 +1018,7 @@ theorem descent : ∀ f ts, PT.sizeL ts < f → SFL ts → ∀ L, (∀ R ∈ L, 
               exact ⟨_, rfl, by simp [tr_descend_ne hlj', hl, PT.arity]⟩
           have hm0 : 0 < dl.length := by
             have := hsf l; rw [hl] at this
-            cases this with
-            | node hne _ => exact List.length_pos_iff.mpr hne
+            cases this; exact List.length_pos_iff.mpr ‹_›
           let Gf : Nat → Nat → Sh := fun a b => kidAt (cs.getD b .leaf) a
           have hReq : Sh.node j cs = upperSh l j dl.length dj.length Gf := by
             unfold upperSh; congr 1
@@ -1139,10 +1058,8 @@ theorem descent : ∀ f ts, PT.sizeL ts < f → SFL ts → ∀ L, (∀ R ∈ L, 
             rcases inv_root_up hlj' hl rfl hj rfl h1 with h2 | ⟨h2, h3⟩
             · exact h2
             · exact absurd (⟨a, ha, g.1, g.2.2, by rw [← h2]; exact hg⟩ : Blocked ts L l) hnb
-        · apply Classical.byContradiction; intro hno
-          apply hall; intro b c hbc
-          apply Classical.byContradiction; intro hcne
-          exact hno (child b c hbc hcne)
+        · exact Classical.byContradiction fun hno => hall fun b c hbc =>
+            Classical.byContradiction fun hcne => hno (child b c hbc hcne)
       · -- l = j: some child differs from the lazy one
         apply Classical.byContradiction; intro hno
         apply hne; congr 1
@@ -1195,18 +1112,14 @@ theorem mem_prodLists {β : Type} : ∀ (Ls : List (List β)) (cs : List β), cs
     cs ∈ prodLists Ls := by
   intro Ls
   induction Ls with
-  | nil => intro cs h _; cases cs with
-    | nil => simp [prodLists]
-    | cons _ _ => simp at h
+  | nil => intro cs h _; cases cs <;> simp_all [prodLists]
   | cons L Ls ih =>
     intro cs h hm
     cases cs with
     | nil => simp at h
     | cons c cs =>
       simp only [prodLists, List.mem_flatMap, List.mem_map]
-      refine ⟨c, hm 0 c L rfl rfl, cs, ih cs (by simpa using h) ?_, rfl⟩
-      intro a c' L' h1 h2
-      exact hm (a + 1) c' L' h1 h2
+      exact ⟨c, hm 0 c L rfl rfl, cs, ih cs (by simpa using h) fun a => hm (a + 1), rfl⟩
 
 theorem exists_enum : ∀ f ts, PT.sizeL ts < f → ∃ U : List Sh, ∀ R, IsSh ts R → R ∈ U := by
   intro f
@@ -1428,9 +1341,7 @@ theorem mem_prodLists_iff {β : Type} : ∀ (Ls : List (List β)) (cs : List β)
   induction Ls with
   | nil =>
     intro cs
-    constructor
-    · intro h; simp [prodLists] at h; subst h; simp
-    · intro ⟨h, _⟩; exact mem_prodLists [] cs h (by simp)
+    exact ⟨fun h => by simp_all [prodLists], fun ⟨h, _⟩ => mem_prodLists [] cs h (by simp)⟩
   | cons L Ls ih =>
     intro cs
     refine ⟨fun h => ?_, fun ⟨h1, h2⟩ => mem_prodLists _ cs h1 h2⟩
@@ -1440,7 +1351,7 @@ theorem mem_prodLists_iff {β : Type} : ∀ (Ls : List (List β)) (cs : List β)
     refine ⟨by simp [h1], ?_⟩
     intro a c' L' ha hL'
     cases a with
-    | zero => simp at ha hL'; subst ha; subst hL'; exact hc
+    | zero => simp_all
     | succ a => exact h2 a c' L' ha hL'
 
 theorem all_isLeaf_iff (ts : List PT) (e : State) :
@@ -1452,14 +1363,10 @@ theorem all_isLeaf_iff (ts : List PT) (e : State) :
     rw [tr_curs]
     by_cases hl : l < ts.length
     · have := h l (List.mem_range.mpr hl)
-      cases hc : cur ts e l with
-      | leaf => rfl
-      | node _ => rw [hc] at this; cases this
+      cases hc : cur ts e l <;> simp_all [PT.isLeaf]
     · simp [cur, List.getD_eq_getElem?_getD, List.getElem?_eq_none (Nat.le_of_not_lt hl), sub_leaf]
   · intro h i _
-    have := h i
-    rw [tr_curs] at this
-    rw [this]; rfl
+    rw [← tr_curs ts e i, h i]; rfl
 
 theorem gen_iff (ts : List PT) : ∀ fuel (e : State), e.length = ts.length →
     PT.sizeL (curs ts e) < fuel → ∀ R, R ∈ gen ts fuel e ↔ IsSh (curs ts e) R := by
@@ -1469,6 +1376,12 @@ theorem gen_iff (ts : List PT) : ∀ fuel (e : State), e.length = ts.length →
   | succ fuel ih =>
     intro e he hf R
     have hlen : (curs ts e).length = ts.length := by simp [curs]
+    have hsz : ∀ i ds a, i < ts.length → tr (curs ts e) i = .node ds →
+        PT.sizeL (curs ts (push e i a)) < fuel := by
+      intro i ds a hi' h
+      rw [curs_push he hi']
+      have := sizeL_descend (a := a) h
+      omega
     unfold gen
     by_cases hall : ((List.range ts.length).all fun i => (cur ts e i).isLeaf) = true
     · simp only [hall, ↓reduceIte]
@@ -1492,12 +1405,8 @@ theorem gen_iff (ts : List PT) : ∀ fuel (e : State), e.length = ts.length →
           have ha : a < ds.length := by have := lt_of_getElem? hac; simp at h1; omega
           have hmem := h2 a c _ hac (getElem?_range_map_of _ ha)
           have hpush := curs_push he hi' a
-          have hsz : PT.sizeL (curs ts (push e i a)) < fuel := by
-            rw [hpush]
-            have := sizeL_descend (a := a) (by rw [tr_curs, hc] : tr (curs ts e) i = .node ds)
-            omega
           rw [← hpush]
-          exact (ih _ (by simp [push, he]) hsz c).mp hmem
+          exact (ih _ (by simp [push, he]) (hsz i ds a hi' (by rw [tr_curs, hc])) c).mp hmem
       · intro hR
         cases R with
         | leaf => exact absurd hR.leaf_inv hnall
@@ -1511,11 +1420,7 @@ theorem gen_iff (ts : List PT) : ∀ fuel (e : State), e.length = ts.length →
           intro a c L hac hL
           obtain ⟨ha, rfl⟩ := getElem?_range_map hL
           have hpush := curs_push he hi' a
-          have hsz : PT.sizeL (curs ts (push e i a)) < fuel := by
-            rw [hpush]
-            have := sizeL_descend (a := a) (by rw [tr_curs, hi] : tr (curs ts e) i = .node ds)
-            omega
-          refine (ih _ (by simp [push, he]) hsz c).mpr ?_
+          refine (ih _ (by simp [push, he]) (hsz i ds a hi' (by rw [tr_curs, hi])) c).mpr ?_
           rw [hpush]; exact h2 a c hac
 
 /-- `IsSh` is exactly the executable shuffle generator of `ShuffleKLattice.lean`. -/
@@ -1600,12 +1505,9 @@ theorem mem_word {ts : List PT} {R : Sh} (h : IsSh ts R) :
   induction h with
   | @leaf ts hl =>
     intro lam u hb
-    simp only [word, List.not_mem_nil, false_iff]
-    intro ⟨r, hr, he⟩
     have := hb u.1
     rw [hl] at this
-    rw [this.leaf_inv] at he
-    exact hr (List.append_eq_nil_iff.mp he.symm).2
+    simp [word, InChain, this.leaf_inv]
   | @node ts i ds cs hi hlen hch ih =>
     intro lam u hb
     obtain ⟨a, p, hp, ha, hb'⟩ := branch_descend hb hi
@@ -1613,7 +1515,7 @@ theorem mem_word {ts : List PT} {R : Sh} (h : IsSh ts R) :
     rw [word_node hp hc, List.mem_cons, List.mem_map]
     constructor
     · rintro (rfl | ⟨u0, hu0, rfl⟩)
-      · exact inChain_root (by rw [hp]; exact List.cons_ne_nil _ _)
+      · exact inChain_root (by simp [hp])
       · have := inChain_lift ((ih a _ hc _ u0 hb').mp hu0) i a
         rwa [upd_lift_back hp] at this
     · intro hu
@@ -1684,22 +1586,16 @@ definition of `Inv`: `R ≤ R'` iff `Inv_λ(R) ⊆ Inv_λ(R')` for every branch 
 theorem exLe_iff_invW_subset (hsf : ∀ t ∈ ts, t.SF) (a b : ShOf ts) :
     exLe ts a b ↔ ∀ g, InvW ts a.1 g → InvW ts b.1 g := by
   rw [exLe_iff_inv_subset ts hsf]
-  constructor
-  · intro h g hg
-    exact (inv_iff_invW b.2 g).mp (h g ((inv_iff_invW a.2 g).mpr hg))
-  · intro h g hg
-    exact (inv_iff_invW b.2 g).mpr (h g ((inv_iff_invW a.2 g).mp hg))
+  exact ⟨fun h g hg => (inv_iff_invW b.2 g).mp (h g ((inv_iff_invW a.2 g).mpr hg)),
+    fun h g hg => (inv_iff_invW b.2 g).mpr (h g ((inv_iff_invW a.2 g).mp hg))⟩
 
 /-- Prop. kfamilias, last statement: a shuffle is determined by the words of its
 branches. -/
 theorem word_injective (hsf : ∀ t ∈ ts, t.SF) (a b : ShOf ts)
     (h : ∀ lam, IsBranch ts lam → word a.1 lam = word b.1 lam) : a = b := by
-  apply inv_injective ts hsf a b
-  intro g
+  refine inv_injective ts hsf a b fun g => ?_
   rw [inv_iff_invW a.2, inv_iff_invW b.2]
-  constructor
-  · intro ⟨h1, h2, h3⟩; exact ⟨h1, h2, h g.1 h1 ▸ h3⟩
-  · intro ⟨h1, h2, h3⟩; exact ⟨h1, h2, (h g.1 h1).symm ▸ h3⟩
+  exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, h2, h g.1 h1 ▸ h3⟩, fun ⟨h1, h2, h3⟩ => ⟨h1, h2, (h g.1 h1).symm ▸ h3⟩⟩
 
 end mainW
 
@@ -1723,19 +1619,12 @@ theorem mem_upL_iff : ∀ (cs cs' : List Sh), cs' ∈ upL cs ↔
         exact ⟨b + 1, d, d', by simpa using hd, hd', rfl⟩
     · rintro ⟨b, d, d', hd, hd', rfl⟩
       cases b with
-      | zero => simp at hd; subst hd; exact .inl ⟨d', hd', rfl⟩
+      | zero => simp_all
       | succ b => exact .inr ⟨cs.set b d', (ih _).mpr ⟨b, d, d', by simpa using hd, hd', rfl⟩, rfl⟩
 
 theorem mem_up_node {i : Nat} {cs : List Sh} {R' : Sh} :
     R' ∈ up (.node i cs) ↔ R' ∈ rootEx i cs ∨ ∃ cs', cs' ∈ upL cs ∧ R' = .node i cs' := by
-  simp only [up, List.mem_append, List.mem_map]
-  constructor
-  · rintro (h | ⟨cs', h, rfl⟩)
-    · exact .inl h
-    · exact .inr ⟨cs', h, rfl⟩
-  · rintro (h | ⟨cs', h, rfl⟩)
-    · exact .inl h
-    · exact .inr ⟨cs', h, rfl⟩
+  simp [up, eq_comm]
 
 theorem mem_rootEx {i : Nat} {cs : List Sh} {R' : Sh} (h : R' ∈ rootEx i cs) :
     ∃ c rest j, cs = c :: rest ∧ headTree c = some j ∧ i < j ∧
@@ -1767,12 +1656,8 @@ theorem rootEx_of {i j : Nat} {cs rest : List Sh} {c : Sh} (hcs : cs = c :: rest
 
 theorem map_eq_range_map (f : Sh → Sh) (cs : List Sh) :
     cs.map f = (List.range cs.length).map fun a => f (cs.getD a .leaf) := by
-  apply List.ext_getElem?
-  intro a
-  by_cases ha : a < cs.length
-  · rw [getElem?_range_map_of _ ha, List.getElem?_map, List.getElem?_eq_getElem ha,
-      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha]; rfl
-  · rw [List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by simp; omega)]
+  apply List.ext_getElem <;> simp [List.getD_eq_getElem?_getD]
+  intro i h; simp [h]
 
 theorem up_of_step {R R' : Sh} (hs : Step R R') : R' ∈ up R := by
   induction hs with

@@ -4,53 +4,30 @@ import Shuffle.Bounds
 # Counting bounds for shuffles of trees (Lean 4 core, no Mathlib)
 
 Formalisation of §"Conteo: cotas y sus límites" of `latex/extensiones/extensiones_I_reticulo.tex`.
-Imports `Shuffle/Bounds.lean` (same conventions as `ShuffleTheorems.lean`: a tree is
-its vertex poset, `node cs` a vertex with children `cs`, bare leaf edges omitted;
-same `sh` recursion). Vertices are root paths (`List Nat`), ordered by
-prefix. Conventions that differ from the paper: `L k` has `k+1` vertices (the
-paper's `L_{k+1}`), `C = node []` is the paper's `L_1`/`C`, and
-`Om S k = Ω_{V(S)}(k+1)` (`Om S 0 = 1`, `Om S (k+1) = sh S (L k)`).
+Conventions as in `Shuffle/Bounds.lean`: a tree is its vertex poset, `node cs` a vertex with
+children `cs`; vertices are root paths (`List Nat`) ordered by prefix. `L k` has `k+1` vertices
+(the paper's `L_{k+1}`), `C = node []` is the paper's `L_1`, and `Om S k = Ω_{V(S)}(k+1)`
+(`Om S 0 = 1`, `Om S (k+1) = sh S (L k)`). A finite preordered set is `FP α`;
+`D P = |J(P)|` counts its order ideals.
 
-A finite (pre)ordered set is `FP α` (a list of elements and a Boolean relation);
-`D P = |J(P)|` counts its order ideals, listed as sublists of `P.els`.
-
-Correspondence with the paper:
-* `prop:exacto` (counting form)  `sh_eq_D : sh S T = D (prodP S (VP T))`, i.e.
-  `sh(S,T) = |J(V(S)^op × V(T))|`. (The curried form "monotone maps
-  `V(T) → J(V(S))`" and the complexity remark are not formalised.)
-* `lema:mono`  `lema_mono_induced` (induced ordered subset ⇒ `D(P') ≤ D(P)`;
-  embedding form `D_le_of_embed`) and `lema_mono_fewer` (same elements, fewer
-  comparabilities ⇒ `D(P) ≤ D(P'')`). Exactly the paper's statement, for finite
-  preorders (the first part needs reflexivity and transitivity of `P`, the
-  second nothing).
+* `prop:exacto` (counting form): `sh_eq_D : sh S T = D (prodP S (VP T))`.
+* `lema:mono`: `lema_mono_induced` (induced subset ⇒ `D(P') ≤ D(P)`; embedding form
+  `D_le_of_embed`) and `lema_mono_fewer` (same elements, fewer comparabilities ⇒ `D(P) ≤ D(P'')`).
 * `teo:cotas`
-  - (lower1) `teo_cotas_lower1 : Om S T.size ≤ sh S T`, via any linear extension
-    (`lower_of_linext`; the lexicographic order is one), and
+  - lower1: `teo_cotas_lower1 : Om S T.size ≤ sh S T` (`lower_of_linext`),
     `teo_cotas_lower1_binom : binom (n_S+n_T) n_S ≤ Om S n_T`;
-  - (lower2) `teo_cotas_lower2 : d T ^ w_S ≤ sh S T` with `d T = sh T C = D (VP T)`
-    (`d_eq_D`), `w_S = (maxV S).length`; `two_pow_le_d`, `teo_cotas_two_pow :
-    2^(w_S w_T) ≤ sh S T`;
-  - (upper) `teo_cotas_upper : sh S T ≤ ∏_{c∈π_T} Om S |c|` for EVERY partition
-    `π_T` of `V(T)` into chains (`IsChainPartition`), `teo_cotas_upper_binom`
-    and `teo_cotas_upper'` for the second inequality
-    `≤ ∏_{c∈π_S} ∏_{c'∈π_T} C(|c|+|c'|, |c|)`; `chainP` is a concrete partition
-    (every vertex joins its first child's chain), `teo_cotas_upper_canonical`;
-  - equality for linear `T`: `teo_cotas_eq_linear`; the paper's examples
-    (claw, `L_1`: 5 vs 4, 4, 6) are `example`s.
-* Remark on HM Prop. 3.3 (`brs` = branch lengths, `height`, `hmInt`, `hmFinal`):
-  - lower: `hm_lower_le` (`C(h_S+h_T,h_S) ≤ C(n_S+n_T,n_S) ≤ sh`, using `n ≥ h`),
-    strict when `h_S < n_S`: `hm_lower_strict`;
-  - final upper: `hm_final_comparison` / `sh_le_hmFinal`, for the canonical
-    partitions (one maximal vertex per chain, `chainP_le_brs`, `length_chainP`);
-  - intermediate upper: no general statement; `example` (`native_decide`):
-    `S = C`, `T = claw`, one-sided chain bound `6 >` HM intermediate `5 = sh`,
-    symmetric chain bound `5`;
-  - linear trees: `hm_eq_linear` (all HM bounds exact).
-* `prop:imposible`  `no_formula` (abstract argument: equal statistics and a gap
-  `r·sh(S,S) < sh(S',S')` ⇒ no `F` with `F ≤ sh ≤ r·F`, nor `G` with
-  `sh ≤ G ≤ r·sh`, `F`, `G` natural-valued functions of `(n,h,w)` of both trees);
-  the instance `S7`, `S7'` (`n=7, h=4, w=4`, `1 892 750` vs `113 776 542`, `r = 60`)
-  is an `example` by `native_decide`.
+  - lower2: `teo_cotas_lower2 : d T ^ w_S ≤ sh S T` with `d T = sh T C = D (VP T)` (`d_eq_D`),
+    `w_S = (maxV S).length`; `two_pow_le_d`, `teo_cotas_two_pow : 2^(w_S w_T) ≤ sh S T`;
+  - upper: `teo_cotas_upper : sh S T ≤ ∏_{c∈π_T} Om S |c|` for every chain partition `π_T`
+    (`IsChainPartition`), `teo_cotas_upper_binom`, `teo_cotas_upper'` (the `C(|c|+|c'|,|c|)` form);
+    `chainP` is a concrete partition (`teo_cotas_upper_canonical`);
+  - equality for linear `T`: `teo_cotas_eq_linear`; the paper's examples (claw, `L_1`) are `example`s.
+* Remark on HM Prop. 3.3 (`brs`, `height`, `hmInt`, `hmFinal`): `hm_lower_le`, `hm_lower_strict`,
+  `hm_final_comparison` / `sh_le_hmFinal` (via `chainP_le_brs`, `length_chainP`), `hm_eq_linear`;
+  the intermediate upper bound fails in general (`example`, `native_decide`).
+* `prop:imposible`: `no_formula` (equal statistics and a gap `r·sh(S,S) < sh(S',S')` ⇒ no `F`
+  with `F ≤ sh ≤ r·F`, nor `G` with `sh ≤ G ≤ r·sh`); the instance `S7`, `S7'`
+  (`n=7, h=4, w=4`, `1 892 750` vs `113 776 542`, `r = 60`) is an `example`.
 
 No `sorry`; `native_decide` only in `example`s.
 -/
@@ -114,15 +91,7 @@ def subs {α : Type} : List α → List (List α)
 theorem mem_subs {α : Type} : ∀ {l I : List α}, I ∈ subs l ↔ I.Sublist l
   | [], I => by simp [subs]
   | a :: l, I => by
-    rw [List.sublist_cons_iff]
-    simp only [subs, List.mem_append, List.mem_map]
-    constructor
-    · rintro (h | ⟨J, hJ, rfl⟩)
-      · exact Or.inl (mem_subs.mp h)
-      · exact Or.inr ⟨J, rfl, mem_subs.mp hJ⟩
-    · rintro (h | ⟨J, rfl, hJ⟩)
-      · exact Or.inl (mem_subs.mpr h)
-      · exact Or.inr ⟨J, mem_subs.mpr hJ, rfl⟩
+    simp [subs, List.sublist_cons_iff, mem_subs, and_comm, eq_comm]
 
 theorem nodup_subs {α : Type} : ∀ {l : List α}, l.Nodup → (subs l).Nodup
   | [], _ => by simp [subs]
@@ -152,11 +121,8 @@ theorem sublist_ext {α : Type} : ∀ {l I J : List α}, l.Nodup → I.Sublist l
     · exact absurd ((he a).mpr (List.mem_cons_self ..)) (nI hI)
     · exact absurd ((he a).mp (List.mem_cons_self ..)) (nI hJ)
     · congr 1
-      apply sublist_ext hn'.2 hr hr'
-      intro x
-      by_cases hx : x = a
-      · subst hx; exact ⟨fun h => absurd h (nI hr), fun h => absurd h (nI hr')⟩
-      · have := he x; simp [hx] at this; exact this
+      exact sublist_ext hn'.2 hr hr' fun x => by
+        have := he x; have := nI hr; have := nI hr'; grind
 
 /-! ## 2. Finite posets and their order ideals -/
 
@@ -206,15 +172,13 @@ theorem mem_restr {l I : List α} {a : α} : a ∈ restr l I ↔ a ∈ l ∧ a �
 theorem filter_eq_of_mem {l J : List α} {p : α → Bool} (hn : l.Nodup) (hJ : J.Sublist l)
     (h : ∀ a ∈ l, p a = true ↔ a ∈ J) : l.filter p = J :=
   sublist_ext hn List.filter_sublist hJ fun x => by
-    rw [List.mem_filter]
-    exact ⟨fun ⟨h1, h2⟩ => (h x h1).mp h2, fun hx => ⟨hJ.subset hx, (h x (hJ.subset hx)).mpr hx⟩⟩
+    have := h x; have := hJ.subset (a := x); grind
 
 /-- A sublist of a duplicate-free `l` is its own restriction-by-membership. -/
 theorem restr_eq {l I J : List α} (hn : l.Nodup) (hJ : J.Sublist l)
     (h : ∀ a ∈ l, a ∈ I ↔ a ∈ J) : restr l I = J :=
   sublist_ext hn (restr_sublist l I) hJ fun x => by
-    rw [mem_restr]
-    exact ⟨fun ⟨h1, h2⟩ => (h x h1).mp h2, fun hx => ⟨hJ.subset hx, (h x (hJ.subset hx)).mpr hx⟩⟩
+    have := h x; have := hJ.subset (a := x); grind [mem_restr]
 
 /-! ## 3. The monotonicity lemma (`lema:mono`) and its consequences -/
 
@@ -237,12 +201,10 @@ theorem D_le_of_embed (P' : FP β) (P : FP α) (f : β → α) (hn : P'.els.Nodu
   · apply sublist_ext hn List.filter_sublist hsub
     intro a
     simp only [List.mem_filter, decide_eq_true_eq]
-    constructor
-    · rintro ⟨haP, _, b, hb, hab⟩
-      exact hid b hb a haP (by rw [hle a haP b (hsub.subset hb)]; exact hab)
-    · intro ha
-      have haP := hsub.subset ha
-      exact ⟨haP, hf a haP, a, ha, hr _ (hf a haP)⟩
+    have := hsub.subset (a := a)
+    have := hle a
+    unfold IsIdeal at hid
+    grind [Refl]
 
 /-- **`lema:mono`, first statement, literally**: an induced ordered subset
 (`P'.els ⊆ P.els`, same order relation) has at most as many ideals. -/
@@ -290,11 +252,9 @@ theorem D_le_of_iso (P' : FP β) (P : FP α) (f : β → α) (g : α → β) (hn
   · apply sublist_ext hn List.filter_sublist hsub
     intro a
     simp only [List.mem_filter, decide_eq_true_eq]
-    constructor
-    · rintro ⟨haP, _, h⟩; rwa [hgf a haP] at h
-    · intro ha
-      have haP := hsub.subset ha
-      exact ⟨haP, hf a haP, by rwa [hgf a haP]⟩
+    have := hsub.subset (a := a)
+    have := hgf a
+    grind
 
 theorem D_iso (P' : FP β) (P : FP α) (f : β → α) (g : α → β) (hn' : P'.els.Nodup)
     (hn : P.els.Nodup)
@@ -354,45 +314,26 @@ theorem D_append (A B : List α) (le : α → α → Bool) (hn : (A ++ B).Nodup)
     intro I hI
     obtain ⟨hs, hid⟩ := mem_ideals.mp hI
     refine ⟨(restr A I, restr B I), mem_pairs.mpr ⟨?_, ?_⟩, ?_⟩
-    · refine mem_ideals.mpr ⟨restr_sublist _ _, fun x hx y hy hyx => ?_⟩
-      have hx' := mem_restr.mp hx
-      exact mem_restr.mpr ⟨hy, hid x hx'.2 y (List.mem_append_left _ hy) hyx⟩
-    · refine mem_ideals.mpr ⟨restr_sublist _ _, fun x hx y hy hyx => ?_⟩
-      have hx' := mem_restr.mp hx
-      exact mem_restr.mpr ⟨hy, hid x hx'.2 y (List.mem_append_right _ hy) hyx⟩
-    · apply sublist_ext hn ((restr_sublist _ _).append (restr_sublist _ _)) hs
-      intro x
-      simp only [List.mem_append, mem_restr]
-      constructor
-      · rintro (h | h) <;> exact h.2
-      · intro hx
-        rcases List.mem_append.mp (hs.subset hx) with h | h
-        · exact Or.inl ⟨h, hx⟩
-        · exact Or.inr ⟨h, hx⟩
+    · exact mem_ideals.mpr ⟨restr_sublist _ _, fun x hx y hy hyx =>
+        mem_restr.mpr ⟨hy, hid x (mem_restr.mp hx).2 y (List.mem_append_left _ hy) hyx⟩⟩
+    · exact mem_ideals.mpr ⟨restr_sublist _ _, fun x hx y hy hyx =>
+        mem_restr.mpr ⟨hy, hid x (mem_restr.mp hx).2 y (List.mem_append_right _ hy) hyx⟩⟩
+    · refine sublist_ext hn ((restr_sublist _ _).append (restr_sublist _ _)) hs fun x => ?_
+      have := hs.subset (a := x)
+      grind [mem_restr]
   · apply length_le_of_surj (fun I => (restr A I, restr B I))
       (nodup_pairs (nodup_ideals hnA) (nodup_ideals hnB))
     rintro ⟨I₁, I₂⟩ hp
     obtain ⟨h₁, h₂⟩ := mem_pairs.mp hp
     obtain ⟨hs₁, hid₁⟩ := mem_ideals.mp h₁
     obtain ⟨hs₂, hid₂⟩ := mem_ideals.mp h₂
+    have h1 := hs₁.subset
+    have h2 := hs₂.subset
     refine ⟨I₁ ++ I₂, mem_ideals.mpr ⟨hs₁.append hs₂, ?_⟩, ?_⟩
-    · intro x hx y hy hyx
-      simp only [List.mem_append] at hx hy ⊢
-      rcases hx with hx | hx <;> rcases hy with hy | hy
-      · exact Or.inl (hid₁ x hx y hy hyx)
-      · have := (hAB x (hs₁.subset hx) y hy).2; simp_all
-      · have := (hAB y hy x (hs₂.subset hx)).1; simp_all
-      · exact Or.inr (hid₂ x hx y hy hyx)
-    · simp only [Prod.mk.injEq]
-      constructor
-      · apply restr_eq hnA hs₁
-        intro a ha
-        simp only [List.mem_append]
-        exact ⟨fun h => h.elim id fun h => absurd (hs₂.subset h) (notB a ha), Or.inl⟩
-      · apply restr_eq hnB hs₂
-        intro a ha
-        simp only [List.mem_append]
-        exact ⟨fun h => h.elim (fun h => absurd ha (notB a (hs₁.subset h))) id, Or.inr⟩
+    · unfold IsIdeal at hid₁ hid₂ ⊢
+      grind
+    · exact Prod.ext (restr_eq hnA hs₁ fun a ha => by grind)
+        (restr_eq hnB hs₂ fun a ha => by grind)
 
 /-- Ideals of a disjoint union of a family of mutually incomparable blocks. -/
 theorem D_flatMap {γ : Type} (l : List γ) (F : γ → List α) (le : α → α → Bool)
@@ -441,21 +382,11 @@ theorem D_split (P : FP α) (hn : P.els.Nodup) (hr : Refl P) (ht : Trans P)
       obtain ⟨hs, hid⟩ := mem_ideals.mp hI
       simp only [decide_eq_true_eq] at hxI
       refine ⟨restr _ I, mem_ideals.mpr ⟨restr_sublist _ _, ?_⟩, ?_⟩
-      · intro z hz y hy hyz
-        have hz' := mem_restr.mp hz
-        exact mem_restr.mpr ⟨hy, hid z hz'.2 y (List.mem_filter.mp hy).1 hyz⟩
-      · apply filter_eq_of_mem hn hs
-        intro y hy
-        simp only [Bool.or_eq_true, decide_eq_true_eq, mem_restr, List.mem_filter,
-          Bool.not_eq_true']
-        constructor
-        · rintro (h | ⟨_, h⟩)
-          · exact hid x hxI y hy h
-          · exact h
-        · intro h
-          cases hb : P.le y x
-          · exact Or.inr ⟨⟨hy, rfl⟩, h⟩
-          · exact Or.inl rfl
+      · unfold IsIdeal at hid ⊢
+        grind [mem_restr]
+      · refine filter_eq_of_mem hn hs fun y hy => ?_
+        have := hid x hxI y hy
+        cases hb : P.le y x <;> simp_all [mem_restr]
     · apply length_le_of_surj (fun I => restr (P.els.filter fun y => !P.le y x) I)
         (nodup_ideals hn')
       intro J hJ
@@ -465,23 +396,11 @@ theorem D_split (P : FP α) (hn : P.els.Nodup) (hr : Refl P) (ht : Trans P)
       refine ⟨P.els.filter fun y => P.le y x || decide (y ∈ J), List.mem_filter.mpr
         ⟨mem_ideals.mpr ⟨List.filter_sublist, ?_⟩, by simp [hx, hr x hx]⟩, ?_⟩
       · intro z hz y hy hyz
-        simp only [List.mem_filter, Bool.or_eq_true, decide_eq_true_eq] at hz ⊢
-        refine ⟨hy, ?_⟩
-        rcases hz.2 with h | h
-        · exact Or.inl (ht y hy z hz.1 x hx hyz h)
-        · cases hb : P.le y x
-          · exact Or.inr (hid z h y (List.mem_filter.mpr ⟨hy, by simp [hb]⟩) hyz)
-          · exact Or.inl rfl
-      · apply restr_eq hn' hs
-        intro y hy
-        have hy' := List.mem_filter.mp hy
-        simp only [List.mem_filter, Bool.or_eq_true, decide_eq_true_eq]
-        simp at hy'
-        constructor
-        · rintro ⟨_, h | h⟩
-          · simp_all
-          · exact h
-        · intro h; exact ⟨hy'.1, Or.inr h⟩
+        have := ht y hy z
+        unfold IsIdeal at hid
+        grind
+      · refine restr_eq hn' hs fun y hy => ?_
+        simp_all
   · -- ideals avoiding `x`  ↔  ideals of `P ∖ ↑x`
     have hn' : (P.els.filter fun y => !P.le x y).Nodup := nodup_filter _ hn
     apply Nat.le_antisymm
@@ -492,13 +411,11 @@ theorem D_split (P : FP α) (hn : P.els.Nodup) (hr : Refl P) (ht : Trans P)
       obtain ⟨hs, hid⟩ := mem_ideals.mp hI
       simp only [Bool.not_eq_true', decide_eq_false_iff_not] at hxI
       have hIx : ∀ y ∈ I, P.le x y = false := fun y hy => by
-        cases hb : P.le x y
-        · rfl
-        · exact absurd (hid y hy x hx hb) hxI
+        have := hid y hy x hx
+        cases hb : P.le x y <;> simp_all
       refine ⟨restr _ I, mem_ideals.mpr ⟨restr_sublist _ _, ?_⟩, ?_⟩
-      · intro z hz y hy hyz
-        have hz' := mem_restr.mp hz
-        exact mem_restr.mpr ⟨hy, hid z hz'.2 y (List.mem_filter.mp hy).1 hyz⟩
+      · unfold IsIdeal at hid ⊢
+        grind [mem_restr]
       · have hsub : I.Sublist (P.els.filter fun y => !P.le x y) := by
           have := hs.filter (fun y => !P.le x y)
           rwa [List.filter_eq_self.mpr (fun y hy => by simp [hIx y hy])] at this
@@ -512,12 +429,11 @@ theorem D_split (P : FP α) (hn : P.els.Nodup) (hr : Refl P) (ht : Trans P)
       have hs' : J.Sublist P.els := hs.trans List.filter_sublist
       refine ⟨J, List.mem_filter.mpr ⟨mem_ideals.mpr ⟨hs', ?_⟩, ?_⟩, restr_eq hn' hs fun _ _ => Iff.rfl⟩
       · intro z hz y hy hyz
-        cases hb : P.le x y
-        · exact hid z hz y (List.mem_filter.mpr ⟨hy, by simp [hb]⟩) hyz
-        · have := ht x hx y hy z (hs'.subset hz) hb hyz
-          simp [hJx z hz] at this
-      · have : x ∉ J := fun h => by have := hJx x h; rw [hr x hx] at this; exact Bool.noConfusion this
-        simp [this]
+        have := ht x hx y hy z (hs'.subset hz)
+        have := hJx z hz
+        unfold IsIdeal at hid
+        grind
+      · simpa using fun h => by simpa [hr x hx] using hJx x h
 
 /-! ## 4. Trees, vertices as root paths, and `V(S)^op × Q` -/
 
@@ -573,10 +489,8 @@ theorem head_of_mem_withIdx : ∀ {i : Nat} {Vs : List (List Vertex)} {v : Verte
     v ∈ withIdx i Vs → ∃ k w, v = k :: w ∧ i ≤ k
   | i, V :: Vs, v, h => by
     simp only [withIdx, List.mem_append, List.mem_map] at h
-    rcases h with ⟨w, _, rfl⟩ | h
-    · exact ⟨i, w, rfl, Nat.le_refl _⟩
-    · obtain ⟨k, w, rfl, hk⟩ := head_of_mem_withIdx h
-      exact ⟨k, w, rfl, by omega⟩
+    have := @head_of_mem_withIdx (i + 1) Vs v
+    grind
 
 theorem ne_nil_of_mem_withIdx {i : Nat} {Vs : List (List Vertex)} {v : Vertex}
     (h : v ∈ withIdx i Vs) : v ≠ [] := by
@@ -592,10 +506,8 @@ theorem nodup_withIdx : ∀ (i : Nat) (Vs : List (List Vertex)), (∀ V ∈ Vs, 
     refine ⟨nodup_map_of_inj (fun _ _ e => (List.cons.inj e).2) (h V (List.mem_cons_self ..)),
       nodup_withIdx (i + 1) Vs (fun W hW => h W (List.mem_cons_of_mem _ hW)), ?_⟩
     intro a ha b hb e
-    subst e
-    obtain ⟨w, _, rfl⟩ := List.mem_map.mp ha
-    obtain ⟨k, w', e, hk⟩ := head_of_mem_withIdx hb
-    cases e; omega
+    have := head_of_mem_withIdx hb
+    grind
 
 theorem nodup_verts : ∀ T : Tree, (verts T).Nodup
   | node cs => by
@@ -674,10 +586,8 @@ theorem D_withIdx_S (Q : FP β) (hQ : Q.els.Nodup) : ∀ (i : Nat) (ss : List Tr
     have hn : (pairs ((verts s).map (i :: ·) ++ withIdx (i + 1) (ss.map verts)) Q.els).Nodup := by
       apply nodup_pairs _ hQ
       have := nodup_withIdx i ((verts s) :: ss.map verts) (by
-        intro V hV
-        rcases List.mem_cons.mp hV with rfl | hV
-        · exact nodup_verts s
-        · obtain ⟨c, _, rfl⟩ := List.mem_map.mp hV; exact nodup_verts c)
+        simp only [List.mem_cons, List.mem_map]
+        rintro V (rfl | ⟨c, _, rfl⟩) <;> exact nodup_verts _)
       simpa [withIdx] using this
     rw [pairs_append_left] at hn
     rw [D_append _ _ _ hn, D_withIdx_S Q hQ (i + 1) ss]
@@ -685,16 +595,9 @@ theorem D_withIdx_S (Q : FP β) (hQ : Q.els.Nodup) : ∀ (i : Nat) (ss : List Tr
       symm
       apply D_iso (prodP s Q) _ (fun p => (i :: p.1, p.2)) (fun p => (p.1.tail, p.2))
         (prodP_nodup s hQ) (List.nodup_append.mp hn).1
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨h1, h2⟩ := mem_pairs.mp hp
-        exact mem_pairs.mpr ⟨List.mem_map_of_mem h1, h2⟩
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨h1, h2⟩ := mem_pairs.mp hp
-        obtain ⟨w, hw, rfl⟩ := List.mem_map.mp h1
-        exact mem_pairs.mpr ⟨hw, h2⟩
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨w, _, rfl⟩ := List.mem_map.mp (mem_pairs.mp hp).1
-        rfl
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP]
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP]
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP]
       · intros; rfl
       · rintro ⟨v, q⟩ _ ⟨v', q'⟩ _
         simp [prodP, pleq, pre, List.cons_prefix_cons]
@@ -728,32 +631,21 @@ theorem D_rec_S (ss : List Tree) (Q : FP β) (hn : Q.els.Nodup) (hr : Refl Q) (h
   congr 1
   · rw [← D_withIdx_S Q hn 0 ss]
     apply D_perm _ _ (nodup_filter _ (prodP_nodup _ hn))
-    · apply nodup_pairs _ hn
-      have := nodup_verts (node ss)
-      simp only [verts] at this
-      exact (List.nodup_cons.mp this).2
+    · exact nodup_pairs (List.nodup_cons.mp (by simpa only [verts] using nodup_verts (node ss))).2 hn
     · rintro ⟨v, q⟩
       simp only [prodP, List.mem_filter, mem_pairs, pleq, pre, mem_verts_node, Bool.not_eq_true',
         Bool.and_eq_false_imp, decide_eq_true_eq, List.prefix_nil]
-      constructor
-      · rintro ⟨⟨h1 | h1, h2⟩, h3⟩
-        · subst h1; simp [hmin q h2] at h3
-        · exact ⟨h1, h2⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨Or.inr h1, h2⟩, fun e => absurd e (ne_nil_of_mem_withIdx h1)⟩
+      have := @hmin q
+      have := @ne_nil_of_mem_withIdx 0 (ss.map verts) v
+      grind
     · rfl
   · apply D_perm _ _ (nodup_filter _ (prodP_nodup _ hn)) (prodP_nodup _ (nodup_filter _ hn))
     · rintro ⟨v, q⟩
       simp only [prodP, FP.erase, List.mem_filter, mem_pairs, pleq, pre, List.nil_prefix,
         decide_true, Bool.true_and, Bool.not_eq_true', decide_eq_true_eq]
-      constructor
-      · rintro ⟨⟨h1, h2⟩, h3⟩
-        exact ⟨h1, h2, fun e => by subst e; rw [hr q h2] at h3; exact Bool.noConfusion h3⟩
-      · rintro ⟨h1, h2, h3⟩
-        refine ⟨⟨h1, h2⟩, ?_⟩
-        cases hb : Q.le q q0
-        · rfl
-        · exact absurd (huniq q h2 hb) h3
+      have := @huniq q
+      have := hr q
+      grind
     · rfl
 
 /-- The `Q`-side disjoint unions: `V(S)^op × (A ⊔ B)` splits as a product. -/
@@ -784,26 +676,17 @@ theorem D_withIdx_Q (S : Tree) : ∀ (i : Nat) (ts : List Tree),
     simp only [List.map_cons, withIdx, prodList]
     have hn : ((verts t).map (i :: ·) ++ withIdx (i + 1) (ts.map verts)).Nodup := by
       have := nodup_withIdx i ((verts t) :: ts.map verts) (by
-        intro V hV
-        rcases List.mem_cons.mp hV with rfl | hV
-        · exact nodup_verts t
-        · obtain ⟨c, _, rfl⟩ := List.mem_map.mp hV; exact nodup_verts c)
+        simp only [List.mem_cons, List.mem_map]
+        rintro V (rfl | ⟨c, _, rfl⟩) <;> exact nodup_verts _)
       simpa [withIdx] using this
     rw [D_prodP_append _ _ _ _ hn, D_withIdx_Q S (i + 1) ts]
     · congr 1
       symm
       apply D_iso (prodP S (VP t)) _ (fun p => (p.1, i :: p.2)) (fun p => (p.1, p.2.tail))
         (prodP_nodup S (nodup_verts t)) (prodP_nodup S (List.nodup_append.mp hn).1)
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨h1, h2⟩ := mem_pairs.mp hp
-        exact mem_pairs.mpr ⟨h1, List.mem_map_of_mem h2⟩
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨h1, h2⟩ := mem_pairs.mp hp
-        obtain ⟨w, hw, rfl⟩ := List.mem_map.mp h2
-        exact mem_pairs.mpr ⟨h1, hw⟩
-      · rintro ⟨v, q⟩ hp
-        obtain ⟨w, _, rfl⟩ := List.mem_map.mp (mem_pairs.mp hp).2
-        rfl
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP, VP]
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP, VP]
+      · rintro ⟨v, q⟩ hp; grind [mem_pairs, prodP, VP]
       · intros; rfl
       · rintro ⟨v, q⟩ _ ⟨v', q'⟩ _
         simp [prodP, VP, pleq, pre, List.cons_prefix_cons]
@@ -824,9 +707,8 @@ theorem sh_eq_D : ∀ S T : Tree, sh S T = D (prodP S (VP T))
     rw [sh, D_rec_S ss (VP (node ts)) (nodup_verts _) (VP_refl _) (VP_trans _) []
       (root_mem_verts _) (fun q _ => by simp [VP, pre]) (fun q _ h => by simpa [VP, pre] using h)]
     have hE : (VP (node ts)).erase [] = ⟨withIdx 0 (ts.map verts), pre⟩ := by
-      simp only [VP, FP.erase, verts, List.filter_cons, ne_eq, not_true_eq_false, decide_false,
-        Bool.false_eq_true, ite_false, FP.mk.injEq, and_true]
-      exact List.filter_eq_self.mpr fun v hv => by simpa using ne_nil_of_mem_withIdx hv
+      simp [VP, FP.erase, verts, List.filter_eq_self]
+      exact fun v hv => ne_nil_of_mem_withIdx hv
     rw [hE, D_withIdx_Q]
     congr 1 <;> apply prodList_map_congr
     · intro s hs; have := size_lt_of_mem hs; exact sh_eq_D s (node ts)
@@ -848,14 +730,11 @@ def binom : Nat → Nat → Nat
 theorem binom_eq_zero : ∀ n k, n < k → binom n k = 0
   | 0, _ + 1, _ => rfl
   | n + 1, k + 1, h => by
-    simp only [binom]
-    rw [binom_eq_zero n k (by omega), binom_eq_zero n (k + 1) (by omega)]
+    simp [binom, binom_eq_zero n k (by omega), binom_eq_zero n (k + 1) (by omega)]
 
 theorem binom_self : ∀ n, binom n n = 1
   | 0 => rfl
-  | n + 1 => by
-    simp only [binom]
-    rw [binom_self n, binom_eq_zero n (n + 1) (by omega)]
+  | n + 1 => by simp [binom, binom_self n, binom_eq_zero n (n + 1) (by omega)]
 
 theorem binom_one (n : Nat) : binom (n + 1) 1 = n + 1 := by
   induction n with
@@ -865,7 +744,7 @@ theorem binom_one (n : Nat) : binom (n + 1) 1 = n + 1 := by
 theorem binom_pred (n : Nat) : binom (n + 1) n = n + 1 := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [binom]; rw [ih, binom_self, binom_eq_zero n (n + 1) (by omega)]
+  | succ n ih => simp [binom, ih, binom_self, binom_eq_zero n (n + 1) (by omega)]
 
 theorem sh_eq (ss ts : List Tree) :
     sh (node ss) (node ts) =
@@ -944,10 +823,7 @@ def Om (S : Tree) : Nat → Nat
 
 theorem Om_succ (ss : List Tree) (n : Nat) :
     Om (node ss) (n + 1) = prodList (ss.map fun s => Om s (n + 1)) + Om (node ss) n := by
-  cases n with
-  | zero => simp only [Om, L]; rw [sh_eq]; simp [prodList]
-  | succ k =>
-    simp only [Om, L]; rw [sh_eq]; simp only [List.map, prodList, Nat.mul_one]
+  cases n <;> simp only [Om, L] <;> rw [sh_eq] <;> simp [prodList]
 
 /-- `Q` is a chain (a finite total order). -/
 structure IsChain (Q : FP β) : Prop where
@@ -964,25 +840,22 @@ theorem exists_min (le : β → β → Bool) :
   | [], h, _, _ => absurd rfl h
   | [a], _, ht, _ => ⟨a, by simp, fun q hq => by
       rw [List.mem_singleton] at hq; subst hq
-      have := ht q (by simp) q (by simp); simp_all⟩
+      simpa using ht q (by simp) q (by simp)⟩
   | a :: b :: l, _, ht, htr => by
     obtain ⟨m, hm, hmin⟩ := exists_min le (b :: l) (by simp)
       (fun x hx y hy => ht x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy))
       (fun x hx y hy z hz => htr x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy) z
         (List.mem_cons_of_mem _ hz))
-    have haa : le a a = true := by have := ht a (by simp) a (by simp); simp_all
-    cases hb : le a m
-    · have hma : le m a = true := by
-        have := ht a (by simp) m (List.mem_cons_of_mem _ hm); simp_all
-      refine ⟨m, List.mem_cons_of_mem _ hm, fun q hq => ?_⟩
-      rcases List.mem_cons.mp hq with rfl | hq
-      · exact hma
-      · exact hmin q hq
+    have hm' := List.mem_cons_of_mem a hm
+    by_cases hb : le a m = true
     · refine ⟨a, by simp, fun q hq => ?_⟩
       rcases List.mem_cons.mp hq with rfl | hq
-      · exact haa
-      · exact htr a (by simp) m (List.mem_cons_of_mem _ hm) q (List.mem_cons_of_mem _ hq) hb
-          (hmin q hq)
+      · simpa using ht q (by simp) q (by simp)
+      · exact htr a (by simp) m hm' q (List.mem_cons_of_mem _ hq) hb (hmin q hq)
+    · refine ⟨m, hm', fun q hq => ?_⟩
+      rcases List.mem_cons.mp hq with rfl | hq
+      · simpa [hb] using ht q (by simp) m hm'
+      · exact hmin q hq
 
 theorem length_filter_ne {q0 : β} : ∀ {l : List β}, l.Nodup → q0 ∈ l →
     (l.filter fun q => decide (q ≠ q0)).length + 1 = l.length
@@ -991,19 +864,10 @@ theorem length_filter_ne {q0 : β} : ∀ {l : List β}, l.Nodup → q0 ∈ l →
     have hn' := List.nodup_cons.mp hn
     by_cases ha : a = q0
     · subst ha
-      simp only [List.filter_cons, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true,
-        ite_false, List.length_cons]
-      rw [List.filter_eq_self.mpr fun b hb => by
-        simp only [decide_eq_true_eq]; rintro rfl; exact hn'.1 hb]
-    · have h' : q0 ∈ l := by
-        rcases List.mem_cons.mp h with h | h
-        · exact absurd h.symm ha
-        · exact h
-      simp only [List.filter_cons, ne_eq, ha, not_false_eq_true, decide_true, ite_true,
-        List.length_cons]
-      have := length_filter_ne hn'.2 h'
-      simp only [ne_eq] at this
-      omega
+      simp
+      exact fun b hb e => hn'.1 (e ▸ hb)
+    · have := length_filter_ne hn'.2 (by simpa [Ne.symm ha] using h)
+      simp [ha] at this ⊢; omega
 
 theorem IsChain.erase {Q : FP β} (h : IsChain Q) (q0 : β) : IsChain (Q.erase q0) where
   nodup := nodup_filter _ h.nodup
@@ -1058,11 +922,8 @@ theorem lex_trans : ∀ u v w, lex u v = true → lex v w = true → lex u w = t
   | _ :: _, _ :: _, [], _, h => by simp [lex] at h
   | a :: u, b :: v, c :: w, h1, h2 => by
     simp only [lex, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true] at *
-    rcases h1 with h1 | ⟨rfl, h1⟩ <;> rcases h2 with h2 | ⟨rfl, h2⟩
-    · exact Or.inl (by omega)
-    · exact Or.inl h1
-    · exact Or.inl h2
-    · exact Or.inr ⟨rfl, lex_trans u v w h1 h2⟩
+    have := lex_trans u v w
+    grind
 
 theorem lex_anti : ∀ v w, lex v w = true → lex w v = true → v = w
   | [], [], _, _ => rfl
@@ -1070,23 +931,16 @@ theorem lex_anti : ∀ v w, lex v w = true → lex w v = true → v = w
   | _ :: _, [], h, _ => by simp [lex] at h
   | a :: v, b :: w, h1, h2 => by
     simp only [lex, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true] at *
-    rcases h1 with h1 | ⟨rfl, h1⟩
-    · rcases h2 with h2 | ⟨h2, _⟩ <;> omega
-    · rcases h2 with h2 | ⟨_, h2⟩
-      · omega
-      · rw [lex_anti v w h1 h2]
+    have := lex_anti v w
+    grind
 
 theorem lex_total : ∀ v w, lex v w = true ∨ lex w v = true
   | [], _ => Or.inl rfl
   | _ :: _, [] => Or.inr rfl
   | a :: v, b :: w => by
     simp only [lex, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true]
-    by_cases hab : a = b
-    · subst hab
-      rcases lex_total v w with h | h
-      · exact Or.inl (Or.inr ⟨rfl, h⟩)
-      · exact Or.inr (Or.inr ⟨rfl, h⟩)
-    · omega
+    have := lex_total v w
+    grind
 
 theorem lex_of_prefix : ∀ v w : Vertex, v <+: w → lex v w = true
   | [], _, _ => rfl
@@ -1109,8 +963,7 @@ theorem lower_of_linext (S T : Tree) (le' : Vertex → Vertex → Bool)
   rw [sh_eq_D, ← D_chain T.size S ⟨verts T, le'⟩ hc (length_verts T)]
   apply lema_mono_fewer (prodP S ⟨verts T, le'⟩) (prodP S (VP T)) rfl
   rintro ⟨v, q⟩ hp ⟨v', q'⟩ hp' h
-  simp only [prodP, VP, pleq, Bool.and_eq_true] at h ⊢
-  exact ⟨h.1, hext q (mem_pairs.mp hp).2 q' (mem_pairs.mp hp').2 h.2⟩
+  simp_all [prodP, VP, pleq, mem_pairs]
 
 theorem lex_chain (T : Tree) : IsChain ⟨verts T, lex⟩ where
   nodup := nodup_verts T
@@ -1164,12 +1017,10 @@ theorem D_partition (S : Tree) (le : β → β → Bool) : ∀ (π : List (List 
     have hsb : ∀ a ∈ c, ∀ b ∈ π.flatten,
         sameBlock (c :: π) a b = false ∧ sameBlock (c :: π) b a = false := by
       intro a ha b hb
-      have ha' : ∀ c' ∈ π, a ∉ c' := fun c' hc' h => notc a (List.mem_flatten.mpr ⟨c', hc', h⟩) ha
-      have e1 : sameBlock π a b = false := List.any_eq_false.mpr fun c' hc' => by simp [ha' c' hc']
-      have e2 : sameBlock π b a = false := List.any_eq_false.mpr fun c' hc' => by simp [ha' c' hc']
-      show ((decide (a ∈ c) && decide (b ∈ c)) || sameBlock π a b) = false ∧
-        ((decide (b ∈ c) && decide (a ∈ c)) || sameBlock π b a) = false
-      rw [e1, e2]; simp [notc b hb]
+      have := notc b hb
+      have h2 : ∀ c' ∈ π, a ∉ c' := fun c' hc' h => notc a (List.mem_flatten.mpr ⟨c', hc', h⟩) ha
+      simp only [sameBlock, List.any_cons, Bool.or_eq_false_iff, List.any_eq_false]
+      grind
     rw [D_prodP_append _ _ _ _ hn]
     · congr 1
       · rw [D_prodP_congr S c _ le, D_chain c.length S ⟨c, le⟩ (hc c (List.mem_cons_self ..)) rfl]
@@ -1193,11 +1044,9 @@ theorem D_le_partition (S : Tree) (Q : FP β) (hn : Q.els.Nodup) (π : List (Lis
     ← D_perm (prodP S ⟨Q.els, fun a b => Q.le a b && sameBlock π a b⟩)
       (prodP S ⟨π.flatten, fun a b => Q.le a b && sameBlock π a b⟩) (prodP_nodup S hn)
       (prodP_nodup S hπn) (fun p => by simp [prodP, mem_pairs, hπm]) rfl]
-  apply lema_mono_fewer
-  · rfl
-  · rintro ⟨v, q⟩ _ ⟨v', q'⟩ _ h
-    simp only [prodP, pleq, Bool.and_eq_true] at h ⊢
-    exact ⟨h.1, h.2.1⟩
+  refine lema_mono_fewer _ _ rfl ?_
+  rintro ⟨v, q⟩ _ ⟨v', q'⟩ _ h
+  simp_all [prodP, pleq]
 
 /-- A partition of `V(T)` into chains (blocks listed as lists of paths). -/
 structure IsChainPartition (T : Tree) (π : List (List Vertex)) : Prop where
@@ -1210,12 +1059,8 @@ theorem nodup_of_mem_flatten {π : List (List β)} (hn : π.flatten.Nodup) :
   induction π with
   | nil => simp
   | cons c' π ih =>
-    simp only [List.flatten_cons] at hn
-    obtain ⟨h1, h2, _⟩ := List.nodup_append.mp hn
-    intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact h1
-    · exact ih h2 c hc
+    obtain ⟨h1, h2, _⟩ := List.nodup_append.mp (by simpa using hn)
+    simp_all
 
 theorem IsChainPartition.isChain {T : Tree} {π : List (List Vertex)} (h : IsChainPartition T π) :
     ∀ c ∈ π, IsChain ⟨c, pre⟩ := fun c hc =>
@@ -1309,19 +1154,9 @@ def maxV (T : Tree) : List Vertex :=
 
 theorem mem_maxV {T : Tree} {m : Vertex} :
     m ∈ maxV T ↔ m ∈ verts T ∧ ∀ w ∈ verts T, pre m w = true → w = m := by
-  simp only [maxV, List.mem_filter, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    decide_eq_true_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, fun w hw hp => ?_⟩
-    rcases h2 w hw with h | h
-    · rw [hp] at h; exact Bool.noConfusion h
-    · exact h
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, fun w hw => ?_⟩
-    cases hp : pre m w
-    · exact Or.inl rfl
-    · exact Or.inr (h2 w hw hp)
+  simp only [maxV, List.mem_filter, List.all_eq_true]
+  refine and_congr_right fun _ => forall₂_congr fun w _ => ?_
+  cases pre m w <;> simp
 
 /-- `d(T) = |J(V(T))| = sh(T, L_1)`, `L_1` the one-vertex tree. -/
 def d (T : Tree) : Nat := sh T (node [])
@@ -1333,25 +1168,17 @@ theorem d_eq_D (T : Tree) : d T = D (VP T) := by
   rw [d, sh_comm, sh_eq_D]
   apply D_iso (prodP (node []) (VP T)) (VP T) Prod.snd (fun w => ([], w))
     (prodP_nodup _ (nodup_verts T)) (nodup_verts T)
-  · intro p hp; exact (mem_pairs.mp hp).2
-  · intro w hw; exact mem_pairs.mpr ⟨by simp [verts_stump], hw⟩
-  · intro w _; rfl
+  · exact fun p hp => (mem_pairs.mp hp).2
+  · exact fun w hw => mem_pairs.mpr ⟨by simp [verts_stump], hw⟩
+  · exact fun _ _ => rfl
   · rintro ⟨v, w⟩ hp
-    have := (mem_pairs.mp hp).1
-    simp [verts_stump] at this
-    simp [this]
+    simp_all [mem_pairs, verts_stump, prodP]
   · rintro ⟨v, w⟩ hp ⟨v', w'⟩ hp'
-    have h1 := (mem_pairs.mp hp).1
-    have h2 := (mem_pairs.mp hp').1
-    simp [verts_stump] at h1 h2
-    subst h1 h2
-    simp [prodP, VP, pleq, pre]
+    simp_all [mem_pairs, verts_stump, prodP, VP, pleq, pre]
 
 theorem maxV_incomp {T : Tree} {m m' : Vertex} (hm : m ∈ maxV T) (hm' : m' ∈ maxV T)
-    (hne : m ≠ m') : pre m m' = false := by
-  cases h : pre m m'
-  · rfl
-  · exact absurd ((mem_maxV.mp hm).2 m' (mem_maxV.mp hm').1 h).symm hne
+    (hne : m ≠ m') : pre m m' = false :=
+  Bool.eq_false_iff.mpr fun h => hne ((mem_maxV.mp hm).2 m' (mem_maxV.mp hm').1 h).symm
 
 /-- **`teo:cotas` (lower2)**: `sh(S,T) ≥ d(T)^{w_S}`: the induced ordered subset
 `max V(S) × V(T)` is a disjoint union of `w_S` copies of `V(T)`. -/
@@ -1370,22 +1197,10 @@ theorem teo_cotas_lower2 (S T : Tree) : d T ^ (maxV S).length ≤ sh S T := by
       (fun p => ([], p.2)) (fun p => (m, p.2))
       (nodup_map_of_inj (fun _ _ h => (Prod.mk.inj h).2) (nodup_verts T))
       (prodP_nodup _ (nodup_verts T))
-    · intro p hp
-      obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hp
-      exact mem_pairs.mpr ⟨by simp [verts_stump], hw⟩
-    · intro p hp
-      exact List.mem_map.mpr ⟨p.2, (mem_pairs.mp hp).2, rfl⟩
-    · rintro ⟨v, w⟩ hp
-      have := (mem_pairs.mp hp).1
-      simp [verts_stump] at this
-      simp [this]
-    · intro p hp
-      obtain ⟨w, _, rfl⟩ := List.mem_map.mp hp
-      rfl
-    · intro p hp p' hp'
-      obtain ⟨w, _, rfl⟩ := List.mem_map.mp hp
-      obtain ⟨w', _, rfl⟩ := List.mem_map.mp hp'
-      simp [pleq, pre, prodP, VP]
+    all_goals rintro ⟨v, w⟩ hp
+    all_goals first
+      | (simp_all [mem_pairs, prodP, VP, verts_stump]; done)
+      | (rintro ⟨v', w'⟩ hp'; simp_all [pleq, pre, prodP, VP])
   · exact nodup_pairs (nodup_filter _ (nodup_verts S)) (nodup_verts T)
   · intro m hm m' hm' hne a ha b hb
     obtain ⟨w, _, rfl⟩ := List.mem_map.mp ha
@@ -1426,12 +1241,8 @@ theorem verts_L_chain : ∀ k, ∀ v ∈ verts (L k), ∀ w ∈ verts (L k), v <
     intro v hv w hw
     simp only [L, verts, withIdx, List.map_cons, List.map_nil, List.append_nil,
       List.mem_cons, List.mem_map] at hv hw
-    rcases hv with rfl | ⟨v', hv', rfl⟩
-    · exact Or.inl List.nil_prefix
-    rcases hw with rfl | ⟨w', hw', rfl⟩
-    · exact Or.inr List.nil_prefix
-    simp only [List.cons_prefix_cons, true_and]
-    exact verts_L_chain k v' hv' w' hw'
+    have := verts_L_chain k
+    grind
 
 /-- **`teo:cotas`, equality cases**: for linear `T = L` (with `k+1` vertices) the
 linear-extension lower bound and the chain-partition upper bound (one chain) are
@@ -1467,19 +1278,11 @@ theorem flatten_chainP : ∀ T : Tree, (chainP T).flatten = verts T
   | node cs => by
     have : (cs.map chainP).map List.flatten = cs.map verts := by
       rw [List.map_map]
-      apply List.map_congr_left
-      intro c hc
-      have := size_lt_of_mem hc
-      exact flatten_chainP c
-    cases h : tagIdx 0 (cs.map chainP) with
-    | nil =>
-      have h' := flatten_tagIdx 0 (cs.map chainP)
-      rw [h, this] at h'
-      simp only [chainP, h, attachRoot, verts, ← h']; rfl
-    | cons c rest =>
-      have h' := flatten_tagIdx 0 (cs.map chainP)
-      rw [h, this] at h'
-      simp only [chainP, h, attachRoot, verts, ← h', List.flatten_cons, List.cons_append]
+      exact List.map_congr_left fun c hc => by have := size_lt_of_mem hc; exact flatten_chainP c
+    have h' := flatten_tagIdx 0 (cs.map chainP)
+    rw [this] at h'
+    simp only [chainP, verts, ← h']
+    cases tagIdx 0 (cs.map chainP) <;> simp [attachRoot]
 termination_by T => T.size
 
 theorem mem_tagIdx : ∀ {i : Nat} {Xs : List (List (List Vertex))} {c : List Vertex},
@@ -1511,12 +1314,9 @@ theorem chainP_chain : ∀ (T : Tree), ∀ c ∈ chainP T, ∀ v ∈ c, ∀ w �
       intro c hc v hv w hw
       simp only [attachRoot, List.mem_cons] at hc
       rcases hc with rfl | hc
-      · simp only [List.mem_cons] at hv hw
-        rcases hv with rfl | hv
-        · exact Or.inl List.nil_prefix
-        rcases hw with rfl | hw
-        · exact Or.inr List.nil_prefix
-        exact hX c0 (List.mem_cons_self ..) v hv w hw
+      · have := hX c0 (List.mem_cons_self ..)
+        simp only [List.mem_cons] at hv hw
+        grind
       · exact hX c (List.mem_cons_of_mem _ hc) v hv w hw
 termination_by T => T.size
 
@@ -1789,13 +1589,12 @@ theorem no_formula (S S' : Tree) (hs : stats S = stats S') (r : Nat)
         ∀ A B, sh A B ≤ G (stats A) (stats B) ∧ G (stats A) (stats B) ≤ r * sh A B) := by
   constructor
   · rintro ⟨F, hF⟩
-    have h1 := (hF S S).1
+    have := Nat.mul_le_mul_left r (hF S S).1
     have h2 := (hF S' S').2
     rw [← hs] at h2
-    have := Nat.mul_le_mul_left r h1
     omega
   · rintro ⟨G, hG⟩
-    have h1 := (hG S S).2
+    have := (hG S S).2
     have h2 := (hG S' S').1
     rw [← hs] at h2
     omega

@@ -22,8 +22,7 @@ order-preserving injections `{0, …, p-1} → {0, …, p-1}`, i.e. the linear e
 (same `x` and `rQ q q'`, or same `q` and `rX x x'`), which generates the product order.
 Nothing requires `r` to be a partial order: the theorems hold for every relation.
 
-**Formalised** (`sorry`-free; axioms only `propext`, `Classical.choice`, `Quot.sound`;
-`native_decide` only in `example`s):
+**Formalised** (`sorry`-free; no `native_decide` outside `example`s):
 * §0–1: finite sums `sumTo`, box sums `bsum K p F = ∑_{u ∈ [K]^p} F u`, counting by
   injections (`length_le_of_inj`), pigeonhole (`pigeon`, `surj_inj`).
 * §2 **`AD_box`** (lema:AD on the distributive lattice `[K]^j`, the only one the proof
@@ -51,10 +50,9 @@ Nothing requires `r` to be a partial order: the theorems hold for every relation
   through `correlacion2_of_discrete` (proved here, with the rest of the
   `K → ∞` step, as in `ShuffleLimits.lean`).
 
-**Not formalised.** Lemma `lema:AD` for an arbitrary finite distributive lattice (only
-`[K]^j` is needed); Lemma `lema:transporte` in the paper's form (the map `T` on `(0,1]^n`
-with continuous uniform levels): it is replaced by the discrete one-column statement
-`col_step` and the induction `main_ind`; the remarks `obs:correlacion2b`.
+**Not formalised.** `lema:AD` for arbitrary distributive lattices (only `[K]^j` is needed);
+`lema:transporte` in the paper's form (replaced by the discrete `col_step` and `main_ind`);
+`obs:correlacion2b`.
 -/
 
 set_option linter.deprecated false
@@ -73,17 +71,6 @@ theorem sumTo_le {f g : Nat → Nat} : ∀ n, (∀ t, t < n → f t ≤ g t) →
   | n + 1, h => by
     simp only [sumTo]
     exact Nat.add_le_add (sumTo_le n (fun t ht => h t (by omega))) (h n (by omega))
-
-theorem sumTo_lt {f g : Nat → Nat} : ∀ n, (∀ t, t < n → f t ≤ g t) → ∀ t0, t0 < n → f t0 < g t0 →
-    sumTo f n < sumTo g n
-  | 0, _, _, h, _ => absurd h (Nat.not_lt_zero _)
-  | n + 1, h, t0, ht0, hlt => by
-    simp only [sumTo]
-    by_cases e : t0 = n
-    · subst e
-      exact Nat.add_lt_add_of_le_of_lt (sumTo_le t0 (fun t ht => h t (by omega))) hlt
-    · exact Nat.add_lt_add_of_lt_of_le (sumTo_lt n (fun t ht => h t (by omega)) t0 (by omega) hlt)
-        (h n (by omega))
 
 theorem sumTo_add (f g : Nat → Nat) : ∀ n, sumTo (fun t => f t + g t) n = sumTo f n + sumTo g n
   | 0 => rfl
@@ -105,9 +92,9 @@ theorem sumTo_mono_len (f : Nat → Nat) {a b : Nat} (h : a ≤ b) : sumTo f a �
   induction b with
   | zero => rw [Nat.le_zero.mp h]; exact Nat.le_refl _
   | succ b ih =>
-    rcases Nat.lt_or_eq_of_le h with h | h
+    rcases Nat.lt_or_eq_of_le h with h | rfl
     · exact Nat.le_trans (ih (by omega)) (by simp only [sumTo]; omega)
-    · rw [h]; exact Nat.le_refl _
+    · exact Nat.le_refl _
 
 theorem sumTo_swap (g : Nat → Nat → Nat) (B : Nat) : ∀ A,
     sumTo (fun s => sumTo (fun t => g s t) B) A = sumTo (fun t => sumTo (fun s => g s t) A) B
@@ -149,16 +136,12 @@ theorem sumTo_interval (lo hi : Nat) : ∀ d,
 /-- Indicator of a decidable proposition. -/
 def ind (P : Prop) [Decidable P] : Nat := if P then 1 else 0
 
-theorem ind_le_one (P : Prop) [Decidable P] : ind P ≤ 1 := by unfold ind; split <;> omega
-
 theorem ind_pos {P : Prop} [Decidable P] (h : P) : ind P = 1 := by simp [ind, h]
 
 theorem ind_neg {P : Prop} [Decidable P] (h : ¬ P) : ind P = 0 := by simp [ind, h]
 
 theorem ind_mono {P Q : Prop} [Decidable P] [Decidable Q] (h : P → Q) : ind P ≤ ind Q := by
-  unfold ind; split
-  · rw [if_pos (h ‹P›)]; exact Nat.le_refl _
-  · exact Nat.zero_le _
+  unfold ind; by_cases hp : P <;> by_cases hq : Q <;> simp_all
 
 /-- `prodF f m = ∏_{i < m} f i` (head first). -/
 def prodF (f : Nat → Nat) : Nat → Nat
@@ -283,15 +266,6 @@ theorem tab_congr : ∀ p {f g : Nat → Nat}, (∀ i, i < p → f i = g i) → 
     rw [h 0 (by omega), tab_congr p (f := fun i => f (i + 1)) (g := fun i => g (i + 1))
       (fun i hi => h (i + 1) (by omega))]
 
-theorem tab_pairwise : ∀ p (g : Nat → Nat), (∀ i j, i < j → j < p → g i < g j) →
-    (tab g p).Pairwise (· < ·)
-  | 0, _, _ => List.Pairwise.nil
-  | p + 1, g, h => by
-    simp only [tab]
-    refine List.pairwise_cons.mpr ⟨fun x hx => ?_, tab_pairwise p _ (fun i j hij hj => h _ _ (by omega) (by omega))⟩
-    obtain ⟨i, hi, rfl⟩ := mem_tab p _ x hx
-    exact h 0 (i + 1) (by omega) (by omega)
-
 theorem pairwise_nth_lt : ∀ (l : List Nat), l.Pairwise (· < ·) → ∀ i j, i < j → j < l.length →
     nth l i < nth l j
   | [], _, _, _, _, h => absurd h (Nat.not_lt_zero _)
@@ -306,37 +280,16 @@ theorem pairwise_nth_lt : ∀ (l : List Nat), l.Pairwise (· < ·) → ∀ i j, 
 
 theorem pairwise_nth_le (l : List Nat) (hp : l.Pairwise (· < ·)) (i j : Nat) (hij : i ≤ j)
     (hj : j < l.length) : nth l i ≤ nth l j := by
-  rcases Nat.lt_or_eq_of_le hij with h | h
+  rcases Nat.lt_or_eq_of_le hij with h | rfl
   · exact Nat.le_of_lt (pairwise_nth_lt l hp i j h hj)
-  · rw [h]; exact Nat.le_refl _
+  · exact Nat.le_refl _
 
 /-- Two strictly increasing lists with the same elements are equal. -/
 theorem pairwise_eq : ∀ (h h' : List Nat), h.Pairwise (· < ·) → h'.Pairwise (· < ·) →
-    (∀ x, x ∈ h → x ∈ h') → (∀ x, x ∈ h' → x ∈ h) → h = h'
-  | [], [], _, _, _, _ => rfl
-  | [], y :: _, _, _, _, h2 => absurd (h2 y List.mem_cons_self) List.not_mem_nil
-  | x :: _, [], _, _, h1, _ => absurd (h1 x List.mem_cons_self) List.not_mem_nil
-  | a :: t, b :: t', hp, hp', h1, h2 => by
-    obtain ⟨ha, ht⟩ := List.pairwise_cons.mp hp
-    obtain ⟨hb, ht'⟩ := List.pairwise_cons.mp hp'
-    have hab : a = b := by
-      have e1 := h1 a List.mem_cons_self
-      have e2 := h2 b List.mem_cons_self
-      rcases List.mem_cons.mp e1 with e1 | e1
-      · exact e1
-      · rcases List.mem_cons.mp e2 with e2 | e2
-        · exact e2.symm
-        · have := hb a e1; have := ha b e2; omega
-    subst hab
-    rw [pairwise_eq t t' ht ht'
-      (fun x hx => by
-        rcases List.mem_cons.mp (h1 x (List.mem_cons_of_mem _ hx)) with e | e
-        · have := ha x hx; omega
-        · exact e)
-      (fun x hx => by
-        rcases List.mem_cons.mp (h2 x (List.mem_cons_of_mem _ hx)) with e | e
-        · have := hb x hx; omega
-        · exact e)]
+    (∀ x, x ∈ h → x ∈ h') → (∀ x, x ∈ h' → x ∈ h) → h = h' := by
+  intro _ _ hp hp' h1 h2
+  exact List.Perm.eq_of_pairwise (le := (· < ·)) (fun a b _ _ hab hba => absurd (Nat.lt_trans hab hba) (Nat.lt_irrefl _)) hp hp'
+    ((List.perm_ext_iff_of_nodup (hp.imp Nat.ne_of_lt) (hp'.imp Nat.ne_of_lt)).mpr fun x => ⟨h1 x, h2 x⟩)
 
 /-- Pigeonhole: an injective self-map of `{0, …, p-1}` is surjective. -/
 theorem pigeon : ∀ p (g : Nat → Nat), (∀ i, i < p → g i < p) →
@@ -387,11 +340,7 @@ theorem bsum_congr {K : Nat} : ∀ p {F G : List Nat → Nat},
     simp only [bsum]
     apply sumTo_congr; intro t ht
     apply bsum_congr p; intro u hu hx
-    apply h (t :: u) (by simp [hu])
-    intro x hx'
-    rcases List.mem_cons.mp hx' with rfl | hx'
-    · exact ht
-    · exact hx x hx'
+    exact h (t :: u) (by simp [hu]) (List.forall_mem_cons.mpr ⟨ht, hx⟩)
 
 theorem bsum_le {K : Nat} : ∀ p {F G : List Nat → Nat},
     (∀ u, u.length = p → (∀ x ∈ u, x < K) → F u ≤ G u) → bsum K p F ≤ bsum K p G
@@ -400,11 +349,7 @@ theorem bsum_le {K : Nat} : ∀ p {F G : List Nat → Nat},
     simp only [bsum]
     apply sumTo_le; intro t ht
     apply bsum_le p; intro u hu hx
-    apply h (t :: u) (by simp [hu])
-    intro x hx'
-    rcases List.mem_cons.mp hx' with rfl | hx'
-    · exact ht
-    · exact hx x hx'
+    exact h (t :: u) (by simp [hu]) (List.forall_mem_cons.mpr ⟨ht, hx⟩)
 
 theorem bsum_mul (K : Nat) : ∀ p (F : List Nat → Nat) (c : Nat),
     bsum K p F * c = bsum K p (fun u => F u * c)
@@ -670,11 +615,8 @@ theorem AD_box (K : Nat) : ∀ (j : Nat) (α β γ δ : List Nat → Nat),
   | 0, α, β, γ, δ, h => h [] [] rfl rfl
   | j + 1, α, β, γ, δ, h => by
     simp only [bsum]
-    apply AD_chain
-    intro s t
-    apply AD_box K j
-    intro u v hu hv
-    exact h (s :: u) (t :: v) (by simp [hu]) (by simp [hv])
+    exact AD_chain _ _ _ _ (fun s t => AD_box K j _ _ _ _ fun u v hu hv =>
+      h (s :: u) (t :: v) (by simp [hu]) (by simp [hv])) K
 
 /-! ## 3. Order-preserving maps; lema:marginales and lema:dominancia -/
 
@@ -754,9 +696,8 @@ theorem dominancia (r : Nat → Nat → Bool) (n K : Nat) (a b : List Nat) (hab 
   have hm := marginales r n K (a ++ [t']) (b ++ [t]) (by simp [hab])
   obtain ⟨e1, e2⟩ := zip_max_le a b hab hle
   rw [List.zipWith_append hab, List.zipWith_append hab, e1, e2] at hm
-  have e3 : List.zipWith max [t'] [t] = [t'] := by simp [Nat.max_eq_left (Nat.le_of_lt htt)]
-  have e4 : List.zipWith min [t'] [t] = [t] := by simp [Nat.min_eq_right (Nat.le_of_lt htt)]
-  rw [e3, e4] at hm
+  simp only [List.zipWith_cons_cons, List.zipWith_nil_left, Nat.max_eq_left (Nat.le_of_lt htt),
+    Nat.min_eq_right (Nat.le_of_lt htt)] at hm
   rw [Nat.mul_comm (N r n K (a ++ [t]))]; exact hm
 
 /-! ## 4. Quantiles (as in `ShuffleCorrelation2.lean`) and their fibres -/
@@ -844,9 +785,7 @@ As in `ShuffleLimits.lean` (sections B, E, 7): `fact`, `choose`, and the bounds
 `(K-s)^s ≤ C(K,s) s! ≤ K^s`. -/
 
 theorem ind_iff {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) : ind P = ind Q := by
-  unfold ind; by_cases hp : P
-  · rw [if_pos hp, if_pos (h.mp hp)]
-  · rw [if_neg hp, if_neg (fun hq => hp (h.mpr hq))]
+  unfold ind; by_cases hp : P <;> simp_all
 
 /-- `injOn p f`: `f` is injective on `{0, …, p-1}`. -/
 def injOn (p : Nat) (f : List Nat) : Prop := ∀ i, i < p → ∀ j, j < p → nth f i = nth f j → i = j
@@ -962,10 +901,9 @@ def ebar (r : Nat → Nat → Bool) (p s : Nat) : Nat := bsum s p (fun σ => ind
 /-- A surjective self-map of `{0, …, p-1}` is injective. -/
 theorem surj_inj (p : Nat) (g : Nat → Nat)
     (hs : ∀ k, k < p → ∃ i, i < p ∧ g i = k) : ∀ i j, i < p → j < p → g i = g j → i = j := by
-  have hτ : ∀ k, k < p → ∃ i, i < p ∧ g i = k := hs
-  let τ : Nat → Nat := fun k => if h : k < p then Classical.choose (hτ k h) else 0
+  let τ : Nat → Nat := fun k => if h : k < p then Classical.choose (hs k h) else 0
   have hτ1 : ∀ k, k < p → τ k < p ∧ g (τ k) = k := fun k hk => by
-    simp only [τ, dif_pos hk]; exact Classical.choose_spec (hτ k hk)
+    simp only [τ, dif_pos hk]; exact Classical.choose_spec (hs k hk)
   have hτs := pigeon p τ (fun k hk => (hτ1 k hk).1)
     (fun k k' hk hk' e => by rw [← (hτ1 k hk).2, ← (hτ1 k' hk').2, e])
   intro i j hi hj e
@@ -1350,10 +1288,7 @@ theorem prod_mono (rX rQ : Nat → Nat → Bool) (n m : Nat) (p : List Nat)
     (hrows : ∀ q, q < m → mono rX n (rowk m n q p)) (hcols : colsOK rQ m n p) :
     mono (prodRel m rX rQ) (n * m) p := by
   intro i hi j hj hr
-  have hm : 0 < m := by
-    rcases Nat.eq_zero_or_pos m with h | h
-    · subst h; simp at hi
-    · exact h
+  have hm : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hi)
   have ei := Nat.div_add_mod' i m
   have ej := Nat.div_add_mod' j m
   have hxi : i / m < n := (Nat.div_lt_iff_lt_mul hm).mpr hi
