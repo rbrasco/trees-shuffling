@@ -751,3 +751,22 @@ Namespace `StarStar`: the reduction of the two-layer statement for `(St_2, St_b)
 injections below the centre of `B_{2n}` and those of `D^n` below `p_n` enter as hypotheses
 (the hypothesis `hp` is unused, harmless). Paper only: everything else (glued products,
 lower part, product theorem, `Δ(b,e)` computations in `scripts/shuffle_stars4.py`).
+
+### `ShuffleStars5.lean`
+
+Namespace `StarStar.Cascada`: the strata lemmas of `lema:estratosD` for `D^b` (`sum_le_count`,
+`twelves_ge`, `lowers_strata`, `count_lowers_drop`, `owner_eq`, `star_one_top`, `count_star`,
+`top_up`) and `assembly` (`teo:St2todo`: from the computed cases, `H_2` at the top values for
+`b ≥ 88` and the layer injections, `Δ(b,e)` for all `b ≥ 8`). `native_decide` examples check
+`p_b = ⌊(7b+1)/5⌋` and `(★)` for `88 ≤ b ≤ 1000` (and the failure at `(87,122)`). Paper only:
+the cascade `teo:cascadaD` (fractional flows), `lema:analiticaD`; `scripts/shuffle_stars5.py`.
+
+### `ShuffleProduct.lean`
+
+`teo:producto` in general (namespace `Product`): `teo_producto` — if two
+graded posets have normalized flows between consecutive levels and
+log-concave Whitney numbers (no internal zeros), so does their product, with
+the convolved Whitney numbers; `corol_productocadenas` (products of chains,
+unconditional); `pen_of_flow` (`lema:flujonormal`, flow ⇒ PEN); `cube_flow`
+(the starting flow of `teo:cascada` on `Cubos.Box`/`Cubos.Cov`). Paper only:
+PEN ⇒ flow (Hall), and `W d = c_d` of `Cascada.cube4`.

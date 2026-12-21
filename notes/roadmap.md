@@ -362,13 +362,19 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   [x] Round 15 star-star line (§`sec:estrellasestrellas`, `scripts/shuffle_stars4.py`,
   Lean `lean/ShuffleStars4.lean`): (St_a, St_b) = two glued products (`lema:pegado`);
   (St_2, St_b) Sperner for b <= 400 (`teo:reduccionSt2` two-layer reduction +
-  `corol:reduccion2` + computed top values, `teo:St2calculo`); (St_a, St_b) computed
+  `corol:reduccion2` + computed top values, `teo:St2calculo`; closed for all b in Round 16); (St_a, St_b) computed
   b <= 60, 14, 7 for a = 2, 3, 4 (`obs:Stab`).
-  Open: `conj:nmp` (no longer needed); `conj:nmp2`, (St_2, St_b) for b > 400; general m;
-  `preg:sperner2` (every S has a non-Sperner partner? a pair with
-  n_S, n_T >= 3? `(St_a, L_n)` for n >= 4?), `conj:L2` (spiders, <= 2 leaves;
-  infinitely many T), `conj:estrellas` for (L_m, St_a) with m >= 4, a >= 2 and
-  (St_a, St_b) with 3 <= a <= b beyond the computed ranges.
+  [x] Round 16 (§`sec:estrellasestrellas`, `scripts/shuffle_stars5.py`, Lean
+  `lean/ShuffleStars5.lean` and `lean/ShuffleProduct.lean`): (St_2, St_b) and (St_b, St_2)
+  Sperner for EVERY b (`teo:St2todo`: cascade `teo:cascadaD` on D^b = (B_2 + top)^b +
+  analytic lemma `lema:analiticaD`, constants checked in exact rational arithmetic;
+  given computed: PEN + LC of D^3, D^4, D^5, Delta(8,.) and top values 9 <= b <= 87);
+  `teo:St2calculo` (b <= 400) is now an independent check. `teo:producto` proved in
+  Lean in general (`ShuffleProduct.lean`).
+  Open: `conj:nmp` and `conj:nmp2` (no longer needed); general m; `preg:sperner2`
+  (every S has a non-Sperner partner? a pair with n_S, n_T >= 3? `(St_a, L_n)` for
+  n >= 4?), `conj:L2` (spiders, <= 2 leaves; infinitely many T), `conj:estrellas` for
+  (L_m, St_a) with m >= 4, a >= 2 and (St_a, St_b) with a >= 3 beyond the computed ranges.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that
