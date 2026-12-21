@@ -67,7 +67,7 @@ below a white vertex `v` removes the pair `(v,w)` from `A`. The poset of
 shuffles is therefore the distributive lattice `J(V(S) × V(T)^op)` (read with
 the complement `B = V(S)×V(T) \ A`, which is up-closed in `S` and down-closed
 in `T`, `R_1` is `∅` and percolations add pairs; that is the orientation used
-in `latex/extensiones/extensiones.tex`). This is why the skeleton drawn in
+in `latex/extensiones/extensiones_I_reticulo.tex`). This is why the skeleton drawn in
 the thesis is a lattice: `scripts/shuffle_poset.py` checks that the Hasse
 diagram of this lattice is exactly the skeleton the thesis' code produces.
 

@@ -5,7 +5,7 @@ import ShuffleDendroidal
 # Shuffles up to automorphisms, dendroidal side (`prop:burnside` on shuffles as trees)
 (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/extensiones.tex`, §"Shuffles salvo automorfismos",
+Companion to `latex/extensiones/extensiones_I_reticulo.tex`, §"Shuffles salvo automorfismos",
 Prop. `prop:burnside`, and to its §`sec:verificacion` paragraph.
 Imports `ShuffleDendroidal.lean` (trees with leaves `PT`, 2-fold shuffles
 `Sh`/`IsSh`, copies `Copy`, `B_R` = `BR`, ideals `IsIdeal`, `reticulo`, vertex lists

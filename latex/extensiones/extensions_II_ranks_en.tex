@@ -1,0 +1,1123 @@
+% Part II: English translation of extensiones_II_rangos.tex (Spanish master).
+% The six documents (0, I-V) are built with scripts/build_papers.sh; references between them use xr-hyper.
+% Any change to the Spanish version must be mirrored here in the same commit (see REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_en}
+\input{preamble}
+\externaldocument[0-]{extensions_0_overview_en}[extensions_0_overview_en.pdf]
+\externaldocument[I-]{extensions_I_lattice_en}[extensions_I_lattice_en.pdf]
+\externaldocument[III-]{extensions_III_chains_en}[extensions_III_chains_en.pdf]
+\externaldocument[IV-]{extensions_IV_sperner_en}[extensions_IV_sperner_en.pdf]
+\externaldocument[V-]{extensions_V_associativity_en}[extensions_V_associativity_en.pdf]
+\prefijoparte{II}
+
+\title{The tensor product of dendroidal sets: extensions\\[4pt] \Large Part II: Rank symmetry\thanks{English translation of the Spanish version (\texttt{extensiones\_II\_rangos.tex}); both are kept in sync in the same repository commit, and the Spanish version is authoritative.}}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Part~II of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
+
+By Corollary \ref{I-cor:reticulo}, the lattice of shuffles is graded and every edge of its Hasse diagram is an exchange. We study here how the shuffles are distributed among the levels. Unless otherwise indicated, the computations in this part are in \fichero{scripts/shuffle_rank.py}.
+
+The rank polynomial $F_{S,T}(q)=\sum_R q^{h(R)}$ satisfies a $q$-analogue of the shuffle recursion (Proposition~\ref{prop:qrec}), and the lattice is in general neither rank-symmetric nor rank-unimodal (Proposition~\ref{prop:nounimodal}). We characterize rank symmetry when one of the trees is linear or a star (Theorem~\ref{teo:simcasos}); by means of a criterion that locates the first asymmetric coefficient (Theorem~\ref{teo:primeradif}), when both are caterpillars or spiders (Theorems~\ref{teo:orugas}, \ref{teo:aranas} and~\ref{teo:mixto}); with the second coefficient of the stem and the second difference (Theorems~\ref{teo:tallo2} and~\ref{teo:segunda}), when one of them has at most one vertex with two or more children (Theorem~\ref{teo:aranastallo2}); and, with an integrality argument and a finite computer search, when one of them is a broom (Theorem~\ref{teo:escobas3}) or a long stem $C_1^k[X]$ (Theorems~\ref{teo:largos} and~\ref{teo:sim6B}). In general, Conjecture~\ref{conj:simetria} remains.
+\end{abstract}
+
+\tableofcontents
+
+\section{The rank polynomial}\label{sec:rangos}
+
+\begin{defi}\label{defi:altura}
+The \emph{height} of a shuffle $R$ is $h(R)=|B_R|$. By Corollary \ref{I-cor:reticulo}(ii)--(iii), $h(R)$ is the number of exchanges (percolations) of any chain from $R_1$ to $R$; thus $h(R_1)=0$ and $h(R_N)=n_Sn_T$. The \emph{rank polynomial} of $S$ and $T$ is
+$$F_{S,T}(q)=\sum_{R}q^{h(R)}=\sum_{k=0}^{n_Sn_T}c_k\,q^k,$$
+where $c_k$ is the number of shuffles of height $k$ (the size of the $k$-th level). Evidently $F_{S,T}(1)=\sh(S,T)$, $c_0=c_{n_Sn_T}=1$, and $F_{S,\eta}=F_{\eta,T}=1$.
+\end{defi}
+
+\begin{prop}[$q$-recursion]\label{prop:qrec}
+If $S=C_m[S_1,\dots,S_m]$ and $T=C_n[T_1,\dots,T_n]$, then
+\begin{equation}\label{eq:qrec}
+F_{S,T}(q)=\prod_{i=1}^m F_{S_i,T}(q)\;+\;q^{\,n_S}\prod_{j=1}^n F_{S,T_j}(q),
+\end{equation}
+with $F_{S,T}=1$ if $S$ or $T$ is $\eta$. At $q=1$ one recovers \eqref{0-eq:rec}.
+\end{prop}
+\begin{proof}
+By Theorem \ref{I-teo:reticulo} it suffices to count, according to their size, the admissible subsets $B\subseteq V(S)\times V(T)$ (upward closed in the $S$ coordinate and downward closed in the $T$ coordinate). Let $(r_S,r_T)$ be the pair of roots.
+
+If $(r_S,r_T)\in B$, upward closure in $S$ forces the whole row $V(S)\times\{r_T\}$, of $n_S$ pairs, to lie in $B$. The remainder $B'=B\setminus(V(S)\times\{r_T\})$ is contained in $V(S)\times(V(T)\setminus\{r_T\})=\bigsqcup_j V(S)\times V(T_j)$, and each intersection $B_j=B'\cap(V(S)\times V(T_j))$ is admissible for $(S,T_j)$, since the two closure conditions restrict to $V(S)\times V(T_j)$. Conversely, given admissible subsets $B_j$ for $(S,T_j)$, the set $B=(V(S)\times\{r_T\})\sqcup\bigsqcup_j B_j$ is admissible: it is upward closed in $S$ because each piece is, and it is downward closed in $T$ because if $(v,w)\in B_j$ and $w'\le w$, then either $w'\in V(T_j)$ and $(v,w')\in B_j$, or $w'=r_T$ and $(v,r_T)$ lies in the row. Since $|B|=n_S+\sum_j|B_j|$, these subsets contribute $q^{n_S}\prod_j F_{S,T_j}(q)$.
+
+If $(r_S,r_T)\notin B$, downward closure in $T$ prevents any pair of the column $\{r_S\}\times V(T)$ from being in $B$. Then $B\subseteq\bigsqcup_i V(S_i)\times V(T)$ and, as before, $B=\bigsqcup_i B_i$ with $B_i$ admissible for $(S_i,T)$; conversely every union of this kind is admissible, because if $v\in V(S_i)$ and $v'\ge v$ then $v'\in V(S_i)$. Since $|B|=\sum_i|B_i|$, these subsets contribute $\prod_i F_{S_i,T}(q)$. The two alternatives are exhaustive and mutually exclusive.
+\end{proof}
+
+In terms of shuffles, the first summand of \eqref{eq:qrec} counts the shuffles whose root is white (a vertex of $S$) and the second those whose root is black; $R_1$ is in the first and $R_N$ in the second.
+
+\begin{obs}\label{obs:qrecLean}
+Proposition \ref{prop:qrec} also admits the complementary reading, which is that of the formalization (\S\ref{0-sec:verificacion}): the complements $A=(V(S)\times V(T))\setminus B_R$ are the subsets downward closed in $S$ and upward closed in $T$, and $|A|=n_Sn_T-h(R)$. For them the dichotomy is whether $(r_S,r_T)\in A$, which forces the whole column $\{r_S\}\times V(T)$, of $n_T$ elements, to be in $A$, and the rest is an independent choice for each $(S_i,T)$; if not, $A$ is an independent choice for each $(S,T_j)$. Thus $G_{S,T}(q)=\sum_Aq^{|A|}$ satisfies $G_{S,T}=q^{n_T}\prod_iG_{S_i,T}+\prod_jG_{S,T_j}$, which is the recursion \eqref{eq:qrec} for $F_{T,S}$; by induction $G_{S,T}=F_{T,S}$, and with the inversion law (Corollary \ref{cor:inversion}) one recovers that the $k$-th coefficient of $F_{S,T}$ is the number of shuffles of height $k$.
+\end{obs}
+
+\begin{corol}[Inversion law]\label{cor:inversion}
+$F_{T,S}(q)=q^{\,n_Sn_T}\,F_{S,T}(1/q)$. That is, the list of coefficients of $T\otimes S$ is that of $S\otimes T$ read backwards, and the lattice of shuffles of $T$ and $S$ is the dual (opposite) lattice of that of $S$ and $T$.
+\end{corol}
+\begin{proof}
+Let $\sigma:V(S)\times V(T)\to V(T)\times V(S)$ be the swap of coordinates. If $B$ is admissible for $(S,T)$, its complement $B^c=(V(S)\times V(T))\setminus B$ is downward closed in $S$ and upward closed in $T$, so that $\sigma(B^c)\subseteq V(T)\times V(S)$ is upward closed in the first coordinate ($T$) and downward closed in the second ($S$): it is admissible for $(T,S)$. The map $B\mapsto\sigma(B^c)$ is a bijection (its inverse is the same construction) and reverses inclusion, hence it is an anti-isomorphism of lattices $\J(V(S)^{\op}\times V(T))\to\J(V(T)^{\op}\times V(S))$. Since $|\sigma(B^c)|=n_Sn_T-|B|$, it sends level $k$ to level $n_Sn_T-k$.
+\end{proof}
+
+This is what is observed in \cite[\S4.3]{TFG}: the program of the thesis produces the shuffle $R_N$ of $(S,T)$ as the $R_1$ of $(T,S)$, and the skeleton of $T\otimes S$ is that of $S\otimes T$ turned upside down. Two coefficients are immediate: $c_1=w_S$ (the minimal elements of $V(S)^{\op}\times V(T)$ are the pairs $(v,r_T)$ with $v$ maximal in $S$) and, by inversion, $c_{n_Sn_T-1}=w_T$.
+
+\begin{ex}\label{ex:rangos}
+\begin{enumerate}[{\rm (i)}]
+\item For the six-shuffle example of the thesis ($S$ the white tree with two vertices and $T$ the black corolla with one vertex on one of its inputs; both vertex sets are two-element chains),
+$F_{S,T}=1+q+2q^2+q^3+q^4$.
+\item For Example 4.6 of the thesis (which is Example 1.6 of \cite{HM}; $S=L_2$ the white tree with two vertices, $T=C_2[C_1,C_1]$ the black claw, $14$ shuffles), \eqref{eq:qrec} gives $F_{L_1,C_1}=1+q$, $F_{L_1,T}=1+q(1+q)^2$, $F_{L_2,C_1}=1+q+q^2$ and
+\begin{align*}F_{S,T}&=F_{L_1,T}+q^2F_{L_2,C_1}^2=1+q+2q^2+q^3+q^2(1+q+q^2)^2\\&=1+q+3q^2+3q^3+3q^4+2q^5+q^6 ;\end{align*}
+with the roles exchanged, $F_{T,S}=1+2q+3q^2+3q^3+3q^4+q^5+q^6$ is the reversed list, as dictated by Corollary~\ref{cor:inversion}.
+\item For the example of Appendix A of the thesis ($296$ shuffles) the sixteen levels have sizes
+$$1,\ 2,\ 5,\ 11,\ 18,\ 28,\ 37,\ 43,\ 42,\ 37,\ 29,\ 21,\ 12,\ 7,\ 2,\ 1,$$
+with the largest level ($43$ shuffles) at height $7$; the Hasse diagram has $929$ edges (see Figure \ref{I-fig:poset296}).
+\item If $S=L_a$ and $T=L_b$ are linear, $V(S)^{\op}\times V(T)$ is the product of two chains, whose ideals are the Young diagrams contained in an $a\times b$ rectangle; thus $F_{L_a,L_b}$ is the Gaussian binomial coefficient $\binom{a+b}{a}_q$, and \eqref{eq:qrec} is the $q$-Pascal identity $\binom{a+b}{a}_q=\binom{a+b-1}{a-1}_q+q^a\binom{a+b-1}{a}_q$. It is a symmetric and unimodal polynomial.
+\end{enumerate}
+\end{ex}
+
+The last example might suggest that $F_{S,T}$ is always symmetric or unimodal, as happens for products of chains (the unimodality of the Gaussian coefficient is due to Sylvester, 1878; see \cite{Sta80,OHara}) and for many natural distributive lattices. This is not so.
+
+\begin{prop}[Non-unimodality]\label{prop:nounimodal}
+The lattice of shuffles is not, in general, rank-symmetric or rank-unimodal. Let $S=L_2$, and let $T$ and $T'$ be the six-vertex trees of Figure \ref{fig:nounimodal}: in $T$ the root has a single child $v$, with two children of which one has no children and the other has two; in $T'$ the root has a single child $v$, with two children that have one child each. Then
+\begin{align*}
+F_{L_2,T}&=1+q+2q^2+3q^3+6q^4+8q^5+9q^6+8q^7+9q^8+8q^9+6q^{10}+3q^{11}+q^{12},\\
+F_{L_2,T'}&=1+q+2q^2+3q^3+6q^4+7q^5+8q^6+7q^7+8q^8+6q^9+5q^{10}+2q^{11}+q^{12},
+\end{align*}
+with $65$ and $57$ shuffles respectively and a valley at height $7$. Together with their inverses $(T,L_2)$ and $(T',L_2)$ they are the smallest examples: among the $85^2$ pairs of trees with at most $7$ vertices there are exactly $8$ non-unimodal pairs, and none with $n_S+n_T<8$.
+\end{prop}
+\begin{proof}
+It is the computation with \eqref{eq:qrec}, further verified by direct enumeration of the levels of the lattice in \fichero{scripts/shuffle_rank.py}. The minimality claim is an exhaustive search with the same script. That $F_{S,T}$ is not symmetric in general is already shown by Example \ref{ex:rangos}(ii) (or by the observation $c_1=w_S\ne w_T=c_{n_Sn_T-1}$).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.7, vert/.style={circle,fill,inner sep=1.7pt}, every path/.style={thick}]
+% S = L_2
+\begin{scope}[xshift=-5cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (a) at (0,1) {};
+\draw (0,-0.7)--(r)--(a)--(0,1.7);
+\node at (0,-1.4) {$S=L_2$};
+\end{scope}
+% T
+\begin{scope}
+\node[vert] (r) at (0,0) {}; \node[vert] (v) at (0,1) {};
+\node[vert] (a) at (-0.8,2) {}; \node[vert] (b) at (0.8,2) {};
+\node[vert] (c) at (0.3,3) {}; \node[vert] (d) at (1.3,3) {};
+\draw (0,-0.7)--(r)--(v)--(a)--(-0.8,2.7); \draw (v)--(b)--(c)--(0.3,3.7); \draw (b)--(d)--(1.3,3.7);
+\node at (0,-1.4) {$T$};
+\end{scope}
+% T'
+\begin{scope}[xshift=5cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (v) at (0,1) {};
+\node[vert] (a) at (-0.8,2) {}; \node[vert] (b) at (0.8,2) {};
+\node[vert] (c) at (-0.8,3) {}; \node[vert] (d) at (0.8,3) {};
+\draw (0,-0.7)--(r)--(v)--(a)--(c)--(-0.8,3.7); \draw (v)--(b)--(d)--(0.8,3.7);
+\node at (0,-1.4) {$T'$};
+\end{scope}
+\end{tikzpicture}
+\caption{The trees of Proposition \ref{prop:nounimodal} (one external edge is drawn for each vertex without children; external edges do not affect the lattice). $w_T=3$, $w_{T'}=2$.}\label{fig:nounimodal}
+\end{figure}
+
+\section{Symmetry}\label{sec:simetriarangos}
+
+We say that $F_{S,T}$ is \emph{symmetric} (or palindromic) if $c_k=c_{n_Sn_T-k}$ for all $k$. Throughout this section we assume that $S$ and $T$ have at least one vertex (if one is $\eta$, $F_{S,T}=1$). Besides $w_S$ we use two statistics: $r_S$, the number of children of the root of $S$, and $a_S$, the number of vertices of $S$ whose only child is a maximal vertex. As in Corollary \ref{I-cor:estrella}, $St_m$ is the star (the root with $m$ maximal vertices on top) and $C$ the one-vertex tree.
+
+\begin{lema}\label{lema:simconm}
+$F_{S,T}$ is symmetric if and only if $F_{S,T}=F_{T,S}$.
+\end{lema}
+\begin{proof}
+By Corollary \ref{cor:inversion}, the list of coefficients of $F_{T,S}$ is that of $F_{S,T}$ read backwards.
+\end{proof}
+
+Thus, the question is when the graded version of the number of shuffles is commutative: $\sh(S,T)=\sh(T,S)$ always, but $F_{S,T}$ and $F_{T,S}$ almost never coincide. Among the $85^2=7225$ pairs of trees with at most $7$ vertices, $F_{S,T}$ is symmetric in exactly $127$ cases: the $85$ pairs with $S=T$ and the $42$ ordered pairs of distinct linear trees.
+
+\begin{prop}[Sufficiency]\label{prop:simsuf}
+If $V(S)\cong V(T)$, or if $S$ and $T$ are both linear, $F_{S,T}$ is symmetric.
+\end{prop}
+\begin{proof}
+The first case is Lemma \ref{lema:simconm}, since $F_{S,T}$ depends only on $V(S)$ and $V(T)$. In the second, $P=V(L_a)^{\op}\times V(L_b)\cong[a]\times[b]$ is isomorphic to its opposite, since each chain is; therefore the lattice $\J(P)$ is isomorphic to its dual $\J(P^{\op})$, and a self-dual graded lattice has a symmetric rank sequence. (It is the symmetry of the Gaussian coefficient of Example \ref{ex:rangos}(iv).)
+\end{proof}
+
+\begin{obs}\label{obs:autodual}
+The two cases of Proposition \ref{prop:simsuf} are exactly those in which $P=V(S)^{\op}\times V(T)$ is isomorphic to its opposite (and, consequently, the lattice of shuffles is self-dual). Indeed, if $n_S\ge 2$ the poset $V(S)$ is not a product: if $V(S)\cong A\times B$ with $|A|,|B|\ge2$, both factors have a minimum ($a_0$, $b_0$) and elements $a_1>a_0$, $b_1>b_0$, and the principal ideal of $(a_1,b_1)$ contains the incomparable elements $(a_1,b_0)$ and $(a_0,b_1)$, whereas in $V(S)$ the principal ideals are chains. Hashimoto \cite{Has51} proved that two direct product decompositions of a connected poset have a common refinement; in particular, the decomposition of a finite connected poset into indecomposable factors is unique up to isomorphism and order of the factors. Thus, if $n_S,n_T\ge2$, $V(S)^{\op}\times V(T)\cong V(S)\times V(T)^{\op}$ forces either $V(S)^{\op}\cong V(S)$ and $V(T)\cong V(T)^{\op}$ ---and a tree whose vertex set has a maximum is linear--- or $V(S)^{\op}\cong V(T)^{\op}$, that is, $V(S)\cong V(T)$. If $n_S=1$, $P\cong V(T)$ is self-dual if and only if $T$ is linear, and likewise if $n_T=1$. Conjecture \ref{conj:simetria} below says, then, that in this family the rank symmetry of $\J(P)$ forces $P$ to be self-dual. For arbitrary posets this is not so: the five-element poset $Q$ with $x,y<z<u$ and $x<v$ is not self-dual (the only element of $Q$ that covers two others is $z$, which is not maximal; in $Q^{\op}$ it is $x$, which is) and its ideals have sizes with sequence $1,2,2,2,2,1$.
+\end{obs}
+
+\begin{prop}[Low coefficients]\label{prop:coefbajos}
+For every pair of trees,
+$$c_0=1,\qquad c_1=w_S,\qquad c_2=\tbinom{w_S}{2}+a_S+w_S\,r_T .$$
+\end{prop}
+\begin{proof}
+We count ideals of $P=V(S)^{\op}\times V(T)$. The principal ideal of $(v,u)$ is $V(S_v)\times[r,u]$, where $S_v$ is the subtree of the descendants of $v$ (including $v$) and $[r,u]$ the path from the root of $T$ to $u$. The minimal elements are the $(v,r)$ with $v$ maximal in $S$, hence $c_1=w_S$. An ideal of size $2$ is either a pair of minimal elements, in $\binom{w_S}{2}$ cases, or a principal ideal of size $2$: either $|V(S_v)|=2$ and $u=r$ (the only child of $v$ is maximal: $a_S$ cases), or $v$ is maximal and $u$ is a child of the root of $T$ ($w_Sr_T$ cases).
+\end{proof}
+
+\begin{corol}[Necessary conditions]\label{cor:simnec}
+If $F_{S,T}$ is symmetric, then, with $w=w_S$:
+\begin{enumerate}[{\rm (i)}]
+\item $w_S=w_T$;
+\item $a_S+w\,r_T=a_T+w\,r_S$;
+\item $|r_S-r_T|\le1$; if $r_S=r_T$ then $a_S=a_T$, and if $r_S=r_T+1$ then $a_S=w$ and $a_T=0$.
+\end{enumerate}
+\end{corol}
+\begin{proof}
+By Lemma \ref{lema:simconm}, $c_k(S,T)=c_k(T,S)$ for all $k$, and (i) and (ii) are the cases $k=1,2$ of Proposition \ref{prop:coefbajos}. For (iii): each vertex counted in $a_S$ has a proper maximal child, hence $0\le a_S\le w$, and likewise for $T$; by (ii), $w\,|r_S-r_T|=|a_S-a_T|\le w$. If $r_S=r_T+1$, (ii) gives $a_S=a_T+w$, which is only possible with $a_S=w$ and $a_T=0$.
+\end{proof}
+
+In particular, if $C$ is the one-vertex tree, $F_{C,T}$ is the sequence of sizes of the ideals of $V(T)$ (for example $1,1,2,1$ for $T=St_2$), and it is symmetric only when $w_T=1$, that is, when $T$ is linear. More generally:
+
+\begin{teo}[Linear and star cases]\label{teo:simcasos}
+\begin{enumerate}[{\rm (i)}]
+\item If $S$ is linear, $F_{S,T}$ is symmetric if and only if $T$ is linear.
+\item If $m\ge2$, $F_{St_m,T}$ is symmetric if and only if $V(T)\cong V(St_m)$.
+\end{enumerate}
+By Lemma \ref{lema:simconm}, the same holds with the roles of $S$ and $T$ exchanged.
+\end{teo}
+\begin{proof}
+(i) If $T$ is linear it is Proposition \ref{prop:simsuf}. Conversely, $w_T=w_S=1$ by Corollary \ref{cor:simnec}(i), and a tree with a single maximal vertex is linear.
+
+(ii) For $S=St_m$ we have $w_S=r_S=m$ and $a_S=0$ (since $m\ge2$). If $F_{S,T}$ is symmetric, $w_T=m$ and, by Corollary \ref{cor:simnec}(ii), $m\,r_T=a_T+m^2\ge m^2$. Since above each child of the root of $T$ there is at least one maximal vertex, $r_T\le w_T=m$; hence $r_T=m$ and $a_T=0$. From $r_T=w_T$ it follows that above each child of the root there is exactly one maximal vertex, that is, that each subtree $T_j$ is linear, and from $a_T=0$ that none has two or more vertices (in $L_k$ with $k\ge2$ the next-to-last vertex counts in $a$). Thus $V(T)\cong V(St_m)$. The converse is Proposition \ref{prop:simsuf}.
+\end{proof}
+
+\begin{conj}\label{conj:simetria}
+For trees $S$, $T$ with at least one vertex, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or $S$ and $T$ are both linear; equivalently (Remark \ref{obs:autodual}), if and only if $V(S)^{\op}\times V(T)$ is isomorphic to its opposite.
+\end{conj}
+
+\begin{obs}[Evidence]\label{obs:simevid}
+The conjecture is true for all pairs of trees with at most $13$ vertices each. For the $486$ trees with at most $9$ vertices ($236\,196$ ordered pairs) the computation is exact, with \eqref{eq:qrec} in integer arithmetic: there are $558$ symmetric pairs, the $486$ with $S=T$ and the $72$ pairs of distinct linear trees; the same computation verifies Proposition \ref{prop:coefbajos} in all of them. For the $20\,299$ trees with at most $13$ vertices ($412\,049\,401$ ordered pairs) one evaluates $F_{S,T}(x_0)-F_{T,S}(x_0)$ at a fixed point $x_0$ modulo the prime $p=2^{61}-1$, computing both values with \eqref{eq:qrec} reduced modulo $p$. This test is rigorous in the direction that matters: reduction modulo $p$ and evaluation at $x_0$ are ring homomorphisms $\mathbb Z[q]\to\mathbb Z/p$, so that a nonzero value proves $F_{S,T}\neq F_{T,S}$, that is, that $F_{S,T}$ is not symmetric; a zero value would prove nothing, but it appears only for the pairs of the two known cases ($S=T$ and the $78$ unordered pairs of distinct linear trees), which are symmetric by Proposition \ref{prop:simsuf}. Thus, the classification up to $13$ vertices does not depend on any probabilistic hypothesis; the exact computation is limited to $9$ vertices. (\fichero{scripts/shuffle_symmetry.py} does by default the exact search up to $9$ vertices and the hash search up to $10$, and with the argument \texttt{12} the one for $12$ vertices, in a few minutes; the $13$-vertex one is done by a C program of about $10$ seconds and $3.3$ GB of memory, which \fichero{scripts/shuffle_symmetry2.py} generates, compiles and runs with the argument \texttt{--hash13}.)
+
+Something stronger is observed: up to $9$ vertices, the mean height $F'_{S,T}(1)/F_{S,T}(1)$ is $n_Sn_T/2$ (as in every symmetric distribution) only in the two cases of the conjecture.
+
+The low coefficients are not enough for a general proof. The first $k$ with $c_k(S,T)\ne c_k(T,S)$ can be large: if $S$ is the linear tree $L_5$ with two maximal vertices on top of the last one ($n_S=7$) and $T$ the analogue over $L_6$ ($n_T=8$), it is $k=6$, because the small ideals of $P$ only see the top part of $S$ and the bottom part of $T$, and vice versa. When one of the trees is a star, $c_1$ and $c_2$ suffice (Theorem \ref{teo:simcasos}(ii)), but already for $S=C_1[St_2]$ (four vertices, height $3$) and $T=C_2[L_2,L_4]$ ($n_T=7$; here $r_T=r_S+1$, $a_T=w=2$ and $a_S=0$, in agreement with Corollary \ref{cor:simnec}(iii)) the first difference is at $c_5$, above $n_S$. Thus, no fixed number of coefficients suffices; in the next section the first difference is located in general (Theorem \ref{teo:primeradif}) and these two examples are treated (Corollary \ref{cor:mismacopa} and Proposition \ref{prop:Yaranas}).
+\end{obs}
+\section{Symmetry: the first difference}\label{sec:primeradif}
+
+We continue with Conjecture \ref{conj:simetria}. The results of this section rest on an observation of locality: the low coefficients of $F_{S,T}$ depend only on the top part of $S$ and the bottom part of $T$, and the first difference between the two parts can be read off a specific coefficient. With this the conjecture is proved when each of the trees is a caterpillar or a spider (Corollary \ref{cor:orugasaranas}), which includes the two examples of Remark \ref{obs:simevid}, and new necessary conditions are obtained for arbitrary trees. The general conjecture remains open. Since $F_{S,T}$ depends only on the posets $V(S)$ and $V(T)$, all the statements of this section refer to them: external edges play no role, ``$S$ is linear'' means that $V(S)$ is a chain, and when we describe a tree by an expression such as $C_2[L_2,L_c]$ we mean its poset of vertices, up to isomorphism. (For example, $F_{S,T}$ is symmetric for $S=C_3[L_1,L_1,\eta]$ and $T=C_2[L_1,L_1]$, which are not isomorphic as trees but have $V(S)\cong V(T)$.)
+
+\paragraph{Notation.} We write $P_{S,T}=V(S)^{\op}\times V(T)$ and $c_k(S,T)$ for the coefficient of $q^k$ in $F_{S,T}$, which is the number of ideals of $P_{S,T}$ of size $k$. For a vertex $v$ of $S$, $S_v$ is the subtree of its descendants ($v$ included) and $|S_v|$ its number of vertices; the \emph{depth} of $v$ is the number of vertices of the path from the root to $v$ (the root has depth $1$; in Part \ref{III-sec:cadenas} the depth $\delta(v)$ is counted from $0$, so that $v$ has depth $j-1$ there). For $j\ge1$ we set
+$$\nu_j(S)=|\{v\in V(S):|S_v|=j\}|,\qquad \delta_j(S)=|\{v\in V(S):v\text{ has depth }j\}|,$$
+so that $\nu_1(S)=w_S$, $\nu_2(S)=a_S$, $\delta_1(S)=1$ and $\delta_2(S)=r_S$ in the notation of Corollary \ref{cor:simnec}. For $m\ge1$, $S^{(m)}=\{v:|S_v|\le m\}$ is an upward closed subset of $V(S)$, that is, a forest whose components are subtrees $S_v$ (the \emph{crown} of level $m$), and $S_{(m)}=\{v:\text{depth of }v\le m\}$ is a subtree containing the root (the \emph{trunk} of level $m$). Isomorphisms between crowns or trunks are isomorphisms of posets; they preserve $|S_v|$ and the depth, respectively. Two distinct vertices with $|S_v|=|S_{v'}|$ are incomparable, so their subtrees are disjoint, and each contains a maximal vertex; therefore
+\begin{equation}\label{eq:nuw}
+0\le\nu_j(S)\le w_S\qquad(j\ge1).
+\end{equation}
+A \emph{hanging chain} of $S$ is a path $v_1<\dots<v_l$ ending at a maximal vertex $v_l$ and in which $v_1,\dots,v_{l-1}$ have a single child. If $\nu_j(S)=w_S$, the $w_S$ subtrees of size $j$ each contain a maximal vertex, hence they are chains: every maximal vertex is the end of a hanging chain with at least $j$ vertices, and then $\nu_i(S)=w_S$ for all $i\le j$.
+
+A \emph{caterpillar} is a tree whose non-maximal vertices form a chain (the \emph{spine}); a \emph{spider} is a tree in which every vertex other than the root has at most one child, that is, the root with several chains (the \emph{legs}) on top. Linear trees and stars are both caterpillars and spiders; the brooms $C_1^{k}[St_m]$ (a path with $m$ maximal vertices on top of the last vertex) are caterpillars. Here $C_1^a[X]$ is the tree $X$ with a path of $a$ vertices added below its root.
+
+\paragraph{Locality.}
+
+\begin{lema}[Small ideals]\label{lema:local}
+Let $x=(v,u)\in P_{S,T}$. Its principal ideal is ${\downarrow}x=V(S_v)\times[r_T,u]$, of size $|S_v|\cdot d$ if $u$ has depth $d$. Let $P_{\le m}=\{x\in P_{S,T}:|{\downarrow}x|\le m\}$, which is an ideal of $P_{S,T}$.
+\begin{enumerate}[{\rm (i)}]
+\item The ideals of $P_{S,T}$ of size $\le m$ are exactly the ideals of $P_{\le m}$ of size $\le m$.
+\item $c_m(S,T)=\iota_m(P_{\le m-1})+\sum_{ij=m}\nu_i(S)\,\delta_j(T)$, where $\iota_m(Q)$ is the number of ideals of size $m$ of $Q$.
+\item $P_{\le m}\subseteq S^{(m)}\times T_{(m)}$, and if $\varphi:S^{(m)}\to S'^{(m)}$ and $\psi:T_{(m)}\to T'_{(m)}$ are isomorphisms, $(v,u)\mapsto(\varphi v,\psi u)$ is an isomorphism from $P_{\le m}(S,T)$ onto $P_{\le m}(S',T')$. In particular $c_j(S,T)=c_j(S',T')$ for $j\le m$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+In $P_{S,T}$, $(v',u')\le(v,u)$ if and only if $v'\ge v$ in $V(S)$ and $u'\le u$ in $V(T)$, which gives the description of ${\downarrow}x$. If $y\le x$ then ${\downarrow}y\subseteq{\downarrow}x$, hence $P_{\le m}$ is an ideal.
+
+(i) An ideal $I$ contains ${\downarrow}x$ for each $x\in I$; if $|I|\le m$, then $I\subseteq P_{\le m}$, and the subsets of an ideal $Q$ of $P$ that are ideals of $P$ are the ideals of $Q$.
+
+(ii) Let $I$ be an ideal with $|I|=m$. If it contains an $x$ with $|{\downarrow}x|=m$, then $I={\downarrow}x$; if not, $I\subseteq P_{\le m-1}$. The two classes are disjoint, the second has $\iota_m(P_{\le m-1})$ elements by (i), and the first is in bijection with the $x=(v,u)$ such that $|S_v|\cdot d=m$.
+
+(iii) If $|S_v|\cdot d\le m$, then $|S_v|\le m$ and $d\le m$. Since $S^{(m)}$ is upward closed, $S_v\subseteq S^{(m)}$ for $v\in S^{(m)}$ and $|S_v|$ is the number of elements of $S^{(m)}$ above $v$, which $\varphi$ preserves; likewise $\psi$ preserves the depth. Thus the map in the statement preserves the condition $|S_v|\cdot d\le m$, is bijective, and preserves and reflects the product order. The last claim follows from (i).
+\end{proof}
+
+\begin{corol}[Truncation]\label{cor:truncacion}
+For all $m\ge1$,
+\begin{enumerate}[{\rm (i)}]
+\item $c_j(S,T)=c_j(S,T_{(m)})$ for $j\le m$;
+\item $c_{m+1}(S,T)=c_{m+1}(S,T_{(m)})+w_S\,\delta_{m+1}(T)$;
+\item $F_{S,T}\equiv\prod_K F_{K,T}\pmod{q^{m+1}}$, where $K$ ranges over the components of the crown $S^{(m)}$; in particular $F_{C_1[S'],T}\equiv F_{S',T}\pmod{q^{n_{C_1[S']}}}$.
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) It is Lemma \ref{lema:local}(iii) with $T'=T_{(m)}$, whose trunk of level $m$ is itself, and $S'=S$.
+
+(ii) By (i) applied at level $m+1$, $c_{m+1}(S,T)=c_{m+1}(S,T_{(m+1)})$. The ideals of size $m+1$ of $P_{S,T_{(m+1)}}$ that are not ideals of $P_{S,T_{(m)}}$ contain an element $(v,u)$ with $u$ of depth $m+1$, whose principal ideal has size $|S_v|(m+1)\ge m+1$; hence they are the principal ideals of the $(v,u)$ with $v$ maximal in $S$ and $u$ of depth $m+1$, of which there are $w_S\,\delta_{m+1}(T)$.
+
+(iii) If $n_S\le m$ there is nothing to prove. If not, in the recursion \eqref{eq:qrec} the second summand is a multiple of $q^{n_S}$, hence $F_{S,T}\equiv\prod_iF_{S_i,T}\pmod{q^{m+1}}$, and one iterates over the $S_i$ with $n_{S_i}>m$.
+\end{proof}
+
+
+\paragraph{The first difference.}
+
+\begin{teo}[First difference]\label{teo:primeradif}
+Let $S$, $T$ be trees, $w=w_S$, and $m\ge2$ such that $S^{(m-1)}\cong T^{(m-1)}$ and $S_{(m-1)}\cong T_{(m-1)}$. Then $c_j(S,T)=c_j(T,S)$ for $j<m$ and
+$$c_m(S,T)-c_m(T,S)=\big(\nu_m(S)-\nu_m(T)\big)-w\,\big(\delta_m(S)-\delta_m(T)\big).$$
+\end{teo}
+\begin{proof}
+Let $\varphi:S^{(m-1)}\to T^{(m-1)}$ and $\psi:S_{(m-1)}\to T_{(m-1)}$ be isomorphisms. By Lemma \ref{lema:local}(iii), with $(S',T')=(T,S)$ and the isomorphisms $\varphi$ and $\psi^{-1}$, $P_{\le m-1}(S,T)\cong P_{\le m-1}(T,S)$. By Lemma \ref{lema:local}(i), $c_j(S,T)=c_j(T,S)$ for $j<m$, and by (ii)
+$$c_m(S,T)-c_m(T,S)=\sum_{ij=m}\big(\nu_i(S)\delta_j(T)-\nu_i(T)\delta_j(S)\big).$$
+The isomorphisms preserve $|S_v|$ and the depth, so $\nu_i(S)=\nu_i(T)$ and $\delta_j(S)=\delta_j(T)$ for $i,j<m$, and the summands with $i,j<m$ vanish. What remain are $(i,j)=(m,1)$ and $(1,m)$, which give the formula, since $\delta_1=1$ and $\nu_1(S)=\nu_1(T)=w$.
+\end{proof}
+
+\begin{corol}\label{cor:criterio}
+Let $S$, $T$ be trees with $V(S)\not\cong V(T)$ and $m$ the smallest integer such that $S^{(m)}\not\cong T^{(m)}$ or $S_{(m)}\not\cong T_{(m)}$ (it exists, since $S^{(m)}=V(S)$ if $m\ge n_S$). If $F_{S,T}$ is symmetric, then $m\ge2$ and
+$$\nu_m(S)-\nu_m(T)=w\,\big(\delta_m(S)-\delta_m(T)\big).$$
+\end{corol}
+\begin{proof}
+By Corollary \ref{cor:simnec}, $w_S=w_T$, that is, $S^{(1)}\cong T^{(1)}$; and $S_{(1)}\cong T_{(1)}$ always. One applies Theorem \ref{teo:primeradif} and Lemma \ref{lema:simconm}.
+\end{proof}
+
+For $m=2$ this is the condition $a_S-a_T=w(r_S-r_T)$ of Corollary \ref{cor:simnec}(ii). Corollary \ref{cor:criterio} gives a single equation per level; when the crowns or the trunks cease to be isomorphic without the counts $\nu_m$, $\delta_m$ changing, it says nothing more, and that is the difficulty of the general case. In the families below the counts determine the crowns and the trunks.
+
+\paragraph{Stems.} The \emph{stem} of $T$ is the path $u_1<\dots<u_{k}$ starting at the root, in which $u_1,\dots,u_{k-1}$ have a single child and $u_k$ does not; we write $k_T=k$ and $\rho_T$ for the number of children of $u_k$ (if $T$ is not linear, $\rho_T\ge2$). Thus $T_{(k_T)}\cong L_{k_T}$ and $\delta_{k_T+1}(T)=\rho_T$. Let $H_S(q)=\prod_{v\in V(S)}(1-q^{|S_v|})^{-1}$, the partition series of the forest $V(S)$: the coefficient of $q^j$ is the number of monotone maps $f:V(S)\to\mathbb N$ with $\sum_vf(v)=j$ (with $g(v)=f(v)-f(\text{parent of }v)\ge0$, the sum is $\sum_vg(v)|S_v|$).
+
+\begin{prop}\label{prop:tallo}
+If $T$ is not linear, $c_j(S,T)=[q^j]H_S$ for $j\le k_T$ and $c_{k_T+1}(S,T)=[q^{k_T+1}]H_S+(\rho_T-1)w_S$.
+\end{prop}
+\begin{proof}
+By Corollary \ref{cor:truncacion}, $c_j(S,T)=c_j(S,L_{k_T})$ for $j\le k_T$ and $c_{k_T+1}(S,T)=c_{k_T+1}(S,L_{k_T})+w_S\rho_T$; also $c_{k+1}(S,L_{k+1})=c_{k+1}(S,L_k)+w_S$. It therefore suffices to see that $c_j(S,L_K)=[q^j]H_S$ for $j\le K$. The ideals of $P_{S,L_K}$ are the monotone families $v\mapsto\{u:(v,u)\in I\}$ of ideals of the chain $V(L_K)$, that is, the monotone maps $f:V(S)\to\{0,\dots,K\}$, with $|I|=\sum_vf(v)$; if the sum is $j\le K$, the bound $f\le K$ is automatic.
+\end{proof}
+
+\begin{lema}\label{lema:ganchos}
+For $k\ge0$: $H_S\equiv H_T\pmod{q^{k+1}}$ if and only if $\nu_j(S)=\nu_j(T)$ for $j\le k$, and in that case $[q^{k+1}](H_S-H_T)=\nu_{k+1}(S)-\nu_{k+1}(T)$.
+\end{lema}
+\begin{proof}
+$H_S/H_T=\prod_{j\ge1}(1-q^j)^{\nu_j(T)-\nu_j(S)}$. If $i$ is the smallest index with $\nu_i(S)\ne\nu_i(T)$, then $H_S/H_T=1+(\nu_i(S)-\nu_i(T))q^i+O(q^{i+1})$ and, since $H_T=1+O(q)$, $H_S-H_T=(\nu_i(S)-\nu_i(T))q^i+O(q^{i+1})$.
+\end{proof}
+
+\begin{teo}[Stems]\label{teo:tallos}
+Let $S$, $T$ be non-linear with $F_{S,T}$ symmetric, and $w=w_S=w_T$.
+\begin{enumerate}[{\rm (i)}]
+\item If $k_S=k_T=k$, then $\nu_j(S)=\nu_j(T)$ for $j\le k$ and $\nu_{k+1}(S)-\nu_{k+1}(T)=(\rho_S-\rho_T)\,w$. In particular $|\rho_S-\rho_T|\le1$, and if $\rho_S=\rho_T+1$ then $\nu_{k+1}(S)=w$ and $\nu_{k+1}(T)=0$.
+\item If $k_S<k_T$, then $\rho_S=2$, every maximal vertex of $S$ is the end of a hanging chain with at least $k_S+1$ vertices, and every maximal vertex of $T$ is the end of a maximal hanging chain with exactly $k_S$ vertices (the vertex immediately below has at least two children).
+\end{enumerate}
+\end{teo}
+\begin{proof}
+By Lemma \ref{lema:simconm}, $c_j(S,T)=c_j(T,S)$ for all $j$.
+
+(i) By Proposition \ref{prop:tallo} applied to $(S,T)$ and to $(T,S)$, $[q^j]H_S=[q^j]H_T$ for $j\le k$ and $[q^{k+1}]H_S+(\rho_T-1)w=[q^{k+1}]H_T+(\rho_S-1)w$; one concludes with Lemma \ref{lema:ganchos} and \eqref{eq:nuw}.
+
+(ii) Now $c_j(S,T)=[q^j]H_S$ for $j\le k_S+1\le k_T$, whereas $c_j(T,S)=[q^j]H_T$ for $j\le k_S$ and $c_{k_S+1}(T,S)=[q^{k_S+1}]H_T+(\rho_S-1)w$. By Lemma \ref{lema:ganchos}, $\nu_j(S)=\nu_j(T)$ for $j\le k_S$ and $\nu_{k_S+1}(S)-\nu_{k_S+1}(T)=(\rho_S-1)w\ge w$. By \eqref{eq:nuw}, $\rho_S=2$, $\nu_{k_S+1}(S)=w$ and $\nu_{k_S+1}(T)=0$. The first gives the hanging chains of $S$ and, with it, $\nu_j(T)=\nu_j(S)=w$ for $j\le k_S$: every maximal vertex of $T$ is the end of a hanging chain with at least $k_S$ vertices. If the vertex $x$ immediately below the last $k_S$ had a single child, we would have $|T_x|=k_S+1$, contradicting $\nu_{k_S+1}(T)=0$; and $x$ exists because $T$ is not linear.
+\end{proof}
+
+For $k=1$ one recovers Corollary \ref{cor:simnec}(ii)--(iii). The coefficient form of (i) and (ii), without the series $H_S$, formalized in Lean (Table~\ref{0-tab:lean}), is: if $S_{(a+1)}\cong T_{(a+1)}\cong L_{a+1}$ and $F_{S,T}$ is symmetric, then $c_{a+2}(S,L_{a+1})+w_S\,\delta_{a+2}(T)=c_{a+2}(T,L_{a+1})+w_T\,\delta_{a+2}(S)$.
+
+\begin{corol}[Same crown, different stems]\label{cor:mismacopa}
+Let $X$ be a tree whose root has at least two children, let $a<b$, and $S=C_1^a[X]$, $T=C_1^b[X]$. Then $F_{S,T}$ is not symmetric: $c_j(S,T)=c_j(T,S)$ for $j\le a+1$ and $c_{a+2}(S,T)-c_{a+2}(T,S)=-w_X(r_X-1)$.
+\end{corol}
+\begin{proof}
+The crowns of $S$ and $T$ coincide up to level $n_X+a\ge a+2$ (the vertices of the stem of $S$ have $|S_v|>n_X$), and the trunks up to level $a+1$, which are $L_{a+1}$; at depth $a+2$ there are $r_X$ vertices in $S$ and one in $T$, whereas $\nu_{a+2}(S)=\nu_{a+2}(T)$ (if $a+2>n_X$, the value $a+2$ is taken by a vertex of the stem in both trees, since $a+2\le n_X+a<n_X+b$). Theorem \ref{teo:primeradif} with $m=a+2$ gives the difference.
+\end{proof}
+
+The non-symmetry (for $a\ne b$) admits a proof that uses only Corollary \ref{cor:truncacion}, which is the formalized one (Table~\ref{0-tab:lean}): $c_{a+2}(S,T)=c_{a+2}(S,L_{a+1})+w$ and $c_{a+2}(T,S)=c_{a+2}(T,L_{a+1})+w\,r_X$, with $w=w_X$, and $c_{a+2}(T,L_{a+1})=c_{a+2}(S,L_{a+1})$ by the root step of (iii) applied $b-a$ times; thus symmetry would give $w=w\,r_X$, impossible with $r_X\ge2$. With $X=St_2$, $a=4$, $b=5$ it is the first example of Remark \ref{obs:simevid} ($n_S=7$, $n_T=8$, first difference at $c_6$).
+
+\begin{prop}[Brooms]\label{prop:escobas}
+Let $k\ge1$, $m\ge2$, $S=C_1^k[St_m]$ and $T$ a tree with $F_{S,T}$ symmetric. Then $V(T)\cong V(S)$, or else the root of $T$ has two children, $w_T=m$ and every maximal vertex of $T$ is the end of a hanging chain with at least two vertices.
+\end{prop}
+\begin{proof}
+We have $k_S=k+1\ge2$, $\rho_S=m$, $w_S=m$, and the values $|S_v|$ are $1$ ($m$ times) and $m+1,\dots,m+k+1$; in particular $\nu_j(S)\le1$ for $j\ge2$ and, since $m\ge2$, $\nu_2(S)=0$. Since $S$ is not linear, by Theorem \ref{teo:simcasos}(i) neither is $T$. If $k_T>k_S$, Theorem \ref{teo:tallos}(ii) would require hanging chains of at least $k_S+1\ge3$ vertices in $S$, whose maximal vertices hang directly from the vertex of degree $m$. If $k_T=k_S$, Theorem \ref{teo:tallos}(i) gives $\nu_{k_S+1}(S)-\nu_{k_S+1}(T)=(m-\rho_T)m$: if $\rho_T<m$ the right-hand side is at least $m\ge2$ and the left-hand side at most $1$; if $\rho_T>m$, then $\nu_{k_S+1}(T)\ge m=w_T$, hence $\nu_2(T)=m$, contradicting $\nu_2(T)=\nu_2(S)=0$. Thus $\rho_T=m$, and since $w_T=m$, above each of the $m$ children of the last vertex of the stem of $T$ there is a chain; $\nu_2(T)=0$ forces all of them to have one vertex, and $V(T)\cong V(S)$. If $k_T<k_S$, Theorem \ref{teo:tallos}(ii), with the roles exchanged, gives $\rho_T=2$ and hanging chains of exactly $k_T$ vertices in $S$, hence $k_T=1$, and hanging chains of at least two vertices in $T$.
+\end{proof}
+
+The hypothesis $m\ge2$ is necessary: for $m=1$, $S=C_1^k[St_1]=L_{k+2}$ is linear and, by Theorem \ref{teo:simcasos}(i), $F_{S,T}$ is symmetric for every linear $T$ (for example, $(L_3,L_4)$). The exceptional case of Proposition \ref{prop:escobas} does occur: $Y=C_1[St_2]$ and $C_2[L_2,L_c]$, $c\ge2$, satisfy all the preceding conditions, and Proposition \ref{prop:Yaranas} is needed to rule them out.
+
+\paragraph{Caterpillars and spiders.}
+
+\begin{teo}[Caterpillars]\label{teo:orugas}
+If $S$ and $T$ are caterpillars, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or both are linear.
+\end{teo}
+\begin{proof}
+The ``if'' is Proposition \ref{prop:simsuf}, and if one is linear it is Theorem \ref{teo:simcasos}(i). Suppose that they are not, that $F_{S,T}$ is symmetric and that $V(S)\not\cong V(T)$, and let $w=w_S=w_T\ge2$. In a caterpillar, the vertices with $|S_v|\ge2$ are those of the spine, whose values $|S_v|$ are distinct; hence $\nu_j(S)\in\{0,1\}$ for $j\ge2$. Moreover, within caterpillars the counts determine crowns and trunks:
+\begin{itemize}
+\item $S^{(m)}$ is the disjoint union of $S_{v}$, with $v$ the lowest vertex of the spine with $|S_v|\le m$, and of isolated vertices (the maximal vertices hanging from lower vertices of the spine). $S_v$ is the caterpillar whose spine has, from top to bottom, the values $|S_\cdot|$ forming the set $\{j\le m:j\ge2,\ \nu_j(S)=1\}$, and the number of maximal vertices hanging from each vertex of the spine is the difference of consecutive values minus one (or the value minus one, at the highest vertex). Thus $S^{(m)}$ is determined, up to isomorphism, by $w$ and $\nu_2(S),\dots,\nu_m(S)$.
+\item In $S_{(m)}$, for each $j<m$ all the vertices of depth $j$ except at most one (the one on the spine) are maximal, and the one on the spine has $\delta_{j+1}(S)$ children. Thus $S_{(m)}$ is determined by $\delta_2(S),\dots,\delta_m(S)$.
+\end{itemize}
+Let $m$ be as in Corollary \ref{cor:criterio}. Then $\nu_j$ and $\delta_j$ coincide in $S$ and $T$ for $j<m$ and $\nu_m(S)-\nu_m(T)=w(\delta_m(S)-\delta_m(T))$. The left-hand side is in $\{-1,0,1\}$ and the right-hand side is a multiple of $w\ge2$, hence both vanish; by the two previous points, $S^{(m)}\cong T^{(m)}$ and $S_{(m)}\cong T_{(m)}$, contrary to the choice of $m$.
+\end{proof}
+
+\begin{teo}[Spiders]\label{teo:aranas}
+If $S$ and $T$ are spiders, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or both are linear.
+\end{teo}
+\begin{proof}
+The ``if'' is Proposition \ref{prop:simsuf}. Suppose $F_{S,T}$ symmetric, $S$ and $T$ non-linear (if one is, Theorem \ref{teo:simcasos}(i)) and, by Lemma \ref{lema:simconm}, $n_S\le n_T$. Let $a_1,\dots,a_r$ be the lengths of the legs of $S$ (number of vertices) and $N_j(S)=|\{i:a_i\ge j\}|$. Since $r=w_S\ge2$, each leg has at most $n_S-2$ vertices, and for $1\le j<n_S$ we have $\nu_j(S)=N_j(S)$ and $\delta_{j+1}(S)=N_j(S)$; the same for $T$ with $j<n_T$. For $m<n_S$, $S^{(m)}$ is the disjoint union of the chains $L_{\min(a_i,m)}$ and $S_{(m)}$ is the spider with legs $L_{\min(a_i,m-1)}$, so that both are determined by $N_1(S),\dots,N_m(S)$.
+
+We prove by induction that $N_j(S)=N_j(T)$ for $j<n_S$. For $j=1$ it is $w_S=w_T$. If it holds for $j<m$, with $2\le m<n_S$, then $S^{(m-1)}\cong T^{(m-1)}$ and $S_{(m-1)}\cong T_{(m-1)}$, and Theorem \ref{teo:primeradif} and Lemma \ref{lema:simconm} give $\nu_m(S)-\nu_m(T)=w(\delta_m(S)-\delta_m(T))$; but $\delta_m=N_{m-1}$ coincides in both, hence $N_m(S)=\nu_m(S)=\nu_m(T)=N_m(T)$. Finally $N_{n_S-1}(T)=N_{n_S-1}(S)=0$, so the legs of $T$ have at most $n_S-2$ vertices and $N_j(T)=N_j(S)$ for all $j$: the legs have the same lengths and $V(S)\cong V(T)$.
+\end{proof}
+
+For the mixed case the third coefficient is needed. For a tree $S$ let $b_S$ and $\ell_S$ be the numbers of vertices $v$ with $V(S_v)\cong V(St_2)$ and with $V(S_v)\cong V(L_3)$, and $g_S=\delta_3(S)$ the number of grandchildren of the root.
+
+\begin{prop}\label{prop:c3}
+With $w=w_S$,
+$$c_3(S,T)=\tbinom w3+a_S(w-1)+b_S+\ell_S+\Big(2\tbinom w2+a_S\Big)r_T+w\Big(\tbinom{r_T}2+g_T\Big).$$
+\end{prop}
+\begin{proof}
+An ideal $I$ of $P_{S,T}$ is a monotone family $v\mapsto I^v=\{u:(v,u)\in I\}$ of ideals of $V(T)$ (it grows as one goes up in $S$), and $|I|=\sum_v|I^v|$; the support $U=\{v:I^v\ne\emptyset\}$ is upward closed and each $I^v$, $v\in U$, contains the root of $T$. If $|I|=3$: either $|U|=3$ and all the $I^v$ are $\{r_T\}$, and $U$ is an upward closed set of size $3$ (three maximal vertices, a hanging chain of two vertices and another maximal vertex, or an $S_v$ with $V(S_v)\cong V(St_2)$ or $V(L_3)$); or $|U|=2$, with an $I^v$ of size $2$ (the root of $T$ and one of its $r_T$ children) at a vertex that is not below the other: two maximal vertices, in either order, or a hanging chain $v<l$ of two vertices with the large ideal at $l$; or $U$ is a maximal vertex and $I^v$ an ideal of $V(T)$ of size $3$, of which there are $\binom{r_T}2+g_T$.
+\end{proof}
+
+\begin{prop}\label{prop:Yaranas}
+Let $Y=C_1[St_2]$ (four vertices). For every $c\ge1$, $F_{Y,C_2[L_2,L_c]}$ is not symmetric. For $c\ge3$ the coefficients $c_0,\dots,c_3$ coincide ($1,2,5,11$); the first difference is $c_4$ ($21$ versus $20$) if $c=3$ and $c_5$ if $c\ge4$ ($38$ versus $34$ if $c=4$, and $38$ versus $35$ if $c\ge5$).
+\end{prop}
+\begin{proof}
+Let $T_c=C_2[L_2,L_c]$. By Lemma \ref{lema:local}(iii), $c_5(Y,T_c)$ depends only on the trunk $(T_c)_{(5)}=C_2[L_2,L_{\min(c,4)}]$ and $c_5(T_c,Y)$ on the crown $T_c^{(5)}=L_2\sqcup L_{\min(c,5)}$ (since $|V(T_c)|=c+3>5$). Thus both coefficients are constant for $c\ge5$; likewise $c_0,\dots,c_4$ depend only on $(T_c)_{(4)}$ and $T_c^{(4)}$, constant for $c\ge4$. It therefore suffices to compute the cases $c\le5$, which is done with the $q$-recursion (\fichero{scripts/shuffle_symmetry2.py} also verifies it up to $c=12$).
+\end{proof}
+
+In Lean the non-symmetry is formalized for all $c\ge1$, but not the values of the first difference (Table~\ref{0-tab:lean}): for $c\le4$ the full $F_{Y,T_c}$ is computed, and for $c\ge5$ one uses $c_5(Y,T_c)=38$ and $c_5(T_c,Y)=35$, with the stabilization given by Corollary \ref{cor:truncacion}(i) and by the root step of (iii); the values $21$, $20$ and $34$ are computed only by the script. With $c=4$ it is the second example of Remark \ref{obs:simevid}.
+
+\begin{teo}[Mixed case]\label{teo:mixto}
+If $S$ is a caterpillar and $T$ a spider, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or both are linear.
+\end{teo}
+\begin{proof}
+If $S$ is also a spider, or $T$ is also a caterpillar, it is one of the preceding theorems; suppose not, that $F_{S,T}$ is symmetric, and let $w=w_S=w_T$. Since $T$ is not a caterpillar, it has at least two legs with two or more vertices, and $a_T=\nu_2(T)\ge2$, whereas $a_S\le1$; moreover $r_T=w$. Corollary \ref{cor:simnec}(ii) gives $w(w-r_S)=a_T-a_S\in[1,w]$, hence $r_S=w-1$, $a_T=w$ (all the legs of $T$ have at least two vertices) and $a_S=0$. The root of $S$ has $w-1$ children and $w$ maximal vertices above; since $S$ is a caterpillar, at most one of its children is not maximal, hence exactly one, $x$, is not, the other $w-2$ are maximal, and $S_x$ is a caterpillar with two maximal vertices and $a_{S_x}=0$: $S_x=C_1^{j}[St_2]$ with $j\ge0$, and $S=C_{w-1}[C,\dots,C,C_1^j[St_2]]$. Let $\lambda$ be the number of legs of $T$ with at least three vertices. With Proposition \ref{prop:c3} ($b_S=1$, $\ell_S=0$, $g_T=w$, $b_T=0$, $\ell_T=\lambda$, $g_S=1$ if $j\ge1$ and $g_S=2$ if $j=0$) one obtains
+$$c_3(S,T)-c_3(T,S)=1+w^2-\lambda-w\,g_S .$$
+If $j\ge1$ it equals $1+w^2-w-\lambda\ge(w-1)^2>0$. If $j=0$ it equals $(w-1)^2-\lambda$, with $0\le\lambda\le w$, which vanishes only if $w=2$ and $\lambda=1$: $S=Y$ and $T=C_2[L_2,L_c]$ with $c\ge3$, excluded by Proposition \ref{prop:Yaranas}.
+\end{proof}
+
+\begin{corol}\label{cor:orugasaranas}
+Conjecture \ref{conj:simetria} is true when each of the trees $S$, $T$ is a caterpillar or a spider. In particular, in that class the symmetry of $F_{S,T}$ with $n_S\ne n_T$ forces both trees to be linear.
+\end{corol}
+
+The class includes the linear trees, the stars, the brooms and the two examples of Remark \ref{obs:simevid}: $C_1^4[St_2]$ versus $C_1^5[St_2]$ ($c_6$) and $Y$ versus $C_2[L_2,L_4]$ ($c_5$). Another pair of the class with the first difference at $c_6$ is that of the spiders $C_2[C,L_5]$ and $C_2[C,L_6]$.
+
+\begin{obs}[Evidence and checks]\label{obs:simevid2}
+\begin{enumerate}[{\rm (i)}]
+\item Theorem \ref{teo:primeradif} has been verified with exact arithmetic on all ordered pairs of distinct trees with at most $9$ vertices ($235\,710$ pairs; \fichero{scripts/shuffle_symmetry2.py} does it up to $8$), and Corollary \ref{cor:truncacion}, Proposition \ref{prop:tallo} and Proposition \ref{prop:c3} up to $7$ or $8$ vertices; the script also verifies the classification of Theorems \ref{teo:orugas}, \ref{teo:aranas} and \ref{teo:mixto} among the $286$ trees with at most $9$ vertices that are caterpillars or spiders.
+\item The mean of the heights does not give an order: the sign of $F'_{S,T}(1)/F_{S,T}(1)-n_Sn_T/2$ defines a tournament among the non-linear trees that is not transitive. For example, the deviation is positive ($1/2986$, $71/3780$ and $241/2655$) for the pairs $(C_1[St_3],C_1^2[St_2])$, $(C_1^2[St_2],C_2[C,Y])$ and $(C_2[C,Y],C_1[St_3])$. An argument based only on the mean would therefore have to be of a different nature from a comparison with a potential.
+\end{enumerate}
+\end{obs}
+
+\paragraph{What remains open.} Conjecture \ref{conj:simetria} in general, and with it the question of whether symmetry with $n_S\ne n_T$ forces both trees to be linear. Corollary \ref{cor:criterio} reduces each step to an equation between counts; the obstacle appears when, at a level $m$, the crowns or the trunks of $S$ and $T$ cease to be isomorphic with the same $\nu_m$ and $\delta_m$ (for example, a new $St_{m-1}$ in the crown of one and a lengthened chain in that of the other). A second-order version of Theorem \ref{teo:primeradif} would be needed, comparing $\iota_{m+1}(P_{\le m})$ for non-isomorphic crowns or trunks. Two concrete families that remain outside this section are the brooms $C_1^{k}[St_m]$, $m\ge2$, versus the exceptional trees of Proposition \ref{prop:escobas} that are not spiders, and the pairs $C_1^{k-1}[C_2[L_a,L_b]]$ ($a,b\ge k+1$) versus $C_1^{k'-1}[C_2[L_k,L_k]]$ ($k'>k\ge2$), which satisfy the conditions of Theorem \ref{teo:tallos}(ii); for $k=1$ they are a spider and a broom, and are covered by Theorem \ref{teo:mixto}. In the next section this second-order version is given (Theorem \ref{teo:segunda}) and, with the second coefficient of the stem (Theorem \ref{teo:tallo2}) and Lemma \ref{lema:E}, the second family is closed, so that the conjecture is proved for all trees with at most one vertex with two or more children (Theorem \ref{teo:aranastallo}), and the first is closed when the stem of the broom has at most three vertices (Corollary \ref{cor:escobas12}); in Section \ref{sec:escobas} it is also closed for stems of any length (Theorem \ref{teo:escobas3}, with a finite computer search Remark \ref{obs:sim6escobas}).
+
+\section{Symmetry: second order, stemmed spiders, and brooms}\label{sec:segundadif}
+
+We continue with Conjecture \ref{conj:simetria} and with the notation of Section \ref{sec:primeradif}: $P_{S,T}=V(S)^{\op}\times V(T)$, $c_j(S,T)$ is the number of order ideals of size $j$ of $P_{S,T}$, $\nu_j$ and $\delta_j$ count vertices with $|S_v|=j$ and at depth $j$, $S^{(m)}$ and $S_{(m)}$ are the crown and the trunk of level $m$, $w=w_S$, $a_S=\nu_2(S)$, $h_j(X)=[q^j]H_X$ with $H_X=\prod_v(1-q^{|X_v|})^{-1}$, and $k_T$, $\rho_T$ are the length of the stem of $T$ and the number of children of its last vertex. We write $\Delta_j=c_j(S,T)-c_j(T,S)$; by Lemma \ref{lema:simconm}, $F_{S,T}$ is symmetric if and only if $\Delta_j=0$ for all $j$.
+
+
+\paragraph{The second stem coefficient.}
+
+\begin{teo}\label{teo:tallo2}
+Let $Y$ be a tree with $Y_{(K)}\cong L_K$ for some $K\ge1$, and let $\rho=\delta_{K+1}(Y)$ and $g=\delta_{K+2}(Y)$. For every tree $X$, with $w=w_X$:
+$$c_j(X,Y)=h_j(X)\ (j\le K),\qquad c_{K+1}(X,Y)=h_{K+1}(X)+(\rho-1)w,$$
+$$c_{K+2}(X,Y)=h_{K+2}(X)+(\rho-1)\big(w(w-1)+a_X\big)+w\Big(\tbinom\rho2+g-1\Big).$$
+\end{teo}
+\begin{proof}
+As in Proposition \ref{prop:c3}, an order ideal of $P_{X,Y}$ is a monotone map $f:V(X)\to\J(V(Y))$ (increasing as one goes up in $X$) and its size is $\sum_v|f(v)|$. The ideals of $V(Y)$ of size $t\le K$ are the initial segments $J_t$ of the path starting at the root; those of size $K+1$ are $J_K$ plus one of the $\rho$ vertices of depth $K+1$, and those of size $K+2$ are $J_K$ plus two of them or plus one of them and a child of it: $\binom\rho2+g$ in total. (If $\rho=1$ everything still holds.)
+
+Let $f$ satisfy $\sum_v|f(v)|=j\le K+2$. Since $K\ge1$, at most one vertex $v$ satisfies $|f(v)|>K$ (two would add up to $2K+2>K+2$), and the set of such vertices is closed upwards, hence $v$ is maximal. If there is none, $f$ is a monotone map $V(X)\to\{0,\dots,K\}$ ($f(v)=J_{t(v)}$) of sum $j$; the monotone maps $V(X)\to\mathbb N$ of sum $j$ number $h_j(X)$ (Proposition \ref{prop:tallo}), and those taking some value $>K$ are: none if $j\le K$; the $w$ maps that take the value $K+1$ at a maximal vertex and $0$ elsewhere, if $j=K+1$; and, if $j=K+2$, those taking the value $K+2$ at a maximal vertex ($w$), or $K+1$ at a maximal vertex $v$ and $1$ at another vertex $u$, where $\{u,v\}$ is closed upwards: $u$ maximal ($w(w-1)$ ordered pairs) or $u$ the parent of $v$ with $v$ an only child ($a_X$ cases). If there is such a $v$, $f(v)=J_K\cup F$ with $|F|=i\ge1$ and the other values are segments $J_t$ of sum $j-K-i\le 2-i$: for $j=K+1$ there are $w\rho$; for $j=K+2$ there are $w(\binom\rho2+g)$ with $i=2$, and $\rho\,(w(w-1)+a_X)$ with $i=1$ (the vertex $u$ with $f(u)=J_1$ is, as before, another maximal vertex or the parent of $v$ if $v$ is an only child). Summing,
+$c_{K+2}=h_{K+2}-w-w(w-1)-a_X+\rho(w(w-1)+a_X)+w(\binom\rho2+g)$, which is the formula.
+\end{proof}
+
+The first two equalities are Proposition \ref{prop:tallo}. For example, for $X=C_1[St_2]$ and $Y=C_2[L_2,L_c]$, $c\ge2$ ($K=1$, $\rho=2$, $g=2$), we have $h_3(X)=5$ and $c_3(X,Y)=5+2+4=11$, as in Proposition \ref{prop:Yaranas}.
+
+\paragraph{The second difference.}
+
+For a tree $S$ and $i\ge1$ let $\lambda_i(S)=\sum_{|S_v|=i}w_{S_v}$ (the number of pairs formed by a vertex $v$ with $|S_v|=i$ and a maximal vertex above it) and $o_i(S)$ the number of vertices $v$ with $|S_v|=i$ that are an only child of their parent. For a vertex $u$ of $T$ let $e(u)$ be the number of vertices that are not on the path $[r_T,u]$ but whose parent is, and for $j\ge1$ let $\varepsilon_j(T)=\sum_{u\text{ of depth }j}e(u)$ and $\kappa_j(T)$ the number of unordered pairs of siblings of depth $j$. For $m\ge1$ we set
+\begin{multline*}
+\Phi_m(S,T)=\sum_{ij=m}\Big[\big(w\,\nu_i(S)-\lambda_i(S)+[j\ge2]\,o_i(S)\big)\delta_j(T)+\lambda_i(S)\,\varepsilon_j(T)\Big]\\
+-w\big(\delta_{m+1}(T)+\kappa_m(T)\big)+\sum_{ij=m+1}\nu_i(S)\,\delta_j(T),
+\end{multline*}
+with $w=w_S$. As in Lemma \ref{lema:local}, $P_{\le m}=\{x\in P_{S,T}:|{\downarrow}x|\le m\}$ and $\iota_j(Q)$ is the number of order ideals of size $j$ of $Q$.
+
+\begin{teo}[Second difference]\label{teo:segunda}
+For every pair of trees and every $m\ge3$, $c_{m+1}(S,T)=\iota_{m+1}(P_{\le m-1})+\Phi_m(S,T)$.
+\end{teo}
+\begin{proof}
+Let $I$ be an ideal of size $m+1$ that is not contained in $P_{\le m-1}$. If it contains an $x$ with $|{\downarrow}x|=m+1$, then $I={\downarrow}x$: these principal ideals are the $\sum_{ij=m+1}\nu_i(S)\delta_j(T)$ elements $(v,u)$ with $|S_v|\cdot d(u)=m+1$ (Lemma \ref{lema:local}). Otherwise, it contains an $x$ with $|{\downarrow}x|=m$, and $I={\downarrow}x\cup\{y\}$ with $y$ minimal in $P\setminus{\downarrow}x$; we count the pairs $(x,y)$ with $I$ non-principal and then correct for repetitions.
+
+Let $x=(v,u)$, $|S_v|=i$, $d(u)=j$, $ij=m$. The lower covers of $y=(v',u')$ in $P$ are the $(c,u')$ with $c$ a child of $v'$ and $(v',\text{parent of }u')$. If $u'=r_T$, $y$ is minimal in $P\setminus{\downarrow}x$ if and only if $v'\notin S_v$ and all the children of $v'$ are in $S_v$: either $v'$ is a maximal vertex outside $S_v$ ($w-w_{S_v}$ cases), or $v'$ is the parent of $v$ and $v$ is an only child. If $u'\ne r_T$, we must have $(v',\text{parent of }u')\in{\downarrow}x$, that is $v'\in V(S_v)$ and the parent of $u'$ in $[r_T,u]$; since $y\notin{\downarrow}x$, $u'\notin[r_T,u]$, and then no $(c,u')$ is in ${\downarrow}x$, hence $v'$ is maximal: $w_{S_v}\,e(u)$ cases. Conversely, all of them are minimal in $P\setminus{\downarrow}x$. The ideal ${\downarrow}x\cup\{y\}$ is principal if and only if $y>x$, which happens exactly if $y$ is the parent of $v$ with $u=r_T$ ($j=1$; then $|{\downarrow}y|=i+1=m+1$), or if $v$ is maximal ($i=1$), $v'=v$ and $u'$ is a child of $u$ ($\deg u$ cases). Thus, the number of pairs $(x,y)$ with $I$ non-principal is
+$$\sum_{ij=m}\ \sum_{|S_v|=i,\ d(u)=j}\Big(w-w_{S_v}+[j\ge2][v\text{ only child}]+w_{S_v}e(u)-[i=1]\deg u\Big),$$
+which is $\Phi_m(S,T)+w\,\kappa_m(T)-\sum_{ij=m+1}\nu_i(S)\delta_j(T)$, since $\sum_{d(u)=m}\deg u=\delta_{m+1}(T)$.
+
+An ideal ${\downarrow}x\cup\{y\}$ is counted twice if it is also ${\downarrow}x'\cup\{y'\}$ with $x'\ne x$ and $|{\downarrow}x'|=m$; since $x'$ is maximal in $I$, we have $x'=y$ and $|{\downarrow}y|=m$. For $y$ of the first kind $|{\downarrow}y|=1<m$; for the parent of $v$, $i+1=ij$ with $j\ge2$ forces $m=2$; for $y=(v',u')$ of the last kind, $|{\downarrow}y|=d(u')\le j+1$, and $d(u')=ij$ with $m\ge3$ forces $i=1$ and $d(u')=j=m$: $v'=v$ is maximal and $u'$ is a sibling of $u$. Each of these ideals has been counted exactly twice, and there are $w\,\kappa_m(T)$ of them. Subtracting gives the formula.
+\end{proof}
+
+\begin{corol}\label{cor:segunda}
+If $m\ge3$, $S^{(m-1)}\cong T^{(m-1)}$ and $S_{(m-1)}\cong T_{(m-1)}$, then $\Delta_{m+1}=\Phi_m(S,T)-\Phi_m(T,S)$.
+\end{corol}
+\begin{proof}
+By Lemma \ref{lema:local}(iii), $P_{\le m-1}(S,T)\cong P_{\le m-1}(T,S)$, and Theorem \ref{teo:segunda} is applied to both orders.
+\end{proof}
+
+Together with Theorem \ref{teo:primeradif} (which gives $\Delta_m$), Corollary \ref{cor:segunda} gives a second equation at the level where the truncations cease to be isomorphic, and it is precisely what is missing when $\nu_m$ and $\delta_m$ coincide but the crowns or the trunks do not: $\Phi_m$ sees the level-$m$ shapes through $\lambda_m$, $o_{m-1}$, $\varepsilon_{m-1}$ and $\kappa_m$. It has been verified (\fichero{scripts/shuffle_symmetry3.py}) on all triples $(S,T,m)$ of distinct trees with at most $7$ vertices in which it applies ($300$ triples, $230$ of them with non-isomorphic level-$m$ truncations); Theorem \ref{teo:segunda} itself, with $\iota_{m+1}(P_{\le m-1})$ computed by enumerating ideals, has been verified separately, with an independent program that is not in the repository, on all ordered pairs with at most $8$ vertices and $3\le m\le6$. It is not enough by itself: in the family of Proposition \ref{prop:famBcerca} the first difference can be up to $k+3$ levels above the first non-isomorphic level, and there a global argument is used (Lemma \ref{lema:E}).
+
+\paragraph{Crowns of chains.}
+
+\begin{lema}\label{lema:multicadenas}
+For a tree $Y$ and $c\ge1$, let $M_c(Y)=F_{L_c,Y}$. Then $M_c(Y)=\sum q^{|J_1|+\dots+|J_c|}$, the sum over the multichains $J_1\subseteq\dots\subseteq J_c$ of ideals of $V(Y)$, that is, over the multisets of at most $c$ nonempty ideals totally ordered by inclusion; $M_c(Y)\equiv M_{c'}(Y)\pmod{q^{c+1}}$ if $c\le c'$, and $M_\infty(Y)=\lim_cM_c(Y)$ is the series of all finite multichains. If the crown $S^{(m)}$ is a disjoint union of chains $L_{c_1},\dots,L_{c_r}$, then $c_j(S,T)=[q^j]\prod_iM_{c_i}(T)$ for $j\le m$.
+\end{lema}
+\begin{proof}
+The ideals of $V(L_c)^{\op}\times V(Y)$ are the monotone families of ideals of $V(Y)$ indexed by the chain; a multichain with more than $c$ nonempty ideals weighs at least $c+1$. The last claim is Corollary \ref{cor:truncacion}(iii).
+\end{proof}
+
+\begin{lema}\label{lema:espinas}
+Let $Y=C_1^{s-1}[C_2[L_x,L_y]]$ with $s\ge1$ (a stem of $s$ vertices, the last one with two legs of $x$ and $y$ vertices). The nonempty ideals of $V(Y)$ are the initial segments $J_1,\dots,J_s$ of the stem ($|J_t|=t$) and the $B(p,r)=J_s\cup\{$the first $p$ vertices of the first leg and the first $r$ of the second$\}$, $(p,r)\in[0,x]\times[0,y]\setminus\{(0,0)\}$, with $|B(p,r)|=s+p+r$ and $B(p,r)\subseteq B(p',r')$ if and only if $p\le p'$ and $r\le r'$. Every $J_t$ is contained in every $B(p,r)$.
+\end{lema}
+
+Thus, in $M_c(Y)$ a multichain is a multiset of ``small'' parts (sizes $1,\dots,s$) and a chain of ``large'' parts $B(p,r)$ (of weight $s+p+r$), with at most $c$ parts in total. We write $U(q)=\prod_{i\ge1}(1-q^i)^{-1}$, $P_s(q)=\prod_{i=1}^s(1-q^i)^{-1}$, $G_{c,s}(q)$ for the series of the partitions with at most $c$ parts, all $\le s$, and $B_t(q)$ for the series of the multichains $x_1\le\dots\le x_t$ in $\mathbb N^2\setminus\{0\}$ (componentwise order) with weight $\sum|x_i|$, $|x|=x_1+x_2$; $B_t^{(k)}$ is the same in $[0,k]^2\setminus\{0\}$. Thus $B_1=(1-q)^{-2}-1$.
+
+\paragraph{Stemmed spiders.}
+
+A \emph{stemmed spider} is a tree with exactly one vertex with two or more children: $C_1^{s}[C_r[L_{a_1},\dots,L_{a_r}]]$ with $s\ge0$ and $r\ge2$. It includes the spiders ($s=0$), the stars, and the brooms $C_1^s[St_r]$. Its stem has $k=s+1$ vertices and $\rho=r=w$.
+
+\begin{teo}\label{teo:aranastallo}
+If $S$ and $T$ each have at most one vertex with two or more children, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or both are linear.
+\end{teo}
+\begin{proof}
+The ``if'' is Proposition \ref{prop:simsuf}. Suppose $F_{S,T}$ is symmetric; if one is linear, so is the other (Theorem \ref{teo:simcasos}(i)). Otherwise, $S=C_1^{s}[C_r[L_{a_1},\dots,L_{a_r}]]$, $T=C_1^{t}[C_r[L_{b_1},\dots,L_{b_r}]]$ (the same $r=w_S=w_T\ge2$), and by Lemma \ref{lema:simconm} we may assume $s\le t$.
+
+\emph{Case $s=t$.} Let $A=\sum a_i$, $B=\sum b_i$ and, by symmetry, $A\le B$; let $N_j(S)=|\{i:a_i\ge j\}|$ and $N_j(T)$ the analogue. Since $r\ge2$, each leg has at most $A-1$ vertices, and for $j\le A$ we have $\nu_j(S)=N_j(S)$ (the branching vertex has $|S_v|=A+1$); likewise $\nu_j(T)=N_j(T)$ for $j\le B$. Moreover $\delta_j=1$ for $j\le s+1$ and $\delta_{s+1+i}=N_i$ in both. For $m\le A$ the crown $S^{(m)}$ is the union of the chains $L_{\min(a_i,m)}$ and the trunk $S_{(m)}$ is $L_m$ or $C_1^s[C_r[L_{\min(a_i,m-s-1)}]]$, determined by $s$ and $N_1,\dots,N_m$; the same for $T$. We prove by induction that $N_j(S)=N_j(T)$ for $j\le A$: for $j=1$ it is $w_S=w_T$; if it holds for $j<m$, with $2\le m\le A$, the crowns and trunks of level $m-1$ are isomorphic, and Theorem \ref{teo:primeradif} with Lemma \ref{lema:simconm} gives $\nu_m(S)-\nu_m(T)=w(\delta_m(S)-\delta_m(T))=0$, since $\delta_m$ depends only on $N_{m-s-1}$; hence $N_m(S)=N_m(T)$. In particular $N_A(T)=N_A(S)=0$: the legs of $T$ have fewer than $A$ vertices, and since $N_j$ coincides for $j<A$, the legs have the same lengths and $V(S)\cong V(T)$.
+
+\emph{Case $s<t$.} By Theorem \ref{teo:tallos}(ii) with $k_S=s+1<k_T$, $\rho_S=2$, hence $r=2$; the legs of $S$ have at least $k_S+1$ vertices and those of $T$ exactly $k_S$. With $k=k_S$ and $k'=k_T$: $S=C_1^{k-1}[C_2[L_a,L_b]]$ with $a,b\ge k+1$ and $T=C_1^{k'-1}[C_2[L_k,L_k]]$ with $k'>k$, which is the second open family of Section \ref{sec:primeradif}. If $k=1$, $S$ is a spider and $T=C_1^{k'-1}[St_2]$ a broom, and Theorem \ref{teo:mixto} suffices. If $k\ge2$, $F_{S,T}$ is not symmetric by Propositions \ref{prop:famBlejos} and \ref{prop:famBcerca}.
+\end{proof}
+
+\paragraph{The family $C_1^{k-1}[C_2[L_a,L_b]]$ versus $C_1^{k'-1}[C_2[L_k,L_k]]$.}
+
+In what follows $k'>k\ge2$, $k+1\le a\le b$, $S=C_1^{k-1}[C_2[L_a,L_b]]$, $T=C_1^{k'-1}[C_2[L_k,L_k]]$ and $N=|\{x\in\{a,b\}:x\ge k+2\}|$.
+
+\begin{prop}\label{prop:famBlejos}
+The coefficients $c_j$, $j\le k+1$, coincide, and
+\begin{enumerate}[{\rm (i)}]
+\item if $k'\ge k+2$, $\Delta_{k+2}=N-4<0$;
+\item if $k'=k+1$, $\Delta_{k+2}=N-2$, which is negative if $a=k+1$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Crowns and trunks of level $k$ coincide (two chains $L_k$; the path $L_k$), and at level $k+1$ we have $\nu_{k+1}(S)-\nu_{k+1}(T)=2-0=2(\delta_{k+1}(S)-\delta_{k+1}(T))$, so $c_j$ coincides for $j\le k+1$ by Theorem \ref{teo:primeradif}. The sizes $|T_v|$ are $1,\dots,k$ (twice each) and then $2k+1,\dots,2k+k'$, so that $\nu_j(T)=\nu_j(S)=2$ for $j\le k$, $\nu_{k+1}(T)=\nu_{k+2}(T)=0$ (since $k\ge2$), $\nu_{k+1}(S)=2$ and $\nu_{k+2}(S)=N$. As in Lemma \ref{lema:ganchos}, $H_S/H_T\equiv(1-q^{k+1})^{-2}(1-q^{k+2})^{-N}\equiv1+2q^{k+1}+Nq^{k+2}\pmod{q^{k+3}}$, hence $h_{k+2}(S)-h_{k+2}(T)=2\,h_1(T)+N=4+N$. By Theorem \ref{teo:tallo2} with $X=T$, $Y=S$, $K=k$, $\rho=2$, $g=\delta_{k+2}(S)=2$ and $a_T=2$: $c_{k+2}(T,S)=h_{k+2}(T)+4+4$. With $X=S$, $Y=T$ and $K=k'$: $c_{k+2}(S,T)=h_{k+2}(S)$ if $k'\ge k+2$, and $c_{k+2}(S,T)=h_{k+2}(S)+2$ if $k'=k+1$. Subtracting gives (i) and (ii); in (ii), $a=k+1$ gives $N\le1$.
+\end{proof}
+
+What remains is $k'=k+1$, $a\ge k+2$. Let $S_\infty=C_1^{k-1}[C_2[L_\infty,L_\infty]]$ (with the legs as long as needed; by Lemma \ref{lema:espinas}, $M_c(S_\infty)$ makes sense as a series) and
+$$E=M_\infty(T)-M_k(S_\infty),\qquad \tilde\varepsilon_c=M_\infty(T)-M_c(T),\qquad \tilde\eta=M_k(S_\infty)-M_k(S).$$
+
+\begin{lema}\label{lema:E}
+$E\equiv q^{2k+1}\pmod{q^{2k+2}}$ for all $k\ge1$, and $E\equiv q^{2k+1}(1+2q+4q^2+8q^3)\pmod{q^{2k+5}}$ for $k\ge4$.
+\end{lema}
+\begin{proof}
+By Lemma \ref{lema:espinas}, with $T$ of stem $k+1$ and legs $k$, and $S_\infty$ of stem $k$:
+$$M_\infty(T)=P_{k+1}\sum_{t\ge0}q^{t(k+1)}B^{(k)}_t,\qquad M_k(S_\infty)=\sum_{t=0}^{k}q^{tk}B_t\,G_{k-t,k}$$
+(in $T$ the small parts are arbitrary; in $S_\infty$, with $t$ large parts there remain at most $k-t$ small ones). Suppose $k\ge4$ and work modulo $q^{2k+5}$. With two large parts, $T$ weighs at least $2k+4$, with equality only for $B(1,0)$ or $B(0,1)$ repeated; with three, $S_\infty$ weighs at least $3k+3$. Thus
+$$E\equiv\big(P_{k+1}-G_{k,k}\big)+\big(q^{k+1}B^{(k)}_1P_{k+1}-q^kB_1G_{k-1,k}\big)+2q^{2k+4}-q^{2k}B_2G_{k-2,k}.$$
+We use the following congruences, all straightforward:
+\begin{enumerate}[{\rm (a)}]
+\item $P_{k+1}\equiv U-q^{k+2}U/(1-q)$: a partition of $n\le2k+4$ with largest part $t\ge k+2$ is $t$ plus an arbitrary partition of $n-t\le k+2\le t$.
+\item $G_{k,k}\equiv U-2\big(q^{k+1}U/(1-q)-q^{2k+3}-2q^{2k+4}\big)+q^{2k+1}U/(1-q)^2$. One removes from $U$ the partitions with largest part $\ge k+1$ (class $\mathcal A$) or with at least $k+1$ parts (class $\mathcal B$, conjugate to $\mathcal A$). In $\mathcal A$, with largest part $t=k+1$ the remainder ($\le k+3$) cannot have a part $k+2$ or $k+3$, which removes $q^{2k+3}+2q^{2k+4}$; for $t\ge k+2$ the remainder is arbitrary as in (a). In $\mathcal A\cap\mathcal B$, $n=2k+1+d$ with $d\le3$: if the largest part is $k+1+\alpha$ and there are $k+1+\beta$ parts, removing the largest one and one unit from each of the others leaves an arbitrary partition of $\gamma=d-\alpha-\beta$ (it fits, since $\gamma\le3<k$), hence $|\mathcal A\cap\mathcal B|$ has series $q^{2k+1}U/(1-q)^2$.
+\item $G_{k-1,k}\equiv U-q^kU/(1-q)-q^{k+1}U/(1-q)\pmod{q^{k+4}}$: one removes the partitions with largest part $\ge k+1$ and those with at least $k$ parts (conjugate to those with largest part $\ge k$), and there is none in both classes with weight $<2k$, and $2k\ge k+4$.
+\item $B_1^{(k)}\equiv B_1-2q^{k+1}/(1-q)^2\pmod{q^{k+4}}$: there are $i+1-2\max(0,i-k)$ points $(p,r)\in[0,k]^2$ with $p+r=i\le2k$.
+\item $G_{k-2,k}\equiv U\pmod{q^3}$, and (f) $B_2\equiv2q^2+4q^3+9q^4\pmod{q^5}$ (by direct count).
+\end{enumerate}
+By (a) and (b), $P_{k+1}-G_{k,k}\equiv q^{k+1}U\frac{2-q}{1-q}-q^{2k+1}\frac{U}{(1-q)^2}-2q^{2k+3}-4q^{2k+4}$. By (a), (c) and (d), and since the product of the two corrections is $O(q^{3k+4})$,
+$$q^{k+1}B^{(k)}_1P_{k+1}-q^kB_1G_{k-1,k}\equiv-q^kB_1U(1-q)+q^{2k}B_1U\,\frac{1+q-q^3}{1-q}-2q^{2k+2}\frac{U}{(1-q)^2},$$
+and $q^kB_1U(1-q)=q^{k+1}U(2-q)/(1-q)$ cancels the first term above. What remains is $E\equiv q^{2k}Q$ with
+$$Q=-q\frac{U}{(1-q)^2}-2q^2\frac{U}{(1-q)^2}+B_1U\frac{1+q-q^3}{1-q}-B_2U-2q^3-2q^4\pmod{q^5},$$
+which does not depend on $k$. With $U/(1-q)^2\equiv1+3q+7q^2+14q^3$, $B_1U\frac{1+q-q^3}{1-q}\equiv2q+9q^2+25q^3+55q^4$ and $B_2U\equiv2q^2+6q^3+17q^4$ we get $Q\equiv q+2q^2+4q^3+8q^4$.
+
+For $k\in\{1,2,3\}$ the first congruence is a finite computation: modulo $q^{2k+2}$, $M_\infty(T)$ is $M_{2k+1}(T)$ and $S_\infty$ can be replaced by the tree with legs of $2k+1$ vertices (\fichero{scripts/shuffle_symmetry3.py}, which also checks the second congruence up to $k=12$ and the congruences (a)--(f)).
+\end{proof}
+
+\begin{prop}\label{prop:famBcerca}
+Let $k'=k+1$ and $k+2\le a\le b$. Then $F_{S,T}$ is not symmetric. More precisely:
+\begin{enumerate}[{\rm (i)}]
+\item if $a\le2k-1$, $\Delta_j=0$ for $j\le a$ and $\Delta_{a+1}=-1-[a=b]$;
+\item if $a\ge2k+1$, $\Delta_j=0$ for $j\le2k$ and $\Delta_{2k+1}=1$;
+\item if $a=2k$, $\Delta_j=0$ for $j\le2k$ and $\Delta_{2k+1}=-[b=2k]$; if in addition $k\ge4$ and $b=2k+\beta$ with $\beta\ge1$, the first nonzero $\Delta_j$ is $\Delta_{2k+2}=-1$ ($\beta=1$), $\Delta_{2k+3}=-1$ ($\beta=2$), $\Delta_{2k+4}=1$ ($\beta=3$) or $\Delta_{2k+4}=2$ ($\beta\ge4$).
+\end{enumerate}
+The cases $a=2k<b$ with $k=2$, and with $k=3$ and $a=6$, are proved in Lean (Table~\ref{0-tab:lean}).
+\end{prop}
+\begin{proof}
+By Lemma \ref{lema:multicadenas}, $c_j(S,T)=[q^j]M_a(T)M_b(T)$ for $j\le a+b$ (the crown of $S$ is $L_a\sqcup L_b$ up to level $a+b$). The crown of $T$ is $L_k\sqcup L_k$ up to level $2k$ and $Z_t=C_1^t[C_2[L_k,L_k]]$ at level $2k+1+t$ ($0\le t\le k$). Since the root of $S$ has a single child $S'=C_1^{k-2}[C_2[L_a,L_b]]$, the $q$-recursion gives $F_{Z_t,S}=M_k(S)^2+\sum_{i=0}^{t}q^{2k+1+i}F_{Z_i,S'}$, and by Corollary \ref{cor:truncacion}(iii),
+$$c_j(T,S)=[q^j]M_k(S)^2+\tilde\kappa_{j-2k-1},\qquad\tilde\kappa_t=\sum_{i=0}^{t}[q^{t-i}]F_{Z_i,S'}\ (t\ge0),\quad\tilde\kappa_t=0\ (t<0),$$
+for $j\le 3k+1$. By Propositions \ref{prop:coefbajos} and \ref{prop:c3} ($w=2$, $a_{Z_i}=2$, $\ell_{Z_0}=2$ if $k\ge3$, $r_{S'}=1$ if $k\ge3$, $g_{S'}=1$ if $k\ge4$): $\tilde\kappa_0=1$, $\tilde\kappa_1=3$, and $\tilde\kappa_2=8$, $\tilde\kappa_3=18$ if $k\ge4$. Writing $M=M_\infty(T)$ and $M'=M_k(S_\infty)$,
+$$M_a(T)M_b(T)-M_k(S)^2=E\,(M+M')-(\tilde\varepsilon_a+\tilde\varepsilon_b)M+\tilde\varepsilon_a\tilde\varepsilon_b+2\tilde\eta M'-\tilde\eta^2 .$$
+Here $\tilde\eta\equiv0\pmod{q^{k+a+1}}$ (a multichain of $S_\infty$ that is not one of $S$ uses a $B(p,r)$ with $p>a$ or $r>b$), and $\tilde\varepsilon_c$ counts the multichains of $V(T)$ with more than $c$ parts; if their weight is $\le c+4$ all the parts have size $\le4\le k+1$ and are segments of the stem, so $\tilde\varepsilon_c\equiv q^{c+1}\pmod{q^{c+2}}$ and, for $k\ge3$, $[q^{c+1+e}]\tilde\varepsilon_c=\sum_{s\le e}p(s)$, with $p(s)$ the number of partitions of $s$, and $\tilde\lambda_e:=[q^{c+1+e}]\tilde\varepsilon_cM=1,3,8,18$ for $e=0,1,2,3$ (since $M\equiv U\pmod{q^4}$). Also $M+M'\equiv2U\pmod{q^4}$ if $k\ge3$, and $M+M'\equiv2\pmod q$ always.
+
+(i) Modulo $q^{a+2}$, with $a+1\le2k$: $E\equiv0$ (Lemma \ref{lema:E}), $\tilde\varepsilon_a\equiv q^{a+1}$, $\tilde\varepsilon_b\equiv[a=b]q^{a+1}$, the other terms vanish and $\tilde\kappa$ does not intervene.
+
+(ii) Modulo $q^{2k+2}$: the $\tilde\varepsilon$ vanish ($a+1\ge2k+2$), so does $\tilde\eta$, and $[q^{2k+1}]E(M+M')=2$; with $\tilde\kappa_0=1$, $\Delta_{2k+1}=1$.
+
+(iii) As in (ii), $\Delta_{2k+1}=2-\tilde\kappa_0-\tilde\lambda_0(1+[b=2k])=-[b=2k]$. If $k\ge4$ and $\beta\ge1$, modulo $q^{2k+5}$ the terms $\tilde\eta$ ($k+a+1=3k+1$) and $\tilde\varepsilon_a\tilde\varepsilon_b$ vanish, and
+$$\Delta_{2k+u}=X_u-\tilde\kappa_{u-1}-\tilde\lambda_{u-1}-\tilde\lambda_{u-1-\beta}\qquad(1\le u\le4),$$
+with $\tilde\lambda_e=0$ if $e<0$ and $X_u=[q^{2k+u}]E(M+M')=2\sum_{u'\le u}[q^{2k+u'}]E\;p(u-u')=2,6,16,38$ by Lemma \ref{lema:E}. Since $\tilde\kappa_{u-1}=\tilde\lambda_{u-1}$, we are left with $\Delta_{2k+u}=(0,0,0,2)_u-\tilde\lambda_{u-1-\beta}$, which gives the values in the statement.
+
+For $k\in\{2,3\}$ and $a=2k<b$, Lemma \ref{lema:local}(iii) reduces the infinitely many values of $b$ to a finite number: it suffices to look at $c_j$ with $j\le9$ if $k=2$ and with $j\le10$ if $k=3$, and those coefficients depend on $b$ only through $\min(b,j)$ via the crown and through $\min(b,j-k)$ via the trunk. In Lean (Table~\ref{0-tab:lean}) this stabilization is used, and the remaining coefficients are computed in the kernel with an evaluator truncated modulo $q^K$. For $k=2$ and $a=4<b$ the first difference is in $c_6$, $c_7$ or $c_8$ ($b=5,6,7$) or in $c_9$ ($b\ge8$; for example $c_9=428$ versus $430$ for $b\ge9$) and for $k=3$, $a=6$, in $c_8$, $c_9$ or $c_{10}$ ($700$ versus $698$ for $b\ge10$).
+\end{proof}
+
+For $k=2$ the non-symmetry is formalized (Table~\ref{0-tab:lean}) for $S=C_1[C_2[L_A,L_B]]$, $A,B\ge3$, and $T=C_1^c[C_2[L_2,L_2]]$, $c\ge2$ (the five regimes of Propositions \ref{prop:famBlejos} and \ref{prop:famBcerca}, with $c_4$, $c_5$ and $c_9$ stable and nine isolated cases). The other claims of this section, except the cases $k=3$, $a=6<b$ of Proposition \ref{prop:famBcerca} (Table~\ref{0-tab:lean}), are proved only on paper. (The symbols with a tilde, $\tilde\kappa_t$, $\tilde\lambda_e$, $\tilde\varepsilon_c$ and $\tilde\eta$, are local to Proposition \ref{prop:famBcerca} and should not be confused with $\kappa_j(T)$, $\lambda_i(S)$, $\varepsilon_j(T)$ or with the unit tree $\eta$.)
+
+Numerically, the second congruence of Lemma \ref{lema:E} also holds for $k=3$ (not for $k=2$: the coefficient of $q^8$ is $7$, not $8$), and so do the values of Proposition \ref{prop:famBcerca}(iii): for $k=3$, $a=6$ and $b=7,8,9$ the first difference is $\Delta_8=-1$, $\Delta_9=-1$ and $\Delta_{10}=1$, and for $b\ge10$ it is $\Delta_{10}=2$.
+
+\paragraph{Brooms versus the exceptional trees.}
+
+Let now $S=C_1^k[St_m]$ and $T$ an exceptional tree of Proposition \ref{prop:escobas} that is not a spider: the root of $T$ has two children, $w_T=m$ and every maximal vertex is an only child (equivalently, $\nu_2(T)=m$). Since $T$ is not a spider, $m\ge3$. Let $\ell_T$ be the number of vertices $v$ with $V(T_v)\cong V(L_3)$.
+
+\begin{prop}\label{prop:escobas2}
+\begin{enumerate}[{\rm (i)}]
+\item $\Delta_3=m\big(\delta_3(T)-\delta_3(S)\big)-\ell_T$, with $\delta_3(S)=m$ if $k=1$ and $\delta_3(S)=1$ if $k\ge2$. If $k=1$, $\Delta_3\le0$, with equality if and only if $\delta_3(T)=m$ and $\ell_T=0$; if $k\ge2$, $\Delta_3\ge0$, with equality if and only if $\delta_3(T)=2$ and $\ell_T=m$.
+\item If $k=1$ and $\Delta_3=0$, then $T=C_2[X_1,X_2]$ with $X_i=L_2$ or $X_i=C_{d_i}[L_2,\dots,L_2]$, $d_i\ge2$ (and some $d_i\ge2$); setting $d_i=1$ if $X_i=L_2$, $m=d_1+d_2$ and $\Delta_4=m\big(\delta_4(T)-d_1d_2-1\big)+[m=3]<0$.
+\item If $k\ge2$ and $\Delta_3=0$, then $\Delta_4=m\big(\delta_4(T)-2\big)-\nu_4(T)+[m=3]-[k=2]\,m(m-1)$, which is negative if $k=2$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) It is Proposition \ref{prop:c3} with $w=m$, $a_S=b_S=\ell_S=0$ ($m\ge3$), $r_S=1$, $a_T=m$, $r_T=2$ and $b_T=0$ (no vertex of $T$ has two maximal children): $c_3(S,T)-c_3(T,S)=4\binom m2+m(1+g_T)-m(m-1)-\ell_T-2\binom m2-m-m\,g_S=m(g_T-g_S)-\ell_T$. The children of the root of $T$ are not maximal, hence $2\le\delta_3(T)\le w_T=m$, and $0\le\ell_T\le\nu_3(T)\le m$ by \eqref{eq:nuw}; the inequalities follow.
+
+(ii) If $\delta_3(T)=m=w_T$, each vertex of depth $3$ has a unique maximal vertex above it, so its subtree is a chain, and all maximal vertices are above some such vertex (they have depth $\ge3$). With $\ell_T=0$ these chains have one or two vertices, and one with one vertex is an only child. If a child $x$ of the root has a single child, this one is maximal ($X=L_2$; if it were $L_2$, $T_x=L_3$); if it has $d\ge2$, all are $L_2$. The crowns: $T^{(4)}=m\,L_2$ (the non-linear $X_i$ have $2d_i+1\ge5$ vertices), hence $c_4(T,S)=[q^4]M_2(S)^m$ by Lemma \ref{lema:multicadenas}; and $S^{(4)}$ is $m$ points, or $St_3$ if $m=3$, hence $c_4(S,T)=[q^4]I_T^m+[m=3]$, with $I_T=F_{C,T}$ the series of the ideals of $V(T)$. Counting,
+\begin{gather*}
+I_T\equiv1+q+2q^2+(m+1)q^3+\Big(m+\tbinom{d_1}2+\tbinom{d_2}2+\delta_4(T)\Big)q^4,\\
+M_2(S)\equiv1+q+2q^2+(m+1)q^3+\Big(\tbinom m2+m+1\Big)q^4
+\end{gather*}
+modulo $q^5$ (the ideals of $V(S)$ of size $\le2$ are unique, and those of size $2+i$ are subsets of $i$ maximal vertices). Since they coincide up to $q^3$, $\Delta_4=m(\binom{d_1}2+\binom{d_2}2+\delta_4-\binom m2-1)+[m=3]=m(\delta_4-d_1d_2-1)+[m=3]$. If $d_1,d_2\ge2$, $\delta_4=m$ and this is $-m(d_1-1)(d_2-1)\le-m$; if $d_1=1$, $\delta_4=d_2=m-1$ and it is $-m+[m=3]$.
+
+(iii) Now the two children of the root have a single child and every maximal vertex is the end of a hanging chain of at least three vertices; thus $\nu_1=\nu_2=\nu_3=m$, the vertices with $|T_v|=4$ are ends of chains $L_4$, and $I_T\equiv1+q+2q^2+3q^3+(2+\delta_4)q^4\pmod{q^5}$. As before $c_4(S,T)=[q^4]I_T^m+[m=3]=m(2+\delta_4)+10\binom m2+6\binom m3+\binom m4+[m=3]$. The trunk of $S$ is $L_{k+1}$ and $\rho_S=m$, hence by Theorem \ref{teo:tallo2} $c_4(T,S)=h_4(T)$ if $k\ge3$ and $h_4(T)+m(m-1)$ if $k=2$, with
+$h_4(T)=[q^4](1-q)^{-m}(1-q^2)^{-m}(1-q^3)^{-m}(1-q^4)^{-\nu_4}=\binom{m+3}4+m\binom{m+1}2+\binom{m+1}2+m^2+\nu_4$. Subtracting gives the formula, and if $k=2$, since $\delta_4\le m$, $\Delta_4\le m(m-2)+1-m(m-1)<0$.
+\end{proof}
+
+\begin{corol}\label{cor:escobas12}
+If $S=C_1^k[St_m]$ with $m\ge2$ and $0\le k\le2$, $F_{S,T}$ is symmetric if and only if $V(T)\cong V(S)$.
+\end{corol}
+\begin{proof}
+For $k=0$, $S=St_m$ and it is Theorem \ref{teo:simcasos}(ii). For $k=1,2$, by Proposition \ref{prop:escobas}, if $F_{S,T}$ is symmetric and $V(T)\not\cong V(S)$, $T$ is exceptional; if it is a spider, Theorem \ref{teo:mixto} rules it out (a broom is a caterpillar), and if not, Proposition \ref{prop:escobas2} does.
+\end{proof}
+
+For $k\ge3$ Proposition \ref{prop:escobas2} only gives necessary conditions: $\delta_3(T)=2$, $\ell_T=m$ and $m(\delta_4(T)-2)+[m=3]=\nu_4(T)$ (hence $(\delta_4,\nu_4)$ is $(2,0)$ or $(3,m)$ if $m\ge4$, and $(2,1)$ if $m=3$), and the configurations keep branching level by level; the case $k\ge3$ is settled in Section \ref{sec:escobas}. One can, however, check all $k$ at once for each $T$:
+
+\begin{obs}[Check]\label{obs:simevid3}
+For fixed $T$, let $S_k=C_1^k[St_m]$. If the first difference of $(S_k,T)$ is in $c_j$ with $j\le k+1$, the same occurs, with the same value, for all $k'\ge k$: for $i\le k+1$, the trunk $(S_k)_{(i)}=L_i$ and the crown $S_k^{(i)}$ (the $m$ maximal vertices and the stem vertices with $m<|S_v|\le i$) do not depend on $k$, and Lemma \ref{lema:local}(iii) applies. Thus, by increasing $k$ until $j\le k+1$, one checks that $F_{S_k,T}$ is not symmetric for all $k\ge1$ and all $41\,748$ exceptional trees that are not spiders with at most $21$ vertices; the first difference at the $k$ where the computation stops (the first one with $j\le k+1$, from which on it no longer changes) is always in $c_3,\dots,c_7$ ($40\,714$, $921$, $88$, $15$ and $10$ trees). For a specific pair $(S_k,T)$, with a smaller $k$, the first difference can lie higher: with more than $21$ vertices it reaches $c_{k+4}$ and $c_8$, and always $j\le\min(k+4,10)$ (Remark \ref{obs:cercanos}). This computation up to $21$ vertices is not in the repository (it takes a few minutes), but two independent implementations, neither of them in the repository, give the same number of trees and the same distribution; \fichero{scripts/shuffle_symmetry3.py} does it up to $16$ vertices, and also checks the formulas of Proposition \ref{prop:escobas2}, Theorem \ref{teo:tallo2} (pairs with at most $7$ vertices), Corollary \ref{cor:segunda}, Lemma \ref{lema:E}, the values of Propositions \ref{prop:famBlejos} and \ref{prop:famBcerca} ($2\le k\le9$, $1821$ pairs) and Theorem \ref{teo:aranastallo} among the $1172$ trees with at most $14$ vertices and at most one branching vertex ($1158$ stemmed spiders and $14$ linear trees) (evaluation modulo $2^{61}-1$, as in Remark \ref{obs:simevid}).
+\end{obs}
+
+\paragraph{Other avenues explored.} (1) \emph{Roots of unity.} If $F_{S,T}$ is symmetric, $F_{S,T}(\zeta)=\zeta^{n_Sn_T}\,\overline{F_{S,T}(\zeta)}$ for $|\zeta|=1$. Numerically (in exploratory computations that are not in the repository) it is a very fine invariant: of the $3471$ unordered pairs of distinct trees with between $2$ and $7$ vertices that are not both linear, all but two are separated by some $\zeta$ of order $2$, $3$, $4$, $5$, $6$ or $8$, and in all the pairs of Proposition \ref{prop:famBcerca} with $k\le5$ that we have tried $\zeta=e^{2\pi i/6}$ suffices; but we have not found a formula for $F_{S,T}(\zeta)$ (nor for $F_{S,T}(-1)$, which moreover only tells whether $n_Sn_T$ is odd). (2) \emph{Moments at $q=1$.} The mean does not give an order (Remark \ref{obs:simevid2}(ii)); in those same $3471$ pairs both the mean and the third central moment distinguish $F_{S,T}$ from a symmetric distribution, without our having found a manageable expression for them. (3) \emph{The difference $F_{S,T}-F_{T,S}$.} It does not satisfy a closed recursion: the $q$-recursion of $F_{S,T}$ and that of $F_{T,S}$ decompose the two trees in opposite senses, and the difference mixes both. Theorems \ref{teo:primeradif} and \ref{teo:segunda} are the first two orders of its expansion in powers of $q$, and Lemma \ref{lema:E} shows that in general one must go to orders that grow with the height of the trees.
+
+\section{Symmetry: brooms}\label{sec:escobas}
+
+We continue with Conjecture \ref{conj:simetria} and with the notation of Sections \ref{sec:primeradif} and \ref{sec:segundadif} ($c_j$, $\Delta_j$, $\nu_i$, $\delta_j$, the trunk $T_{(d)}$, $w_T=\nu_1(T)$), with $H_T=\prod_v(1-q^{|T_v|})^{-1}=\prod_i(1-q^i)^{-\nu_i(T)}$ and $h_j(T)=[q^j]H_T$. Moreover $I_T=F_{C,T}=\sum_jI_j(T)q^j$ is the series of the ideals of $V(T)$ ($I_j(T)$ is the number of ideals with $j$ elements) and $P_\ell=\prod_{i=1}^{\ell}(1-q^i)^{-1}$, with coefficients $P_\ell(j)$. We write $S_k=C_1^k[St_m]$ for the broom (a path of $k+1$ vertices with $m$ maximal vertices on top of the last one).
+
+The main result closes the first of the two open families of Section \ref{sec:primeradif}:
+
+\begin{teo}[Brooms]\label{teo:escobas3}
+Let $k\ge0$ and $m\ge2$. For every tree $T$, $F_{S_k,T}$ is symmetric if and only if $V(T)\cong V(S_k)$.
+\end{teo}
+
+The proof is on paper except in the cases of Remark \ref{obs:sim6escobas} (the rest is closed by hand by Theorem \ref{teo:sim6B}): for them Proposition \ref{prop:pequeno} (the regime $m\le7$) is a finite computer search, reproduced by \fichero{scripts/shuffle_symmetry4.py} and not formalized; the theorem is thus a computer-assisted result in those cases. For $k\le2$ it is Corollary \ref{cor:escobas12}; what is new is $k\ge3$. The idea is as follows. By Proposition \ref{prop:escobas} and Proposition \ref{prop:escobas2}(i), it suffices to treat the trees $T$ of a very specific class $\mathcal T_m$ (the root has two children, each with a single child, and all hanging chains have at least three vertices). For them, symmetry with $S_k$ forces a series $D_T$ that depends only on $T$ to start exactly at $q^{k+2}$, with prescribed coefficients at $q^{k+2}$, $q^{k+3}$ and $q^{k+4}$ (Proposition \ref{prop:reduccion}); this requires a formula for $c_{K+s}(T,S_k)$ with $s\le3$ (Lemma \ref{lema:tallo3}), which generalizes Theorem \ref{teo:tallo2}. In particular, for each $T$ at most one $k$ is possible. If $m$ is large with respect to $k$, an integrality argument forces $I_T$ to agree with $P_\ell$ up to order $k+1$, which only happens for six ``bottoms'' of $T$ (Lemma \ref{lema:fondo}) and with $k\le5$; in each of them, the next two coefficients give quadratic identities with no solution (Proposition \ref{prop:grande}). The remaining case, $m\le7$ with $k+2\ge m$, is the finite search (Proposition \ref{prop:pequeno}).
+
+\paragraph{The coefficients $c_{K+s}$ against a broom.}
+
+\begin{lema}\label{lema:tallo3}
+Let $K\ge1$, $\rho\ge1$ and $Y=C_1^{K-1}[St_\rho]$ (that is, $Y_{(K)}\cong L_K$, there are $\rho$ vertices at depth $K+1$ and all of them are maximal). For a tree $X$ and $r\ge0$ let
+$$N_r(X)=\sum_{v\text{ maximal in }X}h_r\big(V(X)\setminus\{v\}\big),$$
+where $h_r(Q)$ is the number of monotone maps $Q\to\mathbb N$ (increasing upwards) with sum $r$. Then, for $1\le s\le K+1$,
+$$c_{K+s}(X,Y)=h_{K+s}(X)+\sum_{i=1}^{s}\Big(\tbinom\rho i-1\Big)N_{s-i}(X).$$
+\end{lema}
+\begin{proof}
+As in Theorem \ref{teo:tallo2}, the ideals of $P_{X,Y}$ of size $n$ are the monotone maps $f:V(X)\to\J(V(Y))$ with $\sum_v|f(v)|=n$. The ideals of $V(Y)$ are the initial segments $J_0\subset\dots\subset J_K$ of the stem ($|J_t|=t$) and the sets $J_K\cup B$ with $B$ a nonempty subset of the $\rho$ maximal vertices, of size $K+|B|$. Let $n=K+s$ with $1\le s\le K+1$. Two vertices with $|f(v)|>K$ would add up to at least $2K+2>n$, and the set of such vertices is upward closed; thus either $|f(v)|\le K$ for every $v$, and then $f(v)=J_{|f(v)|}$ and $f$ is the same as a monotone map $g:V(X)\to\{0,\dots,K\}$ with sum $n$, or there is exactly one $v$, maximal, with $f(v)=J_K\cup B$, $|B|=i\ge1$, and on the rest $f$ is a monotone map $V(X)\setminus\{v\}\to\{0,\dots,K\}$ with sum $s-i\le K$ (compatibility with $f(v)$ is automatic). There are $\binom\rho i$ sets $B$, so the second case contributes $\sum_i\binom\rho iN_{s-i}(X)$. Likewise, the monotone maps $V(X)\to\mathbb N$ with sum $n$ that take some value greater than $K$ take it at a single vertex, maximal, with value $K+i$, $1\le i\le s$, and there are $\sum_{i=1}^sN_{s-i}(X)$ of them; thus the first case contributes $h_n(X)-\sum_{i=1}^{s}N_{s-i}(X)$.
+\end{proof}
+
+With $N_0(X)=w_X$ and $N_1(X)=w_X(w_X-1)+a_X$, the cases $s=1,2$ are Theorem \ref{teo:tallo2} with $g=0$.
+
+\paragraph{The class $\mathcal T_m$.} For $m\ge3$ let $\mathcal T_m$ be the set of trees $T$ with $w_T=m$ that are not spiders, whose root has two children $x_1,x_2$, each with a single child $y_1,y_2$, and in which every maximal vertex is the end of a hanging chain with at least three vertices. Thus $\nu_1(T)=\nu_2(T)=\nu_3(T)=m$ and $T_{(3)}$ is the five-vertex tree $C_2[L_2,L_2]$. For a maximal vertex $v$ let $\chi(v)$ be the number of vertices of the longest hanging chain ending at $v$ (one goes down from $v$ as long as the previous vertex has a single child; the last vertex of the chain is a child of a vertex with at least two children), and let $\chi_T=\min_v\chi(v)\ge3$. By \emph{the hanging chains of $T$} we mean these maximal chains, one per maximal vertex. A vertex with at least two children has above it, for each child, a whole hanging chain, of at least three vertices, hence
+\begin{equation}\label{eq:siete}
+\begin{gathered}
+\text{if }v\text{ does not belong to a hanging chain, }|T_v|\ge7;\\
+\nu_i(T)=|\{v\text{ maximal}:\chi(v)\ge i\}|\quad(4\le i\le6).
+\end{gathered}
+\end{equation}
+
+\begin{lema}\label{lema:clase}
+Let $k\ge2$, $m\ge2$ and $T$ a tree such that $F_{S_k,T}$ is symmetric, $V(T)\not\cong V(S_k)$ and $T$ is not a spider. Then $m\ge3$ and $T\in\mathcal T_m$.
+\end{lema}
+\begin{proof}
+By Proposition \ref{prop:escobas}, $T$ is exceptional: the root has two children, $w_T=m$ and every maximal vertex is an only child; since it is not a spider, $m\ge3$. By Proposition \ref{prop:escobas2}(i), $\Delta_3=0$ forces $\delta_3(T)=2$ and the existence of $m$ vertices $v$ with $V(T_v)\cong V(L_3)$ (that is, $\ell_T=m$ with the $\ell_T$ there); since they have $|T_v|=3$ and $\nu_3(T)\le m$ by \eqref{eq:nuw}, $\nu_3(T)=m$. The children of the root are not maximal, so each has exactly one child; and the $m$ vertices with $T_v\cong L_3$ are disjoint and contain one maximal vertex each, so every maximal vertex is the end of a hanging chain of at least three vertices.
+\end{proof}
+
+\begin{corol}\label{corol:Es}
+If $T\in\mathcal T_m$, $k\ge1$ and $0\le s\le\min(3,k+2)$, then $c_{k+1+s}(T,S_k)=h_{k+1+s}(T)+E_s(m)$, with $E_0=0$ and
+$$E_s(m)=\sum_{i=1}^{s}\Big(\tbinom mi-1\Big)N_{s-i},\qquad N_0=m,\quad N_1=m^2,\quad N_2=m\Big(\tbinom{m+1}2+m\Big);$$
+that is, $E_1=m(m-1)$, $E_2=m^2(m-1)+m\big(\binom m2-1\big)$ and $E_3=(m-1)N_2+\big(\binom m2-1\big)m^2+\big(\binom m3-1\big)m$.
+\end{corol}
+\begin{proof}
+For $s=0$ it is Proposition \ref{prop:tallo} (the stem of $S_k$ has $k+1$ vertices); for $s\ge1$ it is Lemma \ref{lema:tallo3} with $K=k+1$ and $\rho=m$. It remains to compute $N_r=N_r(T)$, $r\le2$. For a poset $Q$ with $w$ maximal elements and $a$ elements whose only upper cover is maximal, $h_0=1$, $h_1=w$ and $h_2=\binom{w+1}2+a$ (one maximal element with value $2$, two maximal elements with value $1$, or $x$ and its only child, maximal, with value $1$). If $v$ is maximal in $T$, its parent $p$ has $v$ as its only child and the parent of $p$ has only $p$ (chains of at least three vertices); in $V(T)\setminus\{v\}$, $p$ becomes maximal and stops counting in $a$, and the parent of $p$ starts counting: $w=m$ and $a=m$. Thus $h_1=m$, $h_2=\binom{m+1}2+m$, and $N_r=m\,h_r$.
+\end{proof}
+
+\paragraph{The stable series and the reduction.}
+
+Let $T$ be a tree with $w_T=m\ge2$. By Lemma \ref{lema:local}(iii), $c_j(S_k,T)$ does not depend on $k$ as soon as $m+k+1\ge j$: the crowns $S_k^{(j)}$ coincide. We write
+$$\mathcal A_j(T)=c_j(S_j,T),\qquad D_j(T)=\mathcal A_j(T)-h_j(T),$$
+so that $c_j(S_k,T)=\mathcal A_j(T)$ for $j\le m+k+1$. Three locality properties, all from Corollary \ref{cor:truncacion}: (a) $\mathcal A_j(T)$ only depends on $T_{(j)}$, and $\mathcal A_j(T)=\mathcal A_j(T_{(j-1)})+m\,\delta_j(T)$; (b) $h_j(T)$ only depends on $\nu_1(T),\dots,\nu_j(T)$, and $h_j(T)=[q^j]\prod_{i<j}(1-q^i)^{-\nu_i(T)}+\nu_j(T)$; (c) for $j\le m$, $\mathcal A_j(T)=[q^j]I_T^m$, since the crown of level $m$ of $S_j$ consists of $m$ isolated vertices.
+
+\begin{prop}\label{prop:reduccion}
+Let $k\ge3$, $T\in\mathcal T_m$ and $F_{S_k,T}$ symmetric. Then
+$$D_j(T)=0\ (j\le k+1),\qquad D_{k+1+s}(T)=E_s(m)\ (s=1,2,3).$$
+In particular $k=\theta(T)-2$, where $\theta(T)$ is the least $j$ with $D_j(T)\ne0$: for each $T$ there is at most one possible $k$.
+\end{prop}
+\begin{proof}
+By Lemma \ref{lema:simconm}, $c_j(S_k,T)=c_j(T,S_k)$ for all $j$. For $j\le k+4\le m+k+1$ the left-hand side is $\mathcal A_j(T)$, and the right-hand side is $h_j(T)$ if $j\le k+1$ and $h_j(T)+E_{j-k-1}(m)$ if $k+2\le j\le k+4$ (Corollary \ref{corol:Es}; $s\le3\le k+2$). Since $E_1(m)=m(m-1)\neq0$, $\theta(T)=k+2$.
+\end{proof}
+
+The uniqueness of $k$ holds for any tree in place of $St_m$ whose root has at least two children: if $F_{C_1^k[X],U}$ and $F_{C_1^{k'}[X],U}$ are symmetric, then $k=k'$, and the cases $s\le1$ of Proposition \ref{prop:reduccion} suffice. It is formalized in Lean (Table~\ref{0-tab:lean}).
+
+In what follows we fix $k\ge3$, $T\in\mathcal T_m$ and assume that $T$ satisfies the conditions of Proposition \ref{prop:reduccion}; we write $\theta=\theta(T)=k+2\ge5$ and will reach a contradiction. We distinguish the \emph{large regime}, $m\ge\theta+1$, and the \emph{small regime}, $m\le\theta$. (The symbols $\theta$, $\mu_0$, $\mu_1$, $\mu_2$, $\xi_1$, $\xi_2$ and $e'(u)$ of this section should not be confused with the $\kappa_j(T)$, $\lambda_i(S)$, $\varepsilon_j(T)$ and $e(u)$ of Theorem \ref{teo:segunda}.)
+
+\paragraph{Integrality.}
+
+\begin{lema}\label{lema:integral}
+Let $T\in\mathcal T_m$ and $5\le K\le m+1$ be such that $D_j(T)=0$ for $j<K$, and let $\ell=\min(\chi_T,K-1)$. Then $\nu_i(T)=m$ for $i\le\ell$ and $\nu_i(T)=0$ for $\ell<i<K$; $I_T\equiv P_\ell\pmod{q^K}$; and $\chi(v)=\ell$ for every maximal vertex $v$ if $\ell<K-1$, and $\chi(v)\ge K-1$ if $\ell=K-1$.
+\end{lema}
+\begin{proof}
+For $j<K$ we have $j\le m$, hence $[q^j]I_T^m=\mathcal A_j(T)=h_j(T)$: $I_T^m\equiv H_T\pmod{q^K}$, and since both series start with $1$, $I_T\equiv H_T^{1/m}=\prod_i(1-q^i)^{-\nu_i/m}$ in $\mathbb Q[[q]]$. We prove by induction on $i=4,\dots,K-1$ that $\nu_i\in\{0,m\}$ (for $i\le3$, $\nu_i=m$). If it holds for the indices less than $i$, the product of the factors with index less than $i$ has integer coefficients, and the coefficient of $q^i$ in $\prod_{i'\le i}(1-q^{i'})^{-\nu_{i'}/m}$ is that of this product plus $\nu_i/m$; since $[q^i]I_T$ is an integer, $\nu_i/m$ is an integer, and $0\le\nu_i\le m$ by \eqref{eq:nuw}. Now, $\nu_i=m$ if and only if $i\le\chi_T$: if $i\le\chi_T$, the $m$ final segments of $i$ vertices of the hanging chains are $m$ vertices with $|T_v|=i$; if $i>\chi_T$ and $\nu_i=m$, the $m$ subtrees $T_v$ of size $i$ are disjoint and each contains a single maximal vertex, so they are chains, and every maximal vertex $u$ would have $\chi(u)\ge i$, contradicting $\chi_T<i$. Thus $\nu_i=m$ for $i\le\ell$ and $\nu_i=0$ for $\ell<i<K$, and $I_T\equiv P_\ell\pmod{q^K}$. If $\ell<K-1$, then $\ell=\chi_T$ and $\nu_{\ell+1}=0$: no $\chi(u)$ is greater than $\ell$. If $\ell=K-1$, $\chi_T\ge K-1$.
+\end{proof}
+
+\paragraph{The possible bottoms.}
+
+Let
+\begin{gather*}
+B_1=C_2[L_3,L_3],\quad B_2=C_2[L_3,C_1[St_2]],\quad B_3=C_2[L_3,C_1^2[St_2]],\\
+B_4=C_2[L_4,L_4],\quad B_5=C_2\big[L_3,C_1^2[C_2[L_2,L_2]]\big],\quad B_6=C_2[L_5,C_1^3[St_2]].
+\end{gather*}
+Their ideal series start as follows (checked in Lean; Table~\ref{0-tab:lean}):
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c|c}
+$B$ & depth & start of $I_B$ & $K$ & $\ell$ & $P_\ell(K)-I_K(B)$ & $P_\ell(K+1)-I_{K+1}(B)$\\\hline
+$B_1$ & $4$ & $1,1,2,3,4,3,2$ & $5$ & $3$ & $2$ & $5$\\
+$B_2$ & $4$ & $1,1,2,3,5,5,4$ & $5$ & $4$ & $1$ & $5$\\
+$B_3$ & $5$ & $1,1,2,3,4,5,5,4$ & $6$ & $3$ & $2$ & $4$\\
+$B_4$ & $5$ & $1,1,2,3,4,5,4,3$ & $6$ & $3$ & $3$ & $5$\\
+$B_5$ & $6$ & $1,1,2,3,4,5,7,8,8$ & $7$ & $3$ & $0$ & $2$\\
+$B_6$ & $6$ & $1,1,2,3,4,5,7,7,6$ & $7$ & $3$ & $1$ & $4$
+\end{tabular}
+\end{center}
+($P_3=1+q+2q^2+3q^3+4q^4+5q^5+7q^6+8q^7+10q^8+\cdots$ and $P_4=1+q+2q^2+3q^3+5q^4+6q^5+9q^6+\cdots$.)
+
+\begin{lema}\label{lema:fondo}
+Let $T\in\mathcal T_m$, $K\ge5$ and $3\le\ell\le K-1$ be such that $I_T\equiv P_\ell\pmod{q^K}$ and $\chi(v)=\ell$ for every maximal vertex $v$ if $\ell<K-1$, and $\chi(v)\ge K-1$ if $\ell=K-1$. Then $K\le7$ and $T_{(K-1)}$ is $B_1$ ($K=5$, $\ell=3$), $B_2$ ($K=5$, $\ell=4$), $B_3$ or $B_4$ ($K=6$, $\ell=3$), or $B_5$ or $B_6$ ($K=7$, $\ell=3$).
+\end{lema}
+\begin{proof}
+We use two facts. First, for $d\ge1$, $I_{d+1}(T)=I_{d+1}(T_{(d)})+\delta_{d+1}(T)$, since an ideal of size $d+1$ containing a vertex at depth $d+1$ is the path from the root to it; thus the condition $I_{d+1}(T)=P_\ell(d+1)$, $d+1<K$, fixes the number of vertices at depth $d+1$. Second, a vertex without children is the end of a hanging chain, whose length is already visible in the trunk. The ideal counts below are obtained directly (for example, in a trunk formed by two paths of $a$ and $b$ vertices below the root there are as many ideals of size $n\ge1$ as pairs $(s,t)$ with $s+t=n-1$, $s\le a$, $t\le b$).
+
+$T_{(3)}=C_2[L_2,L_2]$ has $2$ ideals of size $4$, hence $\delta_4=P_\ell(4)-2$, which is $2$ if $\ell=3$ and $3$ if $\ell\ge4$. No $y_i$ is maximal (it would be the end of a chain of two vertices).
+
+\emph{Case $\ell\ge4$.} One of the $y_i$, say $y_2$, has two children and $y_1$ has one, $z_1$: $T_{(4)}=B_2$. If $K=5$ we are done. If $K\ge6$, $I_5(B_2)=5$ and $P_\ell(5)\in\{6,7\}$, so $\delta_5\le2$; but the two children of $y_2$ are not maximal (chain of one vertex) and neither is $z_1$ (chain $x_1y_1z_1$ of three vertices, fewer than $\ell$), hence $\delta_5\ge3$: impossible.
+
+\emph{Case $\ell=3$.} Then $\ell<K-1$ and all hanging chains have exactly three vertices. Each $y_i$ has a child $z_i$: $T_{(4)}=B_1$, with $I_5(B_1)=3$, hence $\delta_5=2$ if $K\ge6$. If $z_1$ has two children, $z_2$ has none (or the other way round), and $T_{(5)}=B_3$; if each $z_i$ has a child $w_i$, $T_{(5)}=B_4$. If $K\ge7$: in $B_4$, $I_6=4$ and $\delta_6=3$; no $w_i$ is maximal (chain of four vertices), so one of them has one child and the other two, and $T_{(6)}=B_6$. In $B_3$, $I_6=5$ and $\delta_6=2$; the two children of $z_2$ (or $z_1$) are not maximal, so they have one child each and $T_{(6)}=B_5$. If $K\ge8$: in $B_5$, $I_7=8=P_3(7)$ and $\delta_7=0$, so the two vertices at depth $6$ would be maximal, ends of chains of two vertices; in $B_6$, $I_7=7$ and $\delta_7=1$, but the two children of the branching vertex at depth $5$ are not maximal and need at least one child each. Both cases are impossible, hence $K\le7$.
+\end{proof}
+
+\paragraph{The large regime.}
+
+\begin{prop}\label{prop:grande}
+If $m\ge\theta+1$, there is no $T\in\mathcal T_m$ satisfying the conditions of Proposition \ref{prop:reduccion} with $\theta=k+2$.
+\end{prop}
+\begin{proof}
+By Lemma \ref{lema:integral} with $K=\theta$ (we have $\theta\le m+1$) and Lemma \ref{lema:fondo}, $\theta\le7$ and $B=T_{(\theta-1)}$ is one of the $B_i$, with the corresponding $\ell$; moreover $\nu_i=m$ for $i\le\ell$ and $\nu_i=0$ for $\ell<i<\theta$, so that
+$$H_T=P_\ell^{\,m}\prod_{i\ge\theta}(1-q^i)^{-\nu_i}\equiv P_\ell^{\,m}\big(1+\nu_\theta q^\theta+\nu_{\theta+1}q^{\theta+1}\big)\pmod{q^{\theta+2}}.$$
+We write $I_T\equiv P_\ell\,(1+\alpha q^\theta+\beta q^{\theta+1})\pmod{q^{\theta+2}}$, that is, $\alpha=I_\theta(T)-P_\ell(\theta)$ and $\beta=I_{\theta+1}(T)-P_\ell(\theta+1)-\alpha$. Since $\theta+1\le m$, $\mathcal A_j=[q^j]I_T^m$ for $j\le\theta+1$, and $I_T^m\equiv P_\ell^{\,m}(1+m\alpha q^\theta+m\beta q^{\theta+1})$. Thus
+$$D_\theta=m\alpha-\nu_\theta,\qquad D_{\theta+1}=m\beta-\nu_{\theta+1}+m\,D_\theta,$$
+and the conditions $D_\theta=E_1=m(m-1)$, $D_{\theta+1}=E_2=mE_1+m(\binom m2-1)$ give, with $0\le\nu_\theta,\nu_{\theta+1}\le m$,
+\begin{equation}\label{eq:alphabeta}
+\alpha=m-1+\xi_1,\qquad\beta=\tbinom m2-1+\xi_2,\qquad\xi_1,\xi_2\in\{0,1\}.
+\end{equation}
+Let $\mathcal F$ be the set of vertices at depth $\theta-1$, $c_u$ the number of children of $u\in\mathcal F$, $\mu_0$ the number of maximal vertices at depth $\le\theta-2$, $\mu_1$ the number of $u\in\mathcal F$ without children, $\mu_2$ that of maximal vertices at depth $\theta$, and for $u\in\mathcal F$ let $e'(u)=\sum_{x}(\deg x-1)$, the sum over the vertices $x$ of the path from the root to $u$ other than $u$ (it is the number of vertices off that path whose parent is on it and is not $u$; with the $e(u)$ of Theorem \ref{teo:segunda}, $e'(u)=e(u)-c_u$). As in Lemma \ref{lema:fondo}, $I_\theta(T)=I_\theta(B)+\delta_\theta$, and the ideals of size $\theta+1$ not contained in $B$ are: the paths to a vertex at depth $\theta+1$; the paths to a $u\in\mathcal F$ plus two children of $u$; and the paths to a vertex $v$ at depth $\theta$, a child of $u$, plus a vertex at depth $\le\theta-1$ off the path whose parent is on it ($e'(u)$ possibilities). Thus
+\begin{gather}
+\delta_\theta=\alpha+n_0,\qquad n_0=P_\ell(\theta)-I_\theta(B),\label{eq:b}\\
+\sum_{u\in\mathcal F}\Big[\tbinom{c_u}2+c_u\,e'(u)\Big]+\delta_{\theta+1}=n_1+\alpha+\beta,\qquad n_1=P_\ell(\theta+1)-I_{\theta+1}(B).\label{eq:c}
+\end{gather}
+Above each vertex at depth $\theta$ there is at least one maximal vertex, so $m\ge\mu_0+\mu_1+\delta_\theta=\mu_0+\mu_1+m-1+\xi_1+n_0$, that is,
+\begin{equation}\label{eq:hojas}
+n_0+\xi_1+\mu_0+\mu_1\le1.
+\end{equation}
+For $B_1$, $B_3$ and $B_4$ we have $n_0\ge2$ (table), and \eqref{eq:hojas} is impossible. In the other three cases \eqref{eq:hojas} is an equality with $\xi_1=\mu_1=0$: every $u\in\mathcal F$ has children, $m=\mu_0+\delta_\theta$ and above each vertex $v$ at depth $\theta$ there is exactly one maximal vertex, that is, $T_v$ is a chain; therefore $\delta_{\theta+1}=\delta_\theta-\mu_2$.
+
+\emph{$B_2$} ($\theta=5$, $\ell=4$, $n_0=1$, $n_1=5$, $\mu_0=0$). $\mathcal F=\{z_1,p,p'\}$, with $z_1$ the third vertex of the leg $L_3$ and $p,p'$ the children of $y_2$; $e'(z_1)=1$, $e'(p)=e'(p')=2$. With $a=c_{z_1}$, $b=c_p$, $c=c_{p'}\ge1$, $a+b+c=\delta_5=m$ and $\sum\binom{c_u}2=\binom m2-(ab+ac+bc)$, equation \eqref{eq:c} becomes $\binom m2-(ab+ac+bc)+a+2b+2c+m-\mu_2=5+(m-1)+\binom m2-1+\xi_2$, that is,
+$$ab+ac+bc+3+\mu_2+\xi_2=a+2b+2c,$$
+which has no solutions with $a,b,c\ge1$: writing $a=1+a'$, $b=1+b'$, $c=1+c'$, the left-hand side minus the right-hand side is $a'b'+a'c'+b'c'+a'+1+\mu_2+\xi_2>0$ [\texttt{trunk2\_impossible}].
+
+\emph{$B_5$} ($\theta=7$, $\ell=3$, $n_0=0$, $n_1=2$, $\mu_0=1$). $\mathcal F=\{u_1,u_2\}$, the vertices at depth $6$ above the two children $p,p'$ of $z_2$; $e'(u_1)=e'(u_2)=2$; $b=c_{u_1}$, $c=c_{u_2}\ge1$, $b+c=m-1$. Equation \eqref{eq:c} is $\binom{m-1}2-bc+2(m-1)+(m-1-\mu_2)=2+(m-1)+\binom m2-1+\xi_2$, that is, $bc+\mu_2+\xi_2=m-2=b+c-1$, or $(b-1)(c-1)+\mu_2+\xi_2=0$. Thus $b=1$ or $c=1$, say $b=1$, and $\mu_2=0$. But if $u_1$ has a single child $v$, since $T_v$ is a chain, $T_p$ is a hanging chain (the parent of $p$ has two children), which must have exactly three vertices: $v$ is maximal and $\mu_2\ge1$ [\texttt{trunk5\_impossible}].
+
+\emph{$B_6$} ($\theta=7$, $\ell=3$, $n_0=1$, $n_1=4$, $\mu_0=0$). $\mathcal F=\{w,p,p'\}$, with $w$ the last vertex of the leg $L_5$ and $p,p'$ the two children of the vertex at depth $5$ of the other leg; $e'(w)=1$, $e'(p)=e'(p')=2$; $a=c_w$, $b=c_p$, $c=c_{p'}$, $a+b+c=m$. If $a=1$, $T_{x_1}$ would be a hanging chain of more than three vertices; hence $a\ge2$. No vertex $v$ at depth $7$ is maximal: it would be the end of a chain of three vertices, and its parent ($w$, with at least two children, or $p$, whose parent has two children) does not allow it; thus $\mu_2=0$. Equation \eqref{eq:c} is $\binom m2-(ab+ac+bc)+a+2b+2c+m=4+(m-1)+\binom m2-1+\xi_2$, that is,
+$$ab+ac+bc+2+\xi_2=a+2b+2c,$$
+with no solutions with $a\ge2$, $b,c\ge1$: with $a=2+a'$, $b=1+b'$, $c=1+c'$ the difference is $a'b'+a'c'+b'c'+a'+b'+c'+1+\xi_2>0$ [\texttt{trunk6\_impossible}].
+\end{proof}
+
+\begin{corol}\label{corol:medio}
+If $m\ge8$ and $\theta\ge m$, there is no $T\in\mathcal T_m$ satisfying the conditions of Proposition \ref{prop:reduccion}.
+\end{corol}
+\begin{proof}
+We have $D_j(T)=0$ for $j<8\le\theta$, and $8\le m+1$; Lemma \ref{lema:integral} with $K=8$ and Lemma \ref{lema:fondo} would give $8\le7$.
+\end{proof}
+
+\paragraph{The small regime: a computer search.}
+
+\begin{prop}\label{prop:pequeno}
+If $3\le m\le7$ and $\theta\ge\max(m,5)$, there is no $T\in\mathcal T_m$ satisfying the conditions of Proposition \ref{prop:reduccion}.
+\end{prop}
+\begin{proof}[Proof (computer-assisted)]
+It is a finite search, level by level, in which the trunk $T_{(d)}$ and the counts $\nu_4,\dots,\nu_d$ are built simultaneously; it is carried out by \fichero{scripts/shuffle_symmetry4.py}, and it is not formalized. A \emph{state} of level $d$ is a tree $t$ of depth $d$ (a candidate for $T_{(d)}$), a list $\nu_1=\nu_2=\nu_3=m,\nu_4,\dots,\nu_d\in[0,m]$ and either the mark ``$\theta>d$'' (if $D_j=0$ for $4\le j\le d$) or a value $\theta\le d$ (if $D_j=0$ for $j<\theta$ and $D_j=E_{j-\theta+1}(m)$ for $\theta\le j\le d$). The initial state is $t=T_{(3)}=C_2[L_2,L_2]$, $d=3$, ``$\theta>3$''. The states of level $d+1$ are obtained from those of level $d$ as follows. By locality (a) and (b), $D_{d+1}(T)=\mathcal A_{d+1}(t)+m\,\delta_{d+1}-[q^{d+1}]\prod_{i\le d}(1-q^i)^{-\nu_i}-\nu_{d+1}$, so that, once the value $\tau$ that $D_{d+1}$ must take is fixed ($0$ or $E_1(m)$ if $\theta>d$, the latter only if $d+1\ge\max(m,5)$; $E_{d+2-\theta}(m)$ otherwise), each $\nu_{d+1}\in[0,m]$ determines $\delta_{d+1}$, and the $\delta_{d+1}$ new vertices are distributed among those of depth $d$ of $t$ in all possible ways. Each distribution gives a tree $t'$ of depth $d+1$ (a candidate for $T_{(d+1)}$), which is discarded, together with the list $\nu_1,\dots,\nu_{d+1}$, if it violates one of the following necessary conditions for $T\in\mathcal T_m$: (i) every vertex of $t'$ without children and of depth $\le d$ is the end of a hanging chain (entirely in $t'$) of at least three vertices; (ii) the number of those vertices plus that of the vertices of $t'$ at depth $d+1$ is at most $m$; (iii) for $4\le i\le d+1$, $\nu_i$ is at least the number of those hanging chains with at least $i$ vertices; (iv) for $4\le i\le6$, by \eqref{eq:siete}, $\nu_4\ge\nu_5\ge\nu_6$ and $\nu_i\le m$ minus the number of those hanging chains with fewer than $i$ vertices. The remaining ones are the states of level $d+1$. A state with an assigned $\theta$ is dropped as soon as $D_{\theta+2}=E_3(m)$ has been checked (it is a \emph{survivor}).
+
+For $m=3,4,5,6,7$, the last level with states ``$\theta>d$'' is $d=7,4,5,6,6$, respectively (the script prints this as \texttt{D = 0 impossible beyond depth} $7,4,5,6,6$): there is no $T\in\mathcal T_m$ with $D_j(T)=0$ for all $j\le8,5,6,7,7$, respectively. Thus, from that level on all states have an assigned $\theta$, the search terminates and is exhaustive, and there is no survivor.
+\end{proof}
+
+The search is small (a few seconds in total). Without condition (iv) spurious survivors remain for $m=4$ (with $\nu_4=0<\nu_5$); and with the restriction $\theta\ge5$ instead of $\theta\ge\max(m,5)$ there are no survivors for $m=6,7$ either, and all states with $D_\theta=E_1(m)$ and $D_{\theta+1}=E_2(m)$ have $\theta\ge m$, in agreement with Proposition \ref{prop:grande} (these two control computations are not in the repository).
+
+\paragraph{Proof of Theorem \ref{teo:escobas3}.}
+The ``if'' is Proposition \ref{prop:simsuf}. For $k\le2$ it is Corollary \ref{cor:escobas12}. Let $k\ge3$, $F_{S_k,T}$ symmetric and $V(T)\not\cong V(S_k)$. If $T$ is a spider, Theorem \ref{teo:mixto} (a broom is a caterpillar) gives a contradiction. Otherwise, by Lemma \ref{lema:clase}, $m\ge3$ and $T\in\mathcal T_m$, and by Proposition \ref{prop:reduccion} $T$ satisfies its conditions with $\theta=k+2\ge5$. If $m\ge\theta+1$, Proposition \ref{prop:grande} rules it out; if $m\le\theta$ and $m\ge8$, Corollary \ref{corol:medio}; if $m\le\theta$ and $m\le7$, Proposition \ref{prop:pequeno} (the computer search). \qed
+
+\medskip
+
+Together with Theorem \ref{teo:aranastallo}, the two open families of Section \ref{sec:primeradif} are closed: Conjecture \ref{conj:simetria} holds when one of the trees is a broom, and when both have at most one vertex with two or more children (and, by Theorem \ref{teo:aranastallo2}, it suffices that one has).
+
+\begin{obs}[The first difference]\label{obs:cercanos}
+The proof locates the first difference of each pair $(S_k,T)$ with $k\ge3$ and $T\in\mathcal T_m$: if $k+2<\theta(T)$ it is $\Delta_{k+2}=-E_1(m)$; if $k+2>\theta(T)$ it is $\Delta_{\theta}=D_\theta(T)$; and if $k+2=\theta(T)$, it is in $c_{\theta}$, $c_{\theta+1}$ or (only in the small regime) $c_{\theta+2}$. Since always $\theta(T)\le7$ (small regime with $m=3$; Remark \ref{obs:sim6escobas}), for each $(T,k)$ the first difference is in $c_j$ with $j\le\min(k+4,9)$. The cases $c_{\theta+1}$ and $c_{\theta+2}$ occur. The first already appears with $15$ vertices: for $T=C_2\big[L_5,C_1^2[C_2[L_3,L_3]]\big]$ ($m=3$, $\theta(T)=5$) and $k=3$ the first difference is $c_6$ ($222$ against $218$), and there are $10$ such trees with at most $21$ vertices. By contrast, $c_{\theta+2}=c_{k+4}$, and $c_8$, only appear with more than $21$ vertices. The smallest tree with first difference in $c_{k+4}$ is $W_1=C_2\big[L_6,C_1[C_2[L_4,C_2[L_4,L_4]]]\big]$ ($22$ vertices, $m=4$), with $k=3$: it is $c_7$ ($1465$ against $1442$). The smallest one with first difference in $c_8$ has $26$ vertices: $C_2\big[L_3,C_1^2\big[C_2\big[C_1[C_2[L_3,L_3]],C_1[C_3[L_3,L_3,L_3]]\big]\big]\big]$, with $m=6$ and $k=5$ ($13123$ against $13129$). Another example is $W_2=C_2\big[C_1^4[C_3[L_3,L_3,L_3]],C_1^3[C_2[L_3,C_2[L_3,L_3]]]\big]$ ($29$ vertices, $m=6$), whose first difference is $c_5$, $c_6$, $c_8$ and $c_7$ for $k=3$, $k=4$, $k=5$ and $k\ge6$ ($13111$ against $13128$ in $c_8$ for $k=5$). These values do not contradict Remark \ref{obs:simevid3}, which counts the first difference at the $k$ where its computation stops (the first one with $j\le k+1$). The non-symmetry of $(S_k,W_1)$ and of $(S_k,W_2)$ for every $k\ge3$ is formalized (Table~\ref{0-tab:lean}): an asymmetric coefficient ($c_7$ and $c_5$ for $W_1$ with $k=3,4$; $c_5$, $c_6$, $c_8$ and $c_7$ for $W_2$ with $k=3,\dots,6$) and the stabilization of the stem of Remark \ref{obs:simevid3} suffice; that these coefficients are the first differences is a computation.
+\end{obs}
+
+\begin{obs}[Checks]\label{obs:simevid4}
+\fichero{scripts/shuffle_symmetry4.py} (about $7$ seconds) checks: Lemma \ref{lema:tallo3} for all trees $X$ with at most $7$ vertices, $1\le\rho\le3$, $1\le K\le4$ and $1\le s\le K+1$ ($3570$ coefficients), and the values of $E_s(m)$ of Corollary \ref{corol:Es} on the trees of $\mathcal T_m$ with at most $16$ vertices and $3\le k\le6$; Lemma \ref{lema:fondo} (the level-by-level enumeration with the conditions on the chains gives exactly $B_1,\dots,B_6$ and nothing for $K=8$) and the values of the table; the search of Proposition \ref{prop:pequeno}; and, as a control, that for the trees of $\mathcal T_m$ with at most $17$ vertices and $3\le k\le7$ the polynomial $F_{S_k,T}$ is not symmetric, with the first difference in $c_j$, $j\le k+3$.
+\end{obs}
+
+
+\section{Symmetry: long stems and spiders with a stem}\label{sec:tallolargo}
+
+We continue with Conjecture \ref{conj:simetria} and with the notation of Sections \ref{sec:primeradif}--\ref{sec:escobas} ($c_j$, $\Delta_j$, $\nu_i$, $\delta_j$, $w=\nu_1$, $a=\nu_2$, $U$, $P_\ell$, $k_T$, $\rho_T$); for a forest $Q$, $H_Q=\prod_{v\in Q}(1-q^{|Q_v|})^{-1}$ and $h_j(Q)=[q^j]H_Q$ (the number of monotone maps $Q\to\mathbb N$, increasing upwards, with sum $j$). For a tree $X$, $r_X$ is the number of children of the root and $X^-$ the forest of the vertices other than the root.
+
+An exact identity (Lemma \ref{lema:desc}) expresses $F_{X,T}$ when $T$ has a stem of $K$ vertices with an arbitrary forest on top; its first two orders (Corollary \ref{cor:desc}) generalize Lemma \ref{lema:tallo3}, which required a star on top of the stem, and Theorem \ref{teo:tallo2}.
+
+\paragraph{The stem decomposition.} For a forest $Y$ let $\J(Y)$ be its ideals, $I_Y=\sum_{B\in\J(Y)}q^{|B|}$, $\iota_i(Y)=[q^i]I_Y$ and
+$$\tilde I_Y=I_Y-\frac1{1-q}=\sum_{i\ge1}\big(\iota_i(Y)-1\big)q^i .$$
+For a forest $U$ let $\mathcal B^Y_U(q)=\sum_Bq^{\sum_{u}|B(u)|}$, the sum over the monotone maps $B:U\to\J(Y)\setminus\{\emptyset\}$ (increasing upwards: $u\le u'\Rightarrow B(u)\subseteq B(u')$), and $\mathcal C_U(q)=q^{|U|}H_U$, the series of the monotone maps $U\to\{1,2,\dots\}$. For $K\ge0$ and a forest $Q$, $\mathcal G^K_Q(q)$ is the series of the monotone maps $Q\to\{0,\dots,K\}$ (by the proof of Proposition \ref{prop:tallo}, $\mathcal G^K_Q=F_{Q,L_K}$ if $Q$ is a tree; $\mathcal G^K_\emptyset=1$). Finally, for a tree $X$, $\mathcal N_X=\sum_vH_{V(X)\setminus\{v\}}$, the sum over the maximal vertices $v$, so that $[q^r]\mathcal N_X=N_r(X)$ is the $N_r$ of Lemma \ref{lema:tallo3}.
+
+\begin{lema}[Stem decomposition]\label{lema:desc}
+Let $K\ge1$, $T$ a tree with $T_{(K)}\cong L_K$, $u_K$ the vertex at depth $K$ and $Y\ne\emptyset$ the forest of the vertices above $u_K$. For every tree $X$,
+$$F_{X,T}=\sum_{U}q^{K|U|}\,\mathcal B^Y_U\,\mathcal G^K_{V(X)\setminus U},\qquad H_X=\sum_{U}q^{K|U|}\,\mathcal C_U\,\mathcal G^K_{V(X)\setminus U},$$
+where $U$ runs over the upward closed subsets of $V(X)$ (including $\emptyset$). Consequently
+$$F_{X,T}-H_X=\sum_{U\ne\emptyset}q^{K|U|}\big(\mathcal B^Y_U-\mathcal C_U\big)\,\mathcal G^K_{V(X)\setminus U}.$$
+\end{lema}
+\begin{proof}
+As in Theorem \ref{teo:tallo2}, the ideals of $P_{X,T}$ are the monotone maps $f:V(X)\to\J(V(T))$ (increasing upwards in $X$), with size $\sum_v|f(v)|$. The ideals of $V(T)$ are the initial segments $J_0\subset J_1\subset\dots\subset J_K$ of the stem ($|J_t|=t$) and the sets $J_K\cup B$ with $B\in\J(Y)$ nonempty; every $J_t$ is contained in every $J_K\cup B$, and $J_K\cup B\subseteq J_K\cup B'$ if and only if $B\subseteq B'$. Given $f$, the set $U=\{v:f(v)\supsetneq J_K\}$ is upward closed, $f=J_K\cup B$ on $U$ with $B:U\to\J(Y)\setminus\{\emptyset\}$ monotone, and $f=J_g$ off $U$ with $g:V(X)\setminus U\to\{0,\dots,K\}$ monotone; the size is $K|U|+\sum_u|B(u)|+\sum_vg(v)$. Conversely, given such $U$, $B$ and $g$, the corresponding $f$ is monotone: if $v<v'$, either both are in $U$, or both outside, or $v\notin U$ and $v'\in U$, and then $f(v)=J_{g(v)}\subseteq J_K\subseteq f(v')$ (the case $v\in U$, $v'\notin U$ does not occur). This gives the first identity. The second is the same decomposition of the monotone maps $h:V(X)\to\mathbb N$ according to $U=\{v:h(v)>K\}$: on $U$, $h-K$ is a monotone map with values $\ge1$.
+\end{proof}
+
+\begin{corol}\label{cor:desc}
+Under the hypotheses of Lemma \ref{lema:desc}:
+\begin{enumerate}[{\rm (i)}]
+\item for $1\le s\le K+1$, $c_{K+s}(X,T)=h_{K+s}(X)+[q^s]\big(\tilde I_Y\,\mathcal N_X\big)=h_{K+s}(X)+\sum_{i=1}^s\big(\iota_i(Y)-1\big)N_{s-i}(X)$; that is, $F_{X,T}\equiv H_X+q^K\tilde I_Y\mathcal N_X\pmod{q^{2K+2}}$;
+\item for $1\le s\le 2K+2$,
+$$c_{K+s}(X,T)=h_{K+s}(X)+[q^s]\sum_{v}\tilde I_Y\,\mathcal G^K_{V(X)\setminus\{v\}}+[q^{s-K}]\sum_{|U|=2}\big(\mathcal B^Y_U-\mathcal C_U\big)\,\mathcal G^K_{V(X)\setminus U},$$
+with $v$ running over the maximal vertices; the upward closed $U$ with two elements are the pairs of maximal vertices, with $\mathcal B^Y_U-\mathcal C_U=(I_Y-1)^2-q^2(1-q)^{-2}$, and the pairs $v'<v$ with $v$ maximal and the only child of $v'$, with $\mathcal B^Y_U-\mathcal C_U=M^*_2(Y)-q^2(1-q)^{-1}(1-q^2)^{-1}$, where $M^*_2(Y)=\sum q^{|B|+|B'|}$ over the pairs of nonempty ideals $B\subseteq B'$;
+\item for every forest $Q$ with $w_Q$ maximal elements and $a_Q$ elements whose only child is maximal, $\mathcal G^K_Q\equiv H_Q-w_Q\,q^{K+1}-(w_Q^2+a_Q)\,q^{K+2}\pmod{q^{K+3}}$.
+\end{enumerate}
+\end{corol}
+\begin{proof}
+In Lemma \ref{lema:desc}, the terms with $|U|=t$ are multiples of $q^{t(K+1)}$, since $\mathcal B^Y_U$ and $\mathcal C_U$ are multiples of $q^{|U|}$. (i) If $s\le K+1$ only $U=\emptyset$, which gives $\mathcal G^K_{V(X)}$, and $U=\{v\}$ with $v$ maximal intervene, with $\mathcal B^Y_U-\mathcal C_U=(I_Y-1)-q/(1-q)=\tilde I_Y$; since $[q^t]\mathcal G^K_Q=h_t(Q)$ for $t\le K$ (a monotone map with sum $t\le K$ takes no value larger than $K$), and the same holds with $U=\emptyset$ in the identity for $H_X$, (i) follows. (ii) If $s\le2K+2$, the terms with $|U|\ge3$ are multiples of $q^{3K+3}$. The series $\mathcal B$ and $\mathcal C$ are those of the statement: for two maximal vertices the two images are independent, and for $v'<v$ they form a nested pair $B(v')\subseteq B(v)$, or a pair $1\le a\le b$. (iii) The monotone maps $Q\to\mathbb N$ with sum $\le K+2$ that take some value $>K$ take it at a single vertex $v$, maximal: either they are $K+1$ or $K+2$ at $v$ and $0$ elsewhere ($2w_Q$), or $K+1$ at $v$ and $1$ at another vertex $u$ with $\{u,v\}$ upward closed, that is, $u$ maximal or $u$ the parent of $v$ with $v$ an only child ($w_Q(w_Q-1)+a_Q$), as in the proof of Theorem \ref{teo:tallo2}.
+\end{proof}
+
+With $Y$ consisting of $\rho$ isolated vertices, $\iota_i(Y)=\binom\rho i$ and (i) is Lemma \ref{lema:tallo3}; with $s\le2$ it is Theorem \ref{teo:tallo2}, since $\iota_1(Y)=\rho$ and $\iota_2(Y)=\binom\rho2+g$. If $T$ has a stem longer than $K$, $Y$ is a tree, $\iota_1(Y)=1$ and the first new term appears at $s=2$.
+
+\paragraph{The reduction for $C_1^k[X]$.}
+
+\begin{prop}\label{prop:reduccionX}
+Let $X$ be a tree with $r=r_X\ge2$, $w=w_X$, $k\ge0$, $K=k+1$ and $S=C_1^k[X]$, and let $\mu_X$ be the minimum number of vertices of a maximal hanging chain of $X$. If $T$ is not linear and $F_{S,T}$ is symmetric, then $w_T=w$ and one of the following cases occurs:
+\begin{enumerate}[{\rm (a)}]
+\item $k_T=K$ and $\rho_T=r$, that is, $T=C_1^k[Z]$ with $r_Z=r$;
+\item $k_T=K$, $\rho_T=r-1$, $\mu_X\ge K+1$, $\nu_j(T)=w$ for $j\le K$ and $\nu_{K+1}(T)=0$;
+\item $k_T=K$, $\rho_T=r+1$ and $\mu_X\ge K$;
+\item $k_T>K$, $r=2$ and $\mu_X\ge K+1$;
+\item $k_T=c<K$, all maximal hanging chains of $X$ have exactly $c$ vertices, $\rho_T=2$ and every maximal vertex of $T$ is the end of a hanging chain with at least $c+1$ vertices.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+By Corollary \ref{cor:simnec}(i), $w_T=w$. $S$ is not linear, $k_S=K$, $\rho_S=r$, and since the root of $X$ has at least two children, the maximal hanging chains of $S$ are those of $X$. We apply Theorem \ref{teo:tallos}. If $k_T=K$, $|r-\rho_T|\le1$, $\nu_j(S)=\nu_j(T)$ for $j\le K$ and $\nu_{K+1}(S)-\nu_{K+1}(T)=(r-\rho_T)w$. If $\rho_T=r-1$, then $\nu_{K+1}(S)=w$ and $\nu_{K+1}(T)=0$; as in Section \ref{sec:primeradif} (after \eqref{eq:nuw}), $\nu_{K+1}(S)=w$ says that every maximal vertex of $S$ is the end of a hanging chain of at least $K+1$ vertices, and $\nu_j(T)=\nu_j(S)=w$ for $j\le K$. If $\rho_T=r+1$, exchanging the roles, $\nu_{K+1}(T)=w$, hence $\nu_K(S)=\nu_K(T)=w$ and $\mu_X\ge K$. The cases $k_T\ne K$ are Theorem \ref{teo:tallos}(ii) and its symmetric version.
+\end{proof}
+
+\begin{prop}\label{prop:Blejos}
+In case {\rm (e)} with $c\ge2$ and $k\ge c+1$, $\Delta_{c+2}=w\,\delta_{c+2}(T)-\nu_{c+2}(T)\ge w>0$. In particular that case does not occur.
+\end{prop}
+\begin{proof}
+Let $x_1,x_2$ be the children of the last vertex of the stem of $T$ (at depth $c+1$) and $T'$ the forest $T_{x_1}\sqcup T_{x_2}$. No $x_i$ is maximal (it would be a hanging chain of one vertex), hence $\delta_{c+2}(T)\ge2$, and $\nu_{c+2}(T)\le w$ by \eqref{eq:nuw}.
+
+Since $c+2\le K$, Proposition \ref{prop:tallo} gives $c_{c+2}(T,S)=h_{c+2}(T)$. By Corollary \ref{cor:desc}(i) applied to $(S,T)$, with the stem of $T$ ($K=c$, $Y=T'$, $s=2\le c+1$): $\iota_1(T')=2$, $\iota_2(T')=1+\delta_{c+2}(T)$ (the two roots, or a root and one of its children), $N_0(S)=w$ and $N_1(S)=w(w-1)+a_S=w^2$, since $c\ge2$ and every maximal vertex of $S$ is an only child; thus $c_{c+2}(S,T)=h_{c+2}(S)+w^2+w\,\delta_{c+2}(T)$.
+
+It remains to compare $h_{c+2}$. In $S$, $\nu_i(S)=w$ for $i\le c$ and $\nu_{c+1}(S)=\nu_{c+2}(S)=0$: a vertex with $|S_v|\in\{c+1,c+2\}$ whose subtree were a chain would lengthen a hanging chain, and if it is not, $S_v$ contains a vertex with two or more children and at least two hanging chains, so $|S_v|\ge2c+1>c+2$. In $T$, $\nu_i(T)=w$ for $i\le c+1$. Thus $H_S/H_T\equiv(1-q^{c+1})^w(1-q^{c+2})^{\nu_{c+2}(T)}\pmod{q^{c+3}}$ and
+$$h_{c+2}(S)-h_{c+2}(T)=[q^{c+2}]H_T\big(-wq^{c+1}-\nu_{c+2}(T)q^{c+2}\big)=-w^2-\nu_{c+2}(T).$$
+Subtracting, $\Delta_{c+2}=w\,\delta_{c+2}(T)-\nu_{c+2}(T)\ge2w-w$.
+\end{proof}
+
+For $c=1$ case (e) is that of the exceptional trees of Proposition \ref{prop:escobas}, and the computation above does not exclude it (for brooms the whole of Section \ref{sec:escobas} is needed).
+
+\paragraph{Spiders with a stem against every tree.} A spider with a stem is $C_1^k[C_r[L_{a_1},\dots,L_{a_r}]]$ with $k\ge0$, $r\ge2$ and $a_i\ge1$ (Section \ref{sec:segundadif}); $w=r$, and the maximal hanging chains are the legs. Two families remain, corresponding to cases (b) and (e) of Proposition \ref{prop:reduccionX}.
+
+\begin{prop}\label{prop:casoC}
+Let $k\ge1$, $K=k+1$, $r\ge3$, $a_1,\dots,a_r\ge K+1$, $S=C_1^k[C_r[L_{a_1},\allowbreak\dots,L_{a_r}]]$, and let $T$ be in case {\rm (b)} of Proposition \ref{prop:reduccionX}. Then $T=C_1^k\big[C_{r-1}[L_K,\dots,L_K,\,C_1^j[C_2[L_K,L_K]]]\big]$ with $j\ge0$ ($r-2$ legs $L_K$), and
+$$\Delta_{K+2}=N-r^2+r\,[j=0]<0,\qquad N=|\{i:a_i\ge K+2\}|.$$
+\end{prop}
+\begin{proof}
+Since $\nu_K(T)=w=r$ and $\nu_{K+1}(T)=0$, every maximal hanging chain of $T$ has exactly $K$ vertices (a longer one would give a vertex with $|T_v|=K+1$). The last vertex of the stem has $r-1$ children and $r$ maximal vertices above it, at least one per child: $r-2$ children have one, and their subtrees are hanging chains, $L_K$; the other one has two, and its subtree, with two maximal vertices, is $C_1^j[C_2[L_b,L_{b'}]]$, with $b=b'=K$. This gives the shape of $T$.
+
+Both trees have stem $L_K$. For $j\le K+2$ the hook counts involved are: in $S$, $\nu_i(S)=r$ for $i\le K+1$ and $\nu_{K+2}(S)=N$ (the branching vertex and the stem have $|S_v|>r(K+1)$); in $T$, $\nu_i(T)=r$ for $i\le K$ and $\nu_{K+1}(T)=\nu_{K+2}(T)=0$ (the subtree with two leaves has at least $2K+1>K+2$ vertices, since $K\ge2$). Thus $H_S\equiv H_T(1+rq^{K+1}+Nq^{K+2})\pmod{q^{K+3}}$, and $h_{K+1}(S)-h_{K+1}(T)=r$, $h_{K+2}(S)-h_{K+2}(T)=r\,h_1(T)+N=r^2+N$. By Corollary \ref{cor:desc}(i) in both directions ($s=1,2$), with $Y_T$ the forest above the stem of $T$ and $Y_S$ that of $S$: $\iota_1(Y_T)=r-1$, $\iota_1(Y_S)=r$, $\iota_2(Y_T)=\binom{r-1}2+(r-2)+1+[j=0]$ (two roots, or a root and one of its children), $\iota_2(Y_S)=\binom r2+r$, $N_0=r$ and $N_1(S)=N_1(T)=r(r-1)+r=r^2$. Therefore
+\begin{gather*}
+\Delta_{K+1}=r+(r-2)r-(r-1)r=0,\\
+\Delta_{K+2}=r^2+N+r\big(\iota_2(Y_T)-\iota_2(Y_S)\big)+(r-2)r^2-(r-1)r^2=N-r^2+r[j=0],
+\end{gather*}
+and since $N\le r$, $\Delta_{K+2}\le2r-r^2<0$ [\texttt{caseC\_ineq}].
+\end{proof}
+
+For $k=0$ case (b) is a spider $S$ against a caterpillar $T=C_{r-1}[L_1,\dots,L_1,C_1^j[St_2]]$, covered by Theorem \ref{teo:mixto}.
+
+Case (e) with $c\ge2$ and $k\ge c+1$ is impossible by Proposition \ref{prop:Blejos}. It remains $k=c$. In what follows $c\ge2$, $r\ge3$, $S=C_1^c[C_r[L_c,\dots,L_c]]$ and $T$ is a tree of the class $\mathcal B_c(r)$ of case (e): $T=C_1^{c-1}[C_2[A_1,A_2]]$, with $w_T=r$ and all maximal hanging chains with at least $c+1$ vertices; $x_i$ is the root of $A_i$, $d_i\ge1$ its number of children, $T'=A_1\sqcup A_2$, and $S^+=r\,L_c$ is the forest above the stem of $S$ (which has $K=c+1$ vertices).
+
+\begin{lema}\label{lema:Bc1}
+$\Delta_{c+2}=r\,\delta_{c+2}(T)-\nu_{c+2}(T)-r(r-1)$. If it vanishes, $(\delta_{c+2}(T),\nu_{c+2}(T))$ is $(r-1,0)$ or $(r,r)$, and then
+$$\Delta_{c+3}=r\,\iota_3(T')-\nu_{c+3}(T)-r\,[c=2]-r\tbinom{r+1}2 .$$
+\end{lema}
+\begin{proof}
+By Corollary \ref{cor:desc}(i) with the stem of $T$ ($K=c$, $Y=T'$, $s=2,3\le c+1$) and with that of $S$ ($K=c+1$, $Y=S^+$, $s=1,2$):
+\begin{align*}
+c_{c+2}(S,T)&=h_{c+2}(S)+N_1(S)+\delta_{c+2}\,r,\\
+c_{c+2}(T,S)&=h_{c+2}(T)+(r-1)\,r,\\
+c_{c+3}(S,T)&=h_{c+3}(S)+N_2(S)+\delta_{c+2}N_1(S)+(\iota_3(T')-1)\,r,\\
+c_{c+3}(T,S)&=h_{c+3}(T)+(r-1)N_1(T)+\big(\tbinom r2+r-1\big)r,
+\end{align*}
+with $\delta_{c+2}=\delta_{c+2}(T)$, $\iota_2(T')=1+\delta_{c+2}$, $\iota_1(S^+)=r$ and $\iota_2(S^+)=\binom r2+r$ (since $c\ge2$). Moreover $N_1(S)=N_1(T)=r^2$, and $N_2(S)=r\big(\binom{r+1}2+r-[c=2]\big)$: with the notation of the proof of Corollary \ref{corol:Es}, $h_2(Q)=\binom{w_Q+1}2+a_Q$, and removing a maximal vertex from $S$ leaves $w_Q=r$, $a_Q=r-1+[c\ge3]$. The hook lengths of $S$ are $1,\dots,c$ (each $r$ times) and then $rc+1>c+3$; those of $T$ satisfy $\nu_i(T)=r$ for $i\le c+1$. Thus $H_S/H_T\equiv1-rq^{c+1}-\nu_{c+2}(T)q^{c+2}-\nu_{c+3}(T)q^{c+3}\pmod{q^{c+4}}$, and with $h_1(T)=r$, $h_2(T)=\binom{r+1}2+r$,
+\begin{gather*}
+h_{c+2}(S)-h_{c+2}(T)=-r^2-\nu_{c+2}(T),\\
+h_{c+3}(S)-h_{c+3}(T)=-r\Big(\tbinom{r+1}2+r\Big)-r\,\nu_{c+2}(T)-\nu_{c+3}(T).
+\end{gather*}
+Subtracting gives the formula for $\Delta_{c+2}$ and $\Delta_{c+3}=r\Delta_{c+2}+r\iota_3(T')-\nu_{c+3}(T)-r[c=2]-r\binom{r+1}2$. Since $2\le\delta_{c+2}(T)\le r$ (two vertices at the same depth are incomparable and each has a maximal vertex above it) and $0\le\nu_{c+2}(T)\le r$, the condition $r\delta_{c+2}=\nu_{c+2}+r(r-1)\in[r(r-1),r^2]$ gives $\delta_{c+2}\in\{r-1,r\}$ and $\nu_{c+2}=r(\delta_{c+2}-r+1)$ [\texttt{caseB\_eq\_first}].
+\end{proof}
+
+\begin{lema}\label{lema:Bc2}
+If $(\delta_{c+2}(T),\nu_{c+2}(T))=(r-1,0)$, then $\Delta_{c+3}\le r(2-r)<0$.
+\end{lema}
+\begin{proof}
+Since $\nu_{c+2}(T)=0$, all maximal hanging chains of $T$ have exactly $c+1$ vertices, and $\nu_{c+3}(T)=0$: a vertex with $|T_v|=c+3$ is not on a hanging chain, so $T_v$ contains a vertex with two or more children and $|T_v|\ge2(c+1)+1$. The ideals of $T'$ of size $3$ are $\{x_1,x_2,y\}$ with $y$ a child of either ($\delta_{c+2}$), $x_i$ with two of its children ($\binom{d_1}2+\binom{d_2}2$), or $x_i$, a child $y$ and a child of $y$ ($\delta_{c+3}(T)\le r$ in total). With $d_1+d_2=r-1$ and $d_i\ge1$, $\iota_3(T')\le(r-1)+\binom{r-2}2+r$, and by Lemma \ref{lema:Bc1}
+$$\Delta_{c+3}\le r\Big(2r-1+\tbinom{r-2}2-\tbinom{r+1}2\Big)=r(2-r)$$
+[\texttt{caseB\_eq\_second}].
+\end{proof}
+
+\begin{lema}\label{lema:Bforma}
+If $(\delta_{c+2}(T),\nu_{c+2}(T))=(r,r)$, then $d_1+d_2=r$, each $A_i$ is a chain if $d_i=1$ and $A_i=C_{d_i}[L_{e_1},\dots,L_{e_{d_i}}]$ if $d_i\ge2$, and the $r$ maximal hanging chains of $T$ (the $A_i$ with $d_i=1$ and the legs of the $A_i$ with $d_i\ge2$) have lengths $\ell_1,\dots,\ell_r\ge c+2$. With $N_j=|\{i:\ell_i\ge j\}|$,
+$$\sum_j\Delta_jq^j\equiv U^r\sum_{j=c+1}^{2c+1}(r-N_j)\,q^j\;-\;r\,q^{2c+1}\;+\;r\,q^{c+1}\,U^r\,G\pmod{q^{2c+2}},$$
+where $G=0$ if $1\in\{d_1,d_2\}$, and if $d_1,d_2\ge2$
+$$G=\frac{\big(1+q(1-q)^{-d_1}\big)\big(1+q(1-q)^{-d_2}\big)-(1-q)^{-1}}{q}-(1-q)^{-r},$$
+and then $G\equiv-(d_1-1)(d_2-1)\,q^2+G_3\,q^3\pmod{q^4}$, with $G_3=-3$ if $d_1=d_2=2$.
+\end{lema}
+\begin{proof}
+If $\nu_{c+2}(T)=r$, the $r$ subtrees with $c+2$ vertices are disjoint and contain one maximal vertex each, hence are chains, and all maximal hanging chains have at least $c+2$ vertices. No vertex at depth $\le c+2$ is maximal (its hanging chain would have at most two vertices), so each of the $r=\delta_{c+2}(T)$ vertices at depth $c+2$ has exactly one maximal vertex above it, and its subtree is a chain. This gives the shape of the $A_i$.
+
+By Corollary \ref{cor:desc}(i) in both directions, $F_{S,T}\equiv H_S+q^c\tilde I_{T'}\mathcal N_S$ and $F_{T,S}\equiv H_T+q^{c+1}\tilde I_{S^+}\mathcal N_T$ modulo $q^{2c+2}$. The ingredients, modulo the indicated powers, are: $H_S\equiv P_c^{\,r}$ ($q^{2c+2}$; the branching vertex of $S$ has $rc+1\ge2c+2$ vertices); $H_T\equiv\prod_iP_{\ell_i}$ ($q^{2c+2}$; the $x_i$ with $d_i\ge2$ have $|T_{x_i}|\ge2c+5$); $\mathcal N_S=rP_{c-1}P_c^{\,r-1}\cdots\equiv rU^r(1-q^c)$ ($q^{c+1}$); $\mathcal N_T\equiv rU^r$ ($q^{c+1}$; removing a maximal vertex leaves chains of at least $c+1$ vertices); $\tilde I_{S^+}=\big((1-q^{c+1})/(1-q)\big)^r-(1-q)^{-1}\equiv(1-q)^{-r}-(1-q)^{-1}$ ($q^{c+1}$); and $\tilde I_{T'}\equiv q\big((1-q)^{-r}+G\big)$ ($q^{c+2}$), because $I_{L_\ell}\equiv(1-q)^{-1}$ ($q^{c+3}$, $\ell\ge c+2$) and $I_{C_d[L_{e_1},\dots]}=1+q\prod I_{L_{e_i}}\equiv1+q(1-q)^{-d}$. Since $P_\ell=U\prod_{i>\ell}(1-q^i)\equiv U\big(1-\sum_{i=\ell+1}^{2c+1}q^i\big)$ modulo $q^{2c+2}$ if $\ell\ge c$,
+$$P_c^{\,r}-\prod_iP_{\ell_i}\equiv-U^r\sum_{j=c+1}^{2c+1}N_j\,q^j .$$
+Putting everything together, modulo $q^{2c+2}$,
+$$\sum_j\Delta_jq^j\equiv-U^r\sum_jN_jq^j+rq^{c+1}U^r\big((1-q)^{-r}+G\big)(1-q^c)-rq^{c+1}U^r\big((1-q)^{-r}-(1-q)^{-1}\big),$$
+and $rq^{c+1}U^r(1-q)^{-1}=rU^r\sum_{j\ge c+1}q^j$, $q^{2c+1}U^r\big((1-q)^{-r}+G\big)\equiv q^{2c+1}$ ($G$ has no constant term). For the expansion of $G$: the numerator is $(1+qA)(1+qB)-(1-q)^{-1}$ with $A=(1-q)^{-d_1}$, $B=(1-q)^{-d_2}$; its coefficients of $q^1$, $q^2$ and $q^3$ are $1$, $d_1+d_2=r$ and $\binom{d_1+1}2+\binom{d_2+1}2+r-1$, and those of $(1-q)^{-r}$ at $q^0,q^1,q^2$ are $1$, $r$ and $\binom{r+1}2$; the difference at $q^2$ is $-d_1d_2+r-1=-(d_1-1)(d_2-1)$. For $d_1=d_2=2$, the coefficient of $q^4$ of the numerator is $2\cdot4+\binom52-1=17$, and $G_3=17-\binom63=-3$.
+\end{proof}
+
+\begin{prop}\label{prop:Tcr}
+For $c\ge2$ and $r\ge3$ let $T_{c,r}=C_1^{c-1}\big[C_2[L_{2c},\,C_{r-1}[L_{2c},\dots,L_{2c}]]\big]$. Then $\Delta_j=0$ for $j\le2c+2$ and
+$$\Delta_{2c+3}=3\tbinom r3-r\,[c=2]+[c=2,\ r=3]>0 .$$
+\end{prop}
+\begin{proof}
+By Lemma \ref{lema:Bforma} (with $d_1=1$ and all $\ell_i=2c$), $\Delta_j=0$ for $j\le2c+1$. For the next two coefficients we use Corollary \ref{cor:desc}(ii) for $F_{S,T}$ (stem of $T$, $K=c$, $s=c+2,c+3\le2K+2$) and (i) for $F_{T,S}$ (stem of $S$, $K=c+1$, $s\le c+2$). Let first $c\ge3$. Modulo $q^{2c+4}$:
+\begin{itemize}
+\item $H_S\equiv P_c^{\,r}$ ($rc+1\ge2c+4$) and $P_c\equiv U(1-\sigma)$ with $\sigma=\sum_{i=c+1}^{2c+2}q^i$ (the only product of two factors of degree $\le2c+3$ is $q^{c+1}q^{c+2}$, which cancels the term $-q^{2c+3}$), so $H_S\equiv U^r\big(1-r\sigma+\binom r2(q^{2c+2}+2q^{2c+3})\big)$; and $H_T\equiv P_{2c}^{\,r}\equiv U^r\big(1-r(q^{2c+1}+q^{2c+2}+q^{2c+3})\big)$.
+\item Term $|U|=1$ of $F_{S,T}$: $\tilde I_{T'}\equiv q(1-q)^{-r}$ ($q^{c+4}$, since $2c+1\ge c+4$) and, by Corollary \ref{cor:desc}(iii) with $w_Q=a_Q=r$, $\mathcal G^c_{V(S)\setminus\{v\}}\equiv U^r(1-q^c-rq^{c+1}-rq^{c+2})-rq^{c+1}-(r^2+r)q^{c+2}$ ($q^{c+3}$).
+\item Terms $|U|=2$ of $F_{S,T}$ (modulo $q^4$ inside the bracket): $\binom r2$ pairs of maximal vertices, with $(I_{T'}-1)^2-q^2(1-q)^{-2}=q^2(1-q)^{-2r}+2q^2(1-q)^{-r-1}\equiv q^2\big(3+(4r+2)q\big)$; and $r$ pairs (leaf, parent), with $M^*_2(T')-q^2(1-q)^{-1}(1-q^2)^{-1}\equiv(2q^2+(r+2)q^3)-(q^2+q^3)$; in both cases $\mathcal G^c_{V(S)\setminus U}\equiv1+rq$ ($q^2$).
+\item $F_{T,S}$: $\tilde I_{S^+}\equiv(1-q)^{-r}-(1-q)^{-1}-rq^{c+1}-r^2q^{c+2}$ ($q^{c+3}$) and $\mathcal N_T\equiv rU^r$ ($q^{c+2}$, since $2c-1\ge c+2$).
+\end{itemize}
+Substituting, $\sum_j\Delta_jq^j\equiv U^r\mathsf A+\mathsf B$ with
+\begin{gather*}
+\mathsf A\equiv\big(\tbinom r2-r^2+r\big)q^{2c+2}+\big(2\tbinom r2+2r-r\tbinom{r+1}2-r^2\big)q^{2c+3},\\
+\mathsf B\equiv\big(3\tbinom r2+r-r^2\big)q^{2c+2}+\big(\tbinom r2(7r+2)-2r^3+r^2+r\big)q^{2c+3}
+\end{gather*}
+($\mathsf A$ collects the terms proportional to $U^r$: those of $H_S-H_T$, those of $rq^{c+1}(1-q)^{-r}U^r(1-q^c-rq^{c+1}-rq^{c+2})$ and those of $F_{T,S}$; $\mathsf B$ the others). The coefficient of $q^{2c+2}$ is $\mathsf A_{2c+2}+\mathsf B_{2c+2}=4\binom r2-2r^2+2r=0$, and that of $q^{2c+3}$ is $r\mathsf A_{2c+2}+\mathsf A_{2c+3}+\mathsf B_{2c+3}$, a polynomial of degree $3$ in $r$ that agrees with $3\binom r3$ (it suffices to compare four values of $r$; the script does it for $3\le r\le11$).
+
+If $c=2$ four things change: $a_Q=r-1$ in $\mathcal G^2_{V(S)\setminus\{v\}}$, which adds $r$ to $\Delta_7$; $I_{L_4}=(1-q^5)/(1-q)$, so $\tilde I_{T'}$ loses $q^5$ and $\Delta_7$ loses $r$; removing a leaf and its parent removes a leg, $\mathcal G^2_{V(S)\setminus U}\equiv1+(r-1)q$ for the $r$ pairs (leaf, parent), and $\Delta_7$ loses $r$ again; and if $r=3$ the branching vertex of $S$ has $7$ vertices, so $H_S$ gains $q^7$ and $\Delta_7$ gains $1$. The other approximations remain valid for $c=2$, and $\Delta_6=0$. Thus $\Delta_7=3\binom r3-r+[r=3]$, which is $1$ if $r=3$ and $r\big(\binom{r-1}2-1\big)>0$ if $r\ge4$.
+\end{proof}
+
+\begin{prop}\label{prop:Bcerca}
+If $c\ge2$, $r\ge3$ and $T\in\mathcal B_c(r)$, $F_{C_1^c[C_r[L_c,\dots,L_c]],T}$ is not symmetric.
+\end{prop}
+\begin{proof}
+If it were symmetric, by Lemmas \ref{lema:Bc1} and \ref{lema:Bc2}, $(\delta_{c+2}(T),\nu_{c+2}(T))=(r,r)$, and $T$ is as in Lemma \ref{lema:Bforma}. If $d_1,d_2\ge2$, the lemma gives
+$$\Delta_{c+3}=(r-N_{c+3})-r(d_1-1)(d_2-1)-r[c=2],$$
+since $N_j=r$ for $j\le c+2$; it is negative unless $c\ge3$, $(d_1-1)(d_2-1)=1$, that is $d_1=d_2=2$ and $r=4$ [\texttt{caseB\_split}], and $N_{c+3}=0$: $T=C_1^{c-1}\big[C_2[C_2[L_{c+2},L_{c+2}],C_2[L_{c+2},L_{c+2}]]\big]$. In that case ($c+4\le2c+1$) the coefficient of $q^{c+4}$ in Lemma \ref{lema:Bforma} is $4\big([q^1]U^4+1\big)-4[c=3]+4\big(G_3+4G_2\big)=20-4[c=3]-28$, that is, $\Delta_{c+4}=-8-4[c=3]\neq0$. If $\{d_1,d_2\}=\{1,r-1\}$, $G=0$ and, with $\lambda=\min_i\ell_i\ge c+2$: if $\lambda<2c$, the first nonzero coefficient is $\Delta_{\lambda+1}=r-N_{\lambda+1}>0$; if $\lambda\ge2c$, $\Delta_{2c+1}=-N_{2c+1}$, which vanishes only if all $\ell_i$ equal $2c$, that is, if $T=T_{c,r}$, excluded by Proposition \ref{prop:Tcr}.
+\end{proof}
+
+\begin{teo}\label{teo:aranastallo2}
+If $S$ has at most one vertex with two or more children, then, for every tree $T$, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or $S$ and $T$ are both linear. By Lemma \ref{lema:simconm}, the same holds if it is $T$ that has at most one vertex with two or more children.
+\end{teo}
+\begin{proof}
+The ``if'' is Proposition \ref{prop:simsuf}. If $S$ or $T$ is linear, it is Theorem \ref{teo:simcasos}(i). Otherwise $S=C_1^k[C_r[L_{a_1},\dots,L_{a_r}]]$ with $r=w_S\ge2$; assume $F_{S,T}$ symmetric. If $r=2$, $w_T=2$, and a nonlinear tree with two maximal vertices has exactly one vertex with two or more children: it is Theorem \ref{teo:aranastallo}. Let $r\ge3$, and go through Proposition \ref{prop:reduccionX} with $X=C_r[L_{a_1},\dots,L_{a_r}]$, $\mu_X=\min a_i$. (a) $\rho_T=r=w_T$: each child of the last vertex of the stem of $T$ has exactly one maximal vertex above it, $T$ is a spider with a stem, and Theorem \ref{teo:aranastallo} applies. (b) If $k=0$, $S$ is a spider and $T=C_{r-1}[L_1,\dots,L_1,C_1^j[St_2]]$ (as in Proposition \ref{prop:casoC}) a caterpillar: Theorem \ref{teo:mixto}; if $k\ge1$, Proposition \ref{prop:casoC}. (c) $\rho_T=r+1>w_T$ is impossible. (d) requires $r=2$. (e) All legs have $c$ vertices and $k\ge c$. If $c=1$, $S=C_1^k[St_r]$ is a broom and it is Theorem \ref{teo:escobas3}; if $c\ge2$ and $k\ge c+1$, Proposition \ref{prop:Blejos}; if $c\ge2$ and $k=c$, Proposition \ref{prop:Bcerca}.
+\end{proof}
+
+The theorem contains Theorem \ref{teo:aranastallo} and Theorem \ref{teo:escobas3}; like the latter, it is computer-assisted through Proposition \ref{prop:pequeno} (Remark \ref{obs:sim6escobas}) and the finite computations already inside Theorem \ref{teo:aranastallo} (Lemma \ref{lema:E} for $k\le3$, \fichero{scripts/shuffle_symmetry3.py}; Proposition \ref{prop:famBcerca} for $k=2,3$ with $a=2k<b$, in the Lean kernel) and Theorem \ref{teo:mixto} (Proposition \ref{prop:Yaranas} for $c\le5$, in Lean); the new cases (Propositions \ref{prop:Blejos}, \ref{prop:casoC} and \ref{prop:Bcerca}) are proved by hand. An immediate special case:
+
+\begin{corol}\label{corol:w2}
+If $w_S\le2$ or $w_T\le2$, $F_{S,T}$ is symmetric if and only if $V(S)\cong V(T)$ or both are linear.
+\end{corol}
+\begin{proof}
+A tree with one maximal vertex is linear, and one with two has exactly one vertex with two or more children; apply Theorem \ref{teo:aranastallo2}.
+\end{proof}
+
+\paragraph{Long stems with an arbitrary crown.} For a tree $X$ with $r_X\ge2$ we write $\tilde I_X=\tilde I_{X^-}$. If $X$ and $Z$ are two trees, $o(X,Z)$ is the order in $q$ of the series $\tilde I_Z\mathcal N_X-\tilde I_X\mathcal N_Z$ (the least exponent with a nonzero coefficient; $\infty$ if it vanishes).
+
+\begin{teo}\label{teo:largos}
+Let $X$ be a tree with $r=r_X\ge2$, $n=n_X$, $k\ge n-1$ and $S=C_1^k[X]$. If $F_{S,T}$ is symmetric and $V(T)\not\cong V(S)$, then one of these two cases occurs:
+\begin{enumerate}[{\rm (A)}]
+\item $T=C_1^k[Z]$ with $r_Z=r$, $n_Z=n$, $\nu_i(Z)=\nu_i(X)$ for all $i$, $V(Z)\not\cong V(X)$ and $\tilde I_Z\mathcal N_X\equiv\tilde I_X\mathcal N_Z\pmod{q^{k+3}}$, that is, $o(X,Z)\ge k+3$;
+\item $\nu_2(X)=0$ (every maximal vertex of $X$ has a sibling), the root of $T$ has two children, $w_T=w_X$ and every maximal vertex of $T$ is the end of a hanging chain with at least two vertices.
+\end{enumerate}
+Moreover, in the situation of {\rm (A)} without the last condition, if $o=o(X,Z)\le k+2$, the first difference of $(S,T)$ is $\Delta_{k+1+o}=[q^o]\big(\tilde I_Z\mathcal N_X-\tilde I_X\mathcal N_Z\big)$.
+\end{teo}
+\begin{proof}
+$T$ is not linear and we apply Proposition \ref{prop:reduccionX}, with $K=k+1\ge n$. The hanging chains of $X$ have at most $n-2$ vertices, so $\mu_X\le n-2<K$, and cases (b), (c) and (d) do not occur. In case (e), if $c\ge2$, $k\ge n-1\ge c+1$ and Proposition \ref{prop:Blejos} excludes it; if $c=1$, all hanging chains of $X$ have one vertex, that is $\nu_2(X)=0$, and it is (B).
+
+In case (a), $T=C_1^k[Z]$ with $r_Z=r$. The hook lengths of the stem of $S$ are $n+1,\dots,n+k$, and since $n+1\le K+1\le n+k$, $\nu_{K+1}(S)=1$; by Theorem \ref{teo:tallos}(i), $\nu_j(T)=\nu_j(S)$ for $j\le K+1$. Let $m=n+1\le K+1$. The set $T^{(m)}=\{v:|T_v|\le m\}$ has $\sum_{j\le m}\nu_j(T)=\sum_{j\le m}\nu_j(S)=|C_1[X]|=m$ elements and contains a vertex $z$ with $|T_z|=m$; since $T_z\subseteq T^{(m)}$, $T^{(m)}=T_z$, which contains all the maximal vertices. Then every vertex of $T$ is comparable with $z$ (it lies below a maximal vertex, which lies above $z$), and $z$ cannot lie strictly above the root $\rho$ of $Z$, which has at least two children with maximal vertices above them; hence $z\le\rho$, $V(Z)\subseteq T_z$ and $n_Z\le n+1$. If $n_Z=n+1$, $T_z=Z$ and the vertex of $T$ with $|T_v|=n$ (it exists: $\nu_n(T)=\nu_n(S)\ge1$) is a vertex of $Z$ other than $\rho$ with $n_Z-1$ vertices, which would force $\rho$ to have a single child. If $n_Z\le n-1$, the hook lengths of $T$ at most $n+1$ are those of $Z$ and $n_Z+1,\dots,n+1$, and those of $S$ are those of $X$ and $n+1$; since they agree, the hook lengths of $X$ contain the value $n-1$ (which is $n_Z$ or one of those of the stem of $T$), and the vertex of $X$ with $|X_v|=n-1$ would force the root of $X$ to have a single child. Thus $n_Z=n$, and the hook lengths of $X$ and $Z$ agree; therefore $H_S=H_T$.
+
+By Corollary \ref{cor:desc}(i) in both directions ($K=k+1$, $Y=Z^-$ and $Y=X^-$), for $1\le s\le K+1$,
+$$\Delta_{K+s}=[q^s]\big(\tilde I_Z\mathcal N_S-\tilde I_X\mathcal N_T\big),$$
+and $\mathcal N_S=\Pi\,\mathcal N_X$, $\mathcal N_T=\Pi\,\mathcal N_Z$ with $\Pi=\prod_{i=n}^{n+k-1}(1-q^i)^{-1}$ (after removing a maximal vertex, the vertices of the stem have $n,\dots,n+k-1$ vertices above them, in both trees). Since $\Pi\equiv1\pmod{q^n}$ is invertible, symmetry gives $\tilde I_Z\mathcal N_X\equiv\tilde I_X\mathcal N_Z\pmod{q^{K+2}}$, and if $o\le K+1$ the first difference is the one indicated. Finally $V(Z)\not\cong V(X)$ because $V(T)\not\cong V(S)$.
+\end{proof}
+
+The hypothesis $k\ge n-1$ is only used to make cases (b)--(d) and (e) with $c\ge2$ disappear and to obtain $n_Z=n$. Case (B) is exactly that of the exceptional trees of Proposition \ref{prop:escobas}; for $X=St_m$ it is closed by Section \ref{sec:escobas}, and for any other top by Theorem \ref{teo:sim6B} below, which replaces the integrality argument of Lemma \ref{lema:integral} (valid while the crown of $S$ consists of $m$ isolated vertices) by a factorisation. Case (A) is a finite problem for each $X$: the trees $Z$ with the same hook lengths as $X$ are finitely many, and it suffices that $o(X,Z)\le n+1$ for all of them.
+
+\begin{corol}\label{cor:largos14}
+Let $X$ be a tree with at most $14$ vertices, whose root has at least two children and with $\nu_2(X)\ge1$ (some maximal vertex of $X$ is an only child). For every $k\ge n_X-1$ and every tree $T$, $F_{C_1^k[X],T}$ is symmetric if and only if $V(T)\cong V(C_1^k[X])$. For all trees $X$ with at most $14$ vertices and root with at least two children (also with $\nu_2(X)=0$), case {\rm (A)} of Theorem \ref{teo:largos} does not occur.
+\end{corol}
+\begin{proof}[Proof (computer-assisted)]
+By Theorem \ref{teo:largos} it suffices to exclude (A), and for that, that $o(X,Z)\le n_X+1\le k+2$ for every pair of distinct trees $X$, $Z$ with at most $14$ vertices, the same number of vertices, $r_X=r_Z\ge2$ and the same hook lengths. \fichero{scripts/shuffle_symmetry5.py} groups the $32\,972$ trees with at most $14$ vertices and root with at least two children ($28\,154$ of them with $\nu_2\ge1$) by $(n,r,\text{hook lengths})$, and for the $63\,314$ ordered pairs of distinct trees in the same group it computes exactly, with integers, the coefficients of $\tilde I_Z\mathcal N_X-\tilde I_X\mathcal N_Z$ up to order $42$: the first nonzero one always appears at an order $o\le9$ (and $o\le n_X+1$ for each pair). There is no pair with $n_X\le7$.
+\end{proof}
+
+\paragraph{Case (B) for an arbitrary top.} A tree $T$ is \emph{exceptional} (for $w$) if its root has two children $x_1,x_2$, $w_T=w$, and every maximal vertex of $T$ is the end of a hanging chain with at least two vertices: this is the class of case (B) of Theorem \ref{teo:largos}, of case (e) with $c=1$ of Proposition \ref{prop:reduccionX} and of Proposition \ref{prop:escobas}. For a vertex $u$ of $S$ let $w_u$ be the number of maximal vertices of $S_u$ and $\sigma_S=\min\{|S_u|:u\text{ not maximal}\}$. We use the notation of Sections \ref{sec:escobas} and \ref{sec:tallolargo} ($c_j$, $\Delta_j$, $\nu_i$, $\delta_j$, $H_T$, $h_j$, $I_T=F_{C,T}$, $\iota_j(T)=[q^j]I_T$, $P_\ell$ with coefficients $P_\ell(j)$, $k_T$ the length of the stem, $\chi$, $\mathcal T_m$, $T_{(d)}$, $B_1,\dots,B_6$) and that $P_3=1+q+2q^2+3q^3+4q^4+5q^5+7q^6+8q^7+\cdots$. The next theorem closes case (B) of Theorem \ref{teo:largos} by hand (except for $X=St_3$ and $k\le5$, which remains Theorem \ref{teo:escobas3}, computer-assisted): the argument is the integrality argument of Lemma \ref{lema:integral}, applied to a factorisation of $F_{S,T}$ over the vertices of $S$ (Lemma \ref{lema:sim6fact}); the coefficients $c_j$ with $j\le7$ suffice.
+
+
+\begin{teo}\label{teo:sim6B}
+Let $S$ be a non-linear tree with $\nu_2(S)=0$ (every maximal vertex has a sibling), $w=w_S$ and $\sigma=\sigma_S$, and let $T$ be exceptional for $w$. Assume that
+\begin{enumerate}[{\rm (i)}]
+\item $\sigma\ne4$ and $k_S\ge\min(\sigma,7)$, or
+\item $\sigma=4$ and $k_S\ge7$, or $\sigma=4$, $k_S\ge5$ and $w>3\nu_4(S)+\nu_5(S)$.
+\end{enumerate}
+Then $F_{S,T}$ is not symmetric: $\Delta_j\ne0$ for some $j\le7$.
+\end{teo}
+
+It contains case (B) of Theorem \ref{teo:largos}. Corollary \ref{cor:largos14} remains true, but is superseded by the next one, which extends it to $16$ vertices and to $\nu_2(X)=0$.
+
+\begin{corol}\label{cor:sim6largos}
+Let $X$ be a tree with $r_X\ge2$, $k\ge n_X-1$ and $S=C_1^k[X]$. If $F_{S,T}$ is symmetric and $V(T)\not\cong V(S)$, then case {\rm (A)} of Theorem \ref{teo:largos} holds. Consequently, Conjecture \ref{conj:simetria} holds for $S=C_1^k[X]$, for every $k\ge n_X-1$, whenever $X$ has at most $16$ vertices and $r_X\ge2$ {\rm(}computed; the first claim is by hand except for $X=St_3$, $k\le5$, which uses Theorem \ref{teo:escobas3}, computer-assisted{\rm)}.
+\end{corol}
+
+\begin{corol}\label{cor:sim6umbral}
+Let $X$ be a tree with $r_X\ge2$, $\mu_X$ the least number of vertices of a maximal hanging chain of $X$, $k\ge\max(\mu_X+1,6)$ and $S=C_1^k[X]$. If $F_{S,T}$ is symmetric and $V(T)\not\cong V(S)$, then $T=C_1^k[Z]$ with $r_Z=r_X$.
+\end{corol}
+
+\paragraph{A factorisation over the vertices of $S$.}
+\begin{lema}\label{lema:sim6fact}
+Let $S$, $T$ be trees, $T_1,\dots,T_r$ the subtrees of the children of the root of $T$ and, for every non-maximal vertex $u$ of $S$ with children $c_1,\dots,c_d$,
+$$\Phi_u=\frac{F_{S_u,T}}{\prod_iF_{S_{c_i},T}}=1+q^{|S_u|}\,\frac{\prod_jF_{S_u,T_j}}{\prod_iF_{S_{c_i},T}}\in\mathbb Z[[q]].$$
+Then $F_{S,T}=I_T^{\,w_S}\prod_u\Phi_u$, the product over the non-maximal vertices. If moreover $|S_u|\ge4$ for every non-maximal $u$ (that is, $\sigma_S\ge4$), with $\mathcal R_T=(I_T-1)/(qI_T)$,
+$$\Phi_u\equiv1+q^{|S_u|}\mathcal R_T^{\,w_u}\pmod{q^{|S_u|+4}},\qquad F_{S,T}\equiv I_T^{\,w_S}\Big(1+\sum_uq^{|S_u|}\mathcal R_T^{\,w_u}\Big)\pmod{q^8}.$$
+\end{lema}
+\begin{proof}
+The second expression of $\Phi_u$ is the $q$-recursion \ref{eq:qrec} applied to $(S_u,T)$; the telescoping product of the $\Phi_u$ and of the factors $F_{C,T}=I_T$ of the maximal vertices is $F_{S,T}$. If $\sigma_S\ge4$, applying the factorisation to $(S_u,T_j)$ and to the $(S_{c_i},T)$, the quotient in the second expression is $\big(\prod_jI_{T_j}/I_T\big)^{w_u}$ times factors $\Phi_{u'}\equiv1\pmod{q^4}$, and $\prod_jI_{T_j}=(I_T-1)/q$. The product of two terms $q^{|S_u|}(\cdots)$ is a multiple of $q^8$.
+\end{proof}
+
+If the maximal vertices of $S$ have siblings, the vertices with $|S_u|=3$ are stars $St_2$ and, if $\sigma_S\ge4$, those with $|S_u|=\sigma_S$ are stars $St_{\sigma_S-1}$; every non-maximal vertex has one of them above it, so $w_u\ge\sigma_S-1$. In degrees below $\sigma_S$, $F_{S,T}\equiv I_T^{\,w}$, as for a broom, and each $u$ adds a correction $q^{|S_u|}\mathcal R_T^{\,w_u}$.
+
+\paragraph{The first levels.}
+Throughout this section $S$ and $T$ are as in Theorem \ref{teo:sim6B}. Since $S$ is not linear, Proposition \ref{prop:tallo} (with the roles exchanged) gives $c_j(T,S)=h_j(T)$ for $j\le k_S$; hence, if $\Delta_j=0$ for $j\le J\le k_S$,
+\begin{equation}\label{eq:sim6base}
+F_{S,T}\equiv H_T\pmod{q^{J+1}}.
+\end{equation}
+We also use that $\iota_{d+1}(T)=I_{d+1}(T_{(d)})+\delta_{d+1}(T)$ (proof of Lemma \ref{lema:fondo}) and that, if all hanging chains of $T$ have at least $\ell\ge3$ vertices, a vertex $v$ not on a hanging chain has $|T_v|\ge2\ell+1$ (above a vertex with two children there are two whole hanging chains), with equality only if $T_v=C_2[L_\ell,L_\ell]$; in particular the vertices with $4\le|T_v|\le6$ are vertices on hanging chains ($T_v$ is a chain), and $\nu_6(T)\le\nu_5(T)\le\nu_4(T)$.
+
+\begin{lema}\label{lema:sim6tres}
+If $k_S\ge3$, then $\Delta_3=w\big(\delta_3(T)-1\big)+\nu_3(S)-\nu_3(T)\ge\nu_3(S)$. In particular $\Delta_3\ne0$ if $\sigma_S=3$, and if $\sigma_S\ge4$ and $\Delta_3=0$, then $T\in\mathcal T_w$.
+\end{lema}
+\begin{proof}
+By Lemma \ref{lema:sim6fact}, the vertices with $|S_u|\ge4$ play no role modulo $q^4$, and the $\nu_3(S)$ vertices with $|S_u|=3$ give $\Phi_u\equiv1+q^3$; so $c_3(S,T)=[q^3]I_T^{\,w}+\nu_3(S)$. As $r_T=2$, $I_T\equiv1+q+2q^2+(1+\delta_3(T))q^3$, and $[q^3]I_T^{\,w}=w(1+\delta_3(T))+4\binom w2+\binom w3$. On the other hand $c_3(T,S)=h_3(T)=\binom{w+2}3+w\,\nu_2(T)+\nu_3(T)$ with $\nu_2(T)=w$ (every maximal vertex is an only child). Subtracting gives the formula. The $x_i$ are not maximal (they would be chains of one vertex), so $\delta_3(T)\ge2$, and $\nu_3(T)\le w$ by \ref{eq:nuw}: $\Delta_3\ge\nu_3(S)$, with equality only if $\delta_3(T)=2$ and $\nu_3(T)=w$ [\texttt{sim6\_delta3\_pos}, \texttt{sim6\_delta3\_zero}]. In that case each $x_i$ has a single child and, by \ref{eq:nuw}, every maximal vertex is the end of a hanging chain with at least three vertices; as $w\ge3$ (above the vertex of hook $\sigma_S\ge4$ there are $\sigma_S-1$ maximal vertices), $T$ is not a spider and $T\in\mathcal T_w$.
+\end{proof}
+
+\begin{lema}\label{lema:sim6integral}
+Let $T\in\mathcal T_w$ and $K\ge4$ with $I_T^{\,w}\equiv H_T\pmod{q^K}$, and let $\ell=\min(\chi_T,K-1)$. Then $\nu_i(T)=w$ for $i\le\ell$, $\nu_i(T)=0$ for $\ell<i<K$, $I_T\equiv P_\ell\pmod{q^K}$, and all hanging chains have exactly $\ell$ vertices if $\ell<K-1$.
+\end{lema}
+\begin{proof}
+This is the proof of Lemma \ref{lema:integral}, which only uses $I_T^{\,m}\equiv H_T$ and $T\in\mathcal T_m$ (there the congruence came from the crown of the broom being $m$ isolated vertices, which required $K\le m+1$).
+\end{proof}
+
+\begin{lema}\label{lema:sim6tronco}
+If $T\in\mathcal T_w$ and all its hanging chains have at least four vertices, then $I_T\not\equiv P_\ell\pmod{q^6}$ for every $\ell\ge4$.
+\end{lema}
+\begin{proof}
+This is the case $\ell\ge4$ of the proof of Lemma \ref{lema:fondo}: $\iota_4(T)=P_\ell(4)=5$ gives $\delta_4(T)=3$ and $T_{(4)}=B_2$; then $\delta_5(T)=P_\ell(5)-I_5(B_2)\le7-5=2$, but the three vertices at depth $4$ are not maximal (chains of one or three vertices) and $\delta_5(T)\ge3$.
+\end{proof}
+
+\begin{prop}\label{prop:sim6sigma}
+If $\sigma=\sigma_S\ge5$ and $k_S\ge\min(\sigma,7)$, then $\Delta_j\ne0$ for some $j\le\min(\sigma,7)$.
+\end{prop}
+\begin{proof}
+Assume $\Delta_j=0$ for $j\le\min(\sigma,7)$. By Lemma \ref{lema:sim6tres}, $T\in\mathcal T_w$. By Lemma \ref{lema:sim6fact}, $F_{S,T}\equiv I_T^{\,w}\pmod{q^\sigma}$, and by \eqref{eq:sim6base} $I_T^{\,w}\equiv H_T\pmod{q^{K}}$ with $K=\min(\sigma,8)$.
+
+If $\sigma\ge8$, Lemma \ref{lema:sim6integral} with $K=8$ gives the hypotheses of Lemma \ref{lema:fondo} with $K=8$, which forces $K\le7$: a contradiction.
+
+If $5\le\sigma\le7$, let $s=\nu_\sigma(S)$, the number of stars $St_{\sigma-1}$ in $S$: $1\le s$ and $s(\sigma-1)\le w$, so $s<w$. With $K=\sigma$, Lemma \ref{lema:sim6integral} gives $\ell$ and $I_T\equiv P_\ell\pmod{q^\sigma}$; write $I_T\equiv P_\ell(1+\vartheta q^\sigma)\pmod{q^{\sigma+1}}$. As $\nu_i(T)$ is $w$ or $0$ for $i<\sigma$, $H_T\equiv P_\ell^{\,w}(1+\nu_\sigma(T)q^\sigma)$, and by Lemma \ref{lema:sim6fact} $F_{S,T}\equiv I_T^{\,w}(1+sq^\sigma)$, modulo $q^{\sigma+1}$. Dividing \eqref{eq:sim6base} ($J=\sigma$) by $P_\ell^{\,w}$, $w\vartheta+s=\nu_\sigma(T)$ with $0\le\nu_\sigma(T)\le w$, hence $\vartheta=0$ and $\nu_\sigma(T)=s\ge1$ [\texttt{sim6\_level\_sigma}]: $I_T\equiv P_\ell\pmod{q^{\sigma+1}}$ and $T$ has $s$ vertices with $|T_v|=\sigma$.
+\begin{itemize}
+\item If $\ell=\sigma-1\ge4$, all hanging chains have at least $\ell\ge4$ vertices and $I_T\equiv P_\ell\pmod{q^6}$, against Lemma \ref{lema:sim6tronco}.
+\item If $\ell<\sigma-1$, all hanging chains have exactly $\ell\ge3$ vertices, and a vertex with $|T_v|=\sigma$ is not on a hanging chain, so $\sigma\ge2\ell+1$: this forces $\sigma=7$, $\ell=3$, and then $I_T\equiv P_3\pmod{q^8}$ with all chains of three vertices contradicts Lemma \ref{lema:fondo} with $K=8$. \qedhere
+\end{itemize}
+\end{proof}
+
+\paragraph{The case of minimal hook $4$.}
+Let $\sigma_S=4$, $s=\nu_4(S)\ge1$ (the number of stars $St_3$), $a$ and $b$ the numbers of vertices $u$ with $|S_u|=5$ and $w_u=4$ (stars $St_4$) or $w_u=3$ (the $C_1[St_3]$), so that $\nu_5(S)=a+b$, and $W_6=\sum_{|S_u|=6}w_u$. The stars $St_3$ and $St_4$ are disjoint and each $C_1[St_3]$ contains a different $St_3$, so
+\begin{equation}\label{eq:sim6S}
+3s+4a\le w,\qquad b\le s,\qquad W_6\ge3\nu_6(S).
+\end{equation}
+
+\begin{prop}\label{prop:sim6cuatro}
+Let $\sigma_S=4$. If $k_S\ge7$, or if $k_S\ge5$ and $w>3s+\nu_5(S)$, then $\Delta_j\ne0$ for some $j\le7$.
+\end{prop}
+\begin{proof}
+Assume $\Delta_j=0$ for $j\le J=\min(k_S,7)$; by hypothesis $J\ge5$, and $J=7$ unless $w>3s+a+b$. By Lemma \ref{lema:sim6tres}, $T\in\mathcal T_w$; so $I_T\equiv P_3\pmod{q^4}$ and $\nu_1(T)=\nu_2(T)=\nu_3(T)=w$. Let $I_T/P_3=1+\sum_{j\ge4}\vartheta_jq^j$, so that $\iota_j(T)=P_3(j)+\sum_{i=4}^j\vartheta_iP_3(j-i)$, and $\mathcal E=\sum_uq^{|S_u|}\mathcal R_T^{\,w_u}$, with coefficients $\mathcal E_j$. Modulo $q^8$, $H_T\equiv P_3^{\,w}\big(1+\sum_{j=4}^7\nu_j(T)q^j\big)$ and, by Lemma \ref{lema:sim6fact}, $F_{S,T}\equiv P_3^{\,w}\big(1+w\sum_j\vartheta_jq^j\big)(1+\mathcal E)$ (products of two corrections are multiples of $q^8$). Dividing \eqref{eq:sim6base} by $P_3^{\,w}$:
+\begin{equation}\label{eq:sim6niv}
+w\,\vartheta_j+\mathcal E_j=\nu_j(T)\qquad(4\le j\le J).
+\end{equation}
+As $I_T\equiv1+q+2q^2+3q^3+\iota_4(T)q^4$, $\mathcal R_T\equiv1+q+0\,q^2+(\iota_4(T)-5)q^3\pmod{q^4}$, and
+\begin{gather*}
+\mathcal E_4=s,\qquad\mathcal E_5=3s+a+b,\qquad\mathcal E_6=3s+4a+3b+\nu_6(S),\\
+\mathcal E_7=(3\iota_4(T)-14)s+6a+3b+W_6+\nu_7(S)
+\end{gather*}
+(a star $St_3$ contributes $q^4\mathcal R_T^{\,3}$, a vertex with $|S_u|=5$ contributes $q^5\mathcal R_T^{\,w_u}$, and so on).
+
+\emph{Level $4$.} $w\vartheta_4+s=\nu_4(T)\in[0,w]$ with $1\le s<w$: $\vartheta_4=0$ and $\nu_4(T)=s$ [\texttt{sim6\_level\_sigma}]. So $\iota_4(T)=4$, $\delta_4(T)=2$, each $y_i$ has a single child $z_i$, $T_{(4)}=B_1=C_2[L_3,L_3]$ and $\mathcal E_7=-2s+6a+3b+W_6+\nu_7(S)$. Moreover $\nu_4(T)$ is the number of maximal vertices $v$ with $\chi(v)\ge4$.
+
+\emph{Level $5$.} $w\vartheta_5+3s+a+b=\nu_5(T)\le\nu_4(T)=s$; with \eqref{eq:sim6S}, $\vartheta_5=-1$ and $\nu_5(T)=3s+a+b-w$ [\texttt{sim6\_level5}]. If $w>3s+a+b$ this is negative: a contradiction. Otherwise $\iota_5(T)=P_3(5)-1=4$ and, as $I_5(B_1)=3$, $\delta_5(T)=1$: one of the $z_i$, say $z_1$, has a single child $u$, and $z_2$ is maximal ($T_{x_2}=L_3$).
+
+\emph{Level $6$.} $\iota_6(T)=P_3(6)-P_3(1)+\vartheta_6=6+\vartheta_6$ and $I_6(C_2[L_3,L_4])=3$, so $\delta_6(T)=3+\vartheta_6$; $u$ is not maximal (otherwise $T=C_2[L_3,L_4]$ and $w=2$), so $\vartheta_6\ge-2$. The equation $w\vartheta_6+3s+4a+3b+\nu_6(S)=\nu_6(T)\le\nu_5(T)$ leaves two possibilities [\texttt{sim6\_level6}]: (a) $\vartheta_6=-1$, $a=b=\nu_6(S)=0$, $w=3s$ and $\nu_5(T)=\nu_6(T)=0$; (b) $\vartheta_6=-2$ and $\nu_6(T)=3s+4a+3b+\nu_6(S)-2w$.
+
+\emph{Level $7$, case (a).} $u$ has two children $v_1,v_2$, which are not maximal (they would be chains of one vertex). $T_{(6)}$ has $5$ ideals of size $7$, and $\iota_7(T)=P_3(7)-P_3(2)-P_3(1)+\vartheta_7=5+\vartheta_7$, so $\vartheta_7=\delta_7(T)\ge2$. As $\nu_5(T)=0$, the vertices with $|T_v|=7$ are subtrees $C_2[L_3,L_3]$, disjoint and with two maximal vertices each: $2\nu_7(T)\le w$. The equation $w\vartheta_7-2s+\nu_7(S)=\nu_7(T)$ with $w=3s$ is impossible [\texttt{sim6\_level7a}].
+
+\emph{Level $7$, case (b).} $u$ has a single child $v$, which is not maximal (otherwise $T=C_2[L_3,L_5]$). Now $T_{(6)}=C_2[L_3,L_5]$ has $3$ ideals of size $7$ and $\iota_7(T)=8-2-2+\vartheta_7$, so $\vartheta_7=\delta_7(T)-1\ge0$. The vertices with $|T_v|=7$ are lower ends of chains with at least seven vertices (at most $\nu_6(T)$ of them) or subtrees $C_2[L_3,L_3]$, whose maximal vertices have $\chi=3$; there are $w-s$ maximal vertices with $\chi=3$ and one of them, $z_2$, is in none of these subtrees (its chain hangs from the root). So $2\nu_7(T)\le2\nu_6(T)+w-s-1$, and the equation $w\vartheta_7-2s+6a+3b+W_6+\nu_7(S)=\nu_7(T)$, with \eqref{eq:sim6S} and the value of $\nu_6(T)$, is impossible [\texttt{sim6\_level7b}]: the right-hand side minus the left-hand side is at most $\tfrac12(9s-3w-1)-2a-w\vartheta_7<0$.
+\end{proof}
+
+\paragraph{Proof of Theorem \ref{teo:sim6B}.}
+Assume $F_{S,T}$ symmetric. If $\sigma=3$, then $k_S\ge3$ and Lemma \ref{lema:sim6tres} gives $\Delta_3\ge\nu_3(S)>0$. If $\sigma\ge5$, this is Proposition \ref{prop:sim6sigma}; if $\sigma=4$, Proposition \ref{prop:sim6cuatro}. In all cases the non-zero coefficient has index $j\le7$. \qed
+
+\begin{proof}[Proof of Corollary \ref{cor:sim6largos}]
+In case (B), $\nu_2(X)=0$, $S=C_1^k[X]$ has $\nu_2(S)=0$, $k_S=k+1\ge n_X$ and $T$ is exceptional. If $X=St_m$, $S$ is a broom: if $m\ne3$ or $k\ge6$, this is Remark \ref{obs:sim6escobas} (by hand); if $X=St_3$ and $k\le5$, it is Theorem \ref{teo:escobas3}. If $X$ is not a star, $\sigma_S=\sigma_X<n_X\le k_S$: if $\sigma\ne4$, (i) of Theorem \ref{teo:sim6B} holds; if $\sigma=4$ and $n_X\ge7$, $k_S\ge7$; and the only $X$ with $\sigma_X=4$, $\nu_2(X)=0$, $r_X\ge2$, not a star and with $n_X\le6$ is $C_2[St_3,C]$, with $w=4>3=3\nu_4+\nu_5$ and $k_S\ge6$. So (B) does not occur.
+
+For the second claim it suffices to exclude (A), that is, to check $o(X,Z)\le n_X+1\le k+2$ for every $Z\ne X$ with the same $n$, $r$ and hooks. This is the computation of Corollary \ref{cor:largos14}, which \fichero{scripts/shuffle_symmetry6.py} extends to $n_X\le16$ (option \texttt{--nx}): there are $485\,725$ such unordered pairs $\{X,Z\}$, and $o(X,Z)\le11$ in all of them; the maximum of $o$ for $n=8,\dots,16$ is $3,3,4,4,5,8,9,10,11$, that is, $o\le n_X-5$ for $n_X\ge13$. There are $\sum_{n=2}^{16}(\#\text{trees with }n\text{ vertices}-\#\text{trees with }n-1)=235\,380$ trees $X$ with $n_X\le16$ and $r_X\ge2$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary \ref{cor:sim6umbral}]
+If $T$ is linear, Theorem \ref{teo:simcasos}(i) excludes it. Otherwise Proposition \ref{prop:reduccionX} applies with $K=k+1$. As $\mu_X\le k-1<K$, cases (b), (c) and (d) do not occur. In case (e) all hanging chains of $X$ have $c=\mu_X$ vertices: if $c\ge2$, $k\ge c+1$ and Proposition \ref{prop:Blejos} excludes it; if $c=1$, $k_S=k+1\ge7$ and this is Remark \ref{obs:sim6escobas} (if $X$ is a star) or Theorem \ref{teo:sim6B}. Case (a) remains, without the equality of hooks.
+\end{proof}
+
+\begin{obs}[Brooms]\label{obs:sim6escobas}
+For the broom $S=C_1^k[St_m]$ we have $\sigma_S=m+1$ and $k_S=k+1$, and the proof above does not use that $S$ is not a star: Theorem \ref{teo:sim6B} gives, by hand, Theorem \ref{teo:escobas3} for $k+1\ge\min(m+1,7)$ if $m\ne3$ and for $k\ge6$ if $m=3$ (if $m=2$, $\sigma=3$). Together with Corollary \ref{cor:escobas12} ($k\le2$) and Proposition \ref{prop:grande} ($m\ge k+3$), the computer search of Proposition \ref{prop:pequeno} is only needed for the nine pairs
+$$(m,k)\in\{(3,3),(3,4),(3,5),(4,3),(5,3),(5,4),(6,4),(6,5),(7,5)\}.$$
+For $m=3$, Proposition \ref{prop:sim6cuatro} (with $s=b=1$, $a=0$) gives $\theta(T)\le7$ for every $T\in\mathcal T_3$ (Remark \ref{obs:cercanos}); the level-$7$ states of the search only satisfy necessary conditions (they do not impose, for instance, the bound $2\nu_7(T)\le2\nu_6(T)+w-s-1$ of case (b)).
+\end{obs}
+
+\begin{obs}[Case (A)]\label{obs:sim6A}
+In the pairs in the proof of Corollary \ref{cor:sim6largos}, $o(X,Z)=\min(i_0,j_0+1)$, where $i_0$ and $j_0$ are the first orders where $\tilde I_X,\tilde I_Z$ and $\mathcal N_X,\mathcal N_Z$ differ: there is no cancellation between the bottom part ($\tilde I$, which sees the trunk) and the top part ($\mathcal N$, which sees the small hooks). As $\tilde I_X$ is a polynomial of degree $n_X-1$ plus $-1/(1-q)$, if $\tilde I_X\ne\tilde I_Z$ then $o\le n_X-1$. The pairs with large $o$ all have $I_{X^-}=I_{Z^-}$ (the first one appears with $n=13$; there are $1,5,12,48$ of them for $n=13,\dots,16$), and then $o=j_0+1$ is decided by the top part; the family $X_a=C_2\big[St_2,C_2[L_2,C_a[C,\dots,C,L_3]]\big]$, $Z_a=C_2\big[C_3[C,C,C_{a-1}[C,\dots,C,L_2,St_2]],L_3\big]$ ($a-1$ and $a-3$ copias de $C$) has $n=a+10$ and $o=n-5$ for $a=4,5,6$ (computed). Whether $o(X,Z)\le n_X+1$ always holds remains open.
+\end{obs}
+
+\begin{obs}[Checks]\label{obs:sim6comp}
+\fichero{scripts/shuffle_symmetry6.py} checks the factorisation, the level equations and case (A) up to $16$ vertices (ranges in the Computation paragraph); what is formalized in \fichero{ShuffleSymmetry6.lean} is in Table~\ref{0-tab:lean}.
+\end{obs}
+
+\begin{obs}[Checks]\label{obs:simevid5}
+\fichero{scripts/shuffle_symmetry5.py} (about $45$ seconds) checks with integer arithmetic: the identity of Lemma \ref{lema:desc}, as an equality of polynomials, for all trees $X$ with at most $6$ vertices and the $T$ with a stem of $K\le3$ vertices and a forest of at most $4$ vertices on top ($1776$ identities), and Corollary \ref{cor:desc}(i)--(ii) for $X$ with at most $7$ vertices and forests of at most $5$ vertices ($81\,648$ coefficients); Proposition \ref{prop:casoC} ($552$ pairs, $1\le k\le4$, $3\le r\le5$); Proposition \ref{prop:Blejos} for $c=2,3$ and several crowns $X$, not only spiders ($304$ pairs); Lemmas \ref{lema:Bc1} and \ref{lema:Bc2} on all trees of $\mathcal B_c(r)$ up to $16$, $17$ and $19$ vertices for $(c,r)=(2,3),(2,4),(3,3)$; the congruence of Lemma \ref{lema:Bforma} on $522$ trees with $2\le c\le5$; the values in the proof of Proposition \ref{prop:Bcerca} and Proposition \ref{prop:Tcr} ($2\le c\le6$, $3\le r\le7$, $cr\le30$); the computation of Corollary \ref{cor:largos14} and, for $n_X\le10$ and $k\in\{n_X-1,n_X\}$, that the first difference of $(C_1^k[X],C_1^k[Z])$ is the one predicted by Theorem \ref{teo:largos}; and, as a control, Theorem \ref{teo:aranastallo2} on the $16\,800$ pairs with $n_S,n_T\le8$ and $S$ with a single branching vertex. The option \texttt{--nx N} changes the bound $14$ of Corollary \ref{cor:largos14}.
+
+Lean (\fichero{ShuffleSymmetry5.lean}) contains: Corollary \ref{cor:truncacion}(iii) in full (\texttt{crownPoly}, \texttt{eqBelow\_crownPoly}: $F_{S,T}\equiv\prod_KF_{K,T}\pmod{q^{m+1}}$, with $K$ running over the components of the crown $S^{(m)}$), and as a consequence the last claim of Lemma \ref{lema:multicadenas} for spiders with a stem and equal legs (\texttt{eqBelow\_stem\_eqLegs}); the arithmetic that closes the new cases (\texttt{caseC\_ineq}, \texttt{caseB\_far\_pos}, \texttt{caseB\_eq\_first}, \texttt{caseB\_eq\_second}, \texttt{caseB\_split}); the infinite family of case (b) with $k=1$, $r=3$, legs of at least three vertices and every $j$ (\texttt{not\_palindromic\_caseC\_family}), which the crown and truncation lemmas reduce to $16+1$ kernel computations (the $+1$ is $c_4(T_0,S)=72$); and certificates for one representative of each case: (e) with $k\ge c+1$ for all $k\ge3$ at once (\texttt{not\_palindromic\_Bfar}), the family of Proposition \ref{prop:Bcerca} with $d_1=d_2=2$ and $c=3$ (\texttt{not\_palindromic\_F2}) and $T_{2,3}$ (\texttt{not\_palindromic\_T23}, $c_7=727$ against $726$).
+\end{obs}
+
+\paragraph{What remains open.} Of Conjecture \ref{conj:simetria} for $S=C_1^k[X]$ with $X$ fixed there remain: the values $k\le n_X-2$ (finitely many for each $X$; for $\max(\mu_X+1,6)\le k\le n_X-2$ only case (a) of Proposition \ref{prop:reduccionX} is missing, Corollary \ref{cor:sim6umbral}); case (B) is closed except for the three pairs $(m,k)=(3,3),(3,4),(3,5)$ of brooms $C_1^k[St_m]$ with $k\ge n_X-1$ (Remark \ref{obs:sim6escobas}; the other six fall in the case $k\le n_X-2$); and, for $X$ with more than $16$ vertices, case (A): proving that $o(X,Z)$ is finite for all $Z$ with the same hook lengths, or at least that $\tilde I_X/\mathcal N_X$ determines $V(X)$ within its hook class (in all the data $o(X,Z)\le11$, far below $n_X+1$). For the conjecture in general, Theorem \ref{teo:aranastallo2} suggests proceeding by the number of branching vertices: with two, case (e) with $c=1$ already contains trees $T$ that are arbitrary above their stem.
+
+\input{biblio_en}
+
+\end{document}

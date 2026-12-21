@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks for wip/round15/correlacion3 (the symmetric discrete row/column
-correlation of obs:correlacion2b(iii) in latex/extensiones/extensiones.tex):
+correlation of obs:correlacion2b(iii) in latex/extensiones/extensiones_III_cadenas.tex):
 
     Omega_{X x Q}(K) * K^{nm} >= Omega_X(K)^m * Omega_Q(K)^n,
 

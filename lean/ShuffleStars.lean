@@ -3,7 +3,7 @@ import ShuffleSperner
 /-!
 # Linear trees and stars: Sperner certificates (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/extensiones.tex` (`sec:estrellas`, `teo:L2estrella`, `obs:estrellasnuevas`; conjecture `conj:estrellas`: if each of `S`, `T`
+Companion to `latex/extensiones/extensiones_IV_sperner.tex` (`sec:estrellas`, `teo:L2estrella`, `obs:estrellasnuevas`; conjecture `conj:estrellas`: if each of `S`, `T`
 is linear or a star, the shuffle lattice `J(V(S)^op × V(T))` is Sperner).  Imports
 `ShuffleSperner.lean` (trees, vertices as root paths, `Admissible`, `SetEq`, `Incomp`, the
 generic checker `cands`, `chainsOK`, `antichain_bound_of_chains`, and `L2`).

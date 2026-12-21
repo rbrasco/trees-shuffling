@@ -3,7 +3,7 @@ import Shuffle.Bounds
 /-!
 # Counting bounds for shuffles of trees (Lean 4 core, no Mathlib)
 
-Formalisation of §"Conteo: cotas y sus límites" of `latex/extensiones/extensiones.tex`.
+Formalisation of §"Conteo: cotas y sus límites" of `latex/extensiones/extensiones_I_reticulo.tex`.
 Imports `Shuffle/Bounds.lean` (same conventions as `ShuffleTheorems.lean`: a tree is
 its vertex poset, `node cs` a vertex with children `cs`, bare leaf edges omitted;
 same `sh` recursion). Vertices are root paths (`List Nat`), ordered by

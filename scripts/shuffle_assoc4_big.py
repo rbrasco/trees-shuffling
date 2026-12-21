@@ -1,4 +1,4 @@
-"""Extended search for the class (S, C_n, C_p), n != p (see sec:tam in extensiones.tex).
+"""Extended search for the class (S, C_n, C_p), n != p (see sec:tam in extensiones_V_asociatividad.tex).
 
 Long run (~10 min), outside check_all.sh.  Over all trees S with
   <= 9 vertices and arity <= 3, <= 8 vertices and arity <= 4, <= 13 vertices and arity <= 2,

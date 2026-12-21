@@ -4,7 +4,7 @@ import ShuffleGrowth
 /-!
 # Rows and columns of `X × Q` are positively correlated (Lean 4 core, no Mathlib)
 
-Companion of `teo:correlacion2` in `latex/extensiones/extensiones.tex`, which proves, for
+Companion of `teo:correlacion2` in `latex/extensiones/extensiones_III_cadenas.tex`, which proves, for
 finite posets `X`, `Q` with `n` and `m` elements,
 
   `e(X × Q) / (nm)! ≥ (e(X)/n!)^m · (e(Q)/m!)^n`,

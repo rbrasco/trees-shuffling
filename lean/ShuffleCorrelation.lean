@@ -11,7 +11,7 @@ Imports `Shuffle/Correlation.lean` (trees, vertices as root paths, cells, `ext`,
 `ShuffleChains2.lean`), and `hookProd S = ∏_v h_v`.
 
 The additive "lifting" injection behind the positive correlation
-theorem `teo:correlacion` of `latex/extensiones/extensiones.tex`. For a finite poset
+theorem `teo:correlacion` of `latex/extensiones/extensiones_III_cadenas.tex`. For a finite poset
 `(V, le)` (for a tree: `V = vertices S`, `le = pre`) and `g : α → β → Nat`,
 `lift V le g v q = ∑_{a ∈ V, a ≤ v} g a q`.
 

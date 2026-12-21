@@ -1,5 +1,10 @@
 # Resume point (2026-12-20)
 
+> Since 2026-12-21 the paper is split into an overview and parts I–V per language
+> (`latex/extensiones/extensiones_0_resumen.tex`, `extensiones_I_reticulo.tex`, ...,
+> English `extensions_*_en.tex`; see REBUILD_NOTES.md). Mentions of `extensiones.tex` /
+> `extensions_en.tex` below are historical; the labels they cite are unchanged and live in the part files.
+
 Done and pushed (main, up to 69f0b5a): all review findings fixed; Lean files for
 semantics, binary constant, bounds, coarse disproof, rank symmetry, maximal chains,
 associativity, growth; paper integrated and validated (8588e79); check_all passes.

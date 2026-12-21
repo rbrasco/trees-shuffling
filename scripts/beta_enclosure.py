@@ -1,4 +1,4 @@
-# Certified enclosure for c = lim log2 beta(p,p)/4^p (extensiones.tex, remark after prop:binarios)
+# Certified enclosure for c = lim log2 beta(p,p)/4^p (extensiones_I_reticulo.tex, remark after prop:binarios)
 # via interval arithmetic in Decimal with directed rounding. Usage: python3 scripts/beta_enclosure.py [S=40]
 from decimal import Decimal as D, getcontext, localcontext, ROUND_FLOOR, ROUND_CEILING
 import sys

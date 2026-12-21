@@ -1,0 +1,740 @@
+% Parte III: El producto tensorial de conjuntos dendroidales: extensiones (español, versión de referencia). Traducción inglesa: extensions_III_chains_en.tex.
+% Los seis documentos (0, I-V) se compilan con scripts/build_papers.sh; las referencias entre ellos usan xr-hyper.
+% Todo cambio debe reflejarse en la traducción inglesa en el mismo commit (véase REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_es}
+\input{preamble}
+\externaldocument[0-]{extensiones_0_resumen}[extensiones_0_resumen.pdf]
+\externaldocument[I-]{extensiones_I_reticulo}[extensiones_I_reticulo.pdf]
+\externaldocument[II-]{extensiones_II_rangos}[extensiones_II_rangos.pdf]
+\externaldocument[IV-]{extensiones_IV_sperner}[extensiones_IV_sperner.pdf]
+\externaldocument[V-]{extensiones_V_asociatividad}[extensiones_V_asociatividad.pdf]
+\prefijoparte{III}
+
+\title{El producto tensorial de conjuntos dendroidales: extensiones\\[4pt] \Large Parte III: Cadenas maximales y correlación}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Parte~III de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
+
+Las cadenas maximales del retículo de shuffles están en biyección con las extensiones lineales de $V(S)^{\op}\times V(T)$ (Proposición~\ref{prop:cadenas}). Esta parte estudia su número $e(S,T)$: un modelo de caminos para estrella contra árbol lineal (Teorema~\ref{teo:caminos}) y la fórmula de $e(St_a,L_2)$ (Teorema~\ref{teo:estrellaL2}), la tasa de crecimiento de $e(S,L_n)$ (Teorema~\ref{teo:gamma}), y la correlación positiva de filas y columnas (Teorema~\ref{teo:correlacion}), que vale para dos conjuntos ordenados finitos cualesquiera (Teorema~\ref{teo:correlacion2}), con su versión discreta (Teorema~\ref{teo:correlacion2disc}) y la versión simétrica más allá de la clase arborescente (Conjetura~\ref{conj:simetrica3}).
+\end{abstract}
+
+\etiquetaparte{III}{sec:cadenas}
+\tableofcontents
+
+\section{Cadenas maximales}
+
+
+\begin{prop}[Cadenas maximales]\label{prop:cadenas}
+Las cadenas maximales $R_1\lessdot R^{(1)}\lessdot\dots\lessdot R_N$ del retículo de shuffles, es decir, las sucesiones de $n_Sn_T$ intercambios simples que llevan de $R_1$ a $R_N$, están en biyección con las extensiones lineales del conjunto ordenado $V(S)^{\op}\times V(T)$. Si $S=L_a$ y $T=L_b$ son lineales, su número es el de tableros de Young estándar del rectángulo $a\times b$, dado por la fórmula de los ganchos
+$$e(L_a,L_b)=\frac{(ab)!}{\prod_{i=1}^{a}\prod_{j=1}^{b}(i+j-1)}.$$
+\end{prop}
+\begin{proof}
+Es el hecho general, bien conocido, de que las cadenas maximales de $\J(P)$ son las extensiones lineales de $P$ \cite[\S3.5]{Sta12}; lo recordamos. Sea $M=|P|=n_Sn_T$. Por el Corolario \ref{I-cor:reticulo}(ii), una cadena maximal es una sucesión de ideales $\emptyset=B_0\subset B_1\subset\dots\subset B_{M}=P$ en la que cada $B_k$ añade un solo elemento $p_k$ a $B_{k-1}$. Como $B_k$ es un ideal, $p_k$ es minimal en $P\setminus B_{k-1}$, luego $p_1,\dots,p_M$ es una extensión lineal de $P$; recíprocamente, los segmentos iniciales de una extensión lineal son ideales y forman una cadena maximal. Para árboles lineales $P$ es el producto de dos cadenas $[a]\times[b]$, cuyas extensiones lineales son los tableros estándar del rectángulo, y la fórmula de los ganchos de Frame--Robinson--Thrall da su número: el gancho de la casilla $(i,j)$ del rectángulo tiene longitud $(a-i)+(b-j)+1$, que reindexado recorre $i+j-1$.
+\end{proof}
+
+El número $e(S,T)$ de cadenas maximales se calcula por programación dinámica sobre el diagrama de Hasse (el número de caminos de $R_1$ a cada $R$ es la suma de los de los shuffles que $R$ cubre): vale $2$ para el ejemplo de seis shuffles ($=e(L_2,L_2)$, con $4!/(1\cdot2\cdot2\cdot3)=2$), $16$ para el Ejemplo 4.6, $1064$ para $St_2\otimes St_2$ ($50$ shuffles) y $4\,634\,056$ para el ejemplo del Anexo A. A diferencia de $F_{S,T}$, la $q$-recursión no proporciona una recursión directa para $e(S,T)$: una cadena maximal empieza en el primer sumando de \eqref{II-eq:qrec} (raíz blanca) y termina en el segundo (raíz negra), y los intercambios de la fila $V(S)\times\{r_T\}$ se intercalan con los de los subárboles, de modo que las dos alternativas de la demostración no separan las cadenas.
+
+En lo que sigue escribimos $P_{S,T}=V(S)^{\op}\times V(T)$, de modo que $(v,w)\le(v',w')$ si y solo si $v'\le v$ en $V(S)$ y $w\le w'$ en $V(T)$, y $[n]=V(L_n)$; $C$ es el árbol de un vértice. Los valores de este apartado se reproducen con \fichero{scripts/shuffle_chains.py}.
+
+\begin{prop}[Propiedades generales]\label{prop:cadenasgen}
+Para árboles $S$ y $T$ cualesquiera:
+\begin{enumerate}[{\rm (i)}]
+\item $e(S,T)=e(T,S)$.
+\item $e(S,C)=n_S!\big/\prod_{v\in V(S)}h_v$, con $h_v=|\{v'\in V(S):v'\ge v\}|$ (fórmula de los ganchos de Knuth \cite[\S5.1.4, ej.~20]{Knu73}).
+\item $e(S,T)\ge e(T,C)\,e(S,C)^{n_T}$ y $e(S,T)\ge e(S,C)\,e(T,C)^{n_S}$.
+\item $e(S,L_{m+n})\ge e(S,L_m)\,e(S,L_n)$. En consecuencia existe el límite $\gamma(S)=\lim_n e(S,L_n)^{1/n}$, y $e(S,C)\le\gamma(S)\le n_S^{\,n_S}$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) La aplicación $(v,w)\mapsto(w,v)$ es un isomorfismo de $P_{S,T}^{\op}=V(S)\times V(T)^{\op}$ en $P_{T,S}$, e invertir una extensión lineal de $P_{S,T}$ da una de $P_{S,T}^{\op}$. Es la versión numérica de la ley de inversión (Corolario \ref{II-cor:inversion}).
+
+(ii) $P_{S,C}\cong V(S)^{\op}$, que tiene las mismas extensiones lineales, invertidas, que $V(S)$. Por inducción: si $S=C_m[S_1,\dots,S_m]$, la raíz va la primera, y las extensiones lineales de la unión disjunta $V(S_1)\sqcup\dots\sqcup V(S_m)$ son las intercalaciones de extensiones de cada componente, luego $e(S,C)=\binom{n_S-1}{n_{S_1},\dots,n_{S_m}}\prod_i e(S_i,C)$, y la fórmula se sigue porque $h_{r_S}=n_S$.
+
+(iii) Fijadas una extensión lineal $w_1,\dots,w_{n_T}$ de $V(T)$ y, para cada $k$, una extensión lineal $\sigma_k$ de $V(S)^{\op}$, la sucesión que recorre la fila $V(S)\times\{w_1\}$ en el orden $\sigma_1$, después la fila de $w_2$ en el orden $\sigma_2$, etc., es una extensión lineal de $P_{S,T}$: si $(v,w_i)<(v',w_j)$, entonces $w_i\le w_j$, luego $i<j$, o bien $i=j$ y $v$ precede a $v'$ en $\sigma_i$. Datos distintos dan sucesiones distintas, y hay $e(T,C)\,e(S,C)^{n_T}$ datos. La segunda desigualdad es la primera aplicada a $(T,S)$, junto con (i).
+
+(iv) Concatenar una extensión lineal de $V(S)^{\op}\times[m]$ con una de $V(S)^{\op}\times[n]$, desplazando en $m$ la segunda coordenada de esta, da de forma inyectiva una extensión lineal de $V(S)^{\op}\times[m+n]$ (ninguna relación va de un elemento con segunda coordenada $>m$ a uno con segunda coordenada $\le m$). Así $\log e(S,L_n)$ es superaditiva, y el lema de Fekete da la existencia del límite (que es el supremo de $e(S,L_n)^{1/n}$). La cota inferior es (iii) con $T=L_n$, pues $e(L_n,C)=1$. Para la superior, cada $\{v\}\times[n]$ es una cadena, de modo que una extensión lineal está determinada por la palabra $v_1v_2\cdots v_{nn_S}$ de sus primeras coordenadas, en la que cada vértice aparece $n$ veces; hay $(nn_S)!/(n!)^{n_S}\le n_S^{\,nn_S}$ palabras así.
+\end{proof}
+
+\paragraph{Estrellas frente a árboles lineales.} El caso más sencillo después de dos árboles lineales es el de una estrella frente a un árbol lineal, que contiene el Ejemplo 4.6 del trabajo ($e(L_2,St_2)=16$). Sea $\mathrm{Exc}_a(n)$ el conjunto de los caminos en $\mathbb N^a$ de longitud $(a+1)n$ que empiezan y acaban en el origen, con pasos en $\{e_1,\dots,e_a,-(e_1+\dots+e_a)\}$ ($e_i$ los vectores de la base canónica). Para $a=2$ son, recorridas al revés, las \emph{excursiones de Kreweras} del cuadrante (cuyos pasos son $(-1,0)$, $(0,-1)$ y $(1,1)$); invertir el sentido del recorrido es una biyección entre excursiones.
+
+\begin{teo}[Modelo de caminos]\label{teo:caminos}
+$e(St_a,L_n)=e(L_n,St_a)=|\mathrm{Exc}_a(n)|$ para todo $a,n\ge1$.
+\end{teo}
+\begin{proof}
+Sean $\ell_1,\dots,\ell_a$ los vértices maximales de $St_a$ y $r$ su raíz, de modo que en $V(St_a)^{\op}$ los $\ell_i$ son minimales y están por debajo de $r$. Los elementos de $P=V(St_a)^{\op}\times[n]$ son los $(\ell_i,k)$ y los $(r,k)$, $1\le k\le n$, y las relaciones de cobertura son $(x,k)\lessdot(x,k+1)$ y $(\ell_i,k)\lessdot(r,k)$. Como en la Proposición \ref{prop:cadenasgen}(iv), una extensión lineal de $P$ es una palabra en el alfabeto $\{1,\dots,a,r\}$ con $n$ apariciones de cada letra, cuya $k$-ésima aparición de la letra $x$ es el elemento $(x,k)$; y una palabra así es una extensión lineal si y solo si, para cada $k$ e $i$, la $k$-ésima $r$ va después de la $k$-ésima $i$ (las demás relaciones se siguen por transitividad), es decir, si en todo prefijo el número de letras $r$ no supera el de letras $i$, para cada $i$. Asociando a la letra $i$ el paso $e_i$ y a la letra $r$ el paso $-(e_1+\dots+e_a)$, la posición tras un prefijo es el vector $(\#i-\#r)_i$, y la condición dice que el camino no sale de $\mathbb N^a$. Recíprocamente, un camino de $\mathrm{Exc}_a(n)$ acaba en el origen, luego tiene $\#i=\#r$ para todo $i$, y como tiene longitud $(a+1)n$, cada letra aparece $n$ veces. La primera igualdad es la Proposición \ref{prop:cadenasgen}(i).
+\end{proof}
+
+\begin{corol}\label{cor:kreweras}
+\begin{enumerate}[{\rm (i)}]
+\item $e(St_1,L_n)=\frac{1}{n+1}\binom{2n}{n}$, el número de Catalan ($St_1=L_2$, y es el caso $2\times n$ de la Proposición \ref{prop:cadenas}).
+\item Para $n\ge1$,
+$$e(St_2,L_n)=e(L_n,St_2)=\frac{4^n\,(3n)!}{(n+1)!\,(2n+1)!}=\frac{4^n}{(n+1)(2n+1)}\binom{3n}{n},$$
+es decir, $2,16,192,2816,46592,\dots$
+\item $\gamma(St_1)=4$ y $\gamma(St_2)=27$; en ambos casos $\gamma(S)=n_S^{\,n_S}$, la cota superior de la Proposición \ref{prop:cadenasgen}(iv) (el Teorema \ref{teo:gamma} lo demuestra para todo árbol).
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) Por el Teorema \ref{teo:caminos} son los caminos de Dyck de longitud $2n$. (ii) Por el Teorema \ref{teo:caminos}, es el número de excursiones de Kreweras de longitud $3n$, que calculó Kreweras \cite{Kre65}; véase \cite{BM05} para una demostración más elemental y la serie generatriz. El guion lo comprueba para $n\le10$. (iii) Por la fórmula de Stirling, $\binom{2n}{n}^{1/n}\to4$ y $\binom{3n}{n}^{1/n}\to27/4$.
+\end{proof}
+
+Para $a\ge3$ no parece haber una fórmula producto: $e(St_3,L_3)=24\,444=2^2\cdot3^2\cdot7\cdot97$, y como $97>12=|P_{St_3,L_3}|$, $e(St_3,L_3)$ no es de la forma $12!/m$ con $m$ entero, como lo sería cualquier fórmula de ganchos; los valores siguientes, $e(St_3,L_4)=2\,738\,592=2^5\cdot3^2\cdot37\cdot257$ y $e(St_3,L_5)=361\,998\,432=2^5\cdot3^2\cdot1\,256\,939$, tienen también factores primos mayores que $|P|$. En cambio, para $n=2$ hay una fórmula cerrada para todo $a$.
+
+\begin{teo}\label{teo:estrellaL2}
+$e(St_a,L_2)=e(L_2,St_a)=2^a\,(a!)^2$ para todo $a\ge0$ (con $St_0=C$); es decir, $e(C,L_2)=1$ y $e(St_a,L_2)=2a^2\,e(St_{a-1},L_2)$. Los valores son $1,2,16,288,9216,460800,\dots$; el segundo es $e(L_2,L_2)$ y el tercero el del Ejemplo 4.6 del trabajo.
+\end{teo}
+\begin{proof}
+Sea $P_a=V(St_a)^{\op}\times[2]$, con las notaciones de la demostración del Teorema \ref{teo:caminos}: $(\ell_i,1)<(\ell_i,2)$, $(\ell_i,1)<(r,1)<(r,2)$ y $(\ell_i,2)<(r,2)$. El elemento $(r,2)$ es el máximo y ocupa siempre el último lugar, y los minimales son los $(\ell_i,1)$. Para $a=0$, $P_0$ es una cadena y $e=1$. Sea $a\ge1$ y $\lambda$ una extensión lineal de $P_a$; su primer elemento es $(\ell_i,1)$ para un único $i$. Borrando $(\ell_i,1)$ y $(\ell_i,2)$ de $\lambda$ se obtiene una extensión lineal $\mu$ de $P_a\setminus\{(\ell_i,1),(\ell_i,2)\}\cong P_{a-1}$, y $\lambda$ queda determinada por $\mu$, por $i$ y por la posición de $(\ell_i,2)$. Recíprocamente, dados una extensión lineal $\mu$ de $P_{a-1}$ (con los índices distintos de $i$), un índice $i$ y uno de los $2a$ huecos de $\mu$ anteriores a su último elemento $(r,2)$ ($\mu$ tiene $2a$ elementos), poniendo $(\ell_i,1)$ en cabeza e insertando $(\ell_i,2)$ en ese hueco se obtiene una extensión lineal de $P_a$: $(\ell_i,1)$ es minimal y precede a todo, y $(\ell_i,2)$ solo tiene que ir después de $(\ell_i,1)$ y antes de $(r,2)$. Las dos construcciones son inversas, luego $e(St_a,L_2)=a\cdot2a\cdot e(St_{a-1},L_2)$.
+\end{proof}
+
+También puede verse sumando: en el dual $V(St_a)\times[2]$ el mínimo $(r,1)$ va el primero, y antes de $(r,2)$ solo pueden ir elementos $(\ell_i,1)$; si $k$ de ellos preceden a $(r,2)$, lo que sigue son $a-k$ cadenas de dos elementos y $k$ puntos, luego
+$$e(St_a,L_2)=\sum_{k=0}^a\frac{a!}{(a-k)!}\cdot\frac{(2a-k)!}{2^{a-k}},$$
+y la igualdad con $2^a(a!)^2$ es la identidad clásica $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (con $j=a-k$). La formalización sigue un tercer camino, que se presta a una inducción sobre el programa que cuenta extensiones lineales elemento a elemento: identificar el número de extensiones lineales por encima de cada ideal.
+
+\begin{lema}\label{lema:E2E3}
+Sean $E_3(u,v)$ el número de extensiones lineales de la unión disjunta de $u$ cadenas de dos elementos y $v$ puntos, y $E_2(u,w)$ el del conjunto ordenado que se obtiene añadiendo a la unión disjunta de $u$ cadenas de dos elementos y $w$ puntos un elemento $\rho$ por debajo de los $u$ máximos de las cadenas y de los $w$ puntos. Entonces:
+\begin{enumerate}[{\rm (i)}]
+\item $E_3(0,0)=1$, $E_3(u,v)=u\,E_3(u-1,v+1)+v\,E_3(u,v-1)$; $E_2(0,w)=E_3(0,w)$ y $E_2(u,w)=E_3(u,w)+u\,E_2(u-1,w+1)$ si $u\ge1$;
+\item $2^u\,E_3(u,v)=(2u+v)!$;
+\item $E_2(u+1,0)=(u+1)(2u+2)\,E_2(u,0)$ y $E_2(u+1,w+1)=(w+1)\,E_2(u+1,w)+(u+1)(2u+w+3)\,E_2(u,w+1)$;
+\item $E_2(a,0)=2^a(a!)^2=e(St_a,L_2)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Es la recursión por el primer elemento: en $E_3$ se empieza por el mínimo de una cadena (cuyo máximo queda como punto) o por un punto; en $E_2$, por $\rho$ (y queda la unión disjunta) o por el mínimo de una cadena, cuyo máximo pasa a ser un punto por encima de $\rho$. (ii) Por inducción con (i): $u(2u+v-1)!/2^{u-1}+v(2u+v-1)!/2^u=(2u+v)!/2^u$. (iii) Es la recursión por el último elemento, que es un elemento maximal: un punto por encima de $\rho$ ($w+1$ casos, y queda $E_2(u+1,w)$), o el máximo de una cadena ($u+1$ casos); en el segundo caso el mínimo de esa cadena queda aislado y puede ocupar cualquiera de los $2u+w+3$ huecos de una extensión lineal de los $2u+w+2$ elementos restantes, que forman el conjunto de $E_2(u,w+1)$. Si no hay puntos, el último elemento es el máximo de una de las $u+1$ cadenas, y el mismo argumento, con $2u+2$ huecos para los $2u+1$ elementos restantes, da la primera fórmula. (iv) Por (iii), $E_2(a,0)=\prod_{u=0}^{a-1}(u+1)(2u+2)=2^a(a!)^2$. Para la segunda igualdad, en $V(St_a)\times[2]$ (el dual de $P_a$, con el mismo número de extensiones lineales) el mínimo $(r,1)$ va el primero, y lo que queda es el conjunto ordenado de $E_2(a,0)$, con $\rho=(r,2)$ y las cadenas $(\ell_i,1)<(\ell_i,2)$.
+\end{proof}
+
+En la formalización (\S\ref{0-sec:verificacion}), (iii) no se obtiene combinatoriamente sino de (i) y (ii) por una inducción puramente aritmética sobre $u$, y (i) se lee sobre los conjuntos admisibles de $(St_a,L_2)$: el número de extensiones lineales por encima de cada uno es un valor de $E_2$ o $E_3$ determinado por cuántas celdas de cada tipo contiene.
+
+\paragraph{Otros datos.} Para dos estrellas, $e(St_a,St_b)$ vale
+$$\begin{array}{c|ccccc}
+a\backslash b&1&2&3&4&5\\\hline
+1&2&16&288&9216&460800\\
+2&16&1064&243120&133119168&143422540800\\
+3&288&243120&1086019200&15749191293696&\\
+\end{array}$$
+(la fila $a=1$ es el Teorema \ref{teo:estrellaL2}, pues $St_1=L_2$); $1064=2^3\cdot7\cdot19$ es el valor para $St_2\otimes St_2$ citado arriba, y $243120=2^4\cdot3\cdot5\cdot1013$ ya tiene un factor primo mayor que $|P_{St_2,St_3}|=12$. Tampoco $e(S,L_2)$ admite en general una fórmula de ganchos: si $S$ es el árbol de cuatro vértices formado por la raíz, un hijo sin hijos y otro hijo con un hijo, $e(S,L_2)=91=7\cdot13$, con $13>|P_{S,L_2}|=8$.
+
+\section{La tasa de crecimiento}
+
+La cota superior $\gamma(S)\le n_S^{\,n_S}$ de la Proposición \ref{prop:cadenasgen}(iv) es una igualdad para los árboles lineales (por la fórmula de los ganchos, $e(L_m,L_n)=(mn)!/\prod_{i,j}(i+j-1)=m^{mn+o(n)}$ para $m$ fijo) y para $St_1$ y $St_2$ (Corolario \ref{cor:kreweras}). Demostramos que lo es siempre (Teorema \ref{teo:gamma}), y que la cota inferior de la Proposición \ref{prop:cadenasgen}(iii) se puede reforzar (Proposición \ref{prop:cadenasprod} y, más fuertemente, Corolario \ref{cor:correlacion}). Para un vértice $v$ distinto de la raíz escribimos $p(v)$ para su padre (el vértice inmediatamente por debajo en $V(S)$) y $\delta(v)$ para su profundidad ($\delta(r_S)=0$, $\delta(v)=\delta(p(v))+1$), y $\Delta_S=\max_v\delta(v)$ (es decir, $\Delta_S=h_S-1$). Los valores de este paso se reproducen con \fichero{scripts/shuffle_growth.py}.
+
+\begin{lema}\label{lema:palabras}
+Sea $S$ un árbol con $m=n_S$ vértices. Decimos que $x\in\mathbb N^{V(S)}$ es \emph{válido} si $x(v)\ge x(p(v))$ para todo $v\ne r_S$. Entonces $e(S,L_n)$ es el número de palabras en el alfabeto $V(S)$ con $n$ apariciones de cada letra tales que el vector de multiplicidades $x_u=(|u|_v)_v$ de cada prefijo $u$ es válido.
+\end{lema}
+\begin{proof}
+Es el argumento de la Proposición \ref{prop:cadenasgen}(iv) y del Teorema \ref{teo:caminos}. Las relaciones de cobertura de $V(S)^{\op}\times[n]$ son $(v,k)\lessdot(v,k+1)$ y $(v,k)\lessdot(p(v),k)$. Como cada $\{v\}\times[n]$ es una cadena, una extensión lineal es una palabra con $n$ apariciones de cada letra cuya $k$-ésima aparición de $v$ es $(v,k)$, y la palabra es una extensión lineal si y solo si, para todo $v\ne r_S$ y todo $k$, la $k$-ésima aparición de $p(v)$ va después de la $k$-ésima aparición de $v$; es decir, si en todo prefijo hay al menos tantas $v$ como $p(v)$.
+\end{proof}
+
+Las palabras sin restricción con $k$ apariciones de cada una de $m$ letras son
+$$M_m(k)=\binom{mk}{k,\dots,k}=\frac{(mk)!}{(k!)^m}.$$
+En particular $e(S,L_n)\le M_m(n)\le m^{mn}$ (la segunda desigualdad porque $M_m(n)$ es uno de los sumandos del desarrollo multinomial de $(1+\dots+1)^{mn}$), que es la cota superior de la Proposición \ref{prop:cadenasgen}(iv).
+
+\begin{teo}\label{teo:gamma}
+Sea $S$ un árbol con $m=n_S$ vértices y $\Delta=\Delta_S$.
+\begin{enumerate}[{\rm (i)}]
+\item Para todo $k\ge1$ y $N\ge0$, $e(S,L_{k(N+\Delta)})\ge M_m(k)^N$.
+\item Para todo $m\ge1$ y $k\ge0$, $m^{mk}\le(mk+1)^{m-1}M_m(k)$.
+\item $\gamma(S)=n_S^{\,n_S}$. Explícitamente, $n_S^{\,n_S}(n_Sk+1)^{-(n_S-1)/k}\le\gamma(S)\le n_S^{\,n_S}$ para todo $k\ge1$, y $e(S,L_n)=n_S^{\,n_Sn-O(\sqrt n\log n)}$, con una constante en el $O$ que depende de $n_S$ y de $\Delta_S$.
+\end{enumerate}
+\end{teo}
+
+La idea de (i) es que una palabra cuyo vector de multiplicidades se mantenga a distancia menor que $k$ de la diagonal es válida si cada vértice lleva una ventaja de $k\,\delta(v)$ sobre la raíz; las palabras que avanzan por bloques en los que cada letra aparece exactamente $k$ veces cumplen lo primero, y la ventaja se consigue haciendo que cada vértice empiece a moverse $\delta(v)$ bloques antes que la raíz, es decir, con una escalera.
+
+\begin{proof}
+(i) Sea $K=N+\Delta$ y, para $j\ge0$ y $v\in V(S)$,
+$$s_j(v)=k\cdot\min\big(K,\ \max(0,\ j+\delta(v)-\Delta)\big).$$
+Así $s_0=0$ (pues $\delta(v)\le\Delta$), $s_{K+\Delta}=(kK,\dots,kK)$, $s_j\le s_{j+1}$, y cada coordenada pasa de $s_j$ a $s_{j+1}$ sin cambiar o aumentando exactamente $k$: el vértice $v$ se mueve en los pasos $\Delta-\delta(v)\le j<\Delta-\delta(v)+K$.
+
+\emph{Toda caja es válida:} si $s_j\le x\le s_{j+1}$, entonces $x$ es válido. En efecto, para $v\ne r_S$ es $\delta(v)=\delta(p(v))+1$, luego $j+\delta(v)-\Delta=(j+1)+\delta(p(v))-\Delta$ y
+$$x(v)\ge s_j(v)=s_{j+1}(p(v))\ge x(p(v)).$$
+
+\emph{Las cajas centrales están llenas:} si $\Delta\le j<K$, todo vértice se mueve en el paso $j$, porque $0\le j+\delta(v)-\Delta\le j<K$; es decir, $s_{j+1}-s_j=(k,\dots,k)$.
+
+Elijamos ahora, para cada $j<K+\Delta$, una palabra $w_j$ con $s_{j+1}(v)-s_j(v)$ apariciones de cada letra $v$, y sea $w=w_0w_1\cdots w_{K+\Delta-1}$. Tiene $kK$ apariciones de cada letra, y el vector de multiplicidades de un prefijo $w_0\cdots w_{j-1}u$, con $u$ prefijo de $w_j$, está entre $s_j$ y $s_{j+1}$, luego es válido. Por el Lema \ref{lema:palabras}, $w$ es una extensión lineal de $V(S)^{\op}\times[kK]$. Las $w_j$ se recuperan de $w$ cortando por las longitudes $\sum_v s_j(v)$, de modo que elecciones distintas dan palabras distintas. Para cada uno de los $N$ pasos centrales $\Delta\le j<K$ hay $M_m(k)$ elecciones de $w_j$, y para los demás al menos una; luego $e(S,L_{kK})\ge M_m(k)^N$.
+
+(ii) Primero, para $j\ge1$, $k\ge0$ y $N=(j+1)k$,
+\begin{equation}\label{eq:termmax}
+(j+1)^N\le(N+1)\binom Nk j^{jk}.
+\end{equation}
+Por el binomio, $(j+1)^N=\sum_{i=0}^N t_i$ con $t_i=\binom Ni j^{N-i}$. Para $i<N$ se tiene $t_{i+1}\,j(i+1)=t_i\,(N-i)$, y $N-i-j(i+1)=(j+1)(k-i)-j$ es $\ge1$ si $i<k$ y $\le-j\le0$ si $i\ge k$. Luego $t_0\le\dots\le t_k\ge t_{k+1}\ge\dots\ge t_N$, cada uno de los $N+1$ sumandos es a lo sumo $t_k=\binom Nk j^{jk}$, y se sigue \eqref{eq:termmax}. Ahora (ii) se demuestra por inducción sobre $m$. Para $m=1$ es la igualdad $1=M_1(k)$. Si es cierta para $m\ge1$, como $M_{m+1}(k)=\binom{(m+1)k}{k}M_m(k)$, \eqref{eq:termmax} con $j=m$ da
+\begin{align*}
+(m+1)^{(m+1)k}&\le\big((m+1)k+1\big)\tbinom{(m+1)k}{k}m^{mk}\\
+&\le\big((m+1)k+1\big)\tbinom{(m+1)k}{k}(mk+1)^{m-1}M_m(k)\\
+&\le\big((m+1)k+1\big)^mM_{m+1}(k).
+\end{align*}
+
+(iii) Como $\gamma(S)=\sup_ne(S,L_n)^{1/n}$, (i) da $\gamma(S)\ge M_m(k)^{N/(k(N+\Delta))}$ para todo $N$, y haciendo $N\to\infty$, $\gamma(S)\ge M_m(k)^{1/k}$, que por (ii) es al menos $m^m(mk+1)^{-(m-1)/k}$. Esta cota tiende a $m^m$ cuando $k\to\infty$, y la superior es la de la Proposición \ref{prop:cadenasgen}(iv). Para la estimación uniforme, dado $n\ge(\Delta+1)^2$ sea $k=\lceil\sqrt n\,\rceil$ y escribamos $n=k(N+\Delta)+r$ con $0\le r<k$ y $N\ge0$. Por la supermultiplicatividad, $e(S,L_n)\ge e(S,L_{k(N+\Delta)})\,e(S,L_r)\ge e(S,L_{k(N+\Delta)})$, y por (i) y (ii), usando $n-k(\Delta+1)<kN\le n$,
+\begin{align*}
+\log e(S,L_n)&\ge N\big(mk\log m-(m-1)\log(mk+1)\big)\\
+&\ge mn\log m-mk(\Delta+1)\log m-(m-1)\tfrac nk\log(mk+1),
+\end{align*}
+que es $mn\log m-O(\sqrt n\log n)$, con una constante que depende de $m$ y de $\Delta$.
+\end{proof}
+
+En Lean la estimación uniforme está formalizada, en el modelo de palabras del Lema \ref{lema:palabras}, con una variante de este argumento ($k=\lfloor\sqrt n\rfloor$, bloques completos y un resto absorbido por la supermultiplicatividad, para $n\ge\max(1,\Delta)$ en lugar de $n\ge(\Delta+1)^2$) y un término de error explícito: si $n_S\ge2$, $n_S^{\,n_Sn-E(n)}\le e(S,L_n)\le n_S^{\,n_Sn}$ con $E(n)=n_S\bigl(\lfloor\sqrt n\rfloor+2\bigr)\bigl(2\Delta_S+1+\lceil\log_{n_S}(n_Sn+1)\rceil\bigr)$, cota trivial mientras $E(n)\ge n_Sn$ (para $St_2$, $E(100)=324\ge300$ y $E(1000)=1089<3000$) (Tabla~\ref{0-tab:lean}).
+
+\begin{obs}\label{obs:gammageneral}
+\begin{enumerate}[{\rm (i)}]
+\item La demostración no usa que $V(S)$ sea un árbol: para un conjunto ordenado finito $Q$ con $m$ elementos, el número de extensiones lineales de $Q\times[n]$ es $m^{mn-O(\sqrt n\log n)}$. Basta sustituir la profundidad $\delta$ por cualquier función $\varphi\colon Q\to\{0,\dots,\Delta\}$ estrictamente creciente en el sentido de que $\varphi(a)>\varphi(b)$ cuando $a$ tiene que ir por delante de $b$ (por ejemplo, la longitud de la mayor cadena que empieza en el elemento); la desigualdad $x(a)\ge s_j(a)\ge s_{j+1}(b)\ge x(b)$ solo usa $\varphi(a)\ge\varphi(b)+1$.
+\item La corrección real es polinómica: para $St_1$ y $St_2$, $e(S,L_n)$ es del orden de $n_S^{\,n_Sn}n^{-3/2}$ y $n_S^{\,n_Sn}n^{-5/2}$ (Corolario \ref{cor:kreweras}), y para $L_m$, de $m^{mn}n^{-(m^2-1)/2}$ (fórmula de los ganchos). En general, por el Lema \ref{lema:palabras}, $e(S,L_n)/m^{mn}$ es la probabilidad de que el paseo aleatorio en $\mathbb Z^{V(S)}$ que en cada paso añade $1$ a una coordenada elegida uniformemente permanezca en el cono de los vectores válidos y acabe en la diagonal. Ese paseo tiene deriva $\frac1m(1,\dots,1)$, pero en las coordenadas $y(v)=x(v)-x(p(v))$, $v\ne r_S$ (o, equivalentemente, proyectado sobre el hiperplano $\sum_vx_v=0$), es un paseo de deriva nula en un cono poliédrico convexo, el ortante $\{y\ge0\}$, y la condición final es volver al origen. Por los teoremas locales de Denisov y Wachtel para paseos en conos \cite{DW15}, cabe esperar un orden $n^{-\alpha}$ con $\alpha$ determinado por el cono y la covarianza de los pasos; pero esos teoremas suponen aperiodicidad fuerte, y este paseo es periódico (solo vuelve al origen tras un número de pasos múltiplo de $m$), así que no los aplicamos. El orden polinómico solo está demostrado aquí para $St_1$, $St_2$ y $L_m$; el Teorema \ref{teo:gamma} solo necesita la estimación elemental (i)--(ii).
+\end{enumerate}
+\end{obs}
+
+\section{Una cota inferior entre dos árboles}
+
+Para un bosque $F$ (unión disjunta de árboles $T_1,\dots,T_r$, posiblemente vacía) escribimos $V(F)=V(T_1)\sqcup\dots\sqcup V(T_r)$, $n_F=\sum_in_{T_i}$, $e(F,C)$ para el número de extensiones lineales de $V(F)$ y $e(S,F)$ para el de $V(S)^{\op}\times V(F)$; si $F=\emptyset$ ambos valen $1$. Las componentes $\eta$ no aportan vértices ni cambian ningún factor, así que suponemos que no las hay. Si $T=C_r[T_1,\dots,T_r]$, escribimos $T-r_T$ para el bosque $T_1\sqcup\dots\sqcup T_r$.
+
+\begin{prop}\label{prop:cadenasprod}
+Para todo árbol $S$ y todo bosque $T$,
+$$e(S,T)\ge e(S,C)^{n_T}\,e(T,C)^{n_S}.$$
+En particular la desigualdad vale para dos árboles, y refuerza la Proposición \ref{prop:cadenasgen}(iii).
+\end{prop}
+
+\begin{lema}\label{lema:bosques}
+\begin{enumerate}[{\rm (i)}]
+\item Si $F=T_1\sqcup\dots\sqcup T_r$, entonces
+$$e(S,F)=\binom{n_Sn_F}{n_Sn_{T_1},\dots,n_Sn_{T_r}}\prod_{i=1}^re(S,T_i),$$
+$$e(F,C)=\binom{n_F}{n_{T_1},\dots,n_{T_r}}\prod_{i=1}^re(T_i,C).$$
+\item Para $a\ge0$ y $n=n_1+\dots+n_r$, $\binom{an}{an_1,\dots,an_r}\ge\binom{n}{n_1,\dots,n_r}^a$.
+\item Si $T\ne\eta$ es un árbol, $e(S,T)\ge e(S,C)\,e(S,T-r_T)$ y $e(T,C)=e(T-r_T,C)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) $V(S)^{\op}\times V(F)$ es la unión disjunta de los $V(S)^{\op}\times V(T_i)$, que tienen $n_Sn_{T_i}$ elementos, y las extensiones lineales de una unión disjunta son las intercalaciones de extensiones lineales de las componentes. Lo mismo para $V(F)$.
+
+(ii) El coeficiente $\binom{n}{n_1,\dots,n_r}$ cuenta las palabras de longitud $n$ con $n_i$ apariciones de la letra $i$, y concatenar $a$ de ellas da, de forma inyectiva, una palabra de longitud $an$ con $an_i$ apariciones de cada $i$.
+
+(iii) La raíz $r_T$ es el mínimo de $V(T)$, de modo que la fila $R=V(S)^{\op}\times\{r_T\}$ es un ideal de $P_{S,T}$: si $(v',w')\le(v,r_T)$, entonces $w'\le r_T$, es decir, $w'=r_T$. Su complemento es $V(S)^{\op}\times V(T-r_T)$. Una extensión lineal de $R\cong V(S)^{\op}$ seguida de una de $V(S)^{\op}\times V(T-r_T)$ es una extensión lineal de $P_{S,T}$ (ningún elemento de $R$ está por encima de uno del complemento, porque $R$ es un ideal), y datos distintos dan extensiones distintas. La igualdad es que $r_T$ va el primero en toda extensión lineal de $V(T)$.
+\end{proof}
+
+\begin{proof}[Demostración de la Proposición \ref{prop:cadenasprod}]
+Por inducción sobre $n_T$. Si $T=\emptyset$, ambos lados valen $1$. Si $T$ es un árbol, por el Lema \ref{lema:bosques}(iii) y la hipótesis de inducción aplicada al bosque $T-r_T$, que tiene $n_T-1$ vértices,
+$$e(S,T)\ge e(S,C)\,e(S,C)^{n_T-1}e(T-r_T,C)^{n_S}=e(S,C)^{n_T}e(T,C)^{n_S}.$$
+Si $T=T_1\sqcup\dots\sqcup T_r$ con $r\ge2$ (cada $T_i$ con menos vértices que $T$), por el Lema \ref{lema:bosques}(i), (ii) con $a=n_S$, y la hipótesis de inducción,
+\begin{align*}
+e(S,T)&\ge\binom{n_T}{n_{T_1},\dots,n_{T_r}}^{n_S}\prod_ie(S,C)^{n_{T_i}}e(T_i,C)^{n_S}\\
+&=e(S,C)^{n_T}\Big(\binom{n_T}{n_{T_1},\dots,n_{T_r}}\prod_ie(T_i,C)\Big)^{n_S}=e(S,C)^{n_T}e(T,C)^{n_S}.\qedhere
+\end{align*}
+\end{proof}
+
+La demostración solo usa de $S$ que $V(S)$ es un conjunto ordenado finito; de $T$ usa que $V(T)$ es un bosque con las raíces abajo. El guion comprueba los tres pasos (la fórmula de (i), la desigualdad de (iii) y el enunciado) en los $368$ pares ordenados de árboles con a lo sumo $6$ vértices cada uno y $n_Sn_T\le20$. El Corolario \ref{cor:correlacion} la mejora en el factor $(n_Sn_T)!\big/\big((n_S!)^{n_T}(n_T!)^{n_S}\big)\ge1$ y la contiene, también con $S$ sustituido por un conjunto ordenado finito cualquiera (Observación \ref{obs:correlacion2}(iv)); conservamos la Proposición porque su demostración es inyectiva y elemental.
+
+\begin{obs}\label{obs:correlacion}
+Dividiendo por $|P_{S,T}|!=(n_Sn_T)!$ y usando la Proposición \ref{prop:cadenasgen}(ii), la Proposición \ref{prop:cadenasprod} se lee probabilísticamente: si se etiquetan los elementos de $V(S)\times V(T)$ con variables independientes uniformes en $[0,1]$, la probabilidad $e(S,T)/(n_Sn_T)!$ de que el etiquetado sea monótono en $P_{S,T}$ es al menos $\frac{(n_S!)^{n_T}(n_T!)^{n_S}}{(n_Sn_T)!}\prod_{v,w}\frac1{h_vh_w}$. La afirmación más fuerte de que los sucesos ``cada fila está ordenada según $V(S)^{\op}$'' y ``cada columna está ordenada según $V(T)$'' están positivamente correlacionados,
+$$\frac{e(S,T)}{(n_Sn_T)!}\ge\Big(\frac{e(S,C)}{n_S!}\Big)^{n_T}\Big(\frac{e(T,C)}{n_T!}\Big)^{n_S},\quad\text{es decir,}\quad e(S,T)\ge\frac{(n_Sn_T)!}{\prod_{v\in V(S)}\prod_{w\in V(T)}h_vh_w},$$
+es fácil para dos árboles lineales (por la fórmula de los ganchos se reduce a $\prod_{i\le a,\,j\le b}(i+j-1)\le\prod_{i,j}ij$, y $i+j-1\le ij$), y el guion la comprueba en los mismos $368$ pares y para $T=L_n$ con $n_S\le5$ y $n_Sn\le30$; pero no se obtiene por la inducción anterior: el paso de bosques la conserva sin pérdida (al dividir por $(n_Sn_T)!$ los multinomiales de (i) se cancelan y no hace falta (ii)), pero el paso (iii) no basta, porque exigiría $\binom{n_Sn_T}{n_S}\le n_T^{\,n_S}$, que es falso en cuanto $n_S,n_T\ge2$. La demostramos a continuación con otra idea (Corolario \ref{cor:correlacion}).
+\end{obs}
+
+\section{Correlación positiva de filas y columnas}
+
+La demostración es un cambio de variables en el politopo de orden. Para un conjunto ordenado finito $X$ escribimos $e(X)$ para su número de extensiones lineales y, para $a\in X$, $u_a=|\{v\in X:\ v\ge a\}|$; si $X=V(S)$ con $S$ un bosque con raíces (las raíces abajo), $u_a=h_a$. Escribimos $a<v$ si $a\le v$ y $a\ne v$.
+
+\begin{lema}\label{lema:volumen}
+Sea $X$ un conjunto ordenado finito con $N$ elementos y
+$$O(X)=\{x\in(0,1)^X:\ x_p<x_{p'}\text{ siempre que }p<p'\text{ en }X\}.$$
+Entonces $\vol O(X)=e(X)/N!$.
+\end{lema}
+\begin{proof}
+Es un hecho conocido (Stanley \cite[Cor.~4.2]{Sta86}); lo recordamos. Fuera de la unión $Z$ de los hiperplanos $x_p=x_{p'}$ ($p\ne p'$), que tiene medida nula, cada $x\in(0,1)^X$ tiene coordenadas distintas y determina una única biyección $\sigma_x\colon\{1,\dots,N\}\to X$ con $x_{\sigma_x(1)}<\dots<x_{\sigma_x(N)}$. Los $N!$ conjuntos $\Delta_\sigma=\{x\notin Z:\sigma_x=\sigma\}$ son disjuntos, recubren $(0,1)^X\setminus Z$ y se obtienen unos de otros permutando coordenadas, que conserva el volumen; luego $\vol\Delta_\sigma=1/N!$. Un $x\notin Z$ está en $O(X)$ si y solo si $\sigma_x$ es una extensión lineal de $X$, de modo que $O(X)\setminus Z$ es la unión disjunta de los $e(X)$ conjuntos $\Delta_\sigma$ con $\sigma$ extensión lineal.
+\end{proof}
+
+\begin{teo}\label{teo:correlacion}
+Sean $X$ y $Q$ conjuntos ordenados finitos con $N$ y $m$ elementos, y $P=X^{\op}\times Q$. Entonces
+$$\frac{e(P)}{(Nm)!}\ \ge\ \Big(\prod_{a\in X}\frac1{u_a}\Big)^{m}\Big(\frac{e(Q)}{m!}\Big)^{N}.$$
+\end{teo}
+
+\begin{proof}
+Por el Lema \ref{lema:volumen} basta ver que $\vol O(P)\ge\prod_au_a^{-m}\,\big(\vol O(Q)\big)^N$. Recordemos que $(v',q')\le(v,q)$ en $P$ si y solo si $v\le v'$ en $X$ y $q'\le q$ en $Q$. Sea $U=(0,1)^{X\times Q}$ y $\Phi\colon U\to U$,
+$$\Phi(y)_{v,q}=\prod_{a\le v}y_{a,q},$$
+el producto sobre los $a\in X$ con $a\le v$, $v$ incluido.
+
+\emph{(a) $\Phi$ es inyectiva y de clase $C^\infty$, con jacobiano $\prod_{a,q}y_{a,q}^{u_a-1}$.} Fijemos una extensión lineal de $X$. Recorriéndola, $y_{v,q}=\Phi(y)_{v,q}\big/\prod_{a<v}y_{a,q}$ se recupera de $\Phi(y)$ y de los $y_{a,q}$ con $a<v$, ya recuperados (si $X=V(S)$ con $S$ un bosque, simplemente $y_{v,q}=\Phi(y)_{v,q}$ si $v$ es una raíz e $y_{v,q}=\Phi(y)_{v,q}/\Phi(y)_{p(v),q}$ si no, con $p(v)$ el padre de $v$); así $y$ se recupera de $\Phi(y)$. Ordenemos las coordenadas $(v,q)$ según esa extensión lineal de la primera componente. Como $\partial\Phi_{v,q}/\partial y_{a,q'}=0$ salvo si $q'=q$ y $a\le v$, la matriz jacobiana es triangular, con diagonal $\partial\Phi_{v,q}/\partial y_{v,q}=\prod_{a<v}y_{a,q}$. Su determinante es
+$$\prod_{(v,q)}\prod_{a<v}y_{a,q}=\prod_{(a,q)}y_{a,q}^{\,|\{v:\,a<v\}|}=\prod_{(a,q)}y_{a,q}^{\,u_a-1},$$
+que no se anula en $U$.
+
+\emph{(b) Si $G=\{y\in U:\ (y_{a,q})_{q\in Q}\in O(Q)\text{ para todo }a\in X\}$, entonces $\Phi(G)\subseteq O(P)$.} Sean $y\in G$ y $(v',q')<(v,q)$ en $P$, es decir, $v\le v'$, $q'\le q$ y $(v',q')\ne(v,q)$. Todos los factores están en $(0,1)$ y $\{a:a\le v\}\subseteq\{a:a\le v'\}$, así que
+$$\Phi(y)_{v',q'}=\Phi(y)_{v,q'}\prod_{a\le v',\,a\not\le v}y_{a,q'}\ \le\ \Phi(y)_{v,q'}=\prod_{a\le v}y_{a,q'}\ \le\ \prod_{a\le v}y_{a,q}=\Phi(y)_{v,q},$$
+donde la segunda desigualdad usa $y_{a,q'}\le y_{a,q}$ (las filas de $y$ están en $O(Q)$). Si $v\ne v'$ la primera es estricta (el producto contiene el factor $y_{v',q'}<1$, pues $v'\not\le v$), y si $q\ne q'$ la segunda es estricta. Luego $\Phi(y)_{v',q'}<\Phi(y)_{v,q}$.
+
+\emph{(c) Conclusión.} $G=O(Q)^{X}$ es abierto. Por (a), (b) y el teorema del cambio de variables para la aplicación inyectiva $\Phi$, de jacobiano positivo,
+$$\vol O(P)\ \ge\ \vol\Phi(G)=\int_G\prod_{(a,q)}y_{a,q}^{u_a-1}\,dy=\prod_{a\in X}\int_{O(Q)}\prod_{q\in Q}z_q^{u_a-1}\,dz.$$
+Para $h\ge1$, el cambio $z_q=t_q^{1/h}$ es una biyección de $O(Q)$ en sí mismo (porque $t\mapsto t^{1/h}$ es una biyección creciente de $(0,1)$) con jacobiano $\prod_q\frac1ht_q^{1/h-1}$, y $z_q^{h-1}\cdot\frac1ht_q^{1/h-1}=\frac1h$; por tanto $\int_{O(Q)}\prod_qz_q^{h-1}\,dz=h^{-m}\vol O(Q)$. Sustituyendo,
+$\vol O(P)\ge\prod_au_a^{-m}\,(\vol O(Q))^N$.
+\end{proof}
+
+\begin{corol}\label{cor:correlacion}
+Para todo par de árboles $S$, $T$,
+$$e(S,T)\ \ge\ \frac{(n_Sn_T)!}{\prod_{v\in V(S)}\prod_{w\in V(T)}h_vh_w},\quad\text{es decir,}\quad \frac{e(S,T)}{(n_Sn_T)!}\ge\Big(\frac{e(S,C)}{n_S!}\Big)^{n_T}\Big(\frac{e(T,C)}{n_T!}\Big)^{n_S}:$$
+los sucesos ``cada fila está ordenada según $V(S)^{\op}$'' y ``cada columna está ordenada según $V(T)$'' de la Observación \ref{obs:correlacion} están positivamente correlacionados. La desigualdad refuerza la de la Proposición \ref{prop:cadenasprod} en el factor $(n_Sn_T)!/\big((n_S!)^{n_T}(n_T!)^{n_S}\big)\ge1$, y su segunda forma sigue valiendo si $S$ es un bosque con raíces y $V(T)$ se sustituye por un conjunto ordenado finito cualquiera $Q$, con $e(Q)$ y $|Q|$ en lugar de $e(T,C)$ y $n_T$ (la primera, con los ganchos $h_w$, no tiene sentido para $Q$).
+\end{corol}
+\begin{proof}
+Es el Teorema \ref{teo:correlacion} con $X=V(S)$ y $Q=V(T)$, porque entonces $P=P_{S,T}$, $u_v=h_v$, y $\prod_{w}h_w^{-1}=e(T,C)/n_T!$ y $\prod_vh_v^{-1}=e(S,C)/n_S!$ por la fórmula de los ganchos (Proposición \ref{prop:cadenasgen}(ii)). El factor es $\binom{n_Sn_T}{n_S,\dots,n_S}\big/(n_T!)^{n_S}$, que es $\ge1$ por el Lema \ref{lema:bosques}(ii) con $a=n_S$, $n=n_T$ y $n_1=\dots=n_{n_T}=1$.
+\end{proof}
+
+\begin{obs}\label{obs:correlacion2}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Lectura probabilística.} Si $X=V(S)$ con $S$ un bosque, $\Phi$ es una biyección de $U$ sobre el conjunto $R$ de los etiquetados con todas las filas ordenadas según $V(S)^{\op}$ (si $x\in R$, los cocientes $x_{v,q}/x_{p(v),q}$ están en $(0,1)$). Con $m=1$, el paso (c) da $\vol R=\prod_v h_v^{-1}$, que es la fórmula de los ganchos para bosques; en general dice que, condicionado a $R$, el etiquetado uniforme es $\Phi(y)$ con $y_{a,q}$ independientes de densidad $h_ay^{h_a-1}$. El suceso ``columnas ordenadas'' contiene la intersección de los $N$ sucesos independientes ``la fila $a$ de $y$ está en $O(Q)$'', cada uno de probabilidad $e(Q)/m!$ porque las $y_{a,q}$ de una fila son independientes e idénticamente distribuidas.
+\item \emph{Dónde interviene la hipótesis de bosque.} Con $m=1$ el Teorema es la desigualdad de Björner y Wachs $e(X)\ge N!/\prod_au_a$ \cite[Thm.~6.3]{BW89} (propuesta como ejercicio en \cite[Ej.~3.57]{Sta12}), con igualdad exactamente cuando $X$ es un bosque con las raíces abajo. Con $m$ arbitrario, la cota del Teorema es, por tanto, la correlación de filas y columnas en $X^{\op}\times Q$ exactamente cuando $X$ es un bosque; si no, es más débil. La correlación de filas y columnas, $e(X^{\op}\times Q)/(Nm)!\ge\big(e(X)/N!\big)^m\big(e(Q)/m!\big)^N$, vale sin embargo para dos conjuntos ordenados finitos cualesquiera, con otra demostración (Teorema \ref{teo:correlacion2} más abajo); \fichero{scripts/shuffle_correlation.py} la comprueba además en $150$ pares aleatorios con a lo sumo $16$ elementos en el producto.
+\item Como $Q$ es arbitrario, el Teorema también se aplica a $V(S)^{\op}\times V(T)^{\op}$, cuyo número de extensiones lineales no es en general $e(S,T)$: para $S$ el árbol de cuatro vértices cuya raíz tiene un único hijo, que a su vez tiene dos, y $T=St_2$, son $16760$ y $e(S,T)=16256$.
+\item Por la Proposición \ref{prop:cadenasgen}(i), el Corolario vale igual con un conjunto ordenado finito cualquiera en lugar de $V(S)$ y un bosque en lugar de $T$: $P_{S,T}^{\op}\cong V(T)^{\op}\times V(S)$ y el Teorema se aplica con $X=V(T)$ y $Q=V(S)$. Contiene, por tanto, a la Proposición \ref{prop:cadenasprod}.
+\item Aplicada directamente al conjunto ordenado $P_{S,T}$, en el que $|\{p\ge(v,w)\}|=d_vh_w$ con $d_v=|\{v'\in V(S):v'\le v\}|$, la desigualdad de Björner y Wachs da $e(S,T)\ge(n_Sn_T)!/\prod_{v,w}d_vh_w$, que es más débil que el Corolario porque $\prod_vh_v\le\prod_vd_v$ (es la misma desigualdad aplicada a $V(S)^{\op}$: $n_S!/\prod_vh_v=e(S,C)\ge n_S!/\prod_vd_v$).
+\end{enumerate}
+\end{obs}
+
+\paragraph{Una versión discreta.} El mismo cambio de variables, en coordenadas logarítmicas, es una inyección entre aplicaciones monótonas con valores enteros; esta versión discreta (la inyección y el recuento coeficiente a coeficiente de la Proposición siguiente) está formalizada, y el paso al límite no. Para un conjunto ordenado finito $X$ sea $\mathcal A(X)$ el conjunto de las aplicaciones $f\colon X\to\mathbb N$ con $f(p)\le f(p')$ si $p\le p'$, $|f|=\sum_pf(p)$ y $A_X(t)=\sum_{f\in\mathcal A(X)}t^{|f|}$.
+
+\begin{prop}\label{prop:qcorrelacion}
+Sean $X$ y $Q$ conjuntos ordenados finitos. Coeficiente a coeficiente,
+$$A_{X\times Q}(t)\ \ge\ \prod_{a\in X}A_Q\big(t^{u_a}\big).$$
+\end{prop}
+\begin{proof}
+El coeficiente de $t^k$ en el lado derecho cuenta las familias $(g_a)_{a\in X}$ con $g_a\in\mathcal A(Q)$ y $\sum_au_a|g_a|=k$. A cada una le asociamos $f(v,q)=\sum_{a\le v}g_a(q)$. Entonces: $f$ es monótona en $X\times Q$, porque si $v\le v'$ la suma para $v'$ contiene la de $v$, y si $q\le q'$ cada sumando crece; $|f|=\sum_v\sum_{a\le v}|g_a|=\sum_a|\{v:\,v\ge a\}|\,|g_a|=\sum_au_a|g_a|=k$; y $f$ determina las $g_a$, recorriendo una extensión lineal de $X$: $g_v=f(v,\cdot)-\sum_{a<v}g_a$ (para un bosque, $g_a=f(a,\cdot)$ si $a$ es una raíz y $g_a=f(a,\cdot)-f(p(a),\cdot)$ si no). Es, pues, una inyección en las $f\in\mathcal A(X\times Q)$ con $|f|=k$.
+\end{proof}
+
+Si $Q$ es un punto, $A_Q(t)=1/(1-t)$ y la Proposición es la desigualdad de Reiner $A_X(t)\ge\prod_a(1-t^{u_a})^{-1}$ \cite[Thm.~5.1]{CPP23}, \cite[Thm.~6.2]{BW89}.
+
+Por la teoría de las $P$-particiones \cite[Thm.~3.15.7]{Sta12}, $A_X(t)\prod_{i=1}^{N}(1-t^i)$ es un polinomio que vale $e(X)$ en $t=1$ ($N=|X|$); allí las $P$-particiones invierten el orden, y las aplicaciones monótonas de $X$ son las $P$-particiones de $X^{\op}$, que tiene las mismas extensiones lineales. Así $(1-t)^NA_X(t)\to e(X)/N!$ cuando $t\to1^-$. Evaluemos la Proposición \ref{prop:qcorrelacion} en $t\in(0,1)$ y multipliquemos por $(1-t)^{Nm}$, con $m=|Q|$. El lado izquierdo tiende a $e(X\times Q)/(Nm)!$, y cada factor del derecho es
+$$(1-t)^mA_Q\big(t^{u_a}\big)=\Big(\frac{1-t}{1-t^{u_a}}\Big)^m\,(1-s)^mA_Q(s)\Big|_{s=t^{u_a}}\ \longrightarrow\ u_a^{-m}\,\frac{e(Q)}{m!},$$
+porque $(1-t)/(1-t^{u_a})\to1/u_a$ y $s=t^{u_a}\to1^-$. Se obtiene $e(X\times Q)/(Nm)!\ge\prod_au_a^{-m}(e(Q)/m!)^N$, que es el Teorema \ref{teo:correlacion} aplicado a $Q^{\op}$, porque $X\times Q$ es el opuesto de $X^{\op}\times Q^{\op}$ y un conjunto ordenado y su opuesto tienen las mismas extensiones lineales (leídas al revés). La Proposición es, por tanto, un refinamiento del Teorema.
+
+\paragraph{Antecedentes.} El Teorema \ref{teo:correlacion} y la Proposición \ref{prop:qcorrelacion} son extensiones ``de producto'' (con un segundo factor $Q$ arbitrario) de la desigualdad de Björner y Wachs y de su $q$-análogo debido a Reiner, que son los casos en que $Q$ tiene un solo elemento, y se demuestran con la misma idea: la inyección de la Proposición, que levanta cada familia por los indicadores de los filtros principales mediante una matriz unitriangular, seguida del paso al límite $t\to1^-$, es la demostración de Reiner, publicada en \cite[Thm.~5.1]{CPP23} y expuesta por Chan y Pak en \cite[Thm.~6.4 y Cor.~6.5]{CP23}; el cambio de variables del Teorema es su versión continua. No hemos encontrado en la literatura el enunciado para productos $X^{\op}\times Q$, ni la cota inferior del Corolario \ref{cor:correlacion} para $e(S,T)$; la revisión de Chan y Pak \cite{CP23} no contiene cotas inferiores de este tipo para el número de extensiones lineales de un producto. El Lema \ref{lema:volumen} es de Stanley \cite{Sta86}.
+
+No conocemos ninguna referencia para el Teorema \ref{teo:gamma}.
+
+\section{Correlación para dos conjuntos ordenados cualesquiera}
+
+Demostramos ahora la desigualdad que la Observación \ref{obs:correlacion2}(ii) señala como más fuerte que el Teorema \ref{teo:correlacion}: la correlación positiva de filas y columnas no necesita que ninguno de los dos factores sea un bosque. La demostración es distinta de la del Teorema \ref{teo:correlacion}: en lugar del cambio de variables explícito $\Phi$, que solo describe $O(X)$ cuando $X$ es un bosque, seguimos el método de Shepp \cite{She80} (aplicaciones monótonas con valores en $[K]$ y paso al límite $K\to\infty$) y usamos un acoplamiento monótono (la construcción secuencial por cuantiles de Rosenblatt) cuya monotonía sale de la desigualdad de Ahlswede y Daykin.
+
+\emph{Notación.} En lo que queda del apartado $X$ y $Q$ son conjuntos ordenados finitos con $n$ y $m$ elementos, y $X\times Q$ lleva el orden producto: $(x,q)\le(x',q')$ si y solo si $x\le x'$ y $q\le q'$. Para $K\ge1$ escribimos $[K]=\{1,\dots,K\}$; para un conjunto ordenado finito $P$, $\mathcal L_K(P)$ es el conjunto de las aplicaciones $g\colon P\to[K]$ que conservan el orden en sentido débil ($p\le p'\Rightarrow g(p)\le g(p')$), de modo que $\Omega_P(K)=|\mathcal L_K(P)|$ es el polinomio de orden de la introducción. En $[K]^n$ usamos el orden componente a componente, con el que es un retículo distributivo: $a\vee b=\max(a,b)$ y $a\wedge b=\min(a,b)$ coordenada a coordenada. Una aplicación $f\colon X\times Q\to[K]$ conserva el orden si y solo si conserva el orden en cada variable por separado, porque $(x,q)\le(x',q')$ implica $f(x,q)\le f(x',q)\le f(x',q')$; lo mismo vale para el orden estricto.
+
+\begin{teo}\label{teo:correlacion2}
+Para todo par de conjuntos ordenados finitos $X$, $Q$ con $n$ y $m$ elementos,
+$$\frac{e(X\times Q)}{(nm)!}\ \ge\ \Big(\frac{e(X)}{n!}\Big)^{m}\Big(\frac{e(Q)}{m!}\Big)^{n}.$$
+Como $e(X^{\op})=e(X)$, lo mismo vale para $X^{\op}\times Q$; en particular, la segunda forma de la desigualdad del Corolario \ref{cor:correlacion}, $e(S,T)/(n_Sn_T)!\ge\big(e(S,C)/n_S!\big)^{n_T}\big(e(T,C)/n_T!\big)^{n_S}$, vale con $V(S)$ y $V(T)$ sustituidos por dos conjuntos ordenados finitos cualesquiera (la primera forma, con los ganchos, no se generaliza así).
+\end{teo}
+
+\emph{Lectura probabilística.} Sea $\lambda\colon X\times Q\to[nm]$ una biyección uniforme. Sean $A$ el suceso ``para cada $q$, la fila $x\mapsto\lambda(x,q)$ conserva el orden de $X$'' y $B$ el suceso ``para cada $x$, la columna $q\mapsto\lambda(x,q)$ conserva el orden de $Q$''. Por la observación anterior, $A\cap B$ es el suceso ``$\lambda$ es una extensión lineal de $X\times Q$'', de probabilidad $e(X\times Q)/(nm)!$. Los órdenes relativos de $\lambda$ en las $m$ filas son biyecciones uniformes e independientes, así que $\Pr(A)=(e(X)/n!)^m$, y del mismo modo $\Pr(B)=(e(Q)/m!)^n$. El Teorema dice que $\Pr(A\cap B)\ge\Pr(A)\Pr(B)$. Lo deducimos, haciendo $K\to\infty$, de la siguiente versión discreta, que no es simétrica en $X$ y $Q$.
+
+\begin{teo}\label{teo:correlacion2disc}
+Para todo $K\ge1$,
+$$\Omega_{X\times Q}(K)\,(m!)^n\ \ge\ \Omega_X(K)^m\,e(Q)^n.$$
+\end{teo}
+
+Usaremos la desigualdad de Ahlswede y Daykin (el ``teorema de las cuatro funciones'').
+
+\begin{lema}[{Ahlswede--Daykin \cite{AD78}; véase también \cite[Thm.~14.1]{CP23}}]\label{lema:AD}
+Sean $\mathcal D$ un retículo distributivo finito y $\alpha,\beta,\gamma,\delta\colon\mathcal D\to\mathbb R_{\ge0}$ tales que $\alpha(w)\beta(w')\le\gamma(w\vee w')\,\delta(w\wedge w')$ para todo $w,w'\in\mathcal D$. Entonces $\big(\sum_{\mathcal D}\alpha\big)\big(\sum_{\mathcal D}\beta\big)\le\big(\sum_{\mathcal D}\gamma\big)\big(\sum_{\mathcal D}\delta\big)$.
+\end{lema}
+
+(El enunciado de \cite{AD78,CP23} es para subconjuntos $\mathcal X,\mathcal Y\subseteq\mathcal D$ y $\mathcal X\vee\mathcal Y$, $\mathcal X\wedge\mathcal Y$; tomamos $\mathcal X=\mathcal Y=\mathcal D$.)
+
+Fijamos una numeración $x_1,\dots,x_n$ de los elementos de $X$ (cualquiera; no hace falta que sea una extensión lineal) e identificamos $g\in\mathcal L_K(X)$ con el vector $(g(x_1),\dots,g(x_n))\in[K]^n$; así $\mathcal L_K(X)\subseteq[K]^n$. Para $0\le k\le n$ y $a\in[K]^k$ sea
+$$N_k(a)=\big|\{g\in\mathcal L_K(X):\ g(x_i)=a_i\ \text{para}\ 1\le i\le k\}\big|,$$
+el número de maneras de completar $a$. Así $N_0=\Omega_X(K)$, $N_n$ es la función indicatriz de $\mathcal L_K(X)$ y $N_{k-1}(a)=\sum_{t\in[K]}N_k(a,t)$.
+
+\begin{lema}\label{lema:marginales}
+$\mathcal L_K(X)$ es un subretículo de $[K]^n$, y para cada $k$ la función $N_k$ es log-supermodular en $[K]^k$: $N_k(a)N_k(b)\le N_k(a\vee b)\,N_k(a\wedge b)$ para todo $a,b\in[K]^k$.
+\end{lema}
+
+\begin{proof}
+Si $g,g'$ conservan el orden y $x\le x'$, entonces $\max(g(x),g'(x))\le\max(g(x'),g'(x'))$ y lo mismo con $\min$; luego $\mathcal L_K(X)$ es cerrado por $\vee$ y $\wedge$ (\texttt{mono\_max}, \texttt{mono\_min}). Para $k=n$ esto es exactamente la log-supermodularidad de la indicatriz $N_n$. Sea $k<n$, $a,b\in[K]^k$ y $\mathcal D=[K]^{n-k}$. Para $w\in\mathcal D$ escribimos $(a,w)\in[K]^n$ y tomamos $\alpha(w)=N_n(a,w)$, $\beta(w)=N_n(b,w)$, $\gamma(w)=N_n(a\vee b,w)$ y $\delta(w)=N_n(a\wedge b,w)$. Si $\alpha(w)\beta(w')\ne0$, entonces $(a,w)$ y $(b,w')$ están en $\mathcal L_K(X)$, luego también $(a,w)\vee(b,w')=(a\vee b,w\vee w')$ y $(a,w)\wedge(b,w')=(a\wedge b,w\wedge w')$, y $\gamma(w\vee w')\delta(w\wedge w')=1$. El Lema \ref{lema:AD} da $N_k(a)N_k(b)=\sum\alpha\sum\beta\le\sum\gamma\sum\delta=N_k(a\vee b)N_k(a\wedge b)$.
+\end{proof}
+
+Para $1\le k\le n$ y $a\in[K]^{k-1}$ con $N_{k-1}(a)>0$, la ``ley condicionada'' de la coordenada $k$ dado el prefijo $a$ tiene función de distribución
+$$F_a(s)=\frac{1}{N_{k-1}(a)}\sum_{t=1}^{s}N_k(a,t)\qquad(0\le s\le K),$$
+con $F_a(0)=0$ y $F_a(K)=1$.
+
+\begin{lema}\label{lema:dominancia}
+Si $a\le b$ en $[K]^{k-1}$, $N_{k-1}(a)>0$ y $N_{k-1}(b)>0$, entonces $F_a(s)\ge F_b(s)$ para todo $s$.
+\end{lema}
+
+\begin{proof}
+Escribamos $A_t=N_k(a,t)$ y $B_t=N_k(b,t)$. Si $t<t'$, entonces $(a,t')\vee(b,t)=(b,t')$ y $(a,t')\wedge(b,t)=(a,t)$, y el Lema \ref{lema:marginales} da $A_{t'}B_t\le A_tB_{t'}$. Sumando sobre $t\le s<t'$,
+$$\Big(\sum_{t\le s}B_t\Big)\Big(\sum_{t'>s}A_{t'}\Big)\le\Big(\sum_{t\le s}A_t\Big)\Big(\sum_{t'>s}B_{t'}\Big),$$
+y sumando a ambos lados $\big(\sum_{t\le s}A_t\big)\big(\sum_{t\le s}B_t\big)$ queda $\big(\sum_{t\le s}B_t\big)N_{k-1}(a)\le\big(\sum_{t\le s}A_t\big)N_{k-1}(b)$, que es $F_b(s)\le F_a(s)$. Es \texttt{cdf\_dom}, que hace la misma cuenta por inducción.
+\end{proof}
+
+\emph{El acoplamiento monótono.} Para $y\in(0,1]^n$ definimos $T(y)=(T_1(y),\dots,T_n(y))$ recursivamente: con $a=(T_1(y),\dots,T_{k-1}(y))$,
+$$T_k(y)=\min\{t\in[K]:\ F_a(t)\ge y_k\}.$$
+Es la construcción secuencial por cuantiles de Rosenblatt \cite{Ros52} aplicada a la distribución uniforme en $\mathcal L_K(X)$.
+
+\begin{lema}\label{lema:transporte}
+\begin{enumerate}[{\rm (i)}]
+\item $T$ está bien definida, $N_k(T_1(y),\dots,T_k(y))>0$ para todo $k$, y $T(y)\in\mathcal L_K(X)$.
+\item Si las coordenadas de $y$ son variables aleatorias independientes y uniformes en $(0,1]$, entonces $T(y)$ es uniforme en $\mathcal L_K(X)$.
+\item Si $y\le y'$ coordenada a coordenada, entonces $T(y)\le T(y')$ coordenada a coordenada.
+\end{enumerate}
+\end{lema}
+
+\begin{proof}
+(i) Por inducción en $k$: si $N_{k-1}(a)>0$ (para $k=1$, $N_0=\Omega_X(K)\ge1$ porque las constantes conservan el orden), $F_a$ está definida y $F_a(K)=1\ge y_k$, así que el mínimo existe; si $t=T_k(y)$, por minimalidad $F_a(t-1)<y_k\le F_a(t)$, luego $N_k(a,t)=N_{k-1}(a)\big(F_a(t)-F_a(t-1)\big)>0$. Para $k=n$, $N_n(T(y))>0$ dice que $T(y)\in\mathcal L_K(X)$.
+
+(ii) Sea $g\in\mathcal L_K(X)$ y $g_{<k}=(g(x_1),\dots,g(x_{k-1}))$. Por la definición, $T(y)=g$ si y solo si $F_{g_{<k}}(g(x_k)-1)<y_k\le F_{g_{<k}}(g(x_k))$ para todo $k$ (por inducción en $k$, dado que $T_i(y)=g(x_i)$ para $i<k$). Son $n$ condiciones sobre coordenadas distintas de $y$, cada una un intervalo de longitud $N_k(g_{\le k})/N_{k-1}(g_{<k})$; por independencia,
+$$\Pr\big(T(y)=g\big)=\prod_{k=1}^n\frac{N_k(g_{\le k})}{N_{k-1}(g_{<k})}=\frac{N_n(g)}{N_0}=\frac1{\Omega_X(K)}.$$
+
+(iii) Por inducción en $k$: sean $a=(T_i(y))_{i<k}\le b=(T_i(y'))_{i<k}$, ambos con $N_{k-1}>0$ por (i). Por el Lema \ref{lema:dominancia}, $F_a\ge F_b$, y como $y_k\le y'_k$, todo $t$ con $F_b(t)\ge y'_k$ cumple $F_a(t)\ge y_k$; luego $T_k(y)\le T_k(y')$. (Es \texttt{seqT\_mono}, con niveles racionales $y_k=r_k/d$, a partir de \texttt{quant\_mono\_level} y \texttt{quant\_mono\_dist}.)
+\end{proof}
+
+\begin{proof}[Demostración del Teorema \ref{teo:correlacion2disc}]
+Identificamos cada $f\colon X\times Q\to[K]$ con la familia de sus filas $(g_q)_{q\in Q}$, $g_q=f(\cdot,q)$. Por la observación del principio, $f\in\mathcal L_K(X\times Q)$ si y solo si todas las filas están en $\mathcal L_K(X)$ y todas las columnas $q\mapsto g_q(x)$ conservan el orden de $Q$. Por tanto, si $(G_q)_{q\in Q}$ es uniforme en $\mathcal L_K(X)^Q$,
+$$\frac{\Omega_{X\times Q}(K)}{\Omega_X(K)^m}=\Pr\big(\text{para todo }x,\ q\mapsto G_q(x)\text{ conserva el orden de }Q\big).$$
+Sean $Y_{q,i}$ ($q\in Q$, $1\le i\le n$) variables independientes uniformes en $(0,1]$, $Y_q=(Y_{q,1},\dots,Y_{q,n})$ y $G_q=T(Y_q)$. Por el Lema \ref{lema:transporte}(ii) los $G_q$ son independientes y uniformes en $\mathcal L_K(X)$. Sea $E_i$ el suceso ``$q\mapsto Y_{q,i}$ es estrictamente creciente en $Q$''. Los $Y_{q,i}$, $q\in Q$, son distintos con probabilidad $1$ y su orden relativo es una biyección uniforme $Q\to[m]$, que conserva el orden exactamente cuando es una extensión lineal: $\Pr(E_i)=e(Q)/m!$; y los $E_i$ son independientes porque dependen de columnas disjuntas de $Y$. En $E_1\cap\dots\cap E_n$, si $q<q'$ en $Q$, entonces $Y_q\le Y_{q'}$ coordenada a coordenada, luego $G_q\le G_{q'}$ por el Lema \ref{lema:transporte}(iii): todas las columnas de $(G_q)$ conservan el orden (\texttt{transport\_cols}, \texttt{seqT\_cols}). Así
+\[\frac{\Omega_{X\times Q}(K)}{\Omega_X(K)^m}\ \ge\ \Pr(E_1\cap\dots\cap E_n)=\Big(\frac{e(Q)}{m!}\Big)^n.\qedhere\]
+\end{proof}
+
+\begin{lema}\label{lema:polorden}
+Para un conjunto ordenado finito $P$ con $p$ elementos, $\Omega_P(K)=\sum_{s=1}^{p}\bar e_s(P)\binom Ks$, donde $\bar e_s(P)$ es el número de aplicaciones sobreyectivas $P\to[s]$ que conservan el orden, y $\bar e_p(P)=e(P)$. En particular $\Omega_P(K)/K^p\to e(P)/p!$ cuando $K\to\infty$.
+\end{lema}
+
+\begin{proof}
+Cada $g\in\mathcal L_K(P)$ se escribe de manera única como $g=\iota\circ\bar g$, con $\iota\colon[s]\to[K]$ la inclusión creciente de la imagen de $g$ y $\bar g\colon P\to[s]$ sobreyectiva y conservando el orden; recíprocamente, cada par (subconjunto de $s$ elementos de $[K]$, $\bar g$) da un elemento de $\mathcal L_K(P)$. Una aplicación sobreyectiva $P\to[p]$ es biyectiva, y una biyección que conserva el orden en sentido débil lo conserva en sentido estricto, es decir, es una extensión lineal. Como $\binom Ks=K^s/s!+O(K^{s-1})$, el término dominante es $e(P)K^p/p!$.
+\end{proof}
+
+\begin{proof}[Demostración del Teorema \ref{teo:correlacion2}]
+Dividiendo el Teorema \ref{teo:correlacion2disc} por $K^{nm}$,
+$$\frac{\Omega_{X\times Q}(K)}{K^{nm}}\ \ge\ \Big(\frac{\Omega_X(K)}{K^n}\Big)^m\Big(\frac{e(Q)}{m!}\Big)^n,$$
+y haciendo $K\to\infty$ con el Lema \ref{lema:polorden} (para $P=X\times Q$ y $P=X$) se obtiene el enunciado. (También: $\Omega_P(K)/K^p$ es una suma de Riemann del volumen de $O(P)$, que es $e(P)/p!$ por el Lema \ref{lema:volumen}.)
+\end{proof}
+
+\begin{obs}\label{obs:correlacion2b}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Relación con el Teorema \ref{teo:correlacion}.} Por la desigualdad de Björner y Wachs \cite[Thm.~6.3]{BW89}, $e(X)/n!\ge\prod_a u_a^{-1}$, con igualdad exactamente para los bosques (Observación \ref{obs:correlacion2}(ii)); por tanto el Teorema \ref{teo:correlacion2} implica el Teorema \ref{teo:correlacion} y es estrictamente más fuerte cuando $X$ no es un bosque con las raíces abajo. Para $m=1$ es trivial (es una igualdad), de modo que no contiene a la desigualdad de Björner y Wachs; tampoco implica el refinamiento $q$-análogo de la Proposición \ref{prop:qcorrelacion}, y una versión $q$ del Teorema \ref{teo:correlacion2} es solo conjetural (Observación \ref{obs:q3}).
+\item \emph{Generalidad.} La demostración solo usa que la medida uniforme en $\mathcal L_K(X)$ es log-supermodular en $[K]^n$. Con la misma prueba: si $\mu$ es una medida de probabilidad en $[K]^n$ con $\mu(a)\mu(b)\le\mu(a\vee b)\mu(a\wedge b)$ y $G_q$, $q\in Q$, son independientes con ley $\mu$, entonces la probabilidad de que todas las columnas $q\mapsto G_q(i)$ conserven el orden de $Q$ es al menos $(e(Q)/m!)^n$. (En el Lema \ref{lema:marginales} se toma $\alpha(w)=\mu(a,w)$, etc.)
+\item \emph{Una versión discreta simétrica.} Es la desigualdad \eqref{eq:simetrica3} (abajo). Es más fuerte que el Teorema \ref{teo:correlacion2disc}, porque $\Omega_Q(K)/K^m\ge e(Q)/m!$ (si $U_q$ son uniformes en $(0,1]$ y $q\mapsto U_q$ es estrictamente creciente, $q\mapsto\lceil KU_q\rceil$ conserva el orden), y tiene el mismo límite. El guion la comprueba en los casos pequeños indicados abajo; está demostrada si $X$ o $Q$ es arborescente (Teorema \ref{teo:simetrica3}) y, en general, es la Conjetura \ref{conj:simetrica3}.
+\item \emph{Casos de igualdad y holgura.} Si $X$ o $Q$ es una anticadena hay igualdad, y ambos lados son multiplicativos respecto de las sumas disjuntas en cada factor, de modo que basta considerar $X$ y $Q$ conexos. En los $970$ pares ordenados que comprueba el guion (todos los pares de conjuntos ordenados, salvo isomorfismo, con $2\le|X|,|Q|\le4$, y con $|X|=5$, $2\le|Q|\le3$), el menor cociente mayor que $1$ entre los dos lados es $4/3$, para $L_2\times L_2$ (la cuadrícula $2\times2$). Un cálculo independiente en coma flotante, que no está en el repositorio, sobre los $15515$ pares no ordenados de conjuntos ordenados conexos con $2\le|Q|\le5$ y $|Q|\le|X|\le6$ (basta uno de cada par, porque el Teorema es simétrico), da el mismo mínimo. En todos los pares conexos calculados la desigualdad es estricta; como los dos lados son multiplicativos, en el rango calculado hay igualdad exactamente cuando $X$ o $Q$ es una anticadena. No sabemos si esto vale en general.
+\end{enumerate}
+\end{obs}
+
+\section{La versión discreta simétrica}
+
+En la Observación \ref{obs:correlacion2b}(iii) dejamos abierta la versión discreta simétrica de la correlación de filas y columnas,
+\begin{equation}\label{eq:simetrica3}
+\Omega_{X\times Q}(K)\,K^{nm}\ \ge\ \Omega_X(K)^m\,\Omega_Q(K)^n ,
+\end{equation}
+es decir, $\Pr(A\cap B)\ge\Pr(A)\Pr(B)$ para una aplicación uniforme $f\colon X\times Q\to[K]$, con $A$ el suceso ``todas las filas $f(\cdot,q)$ conservan el orden de $X$'' y $B$ el suceso ``todas las columnas $f(x,\cdot)$ conservan el orden de $Q$'' (en sentido débil). La demostramos cuando uno de los dos factores pertenece a una clase que contiene a todos los bosques, con un argumento distinto del del Teorema \ref{teo:correlacion2disc}: una inducción sobre el otro factor, la desigualdad de Harris (que sale del Lema \ref{lema:AD}) y una desigualdad elemental para sumas de Riemann discretas. El caso general queda abierto (Conjetura \ref{conj:simetrica3}).
+
+\begin{defi}\label{def:arborescente3}
+Sea $\mathfrak F$ la menor clase de conjuntos ordenados finitos que contiene al conjunto de un elemento y es cerrada por uniones disjuntas y por las operaciones $Q\mapsto Q\oplus\mathbf 1$ (añadir un máximo) y $Q\mapsto\mathbf 1\oplus Q$ (añadir un mínimo). Decimos que los conjuntos ordenados de $\mathfrak F$ son \emph{arborescentes}.
+\end{defi}
+
+La clase $\mathfrak F$ es cerrada por $Q\mapsto Q^{\op}$ (por inducción sobre la construcción) y contiene a las cadenas, a los bosques con las raíces abajo (cada elemento tiene a lo sumo un elemento cubierto; en particular $V(S)$ para todo árbol $S$, que es $\mathbf 1\oplus$ la unión disjunta de los $V$ de los subárboles) y a sus opuestos, y también a conjuntos que no son bosques, como el diamante $\mathbf 1\oplus(\mathbf 1\sqcup\mathbf 1)\oplus\mathbf 1$. Un conjunto ordenado conexo de $\mathfrak F$ con más de un elemento tiene máximo o mínimo. Todos los conexos con a lo sumo $3$ elementos son arborescentes; de los $10$ conexos con $4$ elementos lo son todos salvo $N$ ($a<c>b<d$) y $K_{2,2}$ (dos mínimos por debajo de dos máximos), que son los dos de los certificados de Lean del Teorema \ref{teo:correlacion2}; de los $44$ conexos con $5$ elementos lo son $23$ y de los $238$ con $6$, $66$ [calculado].
+
+\begin{teo}\label{teo:simetrica3}
+Sean $X$ y $Q$ conjuntos ordenados finitos con $n$ y $m$ elementos, y supongamos que $X$ o $Q$ es arborescente. Entonces \eqref{eq:simetrica3} vale para todo $K\ge1$.
+\end{teo}
+
+\begin{corol}\label{cor:arboles3}
+Para dos árboles $S$ y $T$ y todo $K\ge1$, $\Omega_{P_{S,T}}(K)\,K^{n_Sn_T}\ge\Omega_{V(S)}(K)^{n_T}\,\Omega_{V(T)}(K)^{n_S}$; lo mismo vale con $V(S)$ sustituido por un conjunto ordenado finito cualquiera. Para esos pares, \eqref{eq:simetrica3} implica el Teorema \ref{teo:correlacion2disc} (porque $\Omega_Q(K)/K^m\ge e(Q)/m!$, Observación \ref{obs:correlacion2b}(iii)) y, dividiendo por $K^{2nm}$ y haciendo $K\to\infty$ con el Lema \ref{lema:polorden}, da otra demostración del Teorema \ref{teo:correlacion2}, sin el acoplamiento de Rosenblatt.
+\end{corol}
+\begin{proof}
+$P_{S,T}=V(S)^{\op}\times V(T)$, $V(T)$ es arborescente y $\Omega_{V(S)^{\op}}=\Omega_{V(S)}$ (cambiando $g$ por $K+1-g$).
+\end{proof}
+
+\emph{Notación.} Para un conjunto ordenado finito $Y$ y aplicaciones $\alpha\le\beta\colon Y\to\mathbb Z$ que conservan el orden sea
+$$\mathcal L_{\alpha,\beta}(Y)=\{g\colon Y\to\mathbb Z\ \text{que conservan el orden, con}\ \alpha\le g\le\beta\},$$
+$$w(y)=\beta(y)-\alpha(y)+1\ge1 ;$$
+así $\mathcal L_K(Y)=\mathcal L_{1,K}(Y)$. Es un subretículo de $\mathbb Z^Y$ (con $\max$ y $\min$ coordenada a coordenada) que contiene a $\alpha$; para $g\in\mathcal L_{\alpha,\beta}(Y)$, el ideal principal $\{h\in\mathcal L_{\alpha,\beta}(Y):h\le g\}$ es $\mathcal L_{\alpha,g}(Y)$. Para conjuntos ordenados $Q$ y $L$, $\mathrm{Hom}(Q,L)$ es el conjunto de las aplicaciones $Q\to L$ que conservan el orden, y
+$$\varpi_Q(b)=\Omega_Q(b)/b^{|Q|}\qquad(b\ge1)$$
+es la probabilidad de que una aplicación uniforme $Q\to[b]$ conserve el orden. Como en la demostración del Teorema \ref{teo:correlacion2disc}, $f\mapsto(f(\cdot,q))_{q\in Q}$ es una biyección de $\mathcal L_K(X\times Q)$ en $\mathrm{Hom}(Q,\mathcal L_K(X))$, luego
+\begin{equation}\label{eq:hom3}
+|\mathrm{Hom}(Q,\mathcal L_K(X))|=\Omega_{X\times Q}(K),\qquad|\mathcal L_K(X)|=\Omega_X(K).
+\end{equation}
+
+El Teorema \ref{teo:simetrica3} es el caso $Y=X$, $\alpha\equiv1$, $\beta\equiv K$ de la siguiente versión ``con cotas'' (y, si es $X$ el arborescente, del mismo caso con los papeles de $X$ y $Q$ intercambiados, porque $\Omega_{X\times Q}=\Omega_{Q\times X}$): por \eqref{eq:hom3}, el enunciado da $\Omega_{X\times Q}(K)\ge\varpi_Q(K)^n\Omega_X(K)^m$, que es \eqref{eq:simetrica3}.
+
+\begin{teo}\label{teo:acotada3}
+Sea $Q$ arborescente con $m$ elementos. Para todo conjunto ordenado finito $Y$ y todo par $\alpha\le\beta$ de aplicaciones $Y\to\mathbb Z$ que conservan el orden, con $L=\mathcal L_{\alpha,\beta}(Y)$,
+$$|\mathrm{Hom}(Q,L)|\ \ge\ \prod_{y\in Y}\varpi_Q\big(w(y)\big)\cdot|L|^m .$$
+\end{teo}
+
+En lenguaje probabilístico: si $G_q$, $q\in Q$, son independientes y uniformes en $L$, la probabilidad de que $q\mapsto G_q$ conserve el orden es al menos la que tendría si cada coordenada $y$ fuera independiente y uniforme en un intervalo de $w(y)$ enteros.
+
+\begin{lema}\label{lema:harris3}
+Sean $L$ un retículo distributivo finito y $A,B\subseteq L$ dos ideales de orden (conjuntos cerrados hacia abajo). Entonces $|A\cap B|\,|L|\ge|A|\,|B|$.
+\end{lema}
+\begin{proof}
+Es la desigualdad de Harris (FKG) para la medida uniforme; la deducimos del Lema \ref{lema:AD} con $\alpha=\mathbf 1_A$, $\beta=\mathbf 1_B$, $\gamma\equiv1$ y $\delta=\mathbf 1_{A\cap B}$: si $a\in A$ y $b\in B$, entonces $a\wedge b\le a$ y $a\wedge b\le b$, luego $a\wedge b\in A\cap B$ y $\alpha(a)\beta(b)\le\gamma(a\vee b)\delta(a\wedge b)$.
+\end{proof}
+
+\begin{lema}\label{lema:riemann3}
+Sean $r\ge0$ y $B\ge1$ enteros y $P(1),\dots,P(B)>0$ con
+\begin{equation}\label{eq:P3}
+j\,P(j+1)\ \ge\ (j+r)\,P(j)\qquad(1\le j<B),
+\end{equation}
+y sea $\Pi(j)=P(j)/j^r$. Para reales $0\le d_1\le d_2\le\dots\le d_B$, con $S_j=d_1+\dots+d_j$,
+$$\sum_{j=1}^B\Pi(j)\,d_j\,S_j^{\,r}\ \ge\ \Big(\frac{S_B}{B}\Big)^{r+1}\sum_{j=1}^BP(j),$$
+con igualdad si $d$ es constante.
+\end{lema}
+\begin{proof}
+(a) Para $1\le b\le B$, $(r+1)\sum_{j<b}P(j)\le(b-1)P(b)$: para $b=1$ es $0\le0$, y si vale para $b<B$, entonces $(r+1)\sum_{j\le b}P(j)\le(b-1+r+1)P(b)=(b+r)P(b)\le bP(b+1)$ por \eqref{eq:P3}.
+
+(b) Para reales $x,y\ge0$, $y^{r+1}\ge x^r\big((r+1)y-rx\big)$: para $r=0$ es una igualdad, y si vale para $r$, entonces $y^{r+2}\ge yx^r((r+1)y-rx)$ y $yx^r((r+1)y-rx)-x^{r+1}((r+2)y-(r+1)x)=(r+1)x^r(y-x)^2\ge0$.
+
+(c) Inducción sobre $B$, con $c(b)=b^{-r-1}\sum_{j\le b}P(j)$. Para $B=1$ ambos lados valen $P(1)d_1^{r+1}$. Sea $B\ge2$ y escribamos $S=S_B$, $S'=S_{B-1}$. Como $d$ es creciente, $S'\le(B-1)d_{B-1}\le(B-1)d_B=(B-1)(S-S')$, es decir, $S'\le x_0:=(B-1)S/B$. Por la hipótesis de inducción y (b) con $y=S'$ y $x=x_0$ (que se escribe $S'^{\,r+1}\ge x_0^{r+1}+(r+1)x_0^r(S'-x_0)$),
+\begin{align*}
+\sum_{j=1}^B\Pi(j)d_jS_j^r&\ \ge\ c(B-1)S'^{\,r+1}+\Pi(B)(S-S')S^r\\
+&\ \ge\ c(B-1)x_0^{r+1}+\Pi(B)(S-x_0)S^r\\&\qquad+(S'-x_0)\big[(r+1)c(B-1)x_0^r-\Pi(B)S^r\big].
+\end{align*}
+El corchete vale $\frac{S^r}{B^r}\big[\frac{r+1}{B-1}\sum_{j<B}P(j)-P(B)\big]\le0$ por (a), y $S'-x_0\le0$, así que el último sumando es $\ge0$; los dos primeros suman $S^{r+1}B^{-r-1}\big(\sum_{j<B}P(j)+P(B)\big)=c(B)S^{r+1}$. Si $d_j=d$ para todo $j$, $S_j=jd$ y ambos lados valen $d^{r+1}\sum_jP(j)$.
+\end{proof}
+
+Con $r=1$ y $P(j)=j$ el Lema es $\sum_jd_jS_j\ge\frac{B+1}{2B}S_B^2$, que equivale a $\sum_jd_j^2\ge S_B^2/B$ (Cauchy--Schwarz) y vale para todo $d\ge0$. Para $r\ge2$ la monotonía de $d$ es necesaria: con $r=2$, $P(j)=j^2$, $B=2$ y $d=(3,2)$, el lado izquierdo es $77$ y el derecho $625/8$ (véase la Observación \ref{obs:orientacion3}).
+
+\begin{lema}\label{lema:PM3}
+Sea $Q$ arborescente con $m$ elementos. Para todo $b\ge1$:
+\begin{enumerate}
+\item[{\rm (P)}] $b\,\Omega_Q(b+1)\ge(b+m)\,\Omega_Q(b)$; equivalentemente, $\Omega_Q(b)/\binom{b+m-1}{m}$ es creciente en $b$;
+\item[{\rm (M)}] $\varpi_Q(b+1)\le\varpi_Q(b)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+La equivalencia en (P) es $\binom{b+m}{m}\big/\binom{b+m-1}{m}=(b+m)/b$. Ambas propiedades solo dependen de la función $\Omega_Q$, y $\Omega_{Q^{\op}}=\Omega_Q$. Además, si $Q=Q'\oplus\mathbf 1$ o $Q=\mathbf 1\oplus Q'$, con $r=|Q'|=m-1$,
+\begin{equation}\label{eq:sumtop3}
+\Omega_Q(b)=\sum_{j=1}^b\Omega_{Q'}(j),
+\end{equation}
+según el valor $j$ del máximo (los demás elementos van a $[j]$), o del mínimo (los demás van a $\{b-j+1,\dots,b\}$). Razonamos por inducción sobre la construcción de $Q$.
+
+\emph{Un punto:} $\Omega(b)=b$, (P) es una igualdad y $\varpi\equiv1$.
+
+\emph{Unión disjunta} $Q=Q_1\sqcup Q_2$, $m=m_1+m_2$: $\Omega_Q=\Omega_{Q_1}\Omega_{Q_2}$ y $\varpi_Q=\varpi_{Q_1}\varpi_{Q_2}$; (M) es inmediata, y (P) sale de $b^2\,\Omega_Q(b+1)\ge(b+m_1)(b+m_2)\Omega_Q(b)\ge b(b+m)\Omega_Q(b)$ dividiendo por $b$.
+
+\emph{$Q=Q'\oplus\mathbf 1$ o $\mathbf 1\oplus Q'$.} (P): sea $u(j)=\Omega_{Q'}(j)/\binom{j+r-1}{r}$, creciente por (P) para $Q'$. Por \eqref{eq:sumtop3} y $\sum_{j\le b}\binom{j+r-1}{r}=\binom{b+m-1}{m}$, el cociente $\Omega_Q(b)/\binom{b+m-1}{m}$ es la media de $u(1),\dots,u(b)$ con pesos $\binom{j+r-1}{r}$, y añadir el término $u(b+1)\ge u(j)$ no la disminuye.
+
+(M): primero para $Q'$ una anticadena de $r$ elementos, es decir, $\Omega_Q(b)=\sum_{j\le b}j^r$. Aplicamos el Lema \ref{lema:riemann3} con $P(j)=j^r$ (que cumple \eqref{eq:P3}, porque $(1+1/j)^r\ge1+r/j$), $B=b+1$, $d_1=0$ y $d_j=1$ para $2\le j\le b+1$: entonces $\Pi\equiv1$, $S_j=j-1$, y el Lema dice $\sum_{i=1}^bi^r\ge\big(\frac{b}{b+1}\big)^{m}\sum_{j=1}^{b+1}j^r$, es decir,
+\begin{equation}\label{eq:Mestrella3}
+\big((b+1)^m-b^m\big)\sum_{j\le b}j^r\ \ge\ b^m(b+1)^r .
+\end{equation}
+En general, (M) para $Q$ equivale, por \eqref{eq:sumtop3}, a $b^m\,\Omega_{Q'}(b+1)\le\big((b+1)^m-b^m\big)\sum_{j\le b}\Omega_{Q'}(j)$. Por (M) para $Q'$, $\Omega_{Q'}(j)=\varpi_{Q'}(j)j^r\ge\varpi_{Q'}(b+1)j^r$ para $j\le b+1$, y por \eqref{eq:Mestrella3} el lado derecho es al menos $\varpi_{Q'}(b+1)\,b^m(b+1)^r=b^m\,\Omega_{Q'}(b+1)$.
+\end{proof}
+
+La propiedad (P) vale de hecho para todo conjunto ordenado finito, porque $\Omega_Q(b)$ es una suma de términos $\binom{b-1-d+m}{m}$ con $d\ge0$ (el número de descensos de una extensión lineal respecto de un etiquetado natural; teoría de las $P$-particiones, \cite[\S3.15]{Sta12}) y cada $\binom{b-1-d+m}{m}/\binom{b+m-1}{m}$ es creciente en $b$; la Proposición \ref{prop:cierreC4} la usa así, para todo conjunto ordenado. No sabemos si (M) vale para todo conjunto ordenado finito; el guion la comprueba para los $405$ con a lo sumo $6$ elementos ($318$ con exactamente $6$) y $b\le12$ [calculado], y el Corolario \ref{corol:MC4} la demuestra para todo $b$ y hasta $11$ elementos.
+
+\begin{lema}\label{lema:estrella3}
+Sean $r\ge0$ entero y $P\colon\mathbb Z_{\ge1}\to(0,\infty)$ tal que $jP(j+1)\ge(j+r)P(j)$ para todo $j\ge1$ y $c(b)=b^{-r-1}\sum_{j\le b}P(j)$ es decreciente en $b$; sea $\Pi(j)=P(j)/j^r$. Para todo conjunto ordenado finito $Y$ y todo $\alpha\le\beta$ como antes, con $L=\mathcal L_{\alpha,\beta}(Y)$ y $L_{\le g}=\{h\in L:h\le g\}$,
+$$\sum_{g\in L}\ \prod_{y\in Y}\Pi\big(g(y)-\alpha(y)+1\big)\cdot|L_{\le g}|^{\,r}\ \ge\ \prod_{y\in Y}c\big(w(y)\big)\cdot|L|^{r+1}.$$
+\end{lema}
+\begin{proof}
+Inducción sobre $|Y|$. Si $Y=\emptyset$, $L$ tiene un elemento y ambos lados valen $1$. Si no, sea $x$ un elemento maximal de $Y$, $Y'=Y\setminus\{x\}$, $a=\alpha(x)$, $\beta(x)=a+w(x)-1$ y $\alpha'=\alpha|_{Y'}$. Para $a\le t\le\beta(x)$ sea $\tau_t\colon Y'\to\mathbb Z$, $\tau_t(y)=\min(\beta(y),t)$ si $y<x$ y $\tau_t(y)=\beta(y)$ si no; conserva el orden (si $y<y'$ y $y'<x$, también $y<x$) y $\alpha'\le\tau_t\le\beta|_{Y'}$, porque $\alpha(y)\le\alpha(x)\le t$ para $y<x$. Sean $D_t=\mathcal L_{\alpha',\tau_t}(Y')$ y $d_t=|D_t|\ge1$.
+
+\emph{Descomposición.} $g\mapsto(g|_{Y'},g(x))$ es una biyección de $L$ en $\bigsqcup_{t=a}^{\beta(x)}D_t\times\{t\}$: la única condición que liga $g(x)=t$ con $g'=g|_{Y'}$ es $g'(y)\le t$ para $y<x$, porque $x$ es maximal. Si $s\le t$, $\tau_s\le\tau_t$, de modo que $D_s\subseteq D_t$ es un ideal de orden de $D_t$ y $d_s\le d_t$. Para $g=(g',t)$, $L_{\le g}$ corresponde a $\bigsqcup_{s=a}^{t}\{h'\in D_s:h'\le g'\}$.
+
+\emph{Paso de Harris.} Si $s\le t$ y $g'\in D_t$, el Lema \ref{lema:harris3} en el retículo distributivo $D_t$ con los ideales $D_s$ y $\{h'\in D_t:h'\le g'\}$ da $|\{h'\in D_s:h'\le g'\}|\ge\frac{d_s}{d_t}|(D_t)_{\le g'}|$. Sumando sobre $s$, con $\Sigma_t=\sum_{s=a}^td_s$,
+$$|L_{\le g}|\ \ge\ \frac{\Sigma_t}{d_t}\,|(D_t)_{\le g'}|.$$
+
+\emph{Inducción.} El peso de $g=(g',t)$ es $\Pi(t-a+1)$ por el peso de $g'$ en $Y'$. Por la hipótesis de inducción para $D_t$ (cuyas anchuras son $\tau_t-\alpha'+1\le w|_{Y'}$) y porque $c$ es decreciente,
+\begin{align*}
+\sum_{g\in L}(\cdots)&\ \ge\ \sum_{t=a}^{\beta(x)}\Pi(t-a+1)\Big(\frac{\Sigma_t}{d_t}\Big)^r\sum_{g'\in D_t}\prod_{y\in Y'}\Pi\big(g'(y)-\alpha(y)+1\big)\,|(D_t)_{\le g'}|^r\\
+&\ \ge\ \sum_{t}\Pi(t-a+1)\Big(\frac{\Sigma_t}{d_t}\Big)^r\prod_{y\in Y'}c\big(\tau_t(y)-\alpha(y)+1\big)\,d_t^{r+1}\\
+&\ \ge\ \prod_{y\in Y'}c\big(w(y)\big)\cdot\sum_{j=1}^{w(x)}\Pi(j)\,\tilde d_j\,\tilde S_j^{\,r},
+\end{align*}
+con $\tilde d_j=d_{a+j-1}$, creciente, y $\tilde S_j=\Sigma_{a+j-1}$. Por el Lema \ref{lema:riemann3}, la última suma es al menos $c(w(x))\tilde S_{w(x)}^{r+1}=c(w(x))|L|^{r+1}$.
+\end{proof}
+
+\begin{lema}\label{lema:dual3}
+Si el Teorema \ref{teo:acotada3} vale para un conjunto ordenado $R$ (para todos los $Y$, $\alpha$, $\beta$), también vale para $R^{\op}$.
+\end{lema}
+\begin{proof}
+Sea $N\ge\max\beta$. La aplicación $g\mapsto N+1-g$ es una biyección de $\mathcal L_{\alpha,\beta}(Y)$ en $\mathcal L_{N+1-\beta,\,N+1-\alpha}(Y^{\op})$ que invierte el orden y conserva las anchuras. Por tanto $|\mathrm{Hom}(R^{\op},\mathcal L_{\alpha,\beta}(Y))|=|\mathrm{Hom}(R,\mathcal L_{\alpha,\beta}(Y)^{\op})|=|\mathrm{Hom}(R,\mathcal L_{N+1-\beta,N+1-\alpha}(Y^{\op}))|$, y $\varpi_{R^{\op}}=\varpi_R$.
+\end{proof}
+
+\begin{proof}[Demostración del Teorema \ref{teo:acotada3}]
+Inducción sobre $m=|Q|$, según el último paso de la construcción de $Q$ en $\mathfrak F$. Si $Q$ es un punto, $|\mathrm{Hom}(Q,L)|=|L|$ y $\varpi_Q\equiv1$. Si $Q=Q_1\sqcup Q_2$, $\mathrm{Hom}(Q,L)=\mathrm{Hom}(Q_1,L)\times\mathrm{Hom}(Q_2,L)$ y $\varpi_Q=\varpi_{Q_1}\varpi_{Q_2}$.
+
+Si $Q=Q'\oplus\mathbf 1$, con máximo $\rho$ y $r=m-1$: una aplicación de $\mathrm{Hom}(Q,L)$ es un $g\in L$ (la imagen de $\rho$) junto con un elemento de $\mathrm{Hom}(Q',L_{\le g})$, y $L_{\le g}=\mathcal L_{\alpha,g}(Y)$ tiene anchuras $g-\alpha+1$. Por la hipótesis de inducción para $Q'$,
+$$|\mathrm{Hom}(Q,L)|=\sum_{g\in L}|\mathrm{Hom}(Q',L_{\le g})|\ \ge\ \sum_{g\in L}\prod_{y\in Y}\varpi_{Q'}\big(g(y)-\alpha(y)+1\big)\,|L_{\le g}|^r .$$
+Aplicamos el Lema \ref{lema:estrella3} con $P=\Omega_{Q'}$, de modo que $\Pi=\varpi_{Q'}$ y, por \eqref{eq:sumtop3}, $c(b)=b^{-m}\sum_{j\le b}\Omega_{Q'}(j)=\varpi_Q(b)$. Sus hipótesis son (P) para $Q'$ y (M) para $Q$ (Lema \ref{lema:PM3}), y su conclusión es el enunciado para $Q$.
+
+Si $Q=\mathbf 1\oplus Q'$, entonces $Q^{\op}=Q'^{\op}\oplus\mathbf 1$ con $Q'^{\op}\in\mathfrak F$ y $|Q'^{\op}|<m$; el enunciado vale para $Q'^{\op}$ por la hipótesis de inducción, luego para $Q^{\op}$ por el caso anterior, y para $Q$ por el Lema \ref{lema:dual3}.
+\end{proof}
+
+\begin{obs}\label{obs:dosel3}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{El caso $m=2$.} Para $Q$ la cadena de dos elementos ($r=1$, $P(j)=j$), el Teorema \ref{teo:acotada3} con $Y=X$ dice que la proporción de pares $(g,h)$ con $g\le h$ en $\mathcal L_K(X)$ es al menos $\big(\frac{K+1}{2K}\big)^n$, y su demostración solo usa la desigualdad de Harris y la de Cauchy--Schwarz. Para la estrella $Q=\Lambda_r$ (una anticadena de $r$ elementos con un máximo) dice $\sum_{g\in\mathcal L_K(X)}|\mathcal L_K(X)_{\le g}|^r\ge\big(K^{-r-1}\sum_{j\le K}j^r\big)^n\Omega_X(K)^{r+1}$; es lo que está formalizado.
+\item \emph{Monotonía en $K$.} El Lema \ref{lema:PM3}(M) dice que, para $Q$ arborescente, la probabilidad $\varpi_Q(K)$ de que una aplicación uniforme $Q\to[K]$ conserve el orden decrece con $K$ (hacia $e(Q)/m!$). No es un caso particular del Teorema \ref{teo:simetrica3} (para $n=1$ este es una igualdad trivial), sino una hipótesis que se usa en la demostración (Lema \ref{lema:estrella3}); es, en cambio, la versión con una sola fila del enunciado ``si se sustituye la ley uniforme de las filas en $[K]^n$ por la uniforme en el subretículo $\mathcal L_K(X)$, la probabilidad de que las filas formen una familia monótona según $Q$ no disminuye''.
+\end{enumerate}
+\end{obs}
+
+\begin{obs}\label{obs:orientacion3}
+\emph{Por qué hacen falta el dual y el máximo.} En la demostración del Lema \ref{lema:estrella3} se quita un elemento maximal $x$ de $Y$, y los pesos $d_t$ de los valores $t=g(x)$ crecen con $t$. Eso basta cuando $Q$ tiene máximo (el Lema \ref{lema:riemann3}), pero no cuando $Q$ tiene mínimo: para $Q=V=\mathbf 1\oplus(\mathbf 1\sqcup\mathbf 1)$ y valores independientes en $[2]$ con la ley creciente $(2/5,3/5)$, la probabilidad de que conserven el orden de $V$ es $2/5+(3/5)^3=77/125<5/8=\varpi_V(2)$; y, simétricamente, el Lema \ref{lema:riemann3} es falso para pesos decrecientes (el ejemplo que sigue a su demostración). Por eso el caso $\mathbf 1\oplus Q'$ se trata por dualidad, y los conexos sin máximo ni mínimo quedan fuera del método. Los mismos números muestran que no se puede añadir la condición sobre las filas de una en una: con $X=Q=\Lambda_2$ (dos mínimos bajo un máximo) y $K=2$, condicionado a que todas las columnas conserven el orden de $Q$, la fila de un elemento minimal de $Q$ tiene coordenadas independientes de ley $(3/5,2/5)$ y conserva el orden de $X$ con probabilidad $2/5+(3/5)^3=77/125<5/8=\varpi_X(2)$. Tampoco vale la extensión natural a subretículos arbitrarios: si $L$ es un subretículo de un retículo distributivo $D$, puede ser $|\mathrm{Hom}(Q,L)|/|L|^m<|\mathrm{Hom}(Q,D)|/|D|^m$ (para $D$ el retículo de ideales de $\Lambda_2$, $L=D$ sin su máximo y $Q=\Lambda_2$, $25/64<2/5$); los $\mathcal L_{\alpha,\beta}(Y)$ son subretículos de productos de cadenas.
+\end{obs}
+
+\begin{conj}\label{conj:simetrica3}
+La desigualdad \eqref{eq:simetrica3} vale para todo par de conjuntos ordenados finitos $X$, $Q$ y todo $K\ge1$; más aún, el Teorema \ref{teo:acotada3} vale para todo conjunto ordenado finito $Q$.
+\end{conj}
+
+\begin{obs}\label{obs:evid3}
+\emph{Evidencia} [calculado, aritmética exacta]. \fichero{scripts/shuffle_correlation3.py} comprueba \eqref{eq:simetrica3} en los $3271$ triples $(X,Q,K)$ con $X,Q$ conexos, $2\le|Q|\le|X|\le4$ y $2\le K\le8$, $|X|=5$, $|Q|\le3$ y $2\le K\le6$, y $|X|=5$, $|Q|=4$ y $2\le K\le4$ (el menor cociente es $32/27$, para la cuadrícula $2\times2$ y $K=2$); en los $150$ triples con ningún factor arborescente formados por $N\times N$, $N\times K_{2,2}$ y $K_{2,2}\times K_{2,2}$ con $2\le K\le9$ y por los $21$ conexos no arborescentes con $5$ elementos contra $N$ y $K_{2,2}$ con $2\le K\le4$; y el Teorema \ref{teo:acotada3} para $Q=N$ y $Q=K_{2,2}$ en $140$ casos aleatorios. Un cálculo exacto adicional, que no está en el guion (\fichero{scripts/shuffle_correlation3_big.py}), cubre los $276$ pares no ordenados de conexos no arborescentes con a lo sumo $5$ elementos con $2\le K\le10$, y los $172$ conexos no arborescentes con $6$ elementos contra $N$ y $K_{2,2}$ con $2\le K\le6$: todas las desigualdades son estrictas, con cociente mínimo $2{,}914\ldots$ ($N\times N$, $K=2$). El Teorema \ref{teo:pequenosC4} (más abajo) demuestra \eqref{eq:simetrica3}, para todo $K$, cuando $|X|,|Q|\le5$ y cuando $|X|\le6$, $|Q|\le4$, de modo que estos cálculos quedan superados en esos rangos. Para extender la demostración a todo $Q$ bastaría un paso de inducción para los conexos sin máximo ni mínimo, como $N$ y $K_{2,2}$.
+\end{obs}
+
+\begin{obs}\label{obs:q3}
+\emph{Una versión $q$.} Sea $\gamma_P(t)=(1-t)^{|P|}A_P(t)$ ($0<t<1$), la probabilidad de que unas etiquetas independientes con ley geométrica $\Pr(G=k)=(1-t)t^k$, $k\ge0$, conserven el orden de $P$. El análogo de \eqref{eq:simetrica3},
+$$\gamma_{X\times Q}(t)\ \ge\ \gamma_X(t)^m\,\gamma_Q(t)^n\qquad(0<t<1),$$
+sería una versión $q$ del Teorema \ref{teo:correlacion2} en el sentido de la Observación \ref{obs:correlacion2b}(i): cuando $t\to1^-$ da el Teorema \ref{teo:correlacion2}, porque $(1-t)^pA_P(t)\to e(P)/p!$. El guion la comprueba, en aritmética exacta, para $t\in\{1/10,1/3,1/2,2/3,9/10\}$ y todos los pares conexos con $|X|,|Q|\le3$ (siempre estricta), y un cálculo en coma flotante que no está en el repositorio, para $t\in\{0{,}1;0{,}3;0{,}5;0{,}7;0{,}9\}$ y todos los pares conexos con $2\le|Q|\le|X|\le4$, tampoco encuentra excepciones [calculado]. No vale coeficiente a coeficiente en la forma ingenua $A_{X\times Q}(t)-(1-t)^{nm}A_X(t)^mA_Q(t)^n\ge0$ (para $X=\Lambda_2$ y $Q$ la cadena de tres elementos el coeficiente de $t^2$ es $-8$). No sabemos demostrarla; el método anterior requeriría análogos de los Lemas \ref{lema:riemann3} y \ref{lema:PM3} para leyes geométricas truncadas.
+\end{obs}
+
+\section{Más allá de la clase arborescente}
+
+Los resultados siguientes se refieren a la Conjetura \ref{conj:simetrica3} fuera de $\mathfrak F$. \emph{Demostrado}: el Lema \ref{lema:multC4} (multiplicatividad), el Lema \ref{lema:certC4}, el Lema \ref{lema:bloquesC4}, el Lema \ref{lema:harrisfC4}, la Proposición \ref{prop:bipartitoC4} (condicionada a $(\mathrm R_{r,k})$, que es falsa para $k\ge2$, de modo que no resuelve $K_{2,2}$), la Proposición \ref{prop:cierreC4} (la clase de los $Q$ con (S) y (M) es cerrada por las operaciones de $\mathfrak F$, de modo que basta tratar los conexos sin máximo ni mínimo) y la Proposición \ref{prop:monotonaC4}. \emph{Asistido por ordenador}: el Teorema \ref{teo:pequenosC4} (\eqref{eq:simetrica3} para todo $K$ si $|X|,|Q|\le5$ o si $|X|\le6$ y $|Q|\le4$; en particular para $N\times N$, $N\times K_{2,2}$ y $K_{2,2}\times K_{2,2}$, los primeros casos fuera del Teorema \ref{teo:simetrica3}, que además están en Lean), la Proposición \ref{prop:bloquesC4} y el Corolario \ref{corol:MC4} ((M) para todo conjunto ordenado con a lo sumo $11$ elementos y todo $b$). \emph{Calculado}: las Observaciones \ref{obs:certC4}, \ref{obs:bloquesC4}(ii), \ref{obs:fallosC4}(a)--(d) y \ref{obs:monotonaC4}. \emph{Conjetura}: la Conjetura \ref{conj:monotonaC4}, que implica la Conjetura \ref{conj:simetrica3}. Sigue abierta la Conjetura \ref{conj:simetrica3} para los conexos sin máximo ni mínimo ($N$, $K_{2,2}$, \dots) más allá de los rangos del Teorema \ref{teo:pequenosC4}.
+
+\paragraph{Notación y reducciones.}
+
+Recordamos: $\Omega_P(K)$ es el número de aplicaciones $P\to[K]$ que conservan el orden (en sentido débil), $\varpi_P(b)=\Omega_P(b)/b^{|P|}$, $\mathcal L_{\alpha,\beta}(Y)$ y las anchuras $w(y)=\beta(y)-\alpha(y)+1$ son las de la notación previa al Teorema \ref{teo:acotada3}, $A_r$ es la anticadena de $r$ elementos, $\Lambda_r=A_r\oplus\mathbf 1$, $N$ es $a<c>b<d$ y $K_{2,2}=A_2\oplus A_2$. Para conjuntos ordenados finitos $X$, $Q$ con $n$ y $m$ elementos y $K\ge1$ escribimos
+$$F_{X,Q}(K)=\Omega_{X\times Q}(K)\,K^{nm}-\Omega_X(K)^m\,\Omega_Q(K)^n,\qquad \rho_K(X,Q)=\frac{\Omega_{X\times Q}(K)\,K^{nm}}{\Omega_X(K)^m\,\Omega_Q(K)^n},$$
+de modo que \eqref{eq:simetrica3} es $F_{X,Q}(K)\ge0$, o $\rho_K(X,Q)\ge1$. Por el Lema \ref{lema:polorden}, $\Omega_P$ es un polinomio de grado $|P|$; por tanto $F_{X,Q}$ es un polinomio en $K$ de grado a lo sumo $2nm$.
+
+Decimos que $Q$ \emph{cumple} $(\mathrm S)$ si vale el enunciado del Teorema \ref{teo:acotada3} para $Q$, es decir, $|\mathrm{Hom}(Q,L)|\ge\prod_{y}\varpi_Q(w(y))\,|L|^{m}$ para todo $Y$ finito, todo $\alpha\le\beta$ y $L=\mathcal L_{\alpha,\beta}(Y)$; y que cumple (M) si $\varpi_Q(b+1)\le\varpi_Q(b)$ para todo $b\ge1$.
+
+\begin{lema}\label{lema:multC4}
+Para todo $K\ge1$: {\rm (i)} $\rho_K(X,Q)=\rho_K(Q,X)$; {\rm (ii)} $\rho_K(X_1\sqcup X_2,Q)=\rho_K(X_1,Q)\,\rho_K(X_2,Q)$; {\rm (iii)} $\rho_K(X,A_m)=1$, y en particular $\rho_K(\mathbf 1,Q)=1$. En consecuencia, si \eqref{eq:simetrica3} vale para todos los pares $(X',Q')$ de componentes conexas de $X$ y de $Q$, vale para $(X,Q)$.
+\end{lema}
+\begin{proof}
+(i) $X\times Q\cong Q\times X$. (ii) Con $n_i=|X_i|$: $(X_1\sqcup X_2)\times Q=(X_1\times Q)\sqcup(X_2\times Q)$, y $\Omega$ de una unión disjunta es el producto; el numerador es $\Omega_{X_1\times Q}K^{n_1m}\cdot\Omega_{X_2\times Q}K^{n_2m}$ y el denominador $\Omega_{X_1}^m\Omega_Q^{n_1}\cdot\Omega_{X_2}^m\Omega_Q^{n_2}$. (iii) $X\times A_m$ es la unión disjunta de $m$ copias de $X$ y $\Omega_{A_m}(K)=K^m$. La consecuencia sale de (i) y (ii) aplicados en cada factor, porque todos los factores son positivos.
+\end{proof}
+
+Por el Lema \ref{lema:multC4} y el Teorema \ref{teo:simetrica3}, para demostrar \eqref{eq:simetrica3} en una familia de pares cerrada por tomar componentes basta tratar los pares de conexos \emph{no arborescentes}. Con a lo sumo $4$ elementos estos son $N$ y $K_{2,2}$; con $5$ hay $21$ y con $6$ hay $172$ (Definición \ref{def:arborescente3} y el párrafo que la sigue).
+
+\paragraph{Certificados polinómicos.}
+
+\begin{lema}\label{lema:certC4}
+Sea $p(K)$ un polinomio real y supongamos que, para algún entero $s\ge1$, el polinomio $z\mapsto p(s+z)$ tiene todos sus coeficientes $\ge0$ y que $p(1),\dots,p(s-1)\ge0$. Entonces $p(K)\ge0$ para todo entero $K\ge1$. Si además el coeficiente principal es positivo, $p(K)>0$ para todo real $K>s$.
+\end{lema}
+\begin{proof}
+Para $K\ge s$, $p(K)=\sum_ic_i(K-s)^i$ con $c_i\ge0$ y $K-s\ge0$; si el coeficiente principal $c_d>0$ y $K>s$, el término $c_d(K-s)^d$ es positivo.
+\end{proof}
+
+\begin{teo}\label{teo:pequenosC4}
+La desigualdad \eqref{eq:simetrica3} vale para todo $K\ge1$ si $|X|\le5$ y $|Q|\le5$, y si $|X|\le6$ y $|Q|\le4$. En particular vale para $N\times N$, $N\times K_{2,2}$ y $K_{2,2}\times K_{2,2}$. Si $X$ y $Q$ son conexos, no arborescentes y están en ese rango, la desigualdad es estricta para $K\ge2$.
+\end{teo}
+\begin{proof}
+Por el Lema \ref{lema:multC4} y el Teorema \ref{teo:simetrica3} basta tratar los pares no ordenados de conexos no arborescentes con a lo sumo $5$ elementos cada uno ($3$ pares con $|X|=|Q|=4$, $21\cdot2=42$ con $|X|=5$ y $|Q|=4$, y $\binom{21}2+21=231$ con $|X|=|Q|=5$) y los $172\cdot2=344$ pares de un conexo no arborescente de $6$ elementos con $N$ o $K_{2,2}$: un conexo con a lo sumo $4$ elementos no arborescente es $N$ o $K_{2,2}$, y $\rho_K$ es simétrica. Para cada uno de esos $620$ pares se calcula $\Omega_{X\times Q}(K)$ para $K=1,\dots,nm+2$ contando multicadenas de ideales de orden de $X\times Q$ (como en \fichero{scripts/shuffle_correlation3.py}); como $\Omega_{X\times Q}(0)=0$ (Lema \ref{lema:polorden}), se interpola el polinomio de grado $nm$ en $K=0,\dots,nm$ y se comprueba en los dos puntos restantes; con él se forma $F_{X,Q}$ y se comprueba, en aritmética racional exacta, que $F_{X,Q}(1+z)$ tiene todos los coeficientes $\ge0$ y coeficiente principal positivo [calculado: \fichero{scripts/shuffle_correlation4.py}, los $276$ primeros pares en el guion normal y los $344$ restantes con \texttt{--big}]. El Lema \ref{lema:certC4} con $s=1$ da $F_{X,Q}(K)\ge0$ para todo $K\ge1$ y $F_{X,Q}(K)>0$ para $K>1$.
+\end{proof}
+
+\begin{obs}\label{obs:certC4}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Comprobaciones independientes.} Los valores de $\Omega_{X\times Q}(K)$ se comprueban, para los tres pares de $4\times4$ de la Observación \ref{obs:evid3} con $K=2,3$ y para tres pares con $5$ elementos con $K=2$, contando con otro código las aplicaciones de $\mathrm{Hom}(Q,\mathcal L_K(X))$ (igualdad \eqref{eq:hom3}); y los valores de $F_{X,Q}(K)$, $1\le K\le5$, contra el cálculo directo de los dos lados.
+\item \emph{Lean.} \fichero{lean/ShuffleCorrelation4.lean} demuestra en general el Lema \ref{lema:certC4} (desplazamiento de Taylor sobre listas de coeficientes enteros) y comprueba con él que los polinomios enteros $D\cdot F_{X,Q}$ de los tres pares de $4\times4$ son $\ge0$ en todo $K\ge1$, y que coinciden con los recuentos por fuerza bruta para $K=1,2$. Que $D\cdot F_{X,Q}$ sea ese polinomio para todo $K$ (la interpolación) no está formalizado.
+\item \emph{El desplazamiento $s=1$ no siempre basta.} Entre los $759$ pares de conexos con $5$ elementos con algún factor arborescente (cubiertos ya por el Teorema \ref{teo:simetrica3}), en cuatro hace falta $s=2$, por ejemplo para $(\Lambda_4,K_{3,2})$ [calculado, \texttt{--big}]; así que ``$F_{X,Q}(1+z)$ tiene coeficientes no negativos'' no es una formulación general de la conjetura.
+\item El coeficiente principal de $F_{X,Q}$ es $\frac{e(X\times Q)}{(nm)!}-\big(\frac{e(X)}{n!}\big)^m\big(\frac{e(Q)}{m!}\big)^n$, positivo en todos los pares certificados: es el Teorema \ref{teo:correlacion2}, estricto en ellos.
+\end{enumerate}
+\end{obs}
+
+\paragraph{La propiedad (M) hasta $11$ elementos.}
+
+Una \emph{composición} de $m$ es una sucesión $\kappa=(k_1,\dots,k_\ell)$ de enteros positivos de suma $m$; sus \emph{bloques} son los intervalos consecutivos de posiciones $\{k_1+\dots+k_{i-1}+1,\dots,k_1+\dots+k_i\}$ de $[m]$. Para $b\ge1$ sea $N_b(\kappa)$ el número de aplicaciones $f\in[b]^m$ cuya ordenación creciente $f_{(1)}\le\dots\le f_{(m)}$ (la sucesión de sus valores, ordenada) es constante en cada bloque, y $P_b(\kappa)=N_b(\kappa)/b^m$.
+Para una biyección $\sigma\colon[m]\to Q$ (``$\sigma(i)$ ocupa la posición $i$'') decimos que el hueco $i\in[m-1]$ (entre las posiciones $i$ e $i+1$) es \emph{forzado} si hay $q<q'$ en $Q$ con $\sigma^{-1}(q')\le i<\sigma^{-1}(q)$, y llamamos $R_Q(\sigma)$ a la composición cuyos bloques son las clases de posiciones unidas por huecos forzados.
+
+\begin{lema}\label{lema:bloquesC4}
+Para todo conjunto ordenado $Q$ con $m$ elementos y todo $b\ge1$,
+$$\varpi_Q(b)=\frac1{m!}\sum_{\sigma}P_b\big(R_Q(\sigma)\big),$$
+la suma sobre las $m!$ biyecciones $\sigma\colon[m]\to Q$. Además $N_b(\kappa)=\sum_{j=1}^{\ell}a_j(\kappa)\binom bj$, con $a_j(\kappa)=m!\sum\prod_{G}1/|G|!$, la suma sobre las maneras de partir la sucesión de los $\ell$ bloques en $j$ grupos consecutivos no vacíos $G$ ($|G|$ es el número de posiciones del grupo).
+\end{lema}
+\begin{proof}
+Sean $U_q$, $q\in Q$, independientes y uniformes en $(0,1]$, y $f(q)=\lceil bU_q\rceil$, uniforme en $[b]^Q$. Casi seguro los $U_q$ son distintos; sea $\sigma$ la biyección que los ordena ($U_{\sigma(1)}<\dots<U_{\sigma(m)}$), uniforme e independiente de los estadísticos de orden $V_i=U_{\sigma(i)}$. Como $\lceil b\,\cdot\rceil$ es creciente, $i\mapsto\lceil bV_i\rceil$ es creciente. Si $q<q'$ y $\sigma^{-1}(q)<\sigma^{-1}(q')$, la condición $f(q)\le f(q')$ se cumple sola; si $\sigma^{-1}(q')<\sigma^{-1}(q)$, equivale a $\lceil bV_{\sigma^{-1}(q')}\rceil=\lceil bV_{\sigma^{-1}(q)}\rceil$, es decir, a que $\lceil bV_i\rceil=\lceil bV_{i+1}\rceil$ en todos los huecos $i$ entre ambas posiciones. Así, $f$ conserva el orden si y solo si $i\mapsto\lceil bV_i\rceil$ es constante en los bloques de $R_Q(\sigma)$; dado $\sigma$, eso tiene probabilidad $P_b(R_Q(\sigma))$, porque $(\lceil bV_i\rceil)_i$ tiene la ley de la ordenación de $m$ valores independientes y uniformes en $[b]$. Promediando sobre $\sigma$ sale la fórmula.
+
+Para $N_b$: una $f$ cuya ordenación es constante en los bloques determina el conjunto de los $j$ valores que toma (hay $\binom bj$ posibilidades) y la partición de la sucesión de bloques en $j$ grupos consecutivos no vacíos (los bloques que toman el mismo valor); recíprocamente, dados ambos, la ordenación $f_{(1)}\le\dots\le f_{(m)}$ queda fijada, con multiplicidades $|G|$, y hay $m!/\prod_G|G|!$ aplicaciones $f$ con esa ordenación.
+\end{proof}
+
+\begin{prop}\label{prop:bloquesC4}
+Para toda composición $\kappa$ de $m\le11$ y todo $b\ge1$, $P_{b+1}(\kappa)\le P_b(\kappa)$. [Calculado, aritmética exacta.]
+\end{prop}
+\begin{proof}
+$G_\kappa(b)=N_b(\kappa)(b+1)^m-N_{b+1}(\kappa)\,b^m$ es un polinomio en $b$ (Lema \ref{lema:bloquesC4}) y $P_b-P_{b+1}=G_\kappa(b)/(b(b+1))^m$. Para cada una de las $2046$ composiciones de $2\le m\le11$, o bien $G_\kappa\equiv0$ (exactamente cuando todos los bloques tienen tamaño $1$, y entonces $P_b\equiv1$), o bien $G_\kappa$ tiene coeficiente principal positivo y, con $s=1$ o $s=2$, $G_\kappa(s+z)$ tiene coeficientes $\ge0$ y $G_\kappa(b)\ge0$ para $b<s$; se concluye por el Lema \ref{lema:certC4}. Para $m=1$ no hay nada que probar.
+\end{proof}
+
+\begin{corol}\label{corol:MC4}
+Todo conjunto ordenado finito con a lo sumo $11$ elementos cumple {\rm (M)}: $\varpi_Q(b+1)\le\varpi_Q(b)$ para todo $b\ge1$.
+\end{corol}
+\begin{proof}
+Por el Lema \ref{lema:bloquesC4}, $\varpi_Q$ es una media de funciones $P_b(\kappa)$, cada una no creciente en $b$ por la Proposición \ref{prop:bloquesC4}.
+\end{proof}
+
+\begin{obs}\label{obs:bloquesC4}
+\begin{enumerate}[{\rm (i)}]
+\item El guion comprueba la fórmula del Lema \ref{lema:bloquesC4} para los $87$ conjuntos ordenados con a lo sumo $5$ elementos y $b\le5$, y $N_b(\kappa)$ contra la fuerza bruta en ejemplos.
+\item \emph{El método se detiene en $m=12$.} Para $\kappa=(1,1,1,1,1,2,1,1,1,1,1)$, $P_2(\kappa)=793/1024<P_3(\kappa)=138031/177147$ [calculado con la fórmula y por fuerza bruta en $[b]^{12}$]: los estadísticos de orden sexto y séptimo de $12$ puntos están cerca de $1/2$, que es justo un borde cuando $b=2$. No es un contraejemplo a (M), que es una media sobre $\sigma$; pero (M) para todo conjunto ordenado necesita otro argumento.
+\end{enumerate}
+\end{obs}
+
+\begin{prop}\label{prop:cierreC4}
+Sea $\mathcal C$ la clase de los conjuntos ordenados finitos que cumplen {\rm (S)} y {\rm (M)}. Entonces $\mathcal C$ contiene al punto y es cerrada por uniones disjuntas, por $Q\mapsto Q\oplus\mathbf 1$, por $Q\mapsto\mathbf 1\oplus Q$ y por $Q\mapsto Q^{\op}$. En particular $\mathfrak F\subseteq\mathcal C$ (es el Teorema \ref{teo:acotada3}), y si un conjunto ordenado $Q$ con a lo sumo $11$ elementos cumple {\rm (S)}, entonces todos los que se obtienen de $Q$ y de puntos con esas operaciones cumplen {\rm (S)}.
+\end{prop}
+\begin{proof}
+El punto, las uniones disjuntas y el opuesto se tratan como en la demostración del Teorema \ref{teo:acotada3} y del Lema \ref{lema:PM3} ($\mathrm{Hom}(Q_1\sqcup Q_2,L)=\mathrm{Hom}(Q_1,L)\times\mathrm{Hom}(Q_2,L)$, $\varpi_{Q_1\sqcup Q_2}=\varpi_{Q_1}\varpi_{Q_2}$, el Lema \ref{lema:dual3} y $\Omega_{Q^{\op}}=\Omega_Q$). Sea $Q'\in\mathcal C$ con $r$ elementos y $Q=Q'\oplus\mathbf 1$. La demostración del caso $Q'\oplus\mathbf 1$ del Teorema \ref{teo:acotada3} usa solo (S) para $Q'$ y el Lema \ref{lema:estrella3} con $P=\Omega_{Q'}$, cuyas hipótesis son (P) para $Q'$, $jP(j+1)\ge(j+r)P(j)$, y que $c(b)=b^{-r-1}\sum_{j\le b}\Omega_{Q'}(j)=\varpi_Q(b)$ sea no creciente, es decir, (M) para $Q$. La propiedad (P) vale para todo conjunto ordenado finito: por la teoría de las $P$-particiones \cite[\S3.15]{Sta12}, $\Omega_{Q'}(b)=\sum_{\pi}\binom{b-1-\mathrm{des}(\pi)+r}{r}$, la suma sobre las extensiones lineales $\pi$ de $Q'$ (con un etiquetado natural fijo), y para cada $d\ge0$ el cociente $\binom{b-1-d+r}{r}/\binom{b-1+r}{r}$ vale $0$ si $b\le d$ y $\prod_{i=0}^{r-1}\big(1-\frac d{b+i}\big)$ si $b>d$, no decreciente en $b$; así $\Omega_{Q'}(b)/\binom{b+r-1}r$ es no decreciente, que es (P) (Lema \ref{lema:PM3}). Y (M) para $Q$ sale de (M) para $Q'$ exactamente como en la demostración del Lema \ref{lema:PM3}, que en ese paso solo usa (M) para $Q'$ y \eqref{eq:Mestrella3}. Por tanto $Q\in\mathcal C$; y $\mathbf 1\oplus Q'=(Q'^{\op}\oplus\mathbf 1)^{\op}$. La última afirmación sale del Corolario \ref{corol:MC4}.
+\end{proof}
+
+Así, (S) para todo conjunto ordenado se reduce a los conexos sin máximo ni mínimo (los primeros son $N$ y $K_{2,2}$); y como la clase $\mathcal C$ exige también (M), para esos conexos con más de $11$ elementos hay que demostrar además (M), que el Corolario \ref{corol:MC4} no cubre.
+
+\paragraph{Por qué el método no se extiende a las sumas ordinales.}
+
+La clase $\mathfrak F$ está contenida en la de los conjuntos ordenados \emph{serie-paralelo} (generada por el punto con uniones disjuntas y sumas ordinales $P\oplus R$), porque $Q\oplus\mathbf 1$ y $\mathbf 1\oplus Q$ son sumas ordinales; la inclusión es estricta: $K_{2,2}=A_2\oplus A_2$ es serie-paralelo y no es arborescente (no tiene máximo ni mínimo). $N$ no es serie-paralelo (los serie-paralelo son exactamente los que no contienen a $N$ como subconjunto ordenado inducido). Si $R$ tiene máximo, $P\oplus R=(P\oplus R')\oplus\mathbf 1$ y la Proposición \ref{prop:cierreC4} se aplica; el caso nuevo es el de $R$ sin máximo (y $P$ sin mínimo), cuyo modelo es $A_r\oplus A_k=K_{r,k}$, $k\ge2$.
+
+\begin{lema}\label{lema:harrisfC4}
+Sean $M$ un retículo distributivo finito, $A\subseteq M$ un ideal de orden y $\varphi\colon M\to\mathbb R_{\ge0}$ no decreciente. Entonces $|M|\sum_{A}\varphi\le|A|\sum_M\varphi$.
+\end{lema}
+\begin{proof}
+Lema \ref{lema:AD} con $\alpha=\varphi\mathbf 1_A$, $\beta\equiv1$, $\gamma=\varphi$, $\delta=\mathbf 1_A$: si $w\in A$, entonces $w\wedge w'\in A$ y $\varphi(w)\le\varphi(w\vee w')$.
+\end{proof}
+
+\begin{prop}\label{prop:bipartitoC4}
+Sean $r\ge0$, $k\ge1$ y $Q=K_{r,k}=A_r\oplus A_k$. Supongamos que $Q$ cumple {\rm (M)} y que vale la desigualdad
+$$(\mathrm R_{r,k})\qquad\sum_{t\in[B]^k}\ \prod_{i=1}^kd_{t_i}\,S_{\min t}^{\,r}\ \ge\ \Big(\frac{S_B}B\Big)^{r+k}\,\Omega_{Q}(B)\qquad\Big(S_j=\sum_{i\le j}d_i\Big)$$
+para todo $B\ge1$ y todo $0<d_1\le\dots\le d_B$. Entonces $Q$ cumple {\rm (S)}. Para $k=1$, $(\mathrm R_{r,1})$ es el Lema \ref{lema:riemann3} con $P(j)=j^r$, y se recupera el Teorema \ref{teo:acotada3} para $\Lambda_r$. Para $k\ge2$ la hipótesis $(\mathrm R_{r,k})$ es falsa (Observación \ref{obs:fallosC4}(a)), así que la Proposición no resuelve $K_{2,2}$.
+\end{prop}
+\begin{proof}
+Notar que $\Omega_Q(B)=\sum_{t\in[B]^k}(\min t)^r$ (los $r$ elementos de abajo van a $[\min t]$). Para $L=\mathcal L_{\alpha,\beta}(Y)$,
+$$|\mathrm{Hom}(Q,L)|=\sum_{(h_1,\dots,h_k)\in L^k}|L_{\le h_1\wedge\dots\wedge h_k}|^{r}.$$
+Inducción sobre $|Y|$ como en el Lema \ref{lema:estrella3}, con su notación: $x$ maximal, $a=\alpha(x)$, $D_t$, $d_t$, $\Sigma_t$ y $L\cong\bigsqcup_tD_t\times\{t\}$. Escribamos $h_i=(h_i',t_i)$ con $h_i'\in D_{t_i}$ y $s=\min_it_i$; entonces $h_1\wedge\dots\wedge h_k=(g',s)$ con $g'=h_1'\wedge\dots\wedge h_k'\in D_s$ (es menor que el $h_i'$ con $t_i=s$, y $D_s$ es un ideal). El paso de Harris del Lema \ref{lema:estrella3} da $|L_{\le(g',s)}|\ge\frac{\Sigma_s}{d_s}|(D_s)_{\le g'}|$. La función $\varphi(h')=|(D_s)_{\le h_1'\wedge\dots\wedge h_k'}|^r$ es no decreciente en el retículo distributivo $\prod_iD_{t_i}$, y $D_s^k$ es un ideal de orden de él; por el Lema \ref{lema:harrisfC4},
+$$\sum_{h'\in\prod_iD_{t_i}}\varphi(h')\ \ge\ \frac{\prod_id_{t_i}}{d_s^k}\sum_{h'\in D_s^k}\varphi(h')=\frac{\prod_id_{t_i}}{d_s^k}\,|\mathrm{Hom}(Q,D_s)|\ \ge\ \prod_id_{t_i}\,d_s^{\,r}\prod_{y\ne x}\varpi_Q(w(y)),$$
+por la hipótesis de inducción para $D_s$ (anchuras $\le w$) y (M). Sumando,
+$$|\mathrm{Hom}(Q,L)|\ \ge\ \prod_{y\ne x}\varpi_Q(w(y))\sum_{t\in[a,\beta(x)]^k}\prod_id_{t_i}\,\Sigma_{\min t}^{\,r},$$
+y $(\mathrm R_{r,k})$ con $B=w(x)$ y $\tilde d_j=d_{a+j-1}$ (creciente) da $\ge\prod_y\varpi_Q(w(y))\,|L|^{r+k}$, porque $\Sigma_{\beta(x)}=|L|$.
+\end{proof}
+
+\begin{obs}\label{obs:fallosC4}
+\emph{Cuatro generalizaciones naturales que fallan} [calculado, aritmética exacta; cada contraejemplo con dos métodos de cálculo independientes].
+\begin{enumerate}[{\rm (a)}]
+\item \emph{La desigualdad $(\mathrm R_{r,k})$ es falsa para $k\ge2$.} Para $(r,k)=(2,2)$ ($Q=K_{2,2}$), $B=5$ y $d=(3,3,3,3,4)$ el cociente entre los dos lados es $1015375/1015808<1$; para $(3,2)$, $B=7$ y $d=(100,\dots,100,101)$ también es $<1$; para $(1,2)$ ($Q=V$) y $d=(2,3)$ es el ejemplo de la Observación \ref{obs:orientacion3}. Una búsqueda aleatoria (exacta, no incluida en el guion) encuentra fallos para $k\in\{2,3\}$ y todo $1\le r\le8$. Por tanto la Proposición \ref{prop:bipartitoC4} no da $K_{2,2}$: una demostración tendría que seguir las anchuras de las capas.
+\item \emph{La versión por capas.} Si se olvidan las anchuras, el paso de inducción del Lema \ref{lema:estrella3} sugeriría: para todo retículo distributivo finito $D$ con máximo $\hat1$, toda cadena $e_1\le\dots\le e_B=\hat1$ y $L=\{(g,t)\in D\times[B]:g\le e_t\}$, $|\mathrm{Hom}(Q,L)|/|L|^m\ge\varpi_Q(B)\,|\mathrm{Hom}(Q,D)|/|D|^m$. Es falso: con $Q=\Lambda_2$, $D=\J(\Lambda_2)$ (cinco elementos, $|\mathrm{Hom}(\Lambda_2,D)|/5^3=2/5$), $e_t=\{a,b\}$ (el coátomo) para $t<B$ y $e_B=\hat1$, se tiene $|L|=4B+1$ y $|\mathrm{Hom}(\Lambda_2,L)|=\sum_{z\in L}|L_{\le z}|^2=25\sum_{t<B}t^2+25B^2+(4B+1)^2$, y la desigualdad vale exactamente para $B\le46$ (para $B=47$, $928721/189^3<\frac25\varpi_{\Lambda_2}(47)=304/2209$; que falla para todo $B\ge47$ sale del Lema \ref{lema:certC4} aplicado a $30B^3(4B+1)^3$ por la diferencia, con $s=47$). La razón es la de la Observación \ref{obs:orientacion3}: el ideal principal $D_{\le e}$ tiene menos densidad de $\Lambda_2$ que $D$ ($25/64<2/5$), y con $B$ grande pesan las capas.
+\item \emph{Cotas que varían con $q$.} La inducción sobre $Y$ para un $Q$ general lleva a contar aplicaciones $f\colon Q\times Y\to\mathbb Z$ que conservan el orden con cotas $A\le f\le B$ que dependen también de $q$. La generalización natural de \eqref{eq:simetrica3}, $\Pr(\text{filas}\cap\text{columnas})\ge\Pr(\text{filas})\Pr(\text{columnas})$ para $f$ uniforme en la caja $\prod[A(p),B(p)]$ con $A,B$ monótonas en $Q\times Y$, es falsa: con $Q=L_2$, $Y=\Lambda_2$, $A=(0,1;0,1;2,2)$ y $B=(2,3;1,1;2,3)$ (pares $(f(y,q_1),f(y,q_2))$ por elemento $y$), el cociente es $39/40$.
+\item \emph{Añadir una relación a $Q$.} Sea $R_L(Q)=\frac{|\mathrm{Hom}(Q,L)|}{|L|^m\prod_y\varpi_Q(w(y))}$ ((S) dice que $R_L(Q)\ge1$). Añadir a $Q$ una sola relación puede hacer bajar $R_L$: con $Y=\{0<1,\,0<2\}$, $\alpha\equiv0$, $\beta=(1,3,3)$ ($|L|=25$), $R_L(K_{2,2})=5624823808/3349609375\approx1{,}679$ y $R_L(A_2\oplus L_2)=1208090624/732421875\approx1{,}649$, aunque $A_2\oplus L_2$ es $K_{2,2}$ más la relación entre sus dos máximos.
+\end{enumerate}
+\end{obs}
+
+\paragraph{Una conjetura de monotonía.}
+
+En contraste con la Observación \ref{obs:fallosC4}(d), añadir a $Q$ un elemento \emph{maximal} (con todas sus relaciones a la vez) no ha hecho bajar nunca $R_L$:
+
+\begin{conj}\label{conj:monotonaC4}
+Sean $Q$ un conjunto ordenado finito, $\rho\in Q$ maximal y $Q'=Q\setminus\{\rho\}$. Para todo $Y$, todo $\alpha\le\beta$ y $L=\mathcal L_{\alpha,\beta}(Y)$, $R_L(Q)\ge R_L(Q')$, es decir,
+$$\frac{|\mathrm{Hom}(Q,L)|}{|L|\,|\mathrm{Hom}(Q',L)|}\ \ge\ \prod_{y\in Y}\frac{\varpi_Q(w(y))}{\varpi_{Q'}(w(y))}.$$
+En particular (con $Y=X$, $\alpha\equiv1$, $\beta\equiv K$), $\rho_K(X,Q)\ge\rho_K(X,Q')$.
+\end{conj}
+
+\begin{prop}\label{prop:monotonaC4}
+La Conjetura \ref{conj:monotonaC4} implica {\rm (S)} para todo conjunto ordenado finito y, por tanto, la Conjetura \ref{conj:simetrica3}.
+\end{prop}
+\begin{proof}
+Sea $q_1,\dots,q_m$ una extensión lineal de $Q$ y $Q_i=\{q_1,\dots,q_i\}$ (orden inducido); $q_i$ es maximal en $Q_i$. Como $R_L(\emptyset)=1$ ($|\mathrm{Hom}(\emptyset,L)|=1$, $\varpi_\emptyset\equiv1$), la conjetura da $R_L(Q)=R_L(Q_m)\ge\dots\ge R_L(Q_0)=1$, que es (S). La Conjetura \ref{conj:simetrica3} es el caso $Y=X$, $\alpha\equiv1$, $\beta\equiv K$ (por \eqref{eq:hom3}).
+\end{proof}
+
+\begin{obs}\label{obs:monotonaC4}
+\emph{Evidencia} [calculado, aritmética exacta]. El guion comprueba la forma simétrica $\rho_K(X,Q)\ge\rho_K(X,Q')$ en los $5800$ casos con $X$ conexo de $2$ a $4$ elementos, $Q$ cualquiera de $2$ a $5$ elementos, $|X||Q|\le16$, $\rho$ maximal y $2\le K\le6$, y la forma con cotas en $2024$ casos $(Q,\rho,L)$ con $|Q|\le4$ y retículos $\mathcal L_{\alpha,\beta}(Y)$ aleatorios con $|Y|\le4$; unas búsquedas exploratorias más amplias (no incluidas en el guion; $|Q|\le5$ y retículos de hasta $120$ elementos, más de $10000$ casos) tampoco encuentran excepciones. Si $Q'$ es una anticadena, la conjetura es el Teorema \ref{teo:acotada3} para $\Lambda_j\sqcup A_{r-j}$; si $\rho$ es aislado, es una igualdad. Por la Observación \ref{obs:fallosC4}(d), la conjetura no puede deducirse añadiendo las relaciones de $\rho$ de una en una.
+\end{obs}
+
+\section{Antecedentes y formalización}
+
+\paragraph{Antecedentes de la versión simétrica.} Los Lemas \ref{lema:riemann3}, \ref{lema:PM3} y \ref{lema:estrella3} y los Teoremas \ref{teo:simetrica3} y \ref{teo:acotada3} son nuevos, hasta donde sabemos (no los hemos encontrado en \cite{CP23} ni en las demás referencias del apartado).
+
+\paragraph{Antecedentes del Teorema \ref{teo:correlacion2}.} La desigualdad de Ahlswede y Daykin es de \cite{AD78} (en la forma del Lema \ref{lema:AD}, \cite[Thm.~14.1]{CP23}). El esquema de la demostración (el retículo distributivo de las aplicaciones monótonas $P\to[K]$, una desigualdad de correlación en él y el paso al límite $K\to\infty$ mediante $\Omega_P(K)/K^p\to e(P)/p!$) es el método de Shepp \cite{She80}, que así demostró la desigualdad conjeturada por Graham, Yao y Yao, primero para polinomios de orden; véanse también \cite{She82} (la desigualdad XYZ) y \cite[\S8.2, Thms.~8.3 y 8.5]{CP23}. Que las marginales de una medida log-supermodular (MTP$_2$) sean log-supermodulares, que es el Lema \ref{lema:marginales}, es de Karlin y Rinott \cite{KR80}. Que sus leyes condicionadas sean estocásticamente crecientes en el prefijo (el Lema \ref{lema:dominancia}) y que, en consecuencia, la construcción secuencial por cuantiles de Rosenblatt \cite{Ros52} (la ``construcción estándar'') sea monótona (el Lema \ref{lema:transporte}(iii)) son hechos conocidos de la teoría de la dependencia positiva; véanse Rüschendorf \cite{Rus81} y Müller y Stoyan \cite[\S3.10]{MS02}. Hemos incluido las demostraciones completas, que son cortas, para que el apartado sea autocontenido. Chan y Pak \cite[Rem.~6.3]{CP23} leen la desigualdad de Björner y Wachs como una correlación positiva entre los sucesos ``$\sigma(x)\le\sigma(y)$ para todo $y\ge x$''; el Teorema \ref{teo:correlacion2} es una correlación de otro tipo (entre filas y columnas de un producto). Tampoco es un caso de correlación universal en el sentido de Winkler \cite{Win83} (la que se conserva al imponer cualquier conjunto adicional de relaciones; véase \cite[\S8.3]{CP23}): en $L_2\times L_2$, condicionando a la relación $(0,0)<(1,1)$, los sucesos de filas y columnas tienen probabilidad $5/12$ cada uno y su intersección $1/6<25/144$. No lo hemos encontrado en la literatura, ni su versión discreta (Winkler \cite{Win83} y Brightwell \cite{Bri85} caracterizan, según sus resúmenes y, para \cite{Bri85}, la reseña de zbMATH, los pares universalmente correlacionados, es decir, correlacionados para todo orden adicional $R$, lo que excluye este caso como acabamos de ver; de la revisión de Fishburn \cite{Fis92} solo hemos podido consultar la reseña de zbMATH, Zbl 0770.06001): la revisión \cite{CP23} define el producto de conjuntos ordenados pero no contiene cotas de este tipo para $e(X\times Q)$, y las búsquedas de cotas inferiores para el número de extensiones lineales de un producto, o de la probabilidad de que vectores aleatorios independientes con ley log-supermodular queden ordenados según $Q$, no han dado resultado. Es, en todo caso, una combinación de herramientas clásicas (Shepp, Karlin--Rinott, Rosenblatt).
+
+\paragraph{Formalización y comprobaciones.} Lo formalizado de este apartado está en la Tabla~\ref{0-tab:lean}, y los guiones que lo comprueban, en el párrafo \emph{Computación} de la Sección~\ref{0-sec:verificacion}; el Lema \ref{lema:AD} solo se formaliza para $\mathcal D=[K]^j$, el único retículo que usa la demostración. La demostración formal del Teorema \ref{teo:correlacion2} organiza el acoplamiento de otra manera: en lugar del transporte continuo $T$ del Lema \ref{lema:transporte}, añade las columnas de una en una y, en cada paso, reparte niveles discretos entre las cuantiles de las leyes condicionadas de la columna siguiente, que son estocásticamente crecientes en $q$ por el Lema \ref{lema:dominancia}; es el mismo acoplamiento de Rosenblatt, leído condicionando a las primeras columnas.
+
+\input{biblio}
+
+\end{document}

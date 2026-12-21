@@ -7,7 +7,7 @@ Imports `ShuffleSymmetry3.lean` (`rankPoly`, the reversal law, `palindromic_iff_
 `EqBelow`, the truncation lemmas, the evaluators `rankPolyF`, `rankPolyT`, …, up to
 `coeff_rankPolyT`).
 
-Proved here (paper: `teo:escobas3`, `sec:escobas` in `latex/extensiones/extensiones.tex`), for the brooms
+Proved here (paper: `teo:escobas3`, `sec:escobas` in `latex/extensiones/extensiones_II_rangos.tex`), for the brooms
 `broom k m = C₁^k[St_m]` and, more generally, for `stem k X` with `X` a tree whose root has
 at least two children:
 

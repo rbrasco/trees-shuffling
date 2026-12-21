@@ -55,7 +55,7 @@ The identification above; Fekete's lemma (existence of
 `growth_lower_pow` gives `γ ≥ m^m (m k + 1)^{-(m-1)/k}` for every `k`, and
 `e_upper` gives `γ ≤ m^m`, so `γ = m^m = n_S^{n_S}`.  The inequality
 `e(S,T) ≥ e(S,C)^{n_T} e(T,C)^{n_S}` (paper, Thm. `teo:cadenasprod` of
-`latex/extensiones/extensiones.tex`) is not formalised.
+`latex/extensiones/extensiones_III_cadenas.tex`) is not formalised.
 
 No `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`;
 `native_decide` only in `example`s.

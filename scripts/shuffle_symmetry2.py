@@ -4,7 +4,7 @@ F_{S,T}(q) = sum over ideals I of P = V(S)^op x V(T) of q^{|I|}, computed by the
 q-recursion F(S,T) = prod_i F(S_i,T) + q^{n_S} prod_j F(S,T_j) (a tree is the
 tuple of its children; () is a vertex without children).  F_{S,T} is
 palindromic iff F_{S,T} = F_{T,S} (reversal law).  Companion of
-teo:primeradif in latex/extensiones/extensiones.tex and lean/ShuffleSymmetry2.lean.
+teo:primeradif in latex/extensiones/extensiones_II_rangos.tex and lean/ShuffleSymmetry2.lean.
 
 Notation (root at depth 1): S^{(m)} = forest of the vertices v with
 h(v) = |S_v| <= m (an up-set), S_{(m)} = subtree of the vertices at depth

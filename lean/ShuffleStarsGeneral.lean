@@ -3,7 +3,7 @@ import ShuffleSperner
 /-!
 # `(L₂, St_a)` is Sperner for every `a` (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/extensiones.tex`, §`sec:estrellas`: the general case of
+Companion to `latex/extensiones/extensiones_IV_sperner.tex`, §`sec:estrellas`: the general case of
 `teo:L2estrella` (`ShuffleStars.lean` only certifies `a = 3, 4, 5` by `decide`).
 Imports `ShuffleSperner.lean` (trees, vertices as root paths, `Admissible`, `Incomp`, `L2`,
 `length_le_of_nodup_subset`, the chain checker `chainsOK`/`antichain_bound_of_chains`) and,

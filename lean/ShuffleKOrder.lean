@@ -7,7 +7,7 @@ import ShuffleKLatticeTrees
 Imports `ShuffleKLatticeTrees.lean` (`IsSh`, `Step`, `exLe`, `Inv`, `word`, `InvW`,
 `system`, `exLe_iff_inv_subset`, `inv_injective`, `word_injective`, `lazy_isLUB`,
 `exchange_isLattice`, …). Part 3 formalises, for every list `ts` of stump-free trees (`hsf : ∀ t ∈ ts, t.SF`),
-the parts of `latex/extensiones/extensiones.tex`, sec. kgraduado, that were not
+the parts of `latex/extensiones/extensiones_V_asociatividad.tex`, sec. kgraduado, that were not
 in `ShuffleKLatticeTrees.lean`:
 
 * Prop. korden (ii): `step_isCover` (every ascending exchange is a cover), via

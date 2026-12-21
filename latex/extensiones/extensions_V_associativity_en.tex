@@ -1,0 +1,1171 @@
+% Part V: English translation of extensiones_V_asociatividad.tex (Spanish master).
+% The six documents (0, I-V) are built with scripts/build_papers.sh; references between them use xr-hyper.
+% Any change to the Spanish version must be mirrored here in the same commit (see REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_en}
+\input{preamble}
+\externaldocument[0-]{extensions_0_overview_en}[extensions_0_overview_en.pdf]
+\externaldocument[I-]{extensions_I_lattice_en}[extensions_I_lattice_en.pdf]
+\externaldocument[II-]{extensions_II_ranks_en}[extensions_II_ranks_en.pdf]
+\externaldocument[III-]{extensions_III_chains_en}[extensions_III_chains_en.pdf]
+\externaldocument[IV-]{extensions_IV_sperner_en}[extensions_IV_sperner_en.pdf]
+\prefijoparte{V}
+
+\title{The tensor product of dendroidal sets: extensions\\[4pt] \Large Part V: Several trees and associativity\thanks{English translation of the Spanish version (\texttt{extensiones\_V\_asociatividad.tex}); both are kept in sync in the same repository commit, and the Spanish version is authoritative.}}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Part~V of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
+
+This part studies the shuffles of $k$ trees, which describe the tensor product of $k$ factors \cite{HeM,HiM}, and their relation with the non-associativity of the tensor product: their recursion (Proposition~\ref{prop:reck}), which triple shuffles come from an iterated product (Proposition~\ref{prop:iterado}), the comparison of the counts of the two bracketings (Theorem~\ref{teo:comparacion}), the isolation of their coincidences and an infinite family of them (Theorems~\ref{teo:aislamiento} and~\ref{teo:familia}), the fixed points when the third tree is a corolla (Theorem~\ref{teo:fijos}) and the class $(S,C_n,C_p)$ (Theorems~\ref{teo:formulas}, \ref{teo:criterios} and~\ref{teo:tamnp}); for $k$-fold shuffles, $q$-recursions with an inversion law (Propositions~\ref{prop:kqrec} and~\ref{prop:kinversion}) and an exchange order, which is a lattice (Theorem~\ref{teo:kreticulo}) and whose gradedness is characterized (Theorem~\ref{teo:kgraduado}).
+\end{abstract}
+
+\tableofcontents
+
+\section{Shuffles of several trees and non-associativity}\label{sec:kfold}
+
+Except in Remark \ref{obs:tocones} and in Section \ref{sec:parentesis}, where it is indicated what is assumed in each case, in this part all trees are stumpless.
+
+\begin{defi}
+Let $S_1,\dots,S_k$ be trees. A \emph{$k$-fold shuffle} is a tree $R$ whose edges are $k$-tuples $(e_1,\dots,e_k)\in E(S_1)\times\dots\times E(S_k)$, with root the tuple of roots and leaves all the tuples of leaves, and whose vertices are of the form $(e_1,\dots,v_i,\dots,e_k)$: a vertex $v_i$ of some $S_i$ together with edges of the others, with inputs $(e_1,\dots,a,\dots,e_k)$ for $a$ running over the inputs of $v_i$ and output $(e_1,\dots,\mathrm{out}(v_i),\dots,e_k)$. We denote by $\sh(S_1,\dots,S_k)$ their number.
+\end{defi}
+
+$k$-fold shuffles are not new: the tensor product of $n$ factors is described as a union of shuffles in \cite[\S4.4, Proposition~4.28]{HeM} and in Appendix A.2 of \cite{HiM}. Since the tensor product of dendroidal sets is not associative (see Example \ref{ex:noasoc}), the unparenthesized expression $\Omega[S_1]\otimes\dots\otimes\Omega[S_k]$ has a priori no meaning, and we \emph{define} it, as in \cite[\S4.4]{HeM}, as
+$$\Omega[S_1]\otimes\dots\otimes\Omega[S_k]\ :=\ N_d\big(\Omega(S_1)\otimes_{BV}\dots\otimes_{BV}\Omega(S_k)\big),$$
+using that the Boardman--Vogt product of operads is associative up to isomorphism. For $k=2$ it is the tensor product of the thesis, and in general it is the union of the $\Omega[R]$ with $R$ a $k$-fold shuffle (\cite[Proposition~4.10]{HeM} for $k=2$; for $k$ trees, \cite[Proposition~4.28]{HeM} and Appendix A.2 of \cite{HiM}).
+
+\begin{prop}\label{prop:reck}
+If some $S_i=\eta$, $\sh(S_1,\dots,S_k)=\sh(S_1,\dots,\widehat{S_i},\dots,S_k)$. Otherwise, if $S_i=C_{m_i}[S_i^{(1)},\dots,S_i^{(m_i)}]$,
+$$\sh(S_1,\dots,S_k)=\sum_{i=1}^k\ \prod_{j=1}^{m_i}\sh(S_1,\dots,S_i^{(j)},\dots,S_k).$$
+For linear trees $\sh(L_{n_1},\dots,L_{n_k})=\binom{n_1+\dots+n_k}{n_1,\dots,n_k}$.
+\end{prop}
+\begin{proof}
+If $S_i=\eta$, the $i$-th coordinate of every edge is the only edge of $\eta$, and deleting it is a bijection. Otherwise, the root of $R$ is a vertex $(\rho_1,\dots,r_i,\dots,\rho_k)$ of some $S_i$ (the coordinate that advances first), and above each of its $m_i$ inputs there remains a $k$-fold shuffle of $(S_1,\dots,S_i^{(j)},\dots,S_k)$; conversely, grafting shuffles of those families onto that vertex gives a $k$-fold shuffle, and the two constructions are inverse to each other, as in the proof of Theorem \ref{I-teo:reticulo}. The multinomial formula follows by induction on $n_1+\dots+n_k$, since the multinomial coefficients satisfy the same recursion.
+\end{proof}
+
+\begin{obs}\label{obs:hojas}
+Unlike the case $k=2$, for $k\ge 3$ the number of shuffles depends on the external edges: crossing a corolla $C_m$ first produces $m$ independent copies of the remaining problem, and the product equals $\sh(\text{rest})^m$. For example $\sh(L_1,L_1,C_1)=6$ but $\sh(L_1,L_1,C_2)=8$. For this reason the recursion for $k$ trees is formalized on trees with leaves (Table~\ref{0-tab:lean}).
+\end{obs}
+
+To compare with iterated products we need two facts about a shuffle $R'$ of two stumpless trees $S$ and $T$. We call a \emph{branch} of a tree a path from the root to a leaf; a shuffle (double or triple) \emph{passes through} a vertex $v$ of one of the factors if it crosses a copy of $v$.
+\begin{enumerate}[(R1)]
+\item Every edge of a stumpless tree lies on some branch (going up one always reaches a leaf), and $R'$ has no stumps.
+\item The branch of $R'$ ending at $(l_S,l_T)$ crosses exactly the vertices of $S$ below $l_S$ and those of $T$ below $l_T$ (by $(\ast)$), and it crosses $v$ before $w$ if and only if $(v,w)\notin B_{R'}$: if it crosses $v$ first, the copy of $v$ on the branch has $T$-coordinate below $w$, which is case (a) of Lemma \ref{I-lema:dicotomia}; if it crosses $w$ first, we are in case (b).
+\end{enumerate}
+
+\begin{defi}
+A triple shuffle $R$ of $S$, $T$, $U$ is \emph{consistent in $(S,T)$} if for every $v\in V(S)$ and $w\in V(T)$ the order in which $v$ and $w$ are crossed is the same in all the branches of $R$ passing through both. Consistency in $(T,U)$ is defined analogously.
+\end{defi}
+
+\begin{prop}\label{prop:iterado}
+Let $S$, $T$, $U$ be stumpless trees. If $R'$ is a shuffle of $S$ and $T$ and $R''$ is a shuffle of $R'$ and $U$, then $R''$, with its edges $((e_S,e_T),e_U)$ read as triples, is a triple shuffle of $S$, $T$, $U$ consistent in $(S,T)$, and the map $(R',R'')\mapsto R''$ is a bijection between the set of such pairs and that of the triple shuffles consistent in $(S,T)$. In particular,
+$$\sum_{R'\in\Sh(S,T)}\sh(R',U)\ =\ \#\{\text{triple shuffles consistent in }(S,T)\}\ \le\ \sh(S,T,U),$$
+and analogously $\sum_{R''\in\Sh(T,U)}\sh(S,R'')$ is the number of triple shuffles consistent in $(T,U)$.
+\end{prop}
+\begin{proof}
+\emph{$R''$ is a triple shuffle.} Its edges lie in $E(R')\times E(U)\subseteq E(S)\times E(T)\times E(U)$, its root is the triple of roots and its leaves are the pairs (leaf of $R'$, leaf of $U$), that is, all the triples of leaves. A white vertex $x\otimes u$ of $R''$ with $x=v\otimes e_T$ a white vertex of $R'$ has inputs $((a,e_T),u)$, $a\in\mathrm{in}(v)$, and output $((\mathrm{out}(v),e_T),u)$: it is the vertex $(v,e_T,u)$ of a triple shuffle; the same if $x=e_S\otimes w$ is black, and a black vertex $(e_S,e_T)\otimes z$ of $R''$ is the vertex $(e_S,e_T,z)$.
+
+\emph{$R''$ is consistent.} Along a branch of $R''$ ending at $((l_S,l_T),l_U)$, the coordinate in $R'$ goes up the branch of $R'$ ending at $(l_S,l_T)$, passing through its vertices in order (by $(\ast)$ applied to $R''$ as a shuffle of $R'$ and $U$). Thus, the order in which the branch of $R''$ crosses $v$ and $w$ is that of the branch of $R'$, which by (R2) depends only on whether $(v,w)\in B_{R'}$.
+
+\emph{Injectivity.} By the above, $R''$ determines $B_{R'}$: $(v,w)\in B_{R'}$ if and only if the branches of $R''$ passing through $v$ and $w$ cross $w$ first (such branches exist because there are no stumps). By Theorem \ref{I-teo:reticulo}, $B_{R'}$ determines $R'$, and once $R'$ and the tree $R''$ are known, the latter is the same tree read as a shuffle of $R'$ and $U$.
+
+\emph{Surjectivity.} Let $R$ be a triple shuffle consistent in $(S,T)$. For $v\in V(S)$ and $w\in V(T)$ there are branches of $R$ passing through both: it suffices to take leaves $l_S$ above $v$, $l_T$ above $w$ and any $l_U$, which exist because there are no stumps; the branch towards $(l_S,l_T,l_U)$ crosses all the vertices below each leaf. Let $B$ be the set of pairs $(v,w)$ such that those branches cross $w$ first; by consistency it does not depend on the branch. $B$ is admissible: if $w$ is crossed before $v$ and $v\le v'$, in a branch passing through $v'$ (and hence through $v$) and through $w$, $v'$ is crossed after $v$, hence after $w$; and if $w'\le w$, in a branch through $v$ and $w$, $w'$ is crossed before $w$, hence before $v$. Let $R'$ be the shuffle with $B_{R'}=B$ (Theorem \ref{I-teo:reticulo}). For a branch of $R$ towards $(l_S,l_T,l_U)$, the sequence of its edges projected onto the first two coordinates (deleting the repetitions due to the vertices of $U$) is the interleaving of the branch of $S$ towards $l_S$ and that of $T$ towards $l_T$ in the order given by $B$, which by (R2) is the branch of $R'$ towards $(l_S,l_T)$. By (R1) every edge of $R$ lies on a branch, so every edge $(e_S,e_T,e_U)$ of $R$ has $(e_S,e_T)\in E(R')$. Moreover, a vertex $(v,e_T,e_U)$ of $R$ appears on a branch of $R$ where the projection passes from $(\mathrm{out}(v),e_T)$ to $(a,e_T)$ with $a\in\mathrm{in}(v)$, hence $v\otimes e_T$ is a vertex of $R'$ and $(v,e_T,e_U)=(v\otimes e_T)\otimes e_U$; the same for the vertices of $T$, and those of $U$ are $(e_S,e_T)\otimes z$ with $(e_S,e_T)\in E(R')$. Therefore $R$ is a shuffle of $R'$ and $U$, and it is the image of $(R',R)$.
+\end{proof}
+
+\begin{obs}\label{obs:tocones}
+The hypothesis ``stumpless'' is used in (R1) and in the existence of branches passing through $v$ and $w$, and it is necessary. Let $S=T=L_1$ and $U=C_2[C_0,C_0]$, which has no leaves. There are $35$ triple shuffles of $(L_1,L_1,U)$ (Proposition \ref{prop:reck}); since none has leaves, none has branches, the consistency condition is vacuous and all $35$ are consistent in $(S,T)$. (If branches are replaced by maximal paths from the root, which may end at a stump, $33$ are consistent.) On the other hand $\sum_{R'}\sh(R',U)=2\,\sh(L_2,U)=2\cdot14=28$ (Corollary \ref{I-cor:estrella}), and the $28$ pairs $(R',R'')$ produce only $27$ distinct triple shuffles: the map $(R',R'')\mapsto R''$ ceases to be injective, because the shuffle of $R'$ and $U$ that crosses the three vertices of $U$ first consists only of copies $(\rho_S,\rho_T)\otimes u$ of vertices of $U$ over the root edge of $R'$, contains no vertex of $R'$, and is the same triple shuffle for the two shuffles $R'$ of $L_1$ and $L_1$. Nor is it surjective onto the consistent ones in any sense ($27<33<35$): a branch ending at a stump does not cross all the vertices of $S$ and $T$, and does not determine $B_{R'}$. With $U=C_0$ it even happens that $\sum_{R'}\sh(R',C_0)=2\cdot3=6$ exceeds the total number $\sh(L_1,L_1,C_0)=5$ of triple shuffles. (The figures are checked by direct enumeration of the triple shuffles and of the pairs $(R',R'')$ in \fichero{scripts/shuffle_assoc.py}.)
+\end{obs}
+
+\begin{obs}\label{obs:categorico}
+Proposition \ref{prop:iterado} is purely combinatorial. Since $\otimes$ commutes with colimits in each variable \cite[\S4.1]{HeM} and $\Omega[S]\otimes\Omega[T]$ is the colimit of the $\Omega[A]$ with $A$ a finite intersection of shuffles \cite[\S5.3]{HM} (with proof in \cite[Proposition~4.10]{HeM}), $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ is the colimit of the $\Omega[A]\otimes\Omega[U]$, and each $\Omega[R']\otimes\Omega[U]$ is the union of the $\Omega[R'']$ with $R''$ a shuffle of $R'$ and $U$; thus $\sum_{R'}\sh(R',U)$ counts the representables that appear in that construction. In Example \ref{ex:noasoc} we check directly that they are exactly the maximal nondegenerate dendrices of the iterated product; we do not claim that this holds in general. That the comparison map $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]\to N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ is a normal monomorphism is asserted by \cite[Proposition~4.30]{HeM}, whose proof is left there as an exercise (and, for normal dendroidal sets, \cite[Corollary~4.32]{HeM}, which is deduced from it). That proposition also describes the iterated product as the union of the $\Omega[R]$ with $R$ a $k$-fold shuffle satisfying a condition on its projections; we have not checked in general that this condition is the consistency of Proposition \ref{prop:iterado}. In Appendix A.4 of \cite{HiM}, $\Omega[R]\otimes(\Omega[S]\otimes\Omega[T])$ is seen as the union of a part of the triple shuffles.
+\end{obs}
+
+A dendrex $x\in X(R)$ of a dendroidal set is \emph{degenerate} if $x=\sigma^*y$ for a degeneracy $\sigma:R\to R'$ that is not an isomorphism, and a nondegenerate dendrex is \emph{maximal} if it is not of the form $f^*y$ with $y$ nondegenerate and $f$ a face that is not an isomorphism. The number of maximal nondegenerate dendrices is an isomorphism invariant. If $X\subseteq P$ is a subobject, a dendrex of $X$ is degenerate in $X$ if and only if it is so in $P$: if $x=\sigma^*y$ with $y\in P(R')$ and $\delta$ is a section of $\sigma$, then $y=\delta^*\sigma^*y=\delta^*x\in X(R')$.
+
+\begin{lema}\label{lema:maximales}
+\begin{enumerate}[{\rm (i)}]
+\item If $S$ and $T$ are stumpless trees, the maximal nondegenerate dendrices of $\Omega[S]\otimes\Omega[T]$ are exactly the $\sh(S,T)$ dendrices given by the shuffles.
+\item Let $P=X\sqcup_ZY$ be a pushout of monomorphisms $Z\to X$, $Z\to Y$ of dendroidal sets. If no maximal nondegenerate dendrex of $X$ or of $Y$ lies in $Z$, those of $P$ are the disjoint union of those of $X$ and those of $Y$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) By Corollary 4.8 of \cite{TFG}, $\Omega[S]\otimes\Omega[T]$ is the union of the subobjects $\Omega[R]$, with $R$ a shuffle. In a representable $\Omega[R]$ the nondegenerate dendrices are the faces of $R$ (every morphism of $\Omega$ is a degeneracy followed by an isomorphism and a face), so that every nondegenerate dendrex of the union is a face of one of the dendrices $R$, and these are nondegenerate by the previous observation. It remains to see that a shuffle $R$ is not a face of another $R'$. The colours (edges) of a dendrex $R$ are the pairs of $E(R)$; a face of $R'$ containing the root and all the leaves, like $R$, is a composition of inner faces, which contract inner edges and shorten some branch. But in a shuffle of stumpless trees each branch towards $(l_S,l_T)$ has exactly as many vertices as the branches of $S$ and $T$ towards $l_S$ and $l_T$ together (by (R2)); hence the face is the identity and $R=R'$.
+
+(ii) In presheaves, the pushout of monomorphisms is computed pointwise, $X$ and $Y$ are subobjects of $P$, $P=X\cup Y$ and $X\cap Y=Z$. Let $x$ be maximal nondegenerate in $X$, with $x\notin Z$. It is nondegenerate in $P$. If $x=f^*y$ with $y$ nondegenerate and $f$ a face that is not an isomorphism, then either $y\in Y$, and then $x\in X\cap Y=Z$, or $y\in X$, contradicting maximality in $X$; hence $x$ is maximal in $P$. Conversely, a maximal nondegenerate dendrex of $P$ lies in $X$ or in $Y$ and is maximal and nondegenerate there. Since none of those of $X$ lies in $Z\supseteq X\cap Y$, the union is disjoint.
+\end{proof}
+
+\begin{ex}\label{ex:noasoc}
+That the tensor product of dendroidal sets is not associative is known: \cite[\S6.3]{HHM} points it out explicitly, and it is associative up to weak equivalence (\cite[Proposition A.4.1]{HiM}; for open trees, \cite[Proposition 6.3.6]{HHM}). The following example is that of \cite[Example~4.27]{HeM}, with the same trees; there the two bracketings are described as unions of shuffles, and here we count maximal dendrices. Let $S=T=L_1$, with vertices $a$ and $b$ and edges $s_0<s_1$ and $t_0<t_1$, and $U=C_2$, with vertex $c$, root $u$ and leaves $u_1,u_2$. We show that
+$$(\Omega[L_1]\otimes\Omega[L_1])\otimes\Omega[C_2]\qquad\text{and}\qquad\Omega[L_1]\otimes(\Omega[L_1]\otimes\Omega[C_2])$$
+have $6$ and $8$ maximal nondegenerate dendrices, respectively; in particular they are not isomorphic.
+
+\emph{First bracketing.} The shuffles of $S$ and $T$ are $A$, with edges $(s_0,t_0)$, $(s_1,t_0)$, $(s_1,t_1)$ ($a$ first), and $A'$, with edges $(s_0,t_0)$, $(s_0,t_1)$, $(s_1,t_1)$; both are isomorphic to $L_2$, and their intersection $A\cap A'$, with edges $(s_0,t_0)$, $(s_1,t_1)$, is the inner face of each omitting the middle edge. Since $\Omega[S]\otimes\Omega[T]$ is the colimit of the $\Omega$ of the finite intersections of shuffles \cite[\S5.3]{HM}, with two shuffles it is the pushout $\Omega[A]\sqcup_{\Omega[A\cap A']}\Omega[A']$. Since $-\otimes\Omega[U]$ commutes with colimits \cite[\S4.1]{HeM},
+$$(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]\ \cong\ X\sqcup_{Z}Y,$$
+where $X=\Omega[A]\otimes\Omega[U]$, $Y=\Omega[A']\otimes\Omega[U]$ and $Z=\Omega[A\cap A']\otimes\Omega[U]$,
+and the two morphisms are (normal) monomorphisms: $\Omega[A\cap A']\to\Omega[A]$ is the image of a face $\Delta[1]\to\Delta[2]$, and the pushout product of a monomorphism of simplicial sets with a normal monomorphism is a normal monomorphism \cite[Proposition~4.21]{HeM} (applied to $\emptyset\to\Omega[U]$, the pushout product is $\Omega[A\cap A']\otimes\Omega[U]\to\Omega[A]\otimes\Omega[U]$); alternatively, all the trees are open and \cite[Proposition~4.26(i)]{HeM} applies. Without hypotheses, $X\otimes-$ does not preserve normal monomorphisms \cite[Example~4.19]{HeM}. By Lemma \ref{lema:maximales}(i), $\Omega[A]\otimes\Omega[U]$ has $\sh(L_2,C_2)=3$ maximal nondegenerate dendrices; each is a shuffle of $A$ and $U$, which has some edge with first coordinate the middle edge $(s_1,t_0)$ of $A$ (every branch crosses the two vertices of $A$), whereas the dendrices of $\Omega[A\cap A']\otimes\Omega[U]=N_d(\Omega(A\cap A')\otimes_{BV}\Omega(U))$ have their colours in $E(A\cap A')\times E(U)$. The same holds for $A'$ with $(s_0,t_1)$. By Lemma \ref{lema:maximales}(ii) there are $3+3=6$ maximal nondegenerate dendrices.
+
+\emph{Second bracketing.} The shuffles of $T$ and $U$ are $D$ ($b$ first), with edges $(t_0,u)$, $(t_1,u)$, $(t_1,u_1)$, $(t_1,u_2)$, whose vertices form a chain of two, and $D'$ ($c$ first), with edges $(t_0,u)$, $(t_0,u_1)$, $(t_0,u_2)$, $(t_1,u_1)$, $(t_1,u_2)$, whose vertices form a claw (a root with two vertices above it). Their intersection, with edges $(t_0,u)$, $(t_1,u_1)$, $(t_1,u_2)$, is a corolla, an inner face of $D$ (it omits $(t_1,u)$) and of $D'$ (it omits $(t_0,u_1)$ and $(t_0,u_2)$). As before (now the monomorphism of simplicial sets of \cite[Proposition~4.21]{HeM} is $\emptyset\to\Omega[S]$, with $S=L_1$),
+$$\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])\ \cong\ X'\sqcup_{Z'}Y',$$
+where $X'=\Omega[S]\otimes\Omega[D]$, $Y'=\Omega[S]\otimes\Omega[D']$ and $Z'=\Omega[S]\otimes\Omega[D\cap D']$,
+with $\sh(L_1,D)=3$ and $\sh(L_1,D')=d(\text{claw})=5$ maximal nondegenerate dendrices, none in the intersection (they use colours with second coordinate $(t_1,u)$, respectively $(t_0,u_1)$). In total, $3+5=8$.
+
+The triple product $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ has $\sh(L_1,L_1,C_2)=8$ triple shuffles: $a$ or $b$ at the root ($2+2$) and $c$ at the root with one of the two orderings of $a,b$ on each branch ($2^2$). In accordance with Proposition \ref{prop:iterado}, the $6$ of the first bracketing are those consistent in $(S,T)$: the two with $c$ at the root and different orderings on the two branches are excluded (Figure \ref{fig:noasoc}). Symmetrically, $(C_2,L_1,L_1)$ gives $8$ and $6$.
+\end{ex}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/noasoc_L1L1C2.tex}
+\caption{The $8$ triple shuffles of $(L_1,L_1,C_2)$ of Example \ref{ex:noasoc}; $a$, $b$ and $c$ are the vertices of $S$, $T$ and $U$. The first six are consistent in $(S,T)$ and are the maximal dendrices of $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$; the two in the box, with $c$ at the root and $a$, $b$ in different orders on the two branches, are not. All eight are those of $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$.}\label{fig:noasoc}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh(S,T,U)$ & $\sum_{R'\in\Sh(S,T)}\sh(R',U)$ & $\sum_{R''\in\Sh(T,U)}\sh(S,R'')$\\
+\midrule
+$(L_1,L_1,C_2)$ & 8 & 6 & 8\\
+$(L_2,L_1,C_2)$ & 20 & 12 & 20\\
+$(L_1,L_1,St_2)$ & 46 & 28 & 46\\
+$(C_2,C_2,C_2)$ & 12 & 10 & 10\\
+$(L_2,C_2,C_2)$ & 28 & 20 & 28\\
+$(St_2,L_1,C_2)$ & 94 & 46 & 64\\
+\bottomrule
+\end{tabular}
+\caption{Number of triple shuffles and of triple shuffles consistent in $(S,T)$ and in $(T,U)$ (Proposition \ref{prop:iterado}), with $St_2=C_2[C_1,C_1]$ (\texttt{scripts/nfold\_shuffles.py}). For $k\ge3$ the leaves matter: with $C_2[C_2,C_2]$ in place of $St_2$, the row $(L_1,L_1,\cdot)$ gives $74$, $28$ and $74$. For three corollas both bracketings lose two of the twelve shuffles.}
+\end{table}
+
+\begin{obs}
+For $k\ge3$ the pairwise comparisons are no longer consistent in general (Example \ref{ex:noasoc}), so that the construction of $B_R$ of Theorem \ref{I-teo:reticulo} does not extend directly. Exchanges do extend and define a partial order (Section \ref{sec:kgraduado}), but we do not know whether the set of triple shuffles admits a ``topological'' characterization analogous to Proposition 4.1 of \cite{HM}.
+\end{obs}
+\section{Graded structure of the \texorpdfstring{$k$}{k}-fold shuffles}\label{sec:kgraduado}
+
+For $k=2$ the set of shuffles is the distributive lattice $\J(V(S)^{\op}\times V(T))$, graded by the height $h(R)=|B_R|$, and its rank-generating polynomial satisfies the $q$-recursion \eqref{II-eq:qrec}. Here we study what remains of this for $k\ge3$. The answer has two parts. On the one hand, the recursion of Proposition \ref{prop:reck} admits natural $q$-analogues, the simplest of which counts the vertices of earlier trees that each vertex overtakes; it reduces to \eqref{II-eq:qrec} for $k=2$ and to the $q$-multinomial coefficients for linear trees, and it satisfies an inversion law in two variables. On the other hand, the exchange order (percolations) of vertices of distinct trees is still a partial order with a minimum and a maximum, in which every exchange is a cover relation, and it is a lattice (Theorem \ref{teo:kreticulo}), but it is \emph{not graded} in general: it already fails to be for $(L_1,L_1,C_2)$. We characterize exactly when it is graded (Theorem \ref{teo:kgraduado}): for $k\ge4$ nontrivial trees only if all of them are linear, and for $k=3$ only if the vertices of each tree all have the same arity $p$, $r$, $m$ with $r=p+m-1$; in those cases the rank function is a second statistic $\kappa$, whose polynomial satisfies a $q$-recursion of the same type with different weights.
+
+\paragraph{Conventions.} As in Section \ref{sec:kfold}, the trees $S_1,\dots,S_k$ have leaves and no stumps; $\eta$ is the tree with no vertices. For an edge $e$ of $S_l$, $S_l[e]$ is the tree above $e$ (its vertices are the $u$ with $e\sqsubseteq u$, and it is $\eta$ if $e$ is a leaf), $n_l(e)=|V(S_l[e])|$ and $\ell_l(e)$ is its number of leaves; we write $n_l=n_l(\rho_l)$, $\ell_l=\ell_l(\rho_l)$, and $m_u$ for the number of inputs (arity) of a vertex $u$. A vertex $x$ of a $k$-fold shuffle $R$ is a copy of a vertex $v$ of some $S_i$; we write $i(x)=i$ and $e(x)=(e_1,\dots,e_k)$ for the output edge of $x$ (its \emph{state}), so that $v$ is the root of $S_i[e_i]$. If $S_i=C_{m}[S_i^{(1)},\dots,S_i^{(m)}]$ we write $\mathbf S^{(i,j)}=(S_1,\dots,S_i^{(j)},\dots,S_k)$. We recall the root decomposition from the proof of Proposition \ref{prop:reck}: a shuffle $R$ of $\mathbf S=(S_1,\dots,S_k)$ whose root is a copy of the root $r_i$ of $S_i$ is the same thing as a family $(R_1,\dots,R_{m_{r_i}})$ with $R_j$ a shuffle of $\mathbf S^{(i,j)}$, and the vertices of $R$ other than the root are those of the $R_j$, with the same states (read in $\mathbf S^{(i,j)}$, since $S_i[e]=S_i^{(j)}[e]$ for the edges $e$ of $S_i^{(j)}$). The trees $\eta$ in the list can be dropped (Proposition \ref{prop:reck}); unless said otherwise, \emph{nontrivial} means different from $\eta$.
+
+\paragraph{Three statistics and their $q$-recursions.}
+
+\begin{defi}\label{defi:kstat}
+For a $k$-fold shuffle $R$ of $\mathbf S$ and a vertex $x$ of $R$ with $i=i(x)$ and $e=e(x)$, we set
+$$\mathrm{inv}(x)=\sum_{l<i}n_l(e),\qquad \mathrm{coinv}(x)=\sum_{l>i}n_l(e),\qquad \kappa(x)=\sum_{l<i}n_l(e)\prod_{l'<l}\ell_{l'}(e),$$
+and $\mathrm{inv}(R)=\sum_x\mathrm{inv}(x)$, and likewise for $\mathrm{coinv}$ and $\kappa$. That is, $\mathrm{inv}(R)$ counts the pairs $(x,u)$ formed by a vertex $x$ of $R$, a copy of a vertex of $S_i$, and a vertex $u$ of an earlier tree $S_l$, $l<i$, that has not yet been crossed below $x$ (it lies above the coordinate $e_l$ of $x$): the vertices of earlier trees that $x$ \emph{overtakes}. $\mathrm{coinv}$ counts the same with later trees. In $\kappa(x)$ the vertex $u$ of $S_l$ has weight $\prod_{l'<l}\ell_{l'}(e)$, which is its number of copies in the minimum shuffle of the problem remaining above $x$ (the one that first crosses $S_1[e_1]$, then $S_2[e_2]$ over each leaf, etc.); thus $\kappa(x)$ is the number of vertices of that minimum shuffle that are copies of vertices of trees earlier than $S_i$. We set
+$$F_{\mathbf S}(q)=\sum_Rq^{\mathrm{inv}(R)},\qquad K_{\mathbf S}(q)=\sum_Rq^{\kappa(R)},\qquad G_{\mathbf S}(q,t)=\sum_Rq^{\mathrm{inv}(R)}t^{\mathrm{coinv}(R)}.$$
+\end{defi}
+
+For linear trees a $k$-fold shuffle is a word with $n_i$ letters $i$ (the sequence of trees as they are crossed), $\ell_l(e)=1$ always, and $\mathrm{inv}=\kappa$ is the number of inversions of the word: pairs of positions with the larger letter first.
+
+\begin{prop}[$q$-recursions]\label{prop:kqrec}
+$F_{\mathbf S}=K_{\mathbf S}=1$ and $G_{\mathbf S}=1$ if all the $S_i$ are $\eta$; otherwise
+\begin{align*}
+F_{\mathbf S}(q)&=\sum_{i:\,S_i\ne\eta}q^{\,n_1+\dots+n_{i-1}}\prod_{j=1}^{m_{r_i}}F_{\mathbf S^{(i,j)}}(q),\\
+K_{\mathbf S}(q)&=\sum_{i:\,S_i\ne\eta}q^{\,c_i(\mathbf S)}\prod_{j=1}^{m_{r_i}}K_{\mathbf S^{(i,j)}}(q),\qquad c_i(\mathbf S)=\sum_{l<i}n_l\prod_{l'<l}\ell_{l'},\\
+G_{\mathbf S}(q,t)&=\sum_{i:\,S_i\ne\eta}q^{\,\sum_{l<i}n_l}\,t^{\,\sum_{l>i}n_l}\prod_{j=1}^{m_{r_i}}G_{\mathbf S^{(i,j)}}(q,t).
+\end{align*}
+\end{prop}
+\begin{proof}
+We group the shuffles according to the tree $S_i$ whose root vertex $r_i$ lies at the root $x_0$ of $R$. By the root decomposition, these shuffles are the families $(R_j)_j\in\prod_j\Sh(\mathbf S^{(i,j)})$. The state of $x_0$ is the tuple of root edges, hence $\mathrm{inv}(x_0)=\sum_{l<i}n_l$, $\mathrm{coinv}(x_0)=\sum_{l>i}n_l$ and $\kappa(x_0)=c_i(\mathbf S)$. The other vertices of $R$ are those of the $R_j$, with the same state, and $\mathrm{inv}(x)$, $\mathrm{coinv}(x)$, $\kappa(x)$ depend only on $i(x)$ and on the trees $S_l[e_l(x)]$, which are the same whether read in $\mathbf S$ or in $\mathbf S^{(i,j)}$. Therefore $\mathrm{inv}(R)=\sum_{l<i}n_l+\sum_j\mathrm{inv}(R_j)$, and likewise for the other two, which gives the three formulas.
+\end{proof}
+
+\begin{corol}\label{corol:kqprop}
+\begin{enumerate}[{\rm (i)}]
+\item $F_{\mathbf S}(1)=K_{\mathbf S}(1)=\sh(S_1,\dots,S_k)$.
+\item For $k=2$, $\mathrm{inv}(R)=\kappa(R)=h(R)=|B_R|$, and $F_{S,T}=K_{S,T}$ is the rank-generating polynomial of Section \ref{II-sec:rangos}; in particular it depends only on $V(S)$ and $V(T)$.
+\item The constant coefficient of $F_{\mathbf S}$ and that of $K_{\mathbf S}$ is $1$: the only shuffle with $\mathrm{inv}(R)=0$, and the only one with $\kappa(R)=0$, is the shuffle $R_{\min}$ that in each state crosses the first nontrivial tree (first all of $S_1$, then $S_2$ over each leaf of $S_1$, etc.).
+\item For linear trees, $F=K$ is the $q$-multinomial coefficient:
+$$F_{L_{n_1},\dots,L_{n_k}}(q)=\begin{bmatrix}n_1+\dots+n_k\\ n_1,\dots,n_k\end{bmatrix}_q=\prod_{i=1}^k\begin{bmatrix}n_1+\dots+n_i\\ n_i\end{bmatrix}_q.$$
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) Evaluating the recursions of Proposition \ref{prop:kqrec} at $q=1$ gives that of Proposition \ref{prop:reck}.
+
+(ii) For $k=2$ the weights of the root are $0$ if $S$ is chosen and $n_S$ if $T$ is chosen, for both $\mathrm{inv}$ and $\kappa$ ($c_2=n_1$); they are those of \eqref{II-eq:qrec}. In the proof of Theorem \ref{I-teo:reticulo} one sees that $|B_R|$ satisfies the same recursion: $B_R=\bigsqcup_iB_{R_i}$ if the root is white and $B_R=(V(S)\times\{r_T\})\sqcup\bigsqcup_jB_{R'_j}$ if it is black. By induction, $\mathrm{inv}(R)=\kappa(R)=|B_R|$.
+
+(iii) In the recursion, the summand of the first index $i_0$ with $S_{i_0}\neq\eta$ has weight $0$ and the others have weight $\ge n_{i_0}\ge1$; by induction the constant coefficient is $\prod_j1=1$, and the only shuffle of statistic $0$ always chooses the first nontrivial tree.
+
+(iv) The two formulas coincide because $\ell=1$ in linear trees. The recursion for $F$ is that of the $q$-multinomial coefficients, $\genfrac{[}{]}{0pt}{}{N}{\mathbf n}_q=\sum_{i:\,n_i>0}q^{n_1+\dots+n_{i-1}}\genfrac{[}{]}{0pt}{}{N-1}{\mathbf n-\mathbf e_i}_q$ (this is the decomposition of words according to their first letter: a first letter $i$ forms an inversion with each of the $n_1+\dots+n_{i-1}$ smaller letters). That the product of Gaussian binomials satisfies it is proved by induction on $k$: if $\mathbf n=(\mathbf n',c)$ with $N'=|\mathbf n'|\ge1$ and $c\ge1$, the summands with $i\le k-1$ add up, by the induction hypothesis, to $\genfrac{[}{]}{0pt}{}{N'}{\mathbf n'}_q\genfrac{[}{]}{0pt}{}{N-1}{c}_q$, the one with $i=k$ is $q^{N'}\genfrac{[}{]}{0pt}{}{N'}{\mathbf n'}_q\genfrac{[}{]}{0pt}{}{N-1}{c-1}_q$, and $\genfrac{[}{]}{0pt}{}{N-1}{c}_q+q^{N'}\genfrac{[}{]}{0pt}{}{N-1}{c-1}_q=\genfrac{[}{]}{0pt}{}{N}{c}_q$ is Pascal's rule.
+\end{proof}
+
+\begin{ex}\label{ex:kpolis}
+Let $a$, $b$ and $c$ be the vertices of $S_1=L_1$, $S_2=L_1$ and $S_3=C_2$. The eight shuffles of $(L_1,L_1,C_2)$ are $abc$, $ac(b|b)$, $bac$, $bc(a|a)$ and $c(xy|zt)$ with $xy,zt\in\{ab,ba\}$, where $c(\cdot|\cdot)$ indicates what is crossed above each input of $c$. Their values of $(\mathrm{inv},\mathrm{coinv})$ are $(0,3)$, $(1,2)$, $(1,2)$, $(2,1)$, $(2,2)$, $(3,1)$, $(3,1)$, $(4,0)$, and $\kappa=\mathrm{inv}$. Thus $F_{L_1,L_1,C_2}=1+2q+2q^2+2q^3+q^4$, whereas $F_{C_2,L_1,L_1}=1+3q+3q^2+q^3$: the degree and the symmetry of $F$ are no longer those of $k=2$. For three corollas, $F_{C_2,C_2,C_2}=1+3q+4q^2+3q^3+q^4$.
+\end{ex}
+
+\paragraph{Inversion law.}
+
+\begin{prop}[Inversion law]\label{prop:kinversion}
+$G_{S_k,\dots,S_1}(q,t)=G_{S_1,\dots,S_k}(t,q)$. In particular $F_{S_k,\dots,S_1}(q)=\sum_Rq^{\mathrm{coinv}(R)}$, the sum over the shuffles of $(S_1,\dots,S_k)$.
+\end{prop}
+\begin{proof}
+Reversing the order of the coordinates of the edges is a bijection between the shuffles of $(S_1,\dots,S_k)$ and those of $(S_k,\dots,S_1)$ that preserves the states (read backwards) and turns the trees earlier than $S_i$ into the later ones; hence it interchanges $\mathrm{inv}$ and $\mathrm{coinv}$. (It also follows by induction from the recursion for $G$.)
+\end{proof}
+
+For $k=2$ each pair $(v,w)\in V(S)\times V(T)$ is resolved exactly once, $\mathrm{inv}(R)+\mathrm{coinv}(R)=n_Sn_T$ (by induction with the recursion: $G_{S,T}$ is homogeneous of degree $n_Sn_T$), and Proposition \ref{prop:kinversion} is Corollary \ref{II-cor:inversion}. For $k\ge3$ the sum $N(R)=\mathrm{inv}(R)+\mathrm{coinv}(R)=\sum_x\sum_{l\neq i(x)}n_l(e(x))$ depends on $R$: in Example \ref{ex:kpolis} it is $3$ at $abc$ and $4$ at $c(ab|ab)$, because when $c$ is crossed first the pair $(a,b)$ is resolved twice. The following theorem says exactly when the inversion law takes the form of $k=2$.
+
+\begin{teo}\label{teo:kN}
+Let $S_1,\dots,S_k$, $k\ge3$, be nontrivial. $N(R)$ is constant over the shuffles of $\mathbf S$ if and only if there exists $m\ge1$ such that every vertex of every $S_i$ has $m$ inputs. In that case
+$$N=\sum_{A\subseteq\{1,\dots,k\},\ |A|\ge2}(m-1)^{|A|-2}\prod_{l\in A}n_l\qquad\text{and}\qquad F_{S_k,\dots,S_1}(q)=q^NF_{S_1,\dots,S_k}(q^{-1}),$$
+with the convention $0^0=1$ (which comes into play if $m=1$, in the summands with $|A|=2$).
+\end{teo}
+\begin{proof}
+\emph{Sufficiency.} Let $d=m-1$, $\Phi(\mathbf n)=\sum_{|A|\ge2}d^{|A|-2}\prod_An_l$ and $P(\mathbf n)=\prod_l(1+dn_l)$, so that $d^2\Phi=P-1-d\sum_ln_l$ (if $d=0$, $\Phi=\sum_{l<l'}n_ln_{l'}$ and the argument is the same with the direct formula). By the recursion for $G$, it suffices to see that, for each $i$ with $S_i\neq\eta$, $\sum_{l\ne i}n_l+\sum_j\Phi(\mathbf n^{(i,j)})=\Phi(\mathbf n)$, where $\mathbf n^{(i,j)}$ are the sizes of $\mathbf S^{(i,j)}$: by induction, then, every shuffle has $N=\Phi(\mathbf n)$. Since $r_i$ has $m=d+1$ inputs and $\sum_jn_i^{(j)}=n_i-1$, with $P'=\prod_{l\ne i}(1+dn_l)$ and $\Sigma'=\sum_{l\ne i}n_l$,
+$$\sum_jd^2\Phi(\mathbf n^{(i,j)})=P'\,(m+d(n_i-1))-m-dm\Sigma'-d(n_i-1)=P-1-d(d+1)\Sigma'-dn_i,$$
+since $m+d(n_i-1)=1+dn_i$; adding $d^2\Sigma'$ we get $P-1-d\sum_ln_l=d^2\Phi(\mathbf n)$. The inversion law follows from Proposition \ref{prop:kinversion} with $t=q^{-1}$ and $\mathrm{coinv}=N-\mathrm{inv}$.
+
+\emph{Necessity.} First, if $N$ is constant over $\Sh(\mathbf S)$ then it is constant over $\Sh(\mathbf S^{(i,j)})$: for the shuffles with root $r_i$, $N(R)=\sum_{l\neq i}n_l+\sum_jN(R_j)$ with the $R_j$ independent. Iterating, $N$ is constant over the shuffles of $(S_1[e_1],\dots,S_k[e_k])$ for any edges $e_l$ (one descends along each tree down to $e_l$). Let $a,b,c$ be distinct indices, $y$ and $z$ maximal vertices of $S_a$ and $S_b$, of arities $p$ and $r$, and $v$ any vertex of $S_c$; taking $e_a=\mathrm{out}(y)$, $e_b=\mathrm{out}(z)$, $e_c=\mathrm{out}(v)$ and leaves in the other trees, we are left with the corollas $C_p$, $C_r$ and the tree $X=S_c[e_c]$, with root $v$ and $n_X$ vertices, with children $X_1,\dots,X_{m_v}$. Since $N$ is symmetric in the indices, the order of the three trees does not matter. We compare three shuffles:
+\begin{itemize}
+\item $R_1$: $y$, then $z$ over each input of $y$, then all of $X$: $N(R_1)=(1+n_X)+p\,n_X$;
+\item $R_3$: the same with $y$ and $z$ interchanged: $N(R_3)=(1+n_X)+r\,n_X$;
+\item $R_2$: $v$ first, and over each input $j$ of $v$, $y$, then $z$, then $X_j$: $N(R_2)=2+\sum_j\big(1+(1+p)\,n(X_j)\big)=2+m_v+(1+p)(n_X-1)$.
+\end{itemize}
+From $N(R_1)=N(R_3)$ we get $p=r$, and from $N(R_1)=N(R_2)$ we get $m_v=p$. Thus, for any three distinct trees, all the vertices of $S_c$ have the common arity of the maximal vertices of $S_a$ and $S_b$; since $k\ge3$, every tree can play the role of $S_c$, and all the arities coincide.
+\end{proof}
+
+Thus, for example, $F_{C_2,C_2,C_2}$ is a palindrome with $N=4$, but the inversion law does not relate $F_{L_1,L_1,C_2}$ and $F_{C_2,L_1,L_1}$ (the first is a palindrome by chance). The degree of $F_{\mathbf S}$ does not have the simple form of $k=2$ either: the maximum shuffle $R_{\max}$ of the order that follows (first cross $S_k$, then $S_{k-1}$ over each leaf, etc.) has $\mathrm{inv}(R_{\max})=\sum_in_i\big(\sum_{l<i}n_l\big)\prod_{j>i}\ell_j$, but it is not always the one with the largest $\mathrm{inv}$ (it fails for $657$ of the $1728$ triples of trees with at most two vertices of arity $\le3$).
+
+\paragraph{The exchange order.}
+
+\begin{defi}\label{defi:kintercambio}
+Let $x$ be a vertex of a $k$-fold shuffle $R$, a copy of $v\in V(S_i)$ in the state $e$, such that all its inputs are outputs of vertices $x_a$ ($a\in\mathrm{in}(v)$) of one and the same tree $S_j$, $j\neq i$. Since the $j$-th coordinate of those inputs is $e_j$, all the $x_a$ are copies of the same vertex $w$ of $S_j$ (the root of $S_j[e_j]$). The \emph{exchange} at $x$ replaces this configuration by a copy of $w$ in the state $e$, over each of whose inputs $b\in\mathrm{in}(w)$ a copy of $v$ in the state $e[j\leftarrow b]$ is placed, and over the input $(a,b)$ of the latter (state $e[i\leftarrow a,j\leftarrow b]$) the same subtree $G_{a,b}$ that was in $R$ over the input $b$ of $x_a$. The result $R'$ is a $k$-fold shuffle (its edges are still tuples, its root and its leaves do not change). We say the exchange is \emph{ascending} if $j>i$ (a vertex of a later tree moves below an earlier one). The \emph{exchange order} $\le$ on $\Sh(\mathbf S)$ is the reflexive and transitive closure of the ascending exchanges.
+\end{defi}
+
+For $k=2$ it is the exchange of \cite[\S4.2]{TFG} (Corollary \ref{I-cor:reticulo}). To work with it we use \emph{branches}: since there are no stumps, the leaves of $R$ are exactly the tuples $\lambda=(\lambda_1,\dots,\lambda_k)$ of leaves, and the path from the root to $\lambda$ crosses, by the analogue for $k$ trees of observation $(\ast)$ of Section \ref{I-sec:reticulo}, each vertex of each $S_l$ below $\lambda_l$ exactly once. We call $\mathrm{Inv}_\lambda(R)$ the set of pairs $(u,u')$, $u\in V(S_l)$, $u'\in V(S_{l'})$, $l<l'$, both on the branch, such that the branch crosses $u'$ before $u$.
+
+\begin{prop}\label{prop:korden}
+Let $S_1,\dots,S_k$ be trees without stumps.
+\begin{enumerate}[{\rm (i)}]
+\item An ascending exchange at $x$, interchanging $v\in S_i$ with $w\in S_j$, adds $(v,w)$ to $\mathrm{Inv}_\lambda$ for the branches $\lambda$ passing through $x$ and does not change the others. In particular $\Phi(R)=\sum_\lambda|\mathrm{Inv}_\lambda(R)|$ increases strictly, and $\le$ is a partial order.
+\item Every ascending exchange is a cover relation of $\le$.
+\item $R_{\min}$ (Corollary \ref{corol:kqprop}(iii)) is the minimum and $R_{\max}$, which in each state crosses the last nontrivial tree, is the maximum.
+\item Reversing the order of the coordinates is an anti-isomorphism from $\Sh(S_1,\dots,S_k)$ onto $\Sh(S_k,\dots,S_1)$.
+\item If all the $S_i$ are linear, $\Sh(\mathbf S)$ is the set of words with $n_i$ letters $i$ ordered by inclusion of the sets of inversions (the multinomial lattice of Bennett and Birkhoff \cite{BB94}), graded by $\mathrm{inv}$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) The branches passing through $x$ are the leaves of $R$ above $x$. On them, the word of crossed vertices has $v$ (at $x$) immediately followed by $w$ (at the corresponding $x_a$); after the exchange it has $w$ followed by $v$, and the prefix and the suffix (the subtrees $G_{a,b}$) do not change. The branches not passing through $x$ do not change. Since every vertex has some branch above it, $\Phi$ increases by at least $1$, and the generated relation is antisymmetric.
+
+(ii) Suppose that $R'$ is obtained from $R$ by an exchange at $x$ and that $R=R_0<R_1<\dots<R_t=R'$ with ascending exchanges. By (i), each step adds a pair to certain branches and never removes any, and in total $(v,w)$ has been added to the branches above $x$ and nothing else. The first step, at a vertex $x_1$, adds a pair to all the branches above $x_1$ (which are at least one); hence that pair is $(v,w)$ and those branches pass through $x$. Thus $x_1$ is a copy of $v$ that shares a branch with $x$, and since a branch crosses $v$ only once, $x_1=x$, so that $R_1=R'$ and $t=1$.
+
+(iii) We call a vertex $x$ of $R$ \emph{bad} if $S_l[e_l(x)]\ne\eta$ for some $l<i(x)$; by induction from the root, $R=R_{\min}$ if and only if $R$ has no bad vertices. If $R\neq R_{\min}$, let $x$ be a bad vertex with no bad vertices above it. The subtrees over the inputs of $x$ have no bad vertices, hence they are minimum shuffles of their states, and their root is a copy of the root of the first nontrivial tree $S_{l_0}[e_{l_0}]$, with $l_0<i(x)$ the same for all the inputs (the coordinates $l<i(x)$ do not change). Thus $x$ admits a descending exchange, and $R$ is not minimal. Since $\Sh(\mathbf S)$ is finite, its only minimal element is the minimum. The maximum follows from (iv).
+
+(iv) The bijection of Proposition \ref{prop:kinversion} turns an exchange that moves a vertex of $S_j$ below one of $S_i$, $j>i$, into one that moves a vertex of position $k+1-j$ below one of position $k+1-i>k+1-j$.
+
+(v) A word is a shuffle; an ascending exchange transposes two adjacent distinct letters putting the larger one first, and adds an inversion. This is the weak order on the permutations of a multiset, which is a lattice graded by the number of inversions: the multinomial lattice of \cite{BB94}. It should not be confused with Greene's shuffle lattice \cite{Gre88}, whose elements are the shuffles of subwords of two given words (letters may be deleted).
+\end{proof}
+
+\begin{prop}[Blocks and intervals]\label{prop:kbloques}
+Let $B_i\subseteq\Sh(\mathbf S)$ be the set of shuffles whose root is a copy of $r_i$.
+\begin{enumerate}[{\rm (i)}]
+\item The index $i$ of the root does not decrease along ascending exchanges; if $R\le R'$ are in $B_i$, every $R''$ with $R\le R''\le R'$ is in $B_i$, and $R\le R'$ if and only if $R_j\le R'_j$ in $\Sh(\mathbf S^{(i,j)})$ for all $j$. Thus $B_i\cong\prod_j\Sh(\mathbf S^{(i,j)})$ is an interval of $\Sh(\mathbf S)$.
+\item For any edges $e_l\in E(S_l)$, $\Sh(S_1[e_1],\dots,S_k[e_k])$ is isomorphic to an interval of $\Sh(\mathbf S)$.
+\item An exchange at the root leads from $B_i$ to $B_j$, $i<j$, and exists (for some element of $B_i$) as soon as $S_i$ and $S_j$ are nontrivial. Let $\bot_j$ be the minimum of $B_j$ and let $i_0$ be the first index with $S_{i_0}\neq\eta$. For $j>i_0$ with $S_j\ne\eta$, the element $R'=r_{i_0}[\,\bot_j(\mathbf S^{(i_0,a)})\,]_a$ of $B_{i_0}$ admits an exchange at the root, and its result is $\bot_j$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) An exchange that is not at the root does not change it, and one at the root moves down a vertex of a later tree. If $R,R'\in B_i$ and $R\le R''\le R'$, the index of the root of $R''$ lies between $i$ and $i$. A chain from $R$ to $R'$ inside $B_i$ uses no exchanges at the root, and each of its steps is an exchange inside one of the $R_j$; conversely, the exchanges inside an $R_j$ are exchanges of $R$. A product of bounded posets is bounded, and $B_i$ is the interval between its minimum and its maximum.
+
+(ii) Fixing in $B_i$ all the factors except the $j$-th one gives an interval of $B_i$ (hence of $\Sh(\mathbf S)$) isomorphic to $\Sh(\mathbf S^{(i,j)})$. Iterating, descending along each $S_l$ down to $e_l$, we obtain (ii).
+
+(iii) If $S_i,S_j\neq\eta$, $i<j$, any $R\in B_i$ whose $R_a$ all lie in the block of $S_j$ admits the exchange at the root. For $R'$, the $\bot_j(\mathbf S^{(i_0,a)})$ have root $r_j$ and above each input $b$ of $r_j$ the minimum of $\mathbf S^{(i_0,a),(j,b)}$; after the exchange we get $r_j$ with, over each input $b$, the copy of $r_{i_0}$ with those minima above it, which is the minimum of $\mathbf S^{(j,b)}$ (its root is $r_{i_0}$, the first nontrivial tree). It is $\bot_j$.
+\end{proof}
+
+\begin{ex}[Non-gradedness]\label{ex:kcontra}
+In Example \ref{ex:kpolis} the ascending exchanges are $abc\to bac$, $abc\to ac(b|b)$, $bac\to bc(a|a)$, $ac(b|b)\to c(ab|ab)$, $bc(a|a)\to c(ba|ba)$, $c(ab|ab)\to c(ba|ab),c(ab|ba)$ and $c(ba|ab),c(ab|ba)\to c(ba|ba)$. The maximal chains $abc<bac<bc(a|a)<c(ba|ba)$ and $abc<ac(b|b)<c(ab|ab)<c(ba|ab)<c(ba|ba)$ have lengths $3$ and $4$: the order is not graded. The reason is that the pair $(a,b)$ is resolved once if it is crossed before $c$ and twice if it is crossed after. The poset is a lattice, and $\mathrm{inv}$ is not a rank function (the exchange $bc(a|a)\to c(ba|ba)$ increases it by $2$).
+\end{ex}
+
+\begin{teo}[Gradedness]\label{teo:kgraduado}
+Let $S_1,\dots,S_k$ be nontrivial trees without stumps, $k\ge3$. The exchange order of $\Sh(S_1,\dots,S_k)$ is graded if and only if
+\begin{enumerate}[{\rm (a)}]
+\item all the $S_i$ are linear, or
+\item $k=3$ and there exist $p,m\ge1$ such that every vertex of $S_1$ has $p$ inputs, every vertex of $S_3$ has $m$ inputs and every vertex of $S_2$ has $p+m-1$ inputs.
+\end{enumerate}
+In that case the rank function is $\kappa$, and the rank-generating polynomial is $K_{\mathbf S}$. For $k\le2$ nontrivial trees the order is always graded, by $\kappa=\mathrm{inv}=h$.
+\end{teo}
+
+The proof is based on the computation of how $\kappa$ changes under an exchange.
+
+\begin{lema}\label{lema:kdelta}
+Let $R'$ be the result of an ascending exchange at a vertex $x$ of state $e$ that interchanges $v\in S_i$ with $w\in S_j$, $i<j$. With $c_i=c_i(e)=\sum_{l<i}n_l(e)\prod_{l'<l}\ell_{l'}(e)$ and $\Pi_{<i}=\prod_{l<i}\ell_l(e)$,
+$$\kappa(R')-\kappa(R)=\Pi_{<i}-(m_v-m_w)\,c_i .$$
+In particular, if $S_l[e_l]=\eta$ for all $l<i$, the exchange increases $\kappa$ by $1$.
+\end{lema}
+\begin{proof}
+Only the vertices of the configuration change, and $\kappa(y)$ depends only on $i(y)$ and on the state. Before, there are $x$ (weight $c_i(e)$) and the $m_v$ copies of $w$ in the states $e[i\leftarrow a]$; after, the copy of $w$ in $e$ and the $m_w$ copies of $v$ in $e[j\leftarrow b]$, each of which weighs $c_i(e)$ because the coordinate $j>i$ does not enter into $c_i$. We write $c_j(e)=c_i+n_i\Pi_{<i}+X$ with $X=\sum_{i<l<j}n_l\prod_{l'<l}\ell_{l'}$. In $e[i\leftarrow a]$, $n_i$ and $\ell_i$ become $n_i^{(a)}=n_i(a)$ and $\ell_i^{(a)}=\ell_i(a)$, with $\sum_an_i^{(a)}=n_i-1$ and $\sum_a\ell_i^{(a)}=\ell_i$, hence
+$$\sum_ac_j(e[i\leftarrow a])=m_vc_i+\Pi_{<i}(n_i-1)+X .$$
+Therefore $\kappa(R')-\kappa(R)=c_j(e)+m_wc_i-c_i-\sum_ac_j(e[i\leftarrow a])=\Pi_{<i}-(m_v-m_w)c_i$. If the trees earlier than $S_i$ are exhausted, $c_i=0$ and $\Pi_{<i}=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{teo:kgraduado}]
+For $k\le2$ nontrivial trees it is Corollary \ref{I-cor:reticulo} (dropping the $\eta$ does not change the order). Let $k\ge3$.
+
+\emph{Sufficiency.} $\kappa(R_{\min})=0$, since every vertex of $R_{\min}$ belongs to the first nontrivial tree of its state. It suffices to see that every ascending exchange increases $\kappa$ by $1$, and by Lemma \ref{lema:kdelta} it suffices to check $(m_v-m_w)c_i=\Pi_{<i}-1$ in every state in which an exchange can be made. In case (a) all arities are $1$ and all the $\ell$ equal $1$. In case (b), if $i=1$ or $S_1[e_1]=\eta$ there is nothing to prove; if $i=2$, $j=3$ and $S_1[e_1]\neq\eta$, every subtree of $S_1$ has $\ell-1=(p-1)n$ (induction: a vertex with $p$ inputs adds up the leaves of its $p$ inputs), hence $\Pi_{<2}-1=\ell_1(e)-1=(p-1)n_1(e)=\big((p+m-1)-m\big)c_2(e)$.
+
+\emph{Necessity.} Suppose that the order of $\Sh(\mathbf S)$ is graded, with rank function $\rho$, $\rho(R_{\min})=0$. By Proposition \ref{prop:kbloques}(ii) that of any $\Sh(S_1[e_1],\dots,S_k[e_k])$ is also graded (an interval of a graded poset is graded). Let us first see, by induction on $\sum_ln_l$, that $\rho=\kappa$. In $B_i\cong\prod_j\Sh(\mathbf S^{(i,j)})$, which is an interval, $\rho(R)=\rho(\bot_i)+\sum_j\rho_j(R_j)$, with $\rho_j=\kappa$ the rank function of $\Sh(\mathbf S^{(i,j)})$ (induction hypothesis). For $i=i_0$, $\bot_{i_0}=R_{\min}$ has rank $0=c_{i_0}$. For $i>i_0$, by Proposition \ref{prop:kbloques}(iii) and Lemma \ref{lema:kdelta} (at the root, with $c_{i_0}=0$),
+$$\rho(\bot_i)=\rho(R')+1=\sum_a\kappa\big(\bot_i(\mathbf S^{(i_0,a)})\big)+1=\kappa(R')+1=\kappa(\bot_i)=c_i(\mathbf S).$$
+Hence $\rho(R)=c_i(\mathbf S)+\sum_j\kappa(R_j)=\kappa(R)$. Consequently, every ascending exchange increases $\kappa$ by $1$, and by Lemma \ref{lema:kdelta}
+\begin{equation}\label{eq:kcond}
+(m_v-m_w)\,c_i(e)=\Pi_{<i}(e)-1
+\end{equation}
+for every state $e$ and every pair $i<j$ with $S_i[e_i],S_j[e_j]\ne\eta$, where $v$, $w$ are the roots of these (every state appears as the root of an interval, and at the root the exchange exists).
+
+Let $a<b<c$ be three indices. Taking leaves in the other trees and $e_a$ not a leaf, \eqref{eq:kcond} with $i=b$, $j=c$ says $(m_v-m_w)\,n_a(e_a)=\ell_a(e_a)-1$ for every vertex $v$ of $S_b$, every $w$ of $S_c$ and every subtree $S_a[e_a]\ne\eta$. Varying $v$ and $w$ separately, the arities are constant in $S_b$ and in $S_c$, say $r_b$ and $r_c$, and with $d=r_b-r_c$ every subtree of $S_a$ satisfies $\ell-1=dn$. For a vertex $u$ of $S_a$, applying this to the subtrees over its $m_u$ inputs (a leaf counts with $n=0$, $\ell=1$), $\ell(S_a[u])=\sum(\text{leaves over each input})=d\,(n(S_a[u])-1)+m_u$, and since also $\ell(S_a[u])-1=d\,n(S_a[u])$, we get $m_u=d+1$: all the arities of $S_a$ equal $r_a=d+1$ (and $d\ge0$). Thus, for all $a<b<c$, the three trees have constant arity and $r_b=r_a+r_c-1$. If $k=3$ this is (b). If $k\ge4$, the triples $(1,2,3)$ and $(1,2,4)$ give $r_3=r_4$; $(1,3,4)$ then gives $r_1=1$, and $(2,3,4)$ gives $r_2=1$; with $(1,2,3)$, $r_3=1=r_4$; and $(1,2,t)$ gives $r_t=r_2-r_1+1=1$ for all $t\ge3$: all the trees are linear.
+\end{proof}
+
+\begin{corol}\label{corol:krango}
+In case (b), the rank-generating polynomial is $K_{\mathbf S}$, with $c_1=0$, $c_2=n_1$ and $c_3=n_1+\ell_1n_2=n_1+((p-1)n_1+1)n_2$, and the rank of the maximum is
+$$\kappa(R_{\max})=n_1n_2+n_1n_3+n_2n_3+(p+m-2)\,n_1n_2n_3 .$$
+Moreover $K_{S_3,S_2,S_1}(q)=q^{\kappa(R_{\max})}K_{S_1,S_2,S_3}(q^{-1})$, since $(S_3,S_2,S_1)$ also satisfies (b) (with $p$ and $m$ interchanged) and its order is the dual one (Proposition \ref{prop:korden}(iv)).
+\end{corol}
+\begin{proof}
+In $R_{\max}$ each vertex of $S_3$ is crossed once, in a state with all of $S_1$ and $S_2$ (weight $c_3$); afterwards, over each of the $\ell_3=(m-1)n_3+1$ leaves of $S_3$, each vertex of $S_2$ is crossed once with all of $S_1$ (weight $n_1$), and those of $S_1$ weigh $0$. Thus $\kappa(R_{\max})=n_3(n_1+\ell_1n_2)+\ell_3n_1n_2$, which is the formula of the statement.
+\end{proof}
+
+\begin{ex}[Three corollas]\label{ex:kcorolas}
+Let $S_1=C_p$, $S_2=C_r$, $S_3=C_m$, with vertices $y$, $z$, $v$. Each block $B_i$ is a product of copies of the two-corolla problem, which has two shuffles: $B_1\cong\mathbf{2}^p$, $B_2\cong\mathbf{2}^r$, $B_3\cong\mathbf{2}^m$. There are three exchanges at the root: from the minimum $0_1$ of $B_1$ to the minimum $0_2$ of $B_2$, from the maximum $1_1$ of $B_1$ to $0_3$, and from $1_2$ to $1_3$. Therefore the maximal chains from $0_1$ to $1_3$ have length $r+2$ (through $B_2$) or $p+1+m$ (through $B_3$), and the order is graded if and only if $r=p+m-1$, in agreement with Theorem \ref{teo:kgraduado}. It is always a lattice: within each block, suprema and infima are those of $\mathbf 2^p$, $\mathbf 2^r$ or $\mathbf 2^m$; the supremum of $x\in B_1$ and $y\in B_2$ is $y$ if $x=0_1$ and $1_3$ otherwise; that of $x\in B_1$ and $y\in B_3$ is $y$ (all of $B_1$ lies below all of $B_3$, since $1_1<0_3$); and that of an element of $B_2$ and one of $B_3$ is $1_3$. Dually, the infimum of $x\in B_2$ and $y\in B_3$ is $x$ if $y=1_3$ and $0_1$ otherwise; that of $x\in B_1$ and $y\in B_3$ is $x$; and that of an element of $B_1$ and one of $B_2$ is $0_1$. In the graded case, $K_{\mathbf S}=(1+q)^p+q(1+q)^r+q^{p+1}(1+q)^m$; for example $K_{L_1,C_2,C_2}=1+2q+3q^2+3q^3+q^4$.
+\end{ex}
+
+\paragraph{The exchange order is a lattice.} In all the computed cases the exchange order is a lattice (Remark \ref{obs:kevid}), and we now prove it in general (Theorem \ref{teo:kreticulo}): for trees without stumps $S_1,\dots,S_k$, the exchange order of $\Sh(S_1,\dots,S_k)$ is a lattice. The proof follows the model of the weak order on permutations, which is a lattice whose elements are compared by inclusion of their sets of inversions (\cite{Bj84}, \cite[\S\S3.1--3.2]{BjBr05}); for linear trees our order is the multinomial lattice of \cite{BB94} (Proposition \ref{prop:korden}(v)). The role of the set of inversions is played by the family of the sets $\mathrm{Inv}_\lambda(R)$ of all the branches $\lambda$, and that of the transitive closure of the union, by a \emph{lazy shuffle} built from the bottom up. Comparison by pairs of trees does not work: for $k\ge3$ the restriction of a shuffle to two of the trees is not, in general, a shuffle of those two trees (Remark \ref{obs:kpares}).
+
+\emph{Branches, words and states.} The branches of a shuffle $R$ of $\mathbf S=(S_1,\dots,S_k)$ are the tuples $\lambda=(\lambda_1,\dots,\lambda_k)$ of leaves; for each $l$, the \emph{chain} $C_l(\lambda)$ is the set of vertices of $S_l$ below $\lambda_l$, ordered from the root. The \emph{word} $W_\lambda(R)$ is the sequence of vertices of $S_1\sqcup\dots\sqcup S_k$ (the \emph{letters}) of which the vertices on the path from the root of $R$ to the leaf $\lambda$ are copies; it is a shuffle of the chains $C_1(\lambda),\dots,C_k(\lambda)$, that is, it contains each letter of each chain exactly once, and those of each chain in their order. We write $u\prec_\lambda u'$ if $u$ appears before $u'$ in $W_\lambda(R)$, and for a letter $u$ we write $t(u)$ for the index of its tree. The set
+$$\mathcal G=\{(\lambda,u,u'):\ u\in C_l(\lambda),\ u'\in C_{l'}(\lambda),\ l<l'\}$$
+is the same for all the shuffles of $\mathbf S$, and
+$$\mathrm{Inv}(R)=\{(\lambda,u,u')\in\mathcal G:\ u'\prec_\lambda u\}=\bigsqcup_\lambda\mathrm{Inv}_\lambda(R)$$
+is the set of the \emph{branch inversions} of $R$. For a state $e=(e_1,\dots,e_k)$ (a tuple of edges) let $\Lambda(e)$ be the set of the branches $\lambda$ with $\lambda_l$ above $e_l$ (or equal to it) for all $l$, and we call the letters of $S_1[e_1]\sqcup\dots\sqcup S_k[e_k]$ \emph{pending at $e$}; if $S_i[e_i]\neq\eta$, $v_i(e)$ is its root. We recall two immediate facts from the definition of shuffle. If $x$ is a vertex of $R$ with state $e$, the subtree of $R$ above $x$ (with $x$) is a shuffle of $(S_1[e_1],\dots,S_k[e_k])$, so that the branches passing through $x$ are exactly those of $\Lambda(e)$; and for each $\lambda\in\Lambda(e)$, the letters of $W_\lambda(R)$ from $x$ on (including that of $x$) are exactly the letters pending at $e$ of the chains of $\lambda$, and those before $x$ are not pending. In particular the letter of $x$ is $v_{i(x)}(e)$.
+
+\emph{The words of the branches determine the shuffle.} If $\lambda\neq\mu$ are branches and $\lambda_l\neq\mu_l$, the paths from the root of $S_l$ to $\lambda_l$ and to $\mu_l$ share an initial segment and separate at a vertex $s_l(\lambda,\mu)$ of $S_l$, through distinct inputs; we call it the \emph{separating letter} of $\lambda$ and $\mu$ in $S_l$. The separating letters lie in $C_l(\lambda)\cap C_l(\mu)$, hence in both words, and there is at least one.
+
+\begin{prop}\label{prop:kfamilias}
+\begin{enumerate}[{\rm (i)}]
+\item For every shuffle $R$ and every pair of branches $\lambda\neq\mu$, the words $W_\lambda(R)$ and $W_\mu(R)$ coincide up to the first separating letter of $\lambda$ and $\mu$ that appears in them, inclusive (which is the same in both).
+\item Conversely, every family $(W_\lambda)_\lambda$, with $W_\lambda$ a shuffle of the chains $C_1(\lambda),\dots,C_k(\lambda)$, that satisfies the condition of (i) for every pair of branches (a \emph{consistent} family) is the family of words of a unique shuffle $R$. In particular $R\mapsto(W_\lambda(R))_\lambda$ and $R\mapsto\mathrm{Inv}(R)$ are injective.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) The paths from the root of $R$ to the leaves $\lambda$ and $\mu$ share an initial segment and separate at a vertex $x$, a copy of $v\in V(S_i)$, through distinct inputs $a\neq b$ of $v$. The leaves above the input $a$ of $x$ have their coordinate $i$ above the input $a$ of $v$, hence $\lambda_i$ is above $a$ and $\mu_i$ above $b$: $v=s_i(\lambda,\mu)$. A vertex $y$ before $x$ in the common segment, a copy of $u\in V(S_l)$, is left through the same input $c$ on both paths, hence $\lambda_l$ and $\mu_l$ are above the same input $c$ of $u$, and since each letter appears only once in each word, $u$ is not the separating letter in $S_l$. Thus the two words begin with the letters of the common segment up to and including $x$, the last of which, $v$, is the first separating letter.
+
+(ii) By induction on $\sum_ln_l$. If all the trees are $\eta$ there is a single branch, with the empty word, and a single shuffle. Otherwise all the words are nonempty, and by the condition (applied with a separating letter, which exists) all begin with the same letter, which is the first of some chain, that is, the root $r_i$ of some $S_i\neq\eta$. For each input $a$ of $r_i$, the branches with $\lambda_i$ above $a$ are the branches of $\mathbf S^{(i,a)}$, their chains are those of $\lambda$ without $r_i$, and the family of the words $W_\lambda$ without their first letter satisfies the condition (for two of these branches the separating letter in $S_i$ is not $r_i$, and the others do not change); by the induction hypothesis it is the family of a unique shuffle $R_a$ of $\mathbf S^{(i,a)}$, and $R=r_i[R_a]_a$ has the given family. It is the only one: the root of a shuffle with that family is a copy of $r_i$ (the first letter of any word), and by the root decomposition the subtrees above its inputs are shuffles of the $\mathbf S^{(i,a)}$ with the previous families. Finally, $\mathrm{Inv}_\lambda(R)$ determines $W_\lambda(R)$: it is the total order of the letters of $\lambda$ that extends the orders of the chains and in which $u'\prec u$ ($t(u)<t(u')$) if and only if $(\lambda,u,u')\in\mathrm{Inv}(R)$.
+\end{proof}
+
+Thus, $R\mapsto(W_\lambda(R))_\lambda$ identifies $\Sh(\mathbf S)$ with a subset of the product $\prod_\lambda M_\lambda$, where $M_\lambda$ is the set of the shuffles of the chains of $\lambda$ with the weak order (inclusion of inversions), which is the multinomial lattice \cite{BB94}. Theorem \ref{teo:kreticulo}(i) will say that the exchange order is the induced order; but $\Sh(\mathbf S)$ is not a sublattice of the product (Remark \ref{obs:kproducto}).
+
+\emph{The lazy shuffle.} For $X\subseteq\mathcal G$ we set $X_\lambda=\{(u,u'):(\lambda,u,u')\in X\}$ and
+$$U(X)=\{R\in\Sh(\mathbf S):\ X\subseteq\mathrm{Inv}(R)\}.$$
+
+\begin{defi}\label{defi:kperezoso}
+Let $X\subseteq\mathcal G$ and let $e$ be a state. An index $i$ with $S_i[e_i]\neq\eta$ is \emph{blocked by $X$ at $e$} if there exist $\lambda\in\Lambda(e)$ and a letter $u'$ pending at $e$, with $t(u')>i$, such that $(v_i(e),u')\in X_\lambda$. The \emph{lazy shuffle} $G(X)$ is built from the root: in each state $e$ in which some $S_l[e_l]$ is nontrivial, the smallest nontrivial index $i$ not blocked by $X$ at $e$ is crossed, that is, a copy of $v_i(e)$ is placed and one continues in the states $e[i\leftarrow a]$, $a\in\mathrm{in}(v_i(e))$.
+\end{defi}
+
+The lazy shuffle is well defined: the largest nontrivial index at $e$ is never blocked, because no letters of later trees remain pending. With $X=\emptyset$ no index is blocked and $G(\emptyset)=R_{\min}$. The word ``lazy'' alludes to the fact that, in each state, a later tree is advanced only when $X$ forces it.
+
+\begin{lema}\label{lema:kperezoso}
+Let $X\subseteq\mathcal G$.
+\begin{enumerate}[{\rm (i)}]
+\item $X\subseteq\mathrm{Inv}(G(X))$, that is, $G(X)\in U(X)$.
+\item If $R\in U(X)$ and $x$ is a vertex of $R$ with state $e$, the index $i(x)$ is not blocked by $X$ at $e$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(ii) For $\lambda\in\Lambda(e)$, the letter $v_{i(x)}(e)$ of $x$ precedes in $W_\lambda(R)$ all the other letters of the branch pending at $e$. If $(v_{i(x)}(e),u')\in X_\lambda$ with $u'$ pending, then $v_{i(x)}(e)\prec_\lambda u'$ and $(\lambda,v_{i(x)}(e),u')\notin\mathrm{Inv}(R)$, contradicting $X\subseteq\mathrm{Inv}(R)$.
+
+(i) Let $(\lambda,u,u')\in X$, with $t(u)=l<l'=t(u')$, and let $z$ be the first vertex on the path from the root of $G(X)$ to $\lambda$ that is a copy of $u$ or of $u'$; let $e$ be its state. If it is a copy of $u'$, then $u'\prec_\lambda u$ in $G(X)$, as desired. If it is a copy of $u$, then $u=v_l(e)$, $u'$ is pending at $e$ and $\lambda\in\Lambda(e)$, hence $l$ is blocked by $X$ at $e$; but the construction chose $l$ at $e$, and never chooses a blocked index.
+\end{proof}
+
+\emph{The key lemma.} We say that a vertex $x$ of a shuffle $R$, with state $e$, is \emph{$X$-bad} if $i(x)$ is not the index chosen by $G(X)$ at $e$. A shuffle with no $X$-bad vertices is $G(X)$: by induction from the root, each vertex is in the same state and is a copy of the same letter as in $G(X)$. More generally, if no vertex of $R$ above a vertex $y$ (including $y$), of state $e'$, is $X$-bad, the subtree of $R$ above $y$ is that of $G(X)$ built starting from the state $e'$; in particular $y$ is a copy of $v_{l}(e')$, with $l$ the index chosen by $G(X)$ at $e'$.
+
+\begin{lema}[Key Lemma]\label{lema:kclave}
+Let $X=\bigcup_{t\in T}\mathrm{Inv}(R_t)$ be the union of the sets of inversions of a finite (possibly empty) family of shuffles of $\mathbf S$. If $R\in U(X)$ and $R\neq G(X)$, there exists an ascending exchange $R^\circ\to R$ with $R^\circ\in U(X)$.
+\end{lema}
+\begin{proof}
+Since $R\neq G(X)$, $R$ has $X$-bad vertices; let $x$ be one with no $X$-bad vertices above it. Let $e$ be its state, $j=i(x)$, $w=v_j(e)$ its letter, and let $l$ be the index chosen by $G(X)$ at $e$: the smallest nontrivial index not blocked by $X$ at $e$. By Lemma \ref{lema:kperezoso}(ii), $j$ is not blocked, and since $j\neq l$, we have $l<j$. We write $v_l=v_l(e)$ and, for each input $b$ of $w$, $e^b=e[j\leftarrow b]$.
+
+\emph{Step 1: at each $e^b$, the index chosen by $G(X)$ is $l$.} Since $\Lambda(e^b)\subseteq\Lambda(e)$, the letters pending at $e^b$ are pending at $e$, $l\neq j$ and $v_l(e^b)=v_l$, the index $l$, which is nontrivial at $e^b$, is not blocked at $e^b$. Let $i<l$ with $S_i[e_i]\neq\eta$; let us see that $i$ is blocked at $e^b$ (and since $i\neq j$, $v_i(e^b)=v_i(e)=:v_i$). Since $i$ is blocked at $e$, there are $t\in T$, $\lambda\in\Lambda(e)$ and $u'$ pending at $e$ with $t(u')>i$ and $u'\prec_\lambda v_i$ in $R_t$. Let $\mu$ be the branch that coincides with $\lambda$ except, if $\lambda_j$ is not above the input $b$ of $w$, in the coordinate $j$, which we replace by a leaf above $b$. Then $\mu\in\Lambda(e^b)$ and, if $\mu\neq\lambda$, the only separating letter of $\lambda$ and $\mu$ is $w$; by Proposition \ref{prop:kfamilias}(i), $W_\lambda(R_t)$ and $W_\mu(R_t)$ coincide up to $w$ inclusive (if $\mu=\lambda$, trivially). There are two cases, which also cover the case $\mu=\lambda$ (they cannot be dispensed with: even if $\mu=\lambda$, one must check that the letter giving the blocking is still pending at $e^b$).
+\begin{itemize}
+\item If $v_i\prec_\lambda w$ in $R_t$, then $u'$ and $v_i$ lie in the common segment, and $u'\prec_\mu v_i$ in $R_t$. The letter $u'$ is pending at $e^b$: if $t(u')\neq j$ its coordinate has not changed, and $t(u')=j$ is impossible, because the letters of $S_j$ pending at $e$ are $w$ and those above $w$, and all of them come after $w$ in $W_\lambda(R_t)$, whereas $u'\prec_\lambda v_i\prec_\lambda w$. Thus $(v_i,u')\in\mathrm{Inv}_\mu(R_t)\subseteq X_\mu$ and $i$ is blocked at $e^b$.
+\item If $w\prec_\lambda v_i$ in $R_t$: since $l$ is not blocked at $e$ and $w$ is pending at $e$ with $t(w)=j>l$, $(v_l,w)\notin X_\lambda\supseteq\mathrm{Inv}_\lambda(R_t)$, that is, $v_l\prec_\lambda w$ in $R_t$. Then $v_l$ lies in the common segment and $v_l\prec_\mu w$. Moreover $w\prec_\mu v_i$: if it were $v_i\prec_\mu w$, $v_i$ would lie in the common segment and we would have $v_i\prec_\lambda w$. Hence $v_l\prec_\mu v_i$ in $R_t$, with $t(v_l)=l>i$ and $v_l$ pending at $e^b$, so that $(v_i,v_l)\in X_\mu$ and $i$ is blocked at $e^b$.
+\end{itemize}
+Therefore the smallest nontrivial index not blocked at $e^b$ is $l$.
+
+\emph{Step 2: the exchange.} The children of $x$ are not leaves ($S_l[e_l]\neq\eta$), and above them there are no $X$-bad vertices; by the observation preceding the lemma and Step 1, the child of $x$ over the input $b$ is a copy of $v_l(e^b)=v_l$, for all $b$. Thus all the inputs of $x$ are outputs of copies of one and the same vertex $v_l$ of $S_l$, $l<j$, and the exchange at $x$ (Definition \ref{defi:kintercambio}) gives a shuffle $R^\circ$ whose vertex in the state $e$ is a copy of $v_l$ with copies of $w$ above it; the exchange at that vertex of $R^\circ$ is ascending and gives back $R$ (the configuration is symmetric). By Proposition \ref{prop:korden}(i), $\mathrm{Inv}(R^\circ)=\mathrm{Inv}(R)\setminus\{(\lambda,v_l,w):\lambda\in\Lambda(e)\}$. Since $l$ is not blocked at $e$ and $w$ is pending at $e$ with $t(w)>l$, none of the removed triples is in $X$, and $R^\circ\in U(X)$.
+\end{proof}
+
+Step 1 is the only place where it is used that $X$ is a union of sets of inversions (through Proposition \ref{prop:kfamilias}(i)). For an arbitrary $X$ the statement is false: in $(L_1,L_1,C_2)$, with vertices $a$, $b$, $c$, and $X=\{(\lambda,a,b)\}$ for the branch $\lambda$ through the left input of $c$, $U(X)$ has two minimal elements, $bac$ and $c(ba|ab)$.
+
+\begin{teo}\label{teo:kreticulo}
+Let $S_1,\dots,S_k$ be trees without stumps.
+\begin{enumerate}[{\rm (i)}]
+\item For $R,R'\in\Sh(\mathbf S)$, $R\le R'$ if and only if $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$. In particular $G(\mathrm{Inv}(R))=R$.
+\item For every finite family $(R_t)_{t\in T}$, the lazy shuffle $G\big(\bigcup_t\mathrm{Inv}(R_t)\big)$ is the supremum of the family (for $T=\emptyset$, the minimum $R_{\min}$).
+\item $\Sh(\mathbf S)$ is a lattice. The infimum of $R$ and $R'$ is the supremum of the set of their common lower bounds and, also, the image under the reversal of the coordinates (Proposition \ref{prop:korden}(iv)) of the supremum of the images of $R$ and $R'$ in $\Sh(S_k,\dots,S_1)$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+Let $X=\bigcup_t\mathrm{Inv}(R_t)$ and $G=G(X)$. \emph{Claim: $G\le R$ for all $R\in U(X)$.} By induction on $\Phi(R)=|\mathrm{Inv}(R)|$: if $R=G$ it is trivial; otherwise, Lemma \ref{lema:kclave} gives $R^\circ\to R$ with $R^\circ\in U(X)$ and $\Phi(R^\circ)<\Phi(R)$ (Proposition \ref{prop:korden}(i)), and by induction $G\le R^\circ<R$.
+
+(i) If $R\le R'$, $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$ by Proposition \ref{prop:korden}(i). With the family $\{R\}$: $R\in U(\mathrm{Inv}(R))$, hence $G(\mathrm{Inv}(R))\le R$ by the claim; if they were distinct, by Proposition \ref{prop:korden}(i) $\mathrm{Inv}(G(\mathrm{Inv}(R)))\subsetneq\mathrm{Inv}(R)$, contradicting Lemma \ref{lema:kperezoso}(i). Thus $G(\mathrm{Inv}(R))=R$, and if $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$, then $R'\in U(\mathrm{Inv}(R))$ and $R=G(\mathrm{Inv}(R))\le R'$.
+
+(ii) By Lemma \ref{lema:kperezoso}(i), $\mathrm{Inv}(R_t)\subseteq X\subseteq\mathrm{Inv}(G)$, hence $R_t\le G$ by (i). If $R\ge R_t$ for all $t$, by (i) $X\subseteq\mathrm{Inv}(R)$, and $G\le R$ by the claim. For $T=\emptyset$, $G(\emptyset)=R_{\min}$.
+
+(iii) By (ii) all finite suprema exist, and in a finite poset with suprema of all its subsets (including the empty one) the supremum of the common lower bounds of $R$ and $R'$ is their infimum. The second description follows from the fact that the reversal of the coordinates is an anti-isomorphism.
+\end{proof}
+
+The proof also gives a description of the supremum, local and from the bottom up: in each state one crosses the first tree that none of the $R_t$ forces to be delayed. For linear trees (a single branch) Theorem \ref{teo:kreticulo} is the fact that the multinomial order is a lattice \cite{BB94}; for $k=2$ it recovers that the exchange order is the lattice $\J(V(S)^{\op}\times V(T))$ of \cite{HM} (Corollary \ref{I-cor:reticulo}), up to distributivity, which for $k\ge3$ already fails for linear trees: the order of $(L_1,L_1,L_1)$ is the weak order on the permutations of $\{1,2,3\}$, a hexagon, which is not distributive.
+
+\begin{ex}
+In Example \ref{ex:kcontra}, let $R=bac$ and $R'=ac(b|b)$. Then $X=\mathrm{Inv}(R)\cup\mathrm{Inv}(R')$ contains $(\lambda,a,b)$ and $(\lambda,b,c)$ for the two branches. At the root, $1$ is blocked (by $(a,b)$) and so is $2$ (by $(b,c)$); the lazy shuffle crosses $c$. Over each input of $c$, $1$ is still blocked by $(a,b)$, and $b$ is crossed and then $a$: $R\vee R'=c(ba|ba)=R_{\max}$, in agreement with the diagram of Example \ref{ex:kcontra}.
+\end{ex}
+
+\begin{corol}\label{corol:kmultinomial}
+$R\le R'$ if and only if $W_\lambda(R)\le W_\lambda(R')$ in the multinomial lattice $M_\lambda$ for every branch $\lambda$. That is, $R\mapsto(W_\lambda(R))_\lambda$ is an order embedding of $\Sh(\mathbf S)$ into $\prod_\lambda M_\lambda$, with image the consistent families.
+\end{corol}
+\begin{proof}
+It is Theorem \ref{teo:kreticulo}(i), since the order of $M_\lambda$ is the inclusion of $\mathrm{Inv}_\lambda$, together with Proposition \ref{prop:kfamilias}.
+\end{proof}
+
+\begin{obs}[The image is not a sublattice]\label{obs:kproducto}
+Let $S_1=C_2$, $S_2=S_3=L_1$, with vertices $a$, $b$, $c$, $R=a(bc|cb)$ and $R'=ba(c|c)$. The branches are the two inputs of $a$; in the product $M_{\lambda}\times M_{\mu}$ the supremum of $(abc,acb)$ and $(bac,bac)$ is $(bac,cba)$, which is not consistent (the words must begin with the same letter). In $\Sh(\mathbf S)$ the supremum is $G(X)$: at the root $1$ is blocked (by $(a,b)$ in both branches) and so is $2$ (by $(b,c)$ in the branch $\mu$), hence $c$ is crossed, then $b$ ($1$ is still blocked by $(a,b)$) and finally $a$: $R\vee R'=cba$, whose two words are $cba$, strictly greater than the supremum $(bac,cba)$ in the product. Thus the supremum of $\Sh(\mathbf S)$ is not computed branch by branch, and that is why the proof goes through the lazy shuffle and not through a transitive closure on each branch. The two joins and the inconsistency are certified in Lean (Table~\ref{0-tab:lean}); in $\Sh(\mathbf S)$, $cba$ is the only upper bound of $R$ and $R'$.
+\end{obs}
+
+\begin{obs}[Comparison by pairs of trees]\label{obs:kpares}
+A natural idea would be to encode $R$ by the family of its restrictions to each pair of trees $S_i$, $S_j$, each one an ideal of $V(S_i)^{\op}\times V(S_j)$ as in Theorem \ref{I-teo:reticulo}. For $k\ge3$ it does not work: in $(L_1,L_1,C_2)$ the shuffle $c(ab|ba)$ crosses $a$ before $b$ over one input of $c$ and after it over the other, so that the relative position of $a$ and $b$ depends on the branch and there is no restriction to $(S_1,S_2)$. It is the same phenomenon that prevents gradedness (Example \ref{ex:kcontra}). What does work is the encoding by branches: $\mathrm{Inv}(R)$ records, for each pair of vertices of distinct trees, the set of branches in which they are crossed in inverted order. The word-level reading of the example is certified in Lean, not the formulation with ideals of $V(S_i)^{\op}\times V(S_j)$ (Table~\ref{0-tab:lean}).
+\end{obs}
+
+\begin{obs}[Checks of Theorem \ref{teo:kreticulo}]\label{obs:kevidret}
+\fichero{scripts/shuffle_klattice.py} (less than half a minute) checks: that the shuffles are exactly the consistent families of words (Proposition \ref{prop:kfamilias}) by enumeration of all the families in seven small lists; the two Remarks \ref{obs:kproducto} and \ref{obs:kpares}; and, in the lists of three trees with at most two vertices (arities $\le3$) with at most $80$ shuffles ($258$ lists) and in four others with $k=3,4$, that $\mathrm{Inv}$ is injective, that each exchange strictly enlarges it, that the order is inclusion, that $G(\mathrm{Inv}(R))=R$, that $G(\mathrm{Inv}(R)\cup\mathrm{Inv}(R'))$ is the supremum for every pair, that the order is a lattice, and (in the orders with at most $40$ elements) Lemma \ref{lema:kclave} as it is proved: for every pair, every $R\in U(X)$ different from $G(X)$ has an $X$-bad vertex with no $X$-bad vertices above it whose children are copies of $v_l$, and the exchange at it stays in $U(X)$. A longer computation with the same code, which is not in the repository, gave the same result (the order is the inclusion of the $\mathrm{Inv}$, it is a lattice and the lazy shuffle is the supremum, in all pairs or in random samples of pairs) in the $4239$ orders of triples of trees with at most three vertices (arities $\le3$) with at most $1500$ elements, in $185$ of quadruples of trees with at most two vertices (arities $\le2$) and in $6$ of quintuples of trees with one vertex, with at most $3000$ elements.
+\end{obs}
+
+\begin{obs}[Evidence and checks]\label{obs:kevid}
+\fichero{scripts/shuffle_krank.py} enumerates the $k$-fold shuffles as trees and checks: that their number is that of Proposition \ref{prop:reck}; that the distributions of $\mathrm{inv}$, $\kappa$ and $(\mathrm{inv},\mathrm{coinv})$, computed vertex by vertex according to Definition \ref{defi:kstat}, are $F$, $K$ and $G$ ($943$ lists with $k=3,4$); Proposition \ref{prop:kinversion} and Theorem \ref{teo:kN} in those lists; that for $k=2$ $\mathrm{inv}(R)=|B_R|$ ($300$ pairs); the multinomial for $(n_1,n_2,n_3)\in\{0,\dots,3\}^3$; and, in $505$ lists with $k=3,4$ and at most $250$ shuffles, that the exchange order is acyclic, that each exchange is a cover relation, that $R_{\min}$ and $R_{\max}$ are the minimum and the maximum, the duality of Proposition \ref{prop:korden}(iv), that it is graded exactly in the cases of Theorem \ref{teo:kgraduado} (with rank $\kappa$), and that it is a lattice. In addition, for the lattice property (Theorem \ref{teo:kreticulo}), with the same code: the $3027$ orders of triples of trees with at most three vertices (arities $\le3$) and of quadruples of trees with at most two vertices (arities $\le2$) that have between $251$ and $1500$ elements are all lattices, and exactly the $42$ predicted by Theorem \ref{teo:kgraduado} are graded (about nine minutes; it is not in the program). The sum $\Phi(R)$ of Proposition \ref{prop:korden}(i) is another statistic with a $q$-recursion (the weight of choosing $S_i$ is $\sum_{l<i}D_l\prod_{l'\ne l}\ell_{l'}$, with $D_l$ the sum of the depths of the leaves of $S_l$) that grows strictly at each exchange, by the number of branches passing through the vertex; the program also checks this. In contrast, neither $\mathrm{inv}$ nor $\kappa$ is monotone in general: in $(L_1,C_2,L_1)$, with vertices $a$, $b$, $c$, the exchange at the root of $b(ca|ca)$, which gives $cb(a|a)$, leaves $\mathrm{inv}=\kappa=3$.
+\end{obs}
+
+
+\paragraph{Relation to the literature.} For $k=2$ the lattice is that of Hoffbeck and Moerdijk \cite{HM}, and for linear trees it is the multinomial lattice \cite{BB94}; \cite{HeM,HiM} describe the $k$-fold shuffles, but we do not know of any work that studies an order, a grading or a lattice structure on them, nor the $q$-recursions of Proposition \ref{prop:kqrec}; for two trees, Hoffbeck and Moerdijk \cite[Cor.~4.4]{HM} give the distributive lattice, and the proof of Theorem \ref{teo:kreticulo} follows the model of the inversion sets of Björner \cite{Bj84,BjBr05}.
+\section{The two bracketings: recursions and comparison}\label{sec:parentesis}
+
+In this section the trees carry their external edges (Remark \ref{obs:hojas}) and may have stumps, unless stated otherwise; recall that the number $\sh(R',U)$ of shuffles of two trees depends only on $V(R')$ and $V(U)$. We write
+$$\lambda_L(S,T,U)=\sum_{R'\in\Sh(S,T)}\sh(R',U),\qquad \lambda_R(S,T,U)=\sum_{R'\in\Sh(T,U)}\sh(S,R').$$
+For trees without stumps, by Proposition \ref{prop:iterado}, $\lambda_L(S,T,U)$ and $\lambda_R(S,T,U)$ are the numbers of triple shuffles consistent in $(S,T)$ and in $(T,U)$, that is, those coming from $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ and from $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ in the sense of Remark \ref{obs:categorico}; everything that follows consists of statements about these numbers.
+
+\begin{prop}\label{prop:recL}
+Let $S=C_m[S_1,\dots,S_m]$, $T=C_n[T_1,\dots,T_n]$ and $U=C_p[U_1,\dots,U_p]$ be arbitrary trees (not $\eta$). Then
+\begin{align*}
+\sh(S,T,U)&=\prod_{i=1}^m\sh(S_i,T,U)+\prod_{j=1}^n\sh(S,T_j,U)+\prod_{k=1}^p\sh(S,T,U_k),\\
+\lambda_L(S,T,U)&=\prod_{i=1}^m\lambda_L(S_i,T,U)+\prod_{j=1}^n\lambda_L(S,T_j,U)+\sum_{R'\in\Sh(S,T)}\prod_{k=1}^p\sh(R',U_k).
+\end{align*}
+Moreover $\lambda_L(\eta,T,U)=\sh(T,U)$, $\lambda_L(S,\eta,U)=\sh(S,U)$ and $\lambda_L(S,T,\eta)=\sh(S,T)$, and likewise for $\sh(S,T,U)$.
+\end{prop}
+\begin{proof}
+The first is Proposition \ref{prop:reck}. For the second, if $R'=x[R'_1,\dots,R'_q]$ is a shuffle of $S$ and $T$ (which is not $\eta$), \eqref{0-eq:rec} gives $\sh(R',U)=\prod_l\sh(R'_l,U)+\prod_k\sh(R',U_k)$, and we sum over $R'$. By the decomposition of shuffles by the root (proof of Theorem \ref{I-teo:reticulo}), the $R'$ whose root is a copy of the root of $S$ correspond bijectively to the families $(R'_1,\dots,R'_m)\in\prod_i\Sh(S_i,T)$, hence
+$$\sum_{R'\text{ with root in }S}\ \prod_{i}\sh(R'_i,U)=\prod_i\sum_{R'_i\in\Sh(S_i,T)}\sh(R'_i,U)=\prod_i\lambda_L(S_i,T,U),$$
+and similarly for the $R'$ with root in $T$; the second summands give the last term. The cases with $\eta$ follow from $\Sh(\eta,T)=\{T\}$, $\Sh(S,\eta)=\{S\}$ and $\sh(R',\eta)=1$; for the triple product, from Proposition \ref{prop:reck}.
+\end{proof}
+
+The only difference between the two recursions is in the last term: $\prod_k\sum_{R'}$ in the triple product versus $\sum_{R'}\prod_k$ in the left bracketing. This is the translation of Proposition \ref{prop:iterado}: when the root crosses that of $U$, in a triple shuffle each of the $p$ inputs chooses its shuffle of $(S,T)$ independently, while in a consistent one all must choose the same. The last term is still a sum over $\Sh(S,T)$; we eliminate it with an auxiliary recursion. Let $\sh^\circ(R',A)$ be the number of shuffles of $R'$ and $A$ whose root is a vertex of $R'$, that is, $\prod_l\sh(R'_l,A)$ if $R'=x[R'_1,\dots,R'_q]$ and $0$ if $R'=\eta$, and for lists of trees $\mathcal A$, $\mathcal B$ let
+$$\lambda(S,T;\mathcal A;\mathcal B)=\sum_{R'\in\Sh(S,T)}\ \prod_{A\in\mathcal A}\sh^\circ(R',A)\prod_{B\in\mathcal B}\sh(R',B).$$
+
+\begin{prop}\label{prop:lambda}
+$\lambda$ is determined by the following rules:
+\begin{enumerate}[(1)]
+\item $\lambda(S,T;\mathcal A;\eta,\mathcal B)=\lambda(S,T;\mathcal A;\mathcal B)$;
+\item $\lambda(S,T;\mathcal A;B,\mathcal B)=\lambda(S,T;B,\mathcal A;\mathcal B)+\lambda(S,T;\mathcal A;B_1,\dots,B_q,\mathcal B)$ if $B=C_q[B_1,\dots,B_q]$;
+\item $\lambda(\eta,\eta;\mathcal A;\varnothing)$ equals $1$ if $\mathcal A=\varnothing$ and $0$ otherwise;
+\item if $S$ or $T$ is not $\eta$, $\lambda(S,T;\mathcal A;\varnothing)=\prod_i\lambda(S_i,T;\varnothing;\mathcal A)+\prod_j\lambda(S,T_j;\varnothing;\mathcal A)$, where the first product is omitted if $S=\eta$ and the second if $T=\eta$.
+\end{enumerate}
+In particular $\lambda_L(S,T,U)=\lambda(S,T;\varnothing;U)$ and $\lambda_R(S,T,U)=\lambda(U,T;\varnothing;S)$.
+\end{prop}
+\begin{proof}
+(1) because $\sh(R',\eta)=1$. (2) because $\sh(R',B)=\sh^\circ(R',B)+\prod_k\sh(R',B_k)$, which is \eqref{0-eq:rec} if $R'\ne\eta$ and $1=0+1$ if $R'=\eta$; it suffices to expand the product. (3) because $\Sh(\eta,\eta)=\{\eta\}$ and $\sh^\circ(\eta,A)=0$. (4) If the root of $R'$ is the root of $S$, $R'=x[R'_1,\dots,R'_m]$ with $R'_i\in\Sh(S_i,T)$, and $\prod_A\sh^\circ(R',A)=\prod_i\prod_A\sh(R'_i,A)$; summing over the independent families $(R'_i)$ leaves $\prod_i\lambda(S_i,T;\varnothing;\mathcal A)$. Likewise if it is the root of $T$. The rules determine $\lambda$ because each step decreases $\bigl(n_S+n_T,\ \sum_{B\in\mathcal B}n_B,\ |\mathcal B|\bigr)$ lexicographically. The last claim is the definition of $\lambda_L$ and, for $\lambda_R$, Corollary \ref{corol:simetria} below.
+\end{proof}
+
+The recursion is analogous to that of $\sh(S_1,\dots,S_k)$: a tree $B$ in the free list $\mathcal B$ either waits for the root of $R'$ to be crossed (it passes to $\mathcal A$) or crosses its root first (it is replaced by its inputs); when $\mathcal B$ becomes empty, the root of $R'$ is crossed, which is that of $S$ or that of $T$, and above each input the trees in $\mathcal A$ become free again.
+
+\begin{lema}\label{lema:sumaprod}
+Let $x_{R,k}$ be natural numbers, with $R$ in a finite set $\mathcal S$ and $1\le k\le p$. If $p\ge 1$,
+$$\sum_{R\in\mathcal S}\prod_{k=1}^p x_{R,k}\ \le\ \prod_{k=1}^p\sum_{R\in\mathcal S}x_{R,k},$$
+and the inequality is strict if $p\ge 2$, $|\mathcal S|\ge 2$ and all the $x_{R,k}$ are $\ge 1$.
+\end{lema}
+\begin{proof}
+The right-hand side is the sum of $\prod_k x_{R_k,k}$ over all $p$-tuples $(R_1,\dots,R_p)\in\mathcal S^p$, and the left-hand side is the sum over the constant tuples. Under the additional hypotheses, a tuple with $R_1\ne R_2$ contributes at least $1$. (For $p=0$ the statement is false: the left-hand side is $|\mathcal S|$ and the right-hand side is $1$; this is the origin of the last example of Remark \ref{obs:tocones}.)
+\end{proof}
+
+\begin{teo}\label{teo:comparacion}
+Let $S$, $T$ be arbitrary trees and $U$ a tree without stumps.
+\begin{enumerate}[{\rm (a)}]
+\item $\lambda_L(S,T,U)\le\sh(S,T,U)$.
+\item If $S=\eta$, $T=\eta$, or $U$ is linear or $\eta$, then $\lambda_L(S,T,U)=\sh(S,T,U)$.
+\item If $S\ne\eta$, $T\ne\eta$ and $U$ is neither linear nor $\eta$, then $\lambda_L(S,T,U)<\sh(S,T,U)$.
+\end{enumerate}
+Consequently, for trees without stumps other than $\eta$, $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ sees all the triple shuffles (all are consistent in $(S,T)$) if and only if $U$ is linear.
+\end{teo}
+\begin{proof}
+By induction on $n_S+n_T+n_U$. If any of the three is $\eta$, the two quantities coincide by the base cases of Proposition \ref{prop:recL}. Otherwise $U=C_p[U_1,\dots,U_p]$, with $p\ge1$ since it has no stumps, and we compare the two recursions of Proposition \ref{prop:recL} term by term. The first two terms satisfy $\prod_i\lambda_L(S_i,T,U)\le\prod_i\sh(S_i,T,U)$ and the same with the $T_j$, by induction. For the third, by Lemma \ref{lema:sumaprod} (with $p\ge1$) and induction (the $U_k$ have no stumps),
+$$\sum_{R'\in\Sh(S,T)}\prod_k\sh(R',U_k)\ \le\ \prod_k\lambda_L(S,T,U_k)\ \le\ \prod_k\sh(S,T,U_k).\qquad(\dagger)$$
+This proves (a). For (b), if $U$ is linear, $p=1$ and $U_1$ is linear or $\eta$: the first inequality of $(\dagger)$ is an equality and the others are so by induction. For (c), if $p\ge2$, the first inequality of $(\dagger)$ is strict by Lemma \ref{lema:sumaprod}: $\sh(S,T)\ge2$, because the two summands of \eqref{0-eq:rec} are $\ge1$, and all the $\sh(R',U_k)$ are $\ge1$. If $p=1$, $U_1$ has no stumps and is neither linear nor $\eta$, and the second inequality is strict by induction, since all the factors are $\ge1$. The consequence is Proposition \ref{prop:iterado}.
+\end{proof}
+
+For trees without stumps one can also exhibit a triple shuffle that is missing in (c): since $U$ is not linear, it has two distinct leaves $\ell,\ell'$, and the triple shuffle that first crosses all the vertices of $U$ and places on the edges ending in $\ell$ and in $\ell'$ two distinct shuffles of $S$ and $T$ (they exist because $\sh(S,T)\ge2$) is not consistent in $(S,T)$, by (R2) and Theorem \ref{I-teo:reticulo}.
+
+\begin{corol}\label{corol:simetria}
+$\lambda_R(S,T,U)=\lambda_L(U,T,S)$ and $\sh(S,T,U)=\sh(U,T,S)$. Hence, if $S$ has no stumps, $\lambda_R(S,T,U)\le\sh(S,T,U)$, and if moreover $S,T,U\ne\eta$, equality holds if and only if $S$ is linear.
+\end{corol}
+\begin{proof}
+Swapping the coordinates, $(f,g)\mapsto(g,f)$, is a bijection $\Sh(T,U)\to\Sh(U,T)$ that preserves the shape of the trees, and $\sh(S,R')=\sh(R',S)$; summing, $\lambda_R(S,T,U)=\lambda_L(U,T,S)$. The symmetry of $\sh(S,T,U)$ is clear (permute the coordinates of the edges). The rest is Theorem \ref{teo:comparacion} applied to $(U,T,S)$.
+\end{proof}
+
+\begin{prop}\label{prop:hojasU}
+$\lambda_L(S,T,U)$ depends on $U$ only through the poset $V(U)$; symmetrically, $\lambda_R(S,T,U)$ depends only on $V(S)$. By contrast, $\lambda_L$ does depend on the external edges of $S$ and $T$ (Corollary \ref{corol:corolas}). In particular, for all $p\ge1$,
+$$\lambda_L(S,T,C_p)=\sh(S,T,L_1)=\sum_{R'\in\Sh(S,T)}|\J(V(R'))|.$$
+\end{prop}
+\begin{proof}
+Each $\sh(R',U)$ depends only on $V(R')$ and $V(U)$. Since $V(C_p)=V(L_1)$, $\lambda_L(S,T,C_p)=\lambda_L(S,T,L_1)$, which equals $\sh(S,T,L_1)$ by Theorem \ref{teo:comparacion}(b), and $\sh(R',L_1)=|\J(V(R'))|$.
+\end{proof}
+
+\section{Three corollas and minimality}
+
+\begin{corol}\label{corol:corolas}
+For corollas $C_m$, $C_n$, $C_p$ ($m,n,p\ge0$),
+\begin{gather*}
+\sh(C_m,C_n,C_p)=2^m+2^n+2^p,\\ \lambda_L(C_m,C_n,C_p)=2+2^m+2^n,\qquad \lambda_R(C_m,C_n,C_p)=2+2^n+2^p.
+\end{gather*}
+Hence, for $m,n,p\ge1$: $\lambda_L=\sh$ if and only if $p=1$; $\lambda_R=\sh$ if and only if $m=1$; and $\lambda_L=\lambda_R$ if and only if $m=p$.
+\end{corol}
+\begin{proof}
+If the root of a triple shuffle is the vertex of $C_m$, above it there are $m$ independent shuffles of $(\eta,C_n,C_p)$, that is, of $C_n$ and $C_p$, and $\sh(C_n,C_p)=2$; this gives the three summands $2^m$, $2^n$ and $2^p$. The shuffles of $C_m$ and $C_n$ are $R'_1=C_m[C_n,\dots,C_n]$ and $R'_2=C_n[C_m,\dots,C_m]$, and by \eqref{0-eq:rec}, $\sh(R'_1,C_p)=\sh(C_n,C_p)^m+\sh(R'_1,\eta)^p=2^m+1$; similarly $\sh(R'_2,C_p)=2^n+1$. The formula for $\lambda_R$ follows from Corollary \ref{corol:simetria}, and the equivalences from the injectivity of $k\mapsto 2^k$.
+\end{proof}
+
+Note that $\lambda_L(C_m,C_n,C_p)$ does not depend on $p$ (Proposition \ref{prop:hojasU}), and that with $p=0$ the formulas give $\lambda_L>\sh$, as in Remark \ref{obs:tocones}.
+
+\begin{prop}\label{prop:minimal}
+\begin{enumerate}[{\rm (a)}]
+\item If any of $S,T,U$ is $\eta$, $\lambda_L(S,T,U)=\lambda_R(S,T,U)=\sh(S,T,U)$.
+\item If $S$ and $U$ are linear, $\lambda_L=\lambda_R=\sh$; and $\lambda_L(S,T,S)=\lambda_R(S,T,S)$ for all $S$, $T$.
+\item If $\lambda_L(S,T,U)\ne\lambda_R(S,T,U)$, then $n_S+n_T+n_U\ge3$, and if it equals $3$ the triple is $(C_m,C_n,C_p)$ with $m\ne p$.
+\end{enumerate}
+In particular, among the triples of trees without stumps, those with the smallest total number of vertices having $\lambda_L\ne\lambda_R$ are the $(C_m,C_n,C_p)$ with $m\ne p$, and among them those with the fewest leaves are $(L_1,L_1,C_2)$ and $(C_2,L_1,L_1)$, with $6\ne8$ (Example \ref{ex:noasoc}).
+\end{prop}
+\begin{proof}
+(a) By the base cases of Proposition \ref{prop:recL} and Corollary \ref{corol:simetria}. (b) By Theorem \ref{teo:comparacion}(b) and Corollary \ref{corol:simetria}, which also gives $\lambda_R(S,T,S)=\lambda_L(S,T,S)$. (c) By (a) none of the three is $\eta$, hence each has at least one vertex; with three vertices in total, each has exactly one and is a corolla, and Corollary \ref{corol:corolas} applies. With $m,n,p\ge1$ and $m\ne p$, $m+n+p\ge4$, with equality exactly for $(1,1,2)$ and $(2,1,1)$.
+\end{proof}
+
+If $m=p$, the two bracketings of $(C_m,C_n,C_m)$ are isomorphic by the symmetry $X\otimes Y\cong Y\otimes X$ of the tensor product: $(X\otimes Y)\otimes X\cong X\otimes(X\otimes Y)\cong X\otimes(Y\otimes X)$. For $m\ne p$, the argument of Example \ref{ex:noasoc} (which there counts the maximal nondegenerate dendrices of each bracketing) should give $\lambda_L\ne\lambda_R$ maximal dendrices, and hence nonisomorphic products; we have verified this only in that example. The non-associativity of the tensor product is known (\cite[\S6.3]{HHM}, \cite[Appendix A.4]{HiM}); the above specifies which are, in this sense, the smallest examples.
+
+\section{When do the two bracketings coincide?}\label{sec:coinciden}
+
+The sufficient conditions of Proposition \ref{prop:minimal} ($\eta$ among the three, $S=U$, or $S$ and $U$ linear) are not necessary for the equality $\lambda_L=\lambda_R$. Among all triples of trees without stumps with at most three vertices and at most three inputs per vertex each ($52^3=140\,608$ triples) there are exactly eight with $\lambda_L=\lambda_R$ that satisfy none of them: the four in the following table and their reverses $(U,T,S)$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh(S,T,U)$ & $\lambda_L$ & $\lambda_R$\\
+\midrule
+$(C_2[L_1,\eta],\ C_2,\ C_2)$ & 38 & 28 & 28\\
+$(C_2[L_2,\eta],\ C_2,\ C_2)$ & 88 & 60 & 60\\
+$(C_1[C_2[C_3,\eta]],\ C_2,\ C_2)$ & 82 & 60 & 60\\
+$(C_2[C_2[C_3,\eta],\eta],\ C_3,\ C_3)$ & 332 & 200 & 200\\
+\bottomrule
+\end{tabular}
+\end{center}
+In all of them the two sets of consistent triple shuffles are distinguished by a finer invariant: the number of trees with a given number of vertices. For example, for $(C_2[L_1,\eta],C_2,C_2)$ the triple shuffles have between $8$ and $11$ vertices, and the distribution is $(4,6,8,10)$ for those consistent in $(S,T)$ and $(2,4,12,10)$ for those consistent in $(T,U)$. This is why the natural conjecture does not refer to the numbers, but to the multisets of shapes.
+
+\begin{conj}\label{conj:asoc}
+For trees $S$, $T$, $U$ without stumps, the multisets of shapes (trees up to isomorphism) of the triple shuffles consistent in $(S,T)$ and of those consistent in $(T,U)$ coincide if and only if one of the three is $\eta$, $S\cong U$, or $S$ and $U$ are linear.
+\end{conj}
+
+The ``if'' implication is immediate: with $\eta$ or with $S$, $U$ linear, both sets are all of $\Sh(S,T,U)$ (Proposition \ref{prop:minimal} and Proposition \ref{prop:iterado}); if $S\cong U$, the exchange of coordinates $(e,f,g)\mapsto(g,f,e)$ carries one to the other preserving shapes. In the other direction, the conjecture has been verified on the $1322$ triples of trees without stumps with at most three vertices and three inputs per vertex each, with $\sh(S,T,U)\le300$, that satisfy none of the three conditions (\fichero{scripts/shuffle_assoc.py}); an exploratory computation, not included in the repository, extends it to the $5750$ with $\sh\le3000$. If the consistent triple shuffles are the maximal dendrices of each bracketing, as in Example \ref{ex:noasoc}, the conjecture would imply that $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ and $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ can be isomorphic only in those cases.
+
+
+\section{Monotonicity and isolation of the coincidences}\label{sec:aislamiento}
+
+As in Section \ref{sec:parentesis}, the trees carry their external edges and $\lambda_R(S,T,U)=\lambda_L(U,T,S)$ (Corollary \ref{corol:simetria}). For open trees (without stumps), $\Lft(S,T,U)$ and $\Rgt(S,T,U)$ denote the sets of triple shuffles consistent in $(S,T)$ and in $(T,U)$; by Proposition \ref{prop:iterado}, $\Lft(S,T,U)$ is in bijection, preserving shape, with the pairs $(R',R'')$, $R'\in\Sh(S,T)$, $R''\in\Sh(R',U)$ (the shape of the triple shuffle is that of $R''$), and $|\Lft|=\lambda_L$; the same for $\Rgt$. We call a triple \emph{trivial} if one of the three trees is $\eta$, $S\cong U$, or $S$ and $U$ are linear: for these $\Lft$ and $\Rgt$ have the same multisets of shapes (see the discussion following Conjecture \ref{conj:asoc}). We write $L_k$ for the linear tree with $k$ vertices ($L_0=\eta$) and, given a tree $S=C_m[S_1,\dots,S_m]$ and $j\ge0$,
+$$S^{+j}=C_{m+j}[S_1,\dots,S_m,\underbrace{\eta,\dots,\eta}_{j}]$$
+for the tree obtained by adding $j$ leaves to the root; thus $C_m=(C_0)^{+m}$. Since $V(S^{+j})=V(S)$, Proposition \ref{prop:hojasU} gives $\lambda_R(S^{+j},T,U)=\lambda_R(S,T,U)$.
+
+The evidence and what remains open are in Section \ref{sec:abierto}.
+
+We use the function $\lambda(S,T;\mathcal A;\mathcal B)$ of Proposition \ref{prop:lambda} and its rules (1)--(4). Recall that $\lambda(S,T;\varnothing;\mathcal B)=\sum_{R'\in\Sh(S,T)}\prod_{B\in\mathcal B}\sh(R',B)$, so that $\lambda_L(S,T,U)=\lambda(S,T;\varnothing;U)$.
+
+\begin{lema}\label{lema:lampos}
+$\lambda(S,T;\varnothing;\mathcal B)\ge1$ for all $S$, $T$, $\mathcal B$. In particular $\lambda_L(S,T,U)\ge1$.
+\end{lema}
+\begin{proof}
+$\Sh(S,T)$ is nonempty ($\sh(S,T)\ge1$) and each product $\prod_B\sh(R',B)$ is $\ge1$.
+\end{proof}
+
+\begin{lema}[Monotonicity of $\lambda$]\label{lema:monolam}
+Let $S=C_m[S_1,\dots,S_m]$, $x$ an arbitrary tree and $S'=C_{m+1}[x,S_1,\dots,S_m]$. For all $T$, $\mathcal A$, $\mathcal B$,
+$$\lambda(S,T;\mathcal A;\mathcal B)\le\lambda(S',T;\mathcal A;\mathcal B).$$
+In particular $\lambda_L(S,T,U)\le\lambda_L(S',T,U)$ and $\Lambda(S,T;\mathcal U)\le\Lambda(S',T;\mathcal U)$ for every list $\mathcal U$, where $\Lambda(S,T;\mathcal U)=\sum_{R'\in\Sh(S,T)}\prod_{U\in\mathcal U}\sh(R',U)=\lambda(S,T;\varnothing;\mathcal U)$.
+\end{lema}
+\begin{proof}
+By induction on $\bigl(n_T,\ \sum_{B\in\mathcal B}n_B,\ |\mathcal B|\bigr)$ in lexicographic order. If $\mathcal B$ starts with $\eta$ or with a tree $B=C_q[B_1,\dots,B_q]$, rules (1) and (2) rewrite both sides in the same way, with smaller arguments, and the induction hypothesis suffices. If $\mathcal B=\varnothing$, since $S$ and $S'$ are not $\eta$ rule (4) gives
+$$\lambda(S',T;\mathcal A;\varnothing)=\lambda(x,T;\varnothing;\mathcal A)\prod_{i}\lambda(S_i,T;\varnothing;\mathcal A)+\prod_j\lambda(S',T_j;\varnothing;\mathcal A),$$
+and the same expression without the factor $\lambda(x,T;\varnothing;\mathcal A)$ and with $S$ in place of $S'$ for the left-hand side (the second summand is missing in both if $T=\eta$). The factor is $\ge1$ by Lemma \ref{lema:lampos}, and $\lambda(S,T_j;\varnothing;\mathcal A)\le\lambda(S',T_j;\varnothing;\mathcal A)$ by induction ($n_{T_j}<n_T$).
+\end{proof}
+
+\begin{prop}[Strict growth]\label{prop:estricto}
+If $T,U\ne\eta$, then $\lambda_L(S,T,U)<\lambda_L(S^{+1},T,U)$ for every tree $S\ne\eta$. Hence $j\mapsto\lambda_L(S^{+j},T,U)$ is strictly increasing.
+\end{prop}
+\begin{proof}
+By Proposition \ref{prop:recL}, writing $S^{+1}=C_{m+1}[\eta,S_1,\dots,S_m]$ (the order of the inputs does not change the counts),
+\begin{align*}
+\lambda_L(S^{+1},T,U)&=\sh(T,U)\prod_i\lambda_L(S_i,T,U)+\prod_j\lambda_L(S^{+1},T_j,U)+\Lambda(S^{+1},T;U_1,\dots,U_p),\\
+\lambda_L(S,T,U)&=\prod_i\lambda_L(S_i,T,U)+\prod_j\lambda_L(S,T_j,U)+\Lambda(S,T;U_1,\dots,U_p),
+\end{align*}
+since $\lambda_L(\eta,T,U)=\sh(T,U)$. As $T,U\ne\eta$, $\sh(T,U)\ge2$, and the product $\prod_i\lambda_L(S_i,T,U)$ is $\ge1$ (Lemma \ref{lema:lampos}): the first summand grows strictly. The other two do not decrease by Lemma \ref{lema:monolam} with $x=\eta$.
+\end{proof}
+
+\begin{teo}[Isolation of the coincidences]\label{teo:aislamiento}
+\begin{enumerate}[{\rm (a)}]
+\item If $T,U\ne\eta$, for each $S$ there is at most one $j\ge0$ with $\lambda_L(S^{+j},T,U)=\lambda_R(S^{+j},T,U)$.
+\item If $S,T\ne\eta$, $p\mapsto\lambda_L(S,T,C_p)$ is constant and $p\mapsto\lambda_R(S,T,C_p)$ is strictly increasing; in particular there is at most one $p\ge0$ with $\lambda_L(S,T,C_p)=\lambda_R(S,T,C_p)$. Symmetrically, if $T,U\ne\eta$ there is at most one $m$ with $\lambda_L(C_m,T,U)=\lambda_R(C_m,T,U)$.
+\item If $T\ne\eta$, then $\lambda_L(C_m,T,C_p)=\lambda_R(C_m,T,C_p)$ if and only if $m=p$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(a) $\lambda_R(S^{+j},T,U)=\lambda_R(S,T,U)$ does not depend on $j$ and $\lambda_L(S^{+j},T,U)$ is strictly increasing in $j$ (Proposition \ref{prop:estricto}). (b) $\lambda_L(S,T,C_p)=\sh(S,T,L_1)$ does not depend on $p$ (Proposition \ref{prop:hojasU}), and $\lambda_R(S,T,C_p)=\lambda_L(C_p,T,S)=\lambda_L(C_0^{+p},T,S)$ is strictly increasing in $p$ by Proposition \ref{prop:estricto}. The symmetric claim is (a) with $S=C_0$. (c) By (b), $\lambda_L(C_m,T,C_p)=\lambda_L(C_m,T,C_1)$ and $\lambda_R(C_m,T,C_p)=\lambda_L(C_p,T,C_m)=\lambda_L(C_p,T,C_1)$, and $a\mapsto\lambda_L(C_a,T,C_1)$ is injective by Proposition \ref{prop:estricto}.
+\end{proof}
+
+Part (c) generalizes the last equivalence of Corollary \ref{corol:corolas} (the case $T=C_n$) to an arbitrary central tree. The numerical statements above hold for arbitrary trees, with stumps or not ($C_0$ included), and are formalized in Lean (Table~\ref{0-tab:lean}; the strict growth of $p\mapsto\lambda_R(S,T,C_p)$, as a consequence of two theorems); in the following corollary the trees are open, and its passage from numbers to shapes uses Proposition \ref{prop:iterado}, which is proved only on paper.
+
+\begin{corol}\label{corol:conjcorolas}
+Conjecture \ref{conj:asoc} is true if $S$ and $U$ are corollas: for $m,p\ge1$ and $T$ open, $\Lft(C_m,T,C_p)$ and $\Rgt(C_m,T,C_p)$ have the same multiset of shapes if and only if $T=\eta$ or $m=p$.
+\end{corol}
+\begin{proof}
+If $T=\eta$ or $m=p$ the triple is trivial. If $T\ne\eta$ and $m\ne p$, the two multisets have different cardinalities, $\lambda_L\ne\lambda_R$ (Proposition \ref{prop:iterado} and Theorem \ref{teo:aislamiento}(c)). Note that if $m\ne p$, $C_m$ and $C_p$ are not both linear.
+\end{proof}
+
+\section{An infinite family of nontrivial coincidences}\label{sec:familia}
+
+Let $S_k=C_2[L_k,\eta]$, the tree whose root $s_0$ has two inputs, a leaf and a chain $s_1<\dots<s_k$ of vertices with one input. For $k\ge1$, $S_k$ is neither linear nor isomorphic to $C_2$ ($S_0=C_2$); the triples $(S_k,C_2,C_2)$ are not trivial. The first two rows of the table in Section \ref{sec:coinciden} are the cases $k=1,2$.
+
+\begin{teo}\label{teo:familia}
+For all $k\ge0$,
+$$\lambda_L(S_k,C_2,C_2)=\lambda_R(S_k,C_2,C_2)=2\sum_{i=1}^{k+2}i^2=\frac{(k+2)(k+3)(2k+5)}{3}.$$
+\end{teo}
+\begin{proof}
+We will use the values, immediate from \eqref{0-eq:rec} and induction on $k$: $\sh(C_2,L_k)=\sh(L_k,C_1)=k+1$, $\sh(S_k,C_1)=\sh(S_k,C_2)=k+2$ and $\sh(C_2,C_2)=2$.
+
+\emph{Right bracketing.} The two shuffles of $C_2$ and $C_2$ have the shape $B=C_2[C_2,C_2]$ (Corollary \ref{corol:corolas}), hence $\lambda_R(S_k,C_2,C_2)=\lambda_L(C_2,C_2,S_k)=2\sh(B,S_k)$. By \eqref{0-eq:rec}, $\sh(B,S_k)=\sh(C_2,S_k)^2+\sh(B,L_k)\sh(B,\eta)=(k+2)^2+a_k$ with $a_k=\sh(B,L_k)$, and $a_0=1$, $a_{k+1}=\sh(C_2,L_{k+1})^2+a_k=(k+2)^2+a_k$. Thus $a_k=\sum_{i=1}^{k+1}i^2$ and $\lambda_R=2\sum_{i=1}^{k+2}i^2$.
+
+\emph{Left bracketing.} By Proposition \ref{prop:hojasU}, $\lambda_L(S_k,C_2,C_2)=\sh(S_k,C_2,C_1)$, and by Proposition \ref{prop:reck},
+\begin{align*}
+\sh(S_k,C_2,C_1)&=\sh(L_k,C_2,C_1)\,\sh(\eta,C_2,C_1)+\sh(S_k,\eta,C_1)^2+\sh(S_k,C_2,\eta)\\
+&=2g_k+(k+2)^2+(k+2),
+\end{align*}
+with $g_k=\sh(L_k,C_2,C_1)$; in the same way $g_0=\sh(C_2,C_1)=2$ and $g_{k+1}=g_k+\sh(L_{k+1},C_1)^2+\sh(L_{k+1},C_2)=g_k+(k+2)^2+(k+2)$.
+
+\emph{Equality.} It suffices to see $2a_k+(k+2)^2=2g_k+(k+2)$, since then $\lambda_L=2g_k+(k+2)^2+(k+2)=2a_k+2(k+2)^2=\lambda_R$. For $k=0$ both sides equal $6$. If it holds for $k$, the left-hand side for $k+1$ is $2a_k+2(k+2)^2+(k+3)^2$, the right-hand side $2g_k+2(k+2)^2+2(k+2)+(k+3)$, and their difference is, by hypothesis, $(k+2)-(k+2)^2+(k+3)^2-2(k+2)-(k+3)=(2k+5)-(2k+5)=0$. The closed formula is that of the sum of squares.
+\end{proof}
+
+In Lean there are $\lambda_L=\lambda_R$ and $\lambda_R(S_k,C_2,C_2)=2\sum_{i\le k+2}i^2$; the closed formula $(k+2)(k+3)(2k+5)/3$ is the elementary identity for the sum of squares and is not formalized (Table~\ref{0-tab:lean}). Thus, the values $28,60,110,182,280,\dots$ of the table and of the search (Section \ref{sec:abierto}) for $k=1,2,3,\dots$ form a single family, and the nontrivial coincidences are not a finite phenomenon. By Theorem \ref{teo:aislamiento}(b), in each row $(S_k,C_2,C_p)$ the only coincidence is $p=2$.
+
+To see that the conjecture holds in this family we count the triple shuffles of minimal size. We need the shuffles with a corolla. An \emph{ideal} of $V(R)$ is a set of vertices closed toward the root; $a(x)$ is the number of inputs of $x$.
+
+\begin{lema}\label{lema:corola}
+Let $R$ be a tree and $p\ge1$. The shuffles $X\in\Sh(R,C_p)$ are in bijection with the ideals $D\subseteq V(R)$ (the vertices of $R$ that $X$ crosses before that of $C_p$), and
+$$|V(X)|=|D|+p\,(n_R-|D|)+1+\sum_{x\in D}(a(x)-1).$$
+In particular, for $p=2$, $|V(X)|=2n_R+1+\sum_{x\in D}(a(x)-2)$.
+\end{lema}
+\begin{proof}
+By induction on $n_R$. If $R=\eta$, $\Sh(\eta,C_p)=\{C_p\}$, $D=\varnothing$ and $|V(X)|=1$. If $R=r[R_1,\dots,R_a]$, by the decomposition by the root, either the root of $X$ is that of $C_p$ and $X=C_p[R,\dots,R]$, with $1+p\,n_R$ vertices, which corresponds to $D=\varnothing$; or it is $r$ and $X=r[X_1,\dots,X_a]$ with $X_l\in\Sh(R_l,C_p)$ independent, which by induction correspond to ideals $D_l\subseteq V(R_l)$, and $D=\{r\}\cup\bigcup_lD_l$ runs over the ideals containing $r$. In that case, by induction,
+\begin{align*}
+|V(X)|&=1+\sum_l\Bigl(|D_l|+p(n_{R_l}-|D_l|)+1+\sum_{x\in D_l}(a(x)-1)\Bigr)\\
+&=|D|+p(n_R-|D|)+1+\sum_{x\in D}(a(x)-1),
+\end{align*}
+using $\sum_l|D_l|=|D|-1$, $\sum_ln_{R_l}=n_R-1$ and that the $a=a(r)$ summands $1$ add up to $1+(a(r)-1)$.
+\end{proof}
+
+\begin{teo}\label{teo:familiaformas}
+For $k\ge1$, the smallest number of vertices of a triple shuffle of $\Lft(S_k,C_2,C_2)$ and of $\Rgt(S_k,C_2,C_2)$ is $k+7$, and it is attained by exactly $4$ elements of $\Lft$ and $2$ of $\Rgt$. In particular the size distributions, and hence the multisets of shapes, of $\Lft(S_k,C_2,C_2)$ and $\Rgt(S_k,C_2,C_2)$ are different: Conjecture \ref{conj:asoc} holds in the family of Theorem \ref{teo:familia}.
+\end{teo}
+\begin{proof}
+All the trees that appear have vertices with one or two inputs.
+
+\emph{Right-hand side.} Its elements are the $X\in\Sh(S_k,R')$ with $R'\in\Sh(C_2,C_2)$, and both $R'$ have the shape $B=C_2[C_2,C_2]$; since the size distribution of $\Sh(S_k,R')$ depends only on the shape of $R'$, it suffices to see that $\Sh(S_k,B)$ has a unique element of minimal size, equal to $k+7$. First, $\Sh(L_k,B)$ has a unique element of minimal size $k+3$: for $k=0$ it is $\{B\}$; for $k\ge1$, if the root of $X$ is $s_1$, $X=s_1[X']$ with $X'\in\Sh(L_{k-1},B)$, of size $\ge k+3$ with a unique case of equality by induction; if it is that of $B$, $X=b[Y_1,Y_2]$ with $Y_i\in\Sh(L_k,C_2)$, and by Lemma \ref{lema:corola} $|V(Y_i)|=2k+1-|D_i|\ge k+1$, hence $|V(X)|\ge2k+3>k+3$. Now, if the root of $X\in\Sh(S_k,B)$ is $s_0$, $X=s_0[X_1,B]$ with $X_1\in\Sh(L_k,B)$, of size $\ge1+(k+3)+3=k+7$, with a unique case of equality. If it is that of $B$, $X=b[Y_1,Y_2]$ with $Y_i\in\Sh(S_k,C_2)$, and by Lemma \ref{lema:corola} (in $S_k$ there is one vertex with two inputs and $k$ with one) $|V(Y_i)|=2(k+1)+1-|D_i\setminus\{s_0\}|\ge k+3$, so that $|V(X)|\ge2k+7>k+7$.
+
+\emph{Left-hand side.} Its elements are the $X\in\Sh(R',C_2)$ with $R'\in\Sh(S_k,C_2)$. By Lemma \ref{lema:corola}, $|V(X)|=2n_{R'}+1-|D\cap V_1(R')|$, where $V_1(R')$ are the vertices of $R'$ with one input, hence the minimum over $\Sh(R',C_2)$ is $2n_{R'}+1-|V_1(R')|$, attained by the $X$ whose ideal $D$ contains $V_1(R')$. The $R'\in\Sh(S_k,C_2)$ correspond (Lemma \ref{lema:corola}) to the ideals $D'$ of the chain $V(S_k)=\{s_0<s_1<\dots<s_k\}$: $D'=\varnothing$ or $D'_j=\{s_0,\dots,s_{j-1}\}$ with $1\le j\le k+1$. The vertices of $R'$ with two inputs are the copies of $s_0$ and of the vertex $t$ of $C_2$: if $D'=\varnothing$, $t$ appears once and $s_0$ twice; otherwise, $s_0$ once and $t$ twice (it is $1+\sum_{x\in D'}(a(x)-1)$). In any case $n_{R'}-|V_1(R')|=3$ and the minimum over $\Sh(R',C_2)$ is $n_{R'}+4$. By Lemma \ref{lema:corola}, $n_{R'}=2k+3$ if $D'=\varnothing$ and $n_{R'}=2k+4-j$ if $D'=D'_j$; as $k\ge1$, the minimum $k+3$ is attained only for $j=k+1$, that is, for $R'=s_0[s_1[\cdots s_k[t]\cdots],t]$. The global minimum is thus $k+7$, attained by the ideals $D$ of $V(R')$ containing $s_1,\dots,s_k$: they contain $s_0$ and, at will, each of the two copies of $t$, which are maximal. There are $4$ of them.
+\end{proof}
+
+For $k=1$ the complete distributions are $(4,6,8,10)$ and $(2,4,12,10)$ in sizes $8,\dots,11$, as in Section \ref{sec:coinciden}. \fichero{scripts/shuffle_assoc2.py} checks Theorem \ref{teo:familiaformas} for $k\le8$ with the size polynomial, and for $k\le2$ it compares the multisets of shapes by enumeration.
+
+\section{Size polynomials, search and open problems}\label{sec:abierto}
+
+\paragraph{Size polynomials.} Let $P_{\Lft}(x)=\sum_{X\in\Lft(S,T,U)}x^{|V(X)|}$, and likewise $P_{\Rgt}$. It is computed without enumerating by the weighted recursion of Proposition \ref{prop:lambda}: with $F(R,B)=\sum_{X\in\Sh(R,B)}x^{|V(X)|}$ and $F^\circ$ the part with root in $R$, the sum
+$$\sum_{R'\in\Sh(S,T)}\prod_AF^\circ(R',A)\prod_BF(R',B)\,x^{e\,n_{R'}}$$
+satisfies rules (1)--(4) with these changes: an $\eta$ in $\mathcal B$ increases $e$ by $1$ (since $F(R',\eta)=x^{n_{R'}}$), the second summand of (2) is multiplied by $x$, and the right-hand side of (4) by $x^{|\mathcal A|+e}$. A different size distribution implies different multisets of shapes, so the following conjecture implies the ``only if'' part of Conjecture \ref{conj:asoc}.
+
+\begin{conj}\label{conj:tamanos}
+If $S$, $T$, $U$ are open and the triple is not trivial, $P_{\Lft}\ne P_{\Rgt}$.
+\end{conj}
+
+When $\lambda_L\ne\lambda_R$ there is nothing to check ($P_{\Lft}(1)\ne P_{\Rgt}(1)$); the conjecture has content only in the coincidences $\lambda_L=\lambda_R$, which are rare.
+
+\paragraph{Search.} \fichero{scripts/shuffle_assoc2.py} runs through all the triples of open trees $(S,T,U)$ with $S$, $U$ having at most $4$ vertices and $3$ inputs per vertex, or $5$ vertices and at most $2$ inputs per vertex ($324$ trees), and $T$ having at most $3$ vertices and $3$ inputs ($51$ trees), that is, about $5.4$ million triples, using that $\lambda_L(S,T,U)$ depends only on $V(U)$. There are exactly $22$ nontrivial coincidences (ordered triples up to isomorphism; $11$ up to the reversal $(S,T,U)\mapsto(U,T,S)$), and in all of them $P_{\Lft}\ne P_{\Rgt}$: Conjecture \ref{conj:tamanos}, and hence Conjecture \ref{conj:asoc}, holds in them. Up to reversal they are (with $C_1=L_1$):
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+$(S,T,U)$ & $\lambda_L=\lambda_R$\\
+\midrule
+$(C_2[L_k,\eta],\ C_2,\ C_2)$, $k=1,2,3,4$ & $28,60,110,182$\\
+$(C_1[C_2[C_3,\eta]],\ C_2,\ C_2)$ & $60$\\
+$(C_2[C_1[C_2[C_2,\eta]],\eta],\ C_1,\ C_2)$ & $70$\\
+$(C_2[C_2[L_3,\eta],\eta],\ C_1,\ C_2)$ & $112$\\
+$(C_1[C_2[C_2,C_2]],\ C_2,\ C_2)$ & $172$\\
+$(C_2[C_2[C_3,\eta],\eta],\ C_3,\ C_3)$ & $200$\\
+$(C_1[C_2[L_2,\eta]],\ C_1,\ C_1[C_2[L_1,\eta]])$ & $616$\\
+$(C_1[C_2[C_1[C_1[C_2]],\eta]],\ C_1,\ C_2[L_4,\eta])$ & $12\,672$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two broader exploratory searches, not included in the repository because of their running time ($S$, $U$ with at most $5$ vertices and $3$ inputs and $T$ with at most $4$ vertices: $42$ nontrivial coincidences; $S$, $U$ with at most $6$ vertices and $2$ inputs from $4$ vertices on, $T$ with at most $3$: $38$), also find none with $P_{\Lft}=P_{\Rgt}$. In the first, coincidences with $T$ not a corolla appear, such as $(C_2,\ C_1[C_2],\ C_1[C_1[C_3[C_1[C_3],\eta,\eta]]])$ ($1204$) and $(C_2,\ L_2,\ C_1[C_3[C_2[L_1,\eta],L_1,\eta]])$ ($2694$).
+
+\paragraph{No extreme coefficient suffices.} In the family of Theorem \ref{teo:familia} the lowest-degree coefficient separates, but not in general: for $(C_1[C_2[C_3,\eta]],C_2,C_2)$ the minimum is $12$ with $10$ shuffles on both sides, and what separates is the highest-degree coefficient ($22$ shuffles with $15$ vertices in $\Lft$ versus $10$ in $\Rgt$); for $(C_2[C_1[C_2[C_2,\eta]],\eta],C_1,C_2)$ both extremes coincide ($3$ with $9$ vertices, $2$ with $17$) and intermediate coefficients differ. For $n=p$ the extreme coefficients together with the unary-root lemma do suffice (Theorem \ref{teo:tamnp}); for $n\ne p$ and in general, a proof of Conjecture \ref{conj:tamanos} will thus need a less local invariant.
+
+\paragraph{The triples with $\lambda_L=\lambda_R$.} In the eight small examples of Section \ref{sec:coinciden}, $T$ and one of the outer trees are the same corolla. The pattern does not persist in larger triples: in $(C_2[C_1[C_2[C_2,\eta]],\eta],C_1,C_2)$ ($\lambda_L=\lambda_R=70$) the corollas $T$ and $U$ are different; in $(C_1[C_2[L_2,\eta]],L_1,C_1[C_2[L_1,\eta]])$ no outer tree is a corolla, and $\lambda_L=\lambda_R=616$, with $\sh(S,T,U)=1300$ and different multisets of shapes; and in the two exploratory examples above $T$ is not a corolla. What is proved is the isolation (Theorem \ref{teo:aislamiento}) and the existence of infinite families (Theorem \ref{teo:familia}).
+
+\begin{preg}\label{preg:coinciden}
+Is there a description of the triples with $\lambda_L=\lambda_R$?
+\end{preg}
+
+
+\section{Triple shuffles with a corolla: fixed points}\label{sec:assoc3}
+
+We continue with Conjecture \ref{conj:tamanos}: for a nontrivial triple of open trees, the size polynomials
+$$P_\Lft(x)=\sum_{X\in\Lft(S,T,U)}x^{|V(X)|},\qquad P_\Rgt(x)=\sum_{X\in\Rgt(S,T,U)}x^{|V(X)|}$$
+should be different. Since $P_\Lft(1)=\lambda_L$ and $P_\Rgt(1)=\lambda_R$, there is something to prove only at the coincidences $\lambda_L=\lambda_R$. In this section and the next three all trees are open (without stumps) and carry their external edges.
+Conjecture \ref{conj:tamanos} in general remains open; in Section \ref{sec:assoc3abierto} we explain why the simplest invariants (the value at $x=-1$, the derivative at $x=1$, the $q$-statistics of Section \ref{sec:kgraduado}) are not enough.
+
+\paragraph{Notation.} For a tree $A$, $a_v\ge1$ is the number of inputs of a vertex $v$, $n_A=|V(A)|$, $\ell_A$ its number of leaves, and $\J(A)$ the set of \emph{ideals} of $V(A)$ (subsets closed toward the root). For an ideal $D$ of $V(A)$, its \emph{frontier} $\fr(D)$ is the set of edges $e$ of $A$ (internal or external) such that all vertices below $e$ are in $D$ and the vertex above $e$, if it exists, is not in $D$; if $D=\varnothing$, $\fr(D)$ is the root edge. We write $A[e]$ for the tree above $e$ and, for $k\ge1$ and $E\subseteq V(A)$,
+$$g_k(E)=\sum_{v\in E}(a_v-k).$$
+We work with Laurent polynomials in $x$ with integer coefficients; if $f\neq0$, $\lo(f)$ and $\hi(f)$ are its minimum and maximum exponents. If $f,g\ne0$ have nonnegative coefficients, $\lo(fg)=\lo f+\lo g$, $\lo(f+g)=\min(\lo f,\lo g)$, and likewise for $\hi$ with maxima; $f\ge g$ means coefficientwise.
+
+\begin{lema}\label{lema:frontera}
+Let $D\in\J(A)$.
+\begin{enumerate}[{\rm (i)}]
+\item $|\fr(D)|=1+\sum_{v\in D}(a_v-1)$, and $V(A)\setminus D=\bigsqcup_{e\in\fr(D)}V(A[e])$; in particular $\sum_{e\in\fr(D)}\ell_{A[e]}=\ell_A$.
+\item The ideals of $V(A)$ that contain $D$ are the $D\sqcup\bigsqcup_{e\in\fr(D)}E_e$ with $E_e\in\J(A[e])$, and $\fr\bigl(D\sqcup\bigsqcup_eE_e\bigr)=\bigsqcup_e\fr_{A[e]}(E_e)$.
+\item \emph{(Expansion by ideals.)} Let $h$ be a function from trees to a commutative ring, $c$ a function on vertices and $X_A$ the function defined by $X_\eta=h(\eta)$ and $X_A=h(A)+c(r)\prod_jX_{A_j}$ if $A=r[A_1,\dots,A_a]$. Then
+$$X_A=\sum_{D\in\J(A)}\ \prod_{v\in D}c(v)\prod_{e\in\fr(D)}h(A[e]).$$
+\end{enumerate}
+\end{lema}
+\begin{proof}
+By induction on $n_A$, with the decomposition at the root: the ideals of $A=r[A_1,\dots,A_a]$ are $\varnothing$, with frontier the root edge, and the $\{r\}\cup\bigcup_jD_j$ with $D_j\in\J(A_j)$, whose frontier is the disjoint union of the $\fr_{A_j}(D_j)$ (the frontier of $\varnothing$ in $A_j$ is the input $j$ of $r$). (i) For $D=\varnothing$ it is clear; otherwise, $|\fr(D)|=\sum_j|\fr(D_j)|=a+\sum_j\sum_{v\in D_j}(a_v-1)=1+\sum_{v\in D}(a_v-1)$, and the partition of $V(A)\setminus D$ is obtained from those of the $A_j$. (ii) An ideal that contains $D$ meets each $V(A[e])$, $e\in\fr(D)$, in an ideal of $A[e]$, and conversely; the frontier is computed in each $A[e]$. (iii) The summand $D=\varnothing$ gives $h(A)$ and the others give $c(r)\prod_j\sum_{D_j}(\cdots)=c(r)\prod_jX_{A_j}$ by induction.
+\end{proof}
+
+\paragraph{Fixed points of the rotations of the corolla.}
+
+Let $U=C_p$, with vertex $u$, root edge $\rho_U$ and leaves $1,\dots,p$. Each permutation $g$ of the leaves is an automorphism of $C_p$, and for a triple shuffle $X$ of $(S,T,C_p)$ let $g\cdot X$ be the tree obtained by replacing each edge $(e_S,e_T,e_U)$ by $(e_S,e_T,g(e_U))$ (with $g(\rho_U)=\rho_U$). It is a triple shuffle, isomorphic to $X$ as a tree: the vertices $(v,e_T,e_U)$ and $(e_S,w,e_U)$ go to $(v,e_T,g e_U)$ and $(e_S,w,ge_U)$ with the corresponding inputs, and the copies $(e_S,e_T,u)$ of $u$, whose inputs are the $(e_S,e_T,i)$ with $i$ ranging over all the leaves, go to themselves. Thus $\Aut(C_p)\cong\mathfrak S_p$ acts on $\Sh(S,T,C_p)$ preserving shapes and sizes. We recall (Section \ref{sec:kgraduado}) that the branches of a triple shuffle are the triples of leaves $\lambda=(\lambda_S,\lambda_T,i)$, that the word $W_\lambda(X)$ is the sequence of the letters (vertices of $S\sqcup T\sqcup U$) that are crossed on the path from the root to $\lambda$, and that $X$ is consistent in $(S,T)$ if each pair of letters $v\in V(S)$, $w\in V(T)$ appears in the same order in all the words that contain both.
+
+\begin{lema}\label{lema:palabrasdeterminan}
+A triple shuffle of open trees is determined by its words $(W_\lambda)_\lambda$. Moreover $W_{(\lambda_S,\lambda_T,g(i))}(g\cdot X)=W_{(\lambda_S,\lambda_T,i)}(X)$.
+\end{lema}
+\begin{proof}
+By the description of the paths in Section \ref{sec:kgraduado}, the edge of $X$ that follows a prefix of $W_\lambda$ is the state $(e_S,e_T,e_U)$ in which $e_l$ is the edge of the branch $\lambda_l$ leaving the last letter of $S_l$ in the prefix (or the root edge). Thus $W_\lambda$ determines the path from the root to the leaf $\lambda$ as a sequence of edges and vertices; since there are no stumps, every edge and every vertex of $X$ lies on some path, and $X$ is the union of the paths. The second claim is the definition of $g\cdot X$: the path of $g\cdot X$ to $(\lambda_S,\lambda_T,g(i))$ is the image of that of $X$ to $(\lambda_S,\lambda_T,i)$ and its vertices are copies of the same letters.
+\end{proof}
+
+\begin{teo}[Fixed points]\label{teo:fijos}
+Let $S$, $T$ be open trees, $p\ge1$ and $G\subseteq\Aut(C_p)$ a subgroup acting transitively on the leaves of $C_p$ (for example, the one generated by a cycle of length $p$). Then
+$$\Lft(S,T,C_p)=\Fix(G)=\{X\in\Sh(S,T,C_p):\ g\cdot X=X\ \text{for all }g\in G\}.$$
+Moreover $G$ preserves $\Rgt(S,T,C_p)$. Symmetrically, $\Rgt(C_m,T,U)$ is the set of fixed points of any transitive subgroup of $\Aut(C_m)$, which preserves $\Lft(C_m,T,U)$.
+\end{teo}
+\begin{proof}
+Let $X$ be a triple shuffle and fix $(\lambda_S,\lambda_T)$. The paths to $(\lambda_S,\lambda_T,i)$ and to $(\lambda_S,\lambda_T,j)$, $i\ne j$, separate only at a copy $y$ of $u$: at the copies of vertices of $S$ and of $T$ both choose the input indicated by $\lambda_S$ or $\lambda_T$. Therefore the two words coincide up to and including $u$, and after $u$ both consist of the letters of $S$ and of $T$ of the chains of $\lambda_S$ and $\lambda_T$ that have not been crossed before $y$, each in some order compatible with the chains.
+
+($\Lft\subseteq\Fix(G)$.) If $X$ is consistent in $(S,T)$, the relative order of the letters of $S$ and of $T$ is the same in the two words, hence $W_{(\lambda_S,\lambda_T,i)}(X)=W_{(\lambda_S,\lambda_T,j)}(X)$ for all $i,j$. By Lemma \ref{lema:palabrasdeterminan}, $g\cdot X$ and $X$ have the same words, and $g\cdot X=X$.
+
+($\Fix(G)\subseteq\Lft$.) Let $X$ be fixed by $G$. By Lemma \ref{lema:palabrasdeterminan} and transitivity, $W_{(\lambda_S,\lambda_T,i)}(X)$ does not depend on $i$. Let $v\in V(S)$, $w\in V(T)$ and two branches $\lambda=(\lambda_S,\lambda_T,i)$ and $\lambda'=(\lambda'_S,\lambda'_T,j)$ whose words contain $v$ and $w$, and let $\lambda''=(\lambda'_S,\lambda'_T,i)$; its word is that of $\lambda'$. The paths to $\lambda$ and to $\lambda''$ have the same leaf of $U$, so they separate at a copy $y$ of a vertex $s$ of $S$ (with $\lambda_S$ and $\lambda'_S$ above distinct inputs of $s$) or of a vertex $t$ of $T$. In the first case $v$ is on both chains of $S$, so $v\le s$ and $v$ is crossed at $y$ or before, in the common stretch: if $w$ is also in the common stretch, the order of $v$ and $w$ is the same in the two words; if not, $w$ comes after $v$ in both. The second case is symmetric. Thus the order of $v$ and $w$ is the same in $\lambda$, $\lambda''$ and $\lambda'$, and $X\in\Lft$.
+
+($G$ preserves $\Rgt$.) $X$ is consistent in $(T,U)$ if each letter $w$ of $T$ is, in all its words, on the same side of $u$, which is in all of them. By Lemma \ref{lema:palabrasdeterminan} the words of $g\cdot X$ are those of $X$, reindexed, and the condition is preserved.
+
+The symmetric claim is obtained by applying the above to $(U,T,C_m)$ and the inversion of the coordinates, which takes $\Rgt(C_m,T,U)$ to $\Lft(U,T,C_m)$ (Corollary \ref{corol:simetria}).
+\end{proof}
+
+\begin{corol}\label{corol:subreticulo}
+$\Lft(S,T,C_p)$ is a sublattice of $\Sh(S,T,C_p)$ with the exchange order (Theorem \ref{teo:kreticulo}) that contains the minimum and the maximum; the same for $\Rgt(C_m,T,U)$ in $\Sh(C_m,T,U)$.
+\end{corol}
+\begin{proof}
+Each $g\in\Aut(C_p)$ commutes with the exchanges: if $X'$ is obtained from $X$ by the ascending exchange at a vertex $y$, then $g\cdot X'$ is obtained from $g\cdot X$ by the ascending exchange at the corresponding vertex $g(y)$, because $g$ only changes the name of the $U$-coordinates of the states (it does not change which tree each vertex belongs to nor the order in which the letters are crossed); the same holds for $g^{-1}$. Thus $g$ and $g^{-1}$ preserve the exchange order, which is the reflexive and transitive closure of the ascending exchanges, and $g$ is an automorphism of the order and, therefore, of the lattice. If $X$, $Y$ are fixed, $g(X\vee Y)=gX\vee gY=X\vee Y$, and likewise for $\wedge$. The minimum and the maximum are unique, hence fixed.
+\end{proof}
+
+\begin{obs}\label{obs:noconvexo}
+$\Lft$ is in general neither an interval nor a convex set: in $(L_1,L_1,C_2)$, with the notation of Example \ref{ex:kpolis}, $c(ab|ab)<c(ab|ba)<c(ba|ba)$ by two ascending exchanges, the endpoints are in $\Lft$ and the middle one is not. It does seem to always be a sublattice: in the $43$ small triples (with $U$ arbitrary) checked by \fichero{scripts/shuffle_assoc3.py}, and in $349$ triples (for $\Lft$) and $275$ (for $\Rgt$) of an exploratory computation (not included in the repository nor independently reproduced), $\Lft$ and $\Rgt$ are closed under suprema (computed as the lazy shuffle of the union of the sets of inversions), and by the inversion of the coordinates, which takes $\Lft(S,T,U)$ to $\Rgt(U,T,S)$ reversing the order, also under infima. We do not have a proof for arbitrary $U$.
+\end{obs}
+
+\begin{corol}[Congruences]\label{corol:congruencias}
+Let $p$ be prime and $f$ a function on the triple shuffles of $(S,T,C_p)$ invariant under $\Aut(C_p)$: for example the size, the shape, or the statistics $\mathrm{inv}$, $\mathrm{coinv}$ and $\kappa$ of Definition \ref{defi:kstat}. For each value $c$,
+\begin{gather*}
+\#\{X\in\Sh(S,T,C_p):f(X)=c\}\equiv\#\{X\in\Lft:f(X)=c\}\pmod p,\\
+\#\{X\in\Rgt:f(X)=c\}\equiv\#\{X\in\Lft\cap\Rgt:f(X)=c\}\pmod p.
+\end{gather*}
+In particular, coefficientwise,
+$$P_\Lft-P_\Rgt\equiv P_{\Lft\setminus\Rgt}\equiv P_{\Sh(S,T,C_p)}-P_\Rgt\pmod p,$$
+and the same for the multisets of shapes. At $x=1$:
+$$\sh(S,T,C_p)\equiv\lambda_L(S,T,C_p)=\sh(S,T,L_1)\pmod p.$$
+\end{corol}
+\begin{proof}
+Let $\sigma$ be a cycle of length $p$. By Theorem \ref{teo:fijos} the orbits of $\langle\sigma\rangle\cong\mathbb Z/p$ on $\Sh(S,T,C_p)$ have one element (those of $\Lft$) or $p$ elements, and $f$ is constant on each orbit; since $\langle\sigma\rangle$ preserves $\Rgt$, the same holds in $\Rgt$, whose fixed points are $\Rgt\cap\Lft$. The size and the shape are invariant because $g\cdot X\cong X$. For $\mathrm{inv}$, $\mathrm{coinv}$ and $\kappa$: $g$ preserves the tree to which each vertex belongs and the trees $S[e_S]$, $T[e_T]$ of its state, and changes $e_U$ to $g(e_U)$, with $C_p[g(e_U)]=C_p[e_U]$. The last equality is Proposition \ref{prop:hojasU}.
+\end{proof}
+
+For three corollas, $\sh(C_m,C_n,C_p)=2^m+2^n+2^p$ and $\sh(C_m,C_n,L_1)=2^m+2^n+2$ (Corollary \ref{corol:corolas}), and the congruence is $2^p\equiv2\pmod p$. The numerical congruence also has an algebraic proof: by Propositions \ref{prop:reck} and \ref{prop:recL}, with $S$, $T\ne\eta$, both sides satisfy recursions that differ only in the last term, $\sh(S,T)^p$ in $\sh(S,T,C_p)$ and $\sum_{R'\in\Sh(S,T)}\prod_{k=1}^p\sh(R',\eta)=\sh(S,T)$ in $\lambda_L(S,T,C_p)$, and $a^p\equiv a\pmod p$. This is the formalized proof (Table~\ref{0-tab:lean}), for every $p$ satisfying $a^p\equiv a\pmod p$ for all $a$, checked for $p=2,3,5,7$ (basic Lean does not have Fermat's theorem). The version for the size polynomials is proved in the same way, because the last term is $x\,F(S,T)(x)^p\equiv x\,F(S,T)(x^p)\pmod p$ in one case and $x\sum_{R'}x^{p\,n_{R'}}=x\,F(S,T)(x^p)$ in the other, where $F(S,T)(x)=\sum_{R'\in\Sh(S,T)}x^{n_{R'}}$; but the congruence $P_\Rgt\equiv P_{\Lft\cap\Rgt}$ has no direct numerical analogue, because $|\Lft\cap\Rgt|$ does not in general have a known recursion.
+
+\begin{corol}\label{corol:criteriop}
+Let $p$ be prime. If for some size $k$ the number of elements of $\Lft(S,T,C_p)\setminus\Rgt(S,T,C_p)$ (or of $\Sh(S,T,C_p)\setminus\Rgt$) with $k$ vertices is not a multiple of $p$, then $P_\Lft\ne P_\Rgt$ and Conjecture \ref{conj:asoc} holds for $(S,T,C_p)$. The same with $S=C_m$, $m$ prime, and $\Rgt\setminus\Lft$.
+\end{corol}
+
+At a coincidence $\lambda_L=\lambda_R$, $|\Lft\setminus\Rgt|=|\Rgt\setminus\Lft|\equiv0\pmod p$, so the criterion needs the distribution by sizes and not just the number.
+
+\section{The class \texorpdfstring{$(S,C_n,C_p)$}{(S,Cn,Cp)}}\label{sec:clase}
+
+Let $F(A,B)(x)=\sum_{X\in\Sh(A,B)}x^{|V(X)|}$. By the decomposition at the root,
+\begin{equation}\label{eq:Frec}
+F(\eta,B)=x^{n_B},\qquad F(A,\eta)=x^{n_A},\qquad F(A,B)=x\prod_iF(A_i,B)+x\prod_jF(A,B_j),
+\end{equation}
+and, by Proposition \ref{prop:iterado}, $P_\Lft=\sum_{R'\in\Sh(S,T)}F(R',U)$ and $P_\Rgt=\sum_{R''\in\Sh(T,U)}F(S,R'')$. For $k\ge1$ and a tree $A$ we put
+$$I^{(k)}_A(x)=\sum_{E\in\J(A)}x^{g_k(E)},\qquad I^{(k)}_\eta=1,\qquad I^{(k)}_A=1+x^{a_r-k}\prod_jI^{(k)}_{A_j}\quad(A=r[A_1,\dots,A_a]),$$
+where the recursion is the decomposition of the ideals at the root (or Lemma \ref{lema:frontera}(iii) with $h\equiv1$ and $c(v)=x^{a_v-k}$).
+
+\begin{lema}\label{lema:Fcorola}
+For every tree $A$ and $q\ge1$:
+\begin{enumerate}[{\rm (i)}]
+\item $F(A,C_q)=x^{q\,n_A+1}\,I^{(q)}_A(x)$;
+\item $F\bigl(A,C_k[C_q,\dots,C_q]\bigr)=x^{kq\,n_A+k+1}\,\Phi^{(k,q)}_A(x)$, with $\Phi^{(k,q)}_\eta=1$ and $\Phi^{(k,q)}_A=I^{(q)}_A(x)^k+x^{(a_r-k)+k(a_r-q)}\prod_j\Phi^{(k,q)}_{A_j}$;
+\item $\sum_{R'\in\Sh(A,C_n)}x^{p\,n_{R'}}I^{(p)}_{R'}(x)=x^{pn\,n_A+p}\,\Psi_A(x)$, with $\Psi_\eta=1+x^{n-p}$ and
+$$\Psi_A=x^{n-p}I^{(p)}_A(x)^n+I^{(n)}_A(x^p)+x^{p(a_r-n)+(a_r-p)}\prod_j\Psi_{A_j}.$$
+\end{enumerate}
+($\Psi$ depends on $n$ and $p$; we do not indicate it.)
+\end{lema}
+\begin{proof}
+By induction on $n_A$; for $A=\eta$ all three are immediate ($\Sh(\eta,C_n)=\{C_n\}$ and $I^{(p)}_{C_n}=1+x^{n-p}$). Let $A=r[A_1,\dots,A_a]$, with $\sum_jn_{A_j}=n_A-1$.
+
+(i) By \eqref{eq:Frec}, $F(A,C_q)=x\prod_jF(A_j,C_q)+x\cdot x^{q\,n_A}$, and the first term is $x^{1+q(n_A-1)+a}\prod_jI^{(q)}_{A_j}=x^{qn_A+1}x^{a-q}\prod_jI^{(q)}_{A_j}$. (This is Lemma \ref{lema:corola}.)
+
+(ii) With $B=C_k[C_q,\dots,C_q]$, $n_B=k+1$ and, by \eqref{eq:Frec} and (i), $F(A,B)=x\prod_jF(A_j,B)+x\,F(A,C_q)^k$. The second term is $x^{1+k(qn_A+1)}I^{(q)}_A{}^k$, and the first $x^{1+kq(n_A-1)+a(k+1)}\prod_j\Phi^{(k,q)}_{A_j}$, with $1+kq(n_A-1)+a(k+1)=kqn_A+k+1+(a-k)+k(a-q)$.
+
+(iii) The shuffles of $A$ and $C_n$ are the $R'=r[R'_1,\dots,R'_a]$ with $R'_j\in\Sh(A_j,C_n)$ and the shuffle $C_n[A,\dots,A]$ (root at the vertex $t$ of $C_n$). In the first case $n_{R'}=1+\sum_jn_{R'_j}$ and $I^{(p)}_{R'}=1+x^{a-p}\prod_jI^{(p)}_{R'_j}$, so the sum over these $R'$ is
+$$x^p\prod_j\sum_{R'_j}x^{p\,n_{R'_j}}+x^{a}\prod_j\sum_{R'_j}x^{p\,n_{R'_j}}I^{(p)}_{R'_j}.$$
+The first product is $\prod_jF(A_j,C_n)(x^p)=x^{p(n(n_A-1)+a)}\prod_jI^{(n)}_{A_j}(x^p)$ by (i), and
+$$x^p\,x^{p(n(n_A-1)+a)}\prod_jI^{(n)}_{A_j}(x^p)=x^{pnn_A+p}\,x^{p(a-n)}\prod_jI^{(n)}_{A_j}(x^p)=x^{pnn_A+p}\bigl(I^{(n)}_A(x^p)-1\bigr).$$ The second is $x^a\prod_jx^{pnn_{A_j}+p}\Psi_{A_j}=x^{pnn_A+p}x^{p(a-n)+(a-p)}\prod_j\Psi_{A_j}$ by induction. For $R'=C_n[A,\dots,A]$, $n_{R'}=1+n\,n_A$ and $I^{(p)}_{R'}=1+x^{n-p}I^{(p)}_A{}^n$, which contributes $x^{pnn_A+p}\bigl(1+x^{n-p}I^{(p)}_A{}^n\bigr)$. Adding up gives the recursion for $\Psi_A$.
+\end{proof}
+
+\begin{teo}[Formulas]\label{teo:formulas}
+Let $S$ be an open tree and $n,p\ge1$, and $N=np\,n_S$. Then
+\begin{gather*}
+P_\Lft(S,C_n,C_p)=x^{N+p+1}\,\Psi_S(x),\\
+P_\Rgt(S,C_n,C_p)=x^{N+n+1}\,\Phi^{(n,p)}_S(x)+x^{N+p+1}\,\Phi^{(p,n)}_S(x).
+\end{gather*}
+At $x=1$, with $J(A)=|\J(A)|$ ($J(\eta)=1$, $J(A)=1+\prod_jJ(A_j)$),
+$$\lambda_L(S,C_n,C_p)=\Psi_n(S),\qquad \lambda_R(S,C_n,C_p)=\Phi_n(S)+\Phi_p(S),$$
+where $\Psi_n(\eta)=2$, $\Psi_n(A)=J(A)^n+J(A)+\prod_j\Psi_n(A_j)$, $\Phi_k(\eta)=1$ and $\Phi_k(A)=J(A)^k+\prod_j\Phi_k(A_j)$. Thus, in the class, $\lambda_L=\lambda_R$ if and only if $\Psi_n(S)=\Phi_n(S)+\Phi_p(S)$.
+\end{teo}
+\begin{proof}
+$P_\Lft=\sum_{R'\in\Sh(S,C_n)}F(R',C_p)=x\sum_{R'}x^{pn_{R'}}I^{(p)}_{R'}$ by Lemma \ref{lema:Fcorola}(i), which is $x^{N+p+1}\Psi_S$ by (iii). The shuffles of $C_n$ and $C_p$ are $C_n[C_p,\dots,C_p]$ and $C_p[C_n,\dots,C_n]$ (Corollary \ref{corol:corolas}), and (ii) gives $P_\Rgt$. At $x=1$, $I^{(k)}_A(1)=J(A)$.
+\end{proof}
+
+In Lean there are $\sh(A,C_q)=J(A)$, $\sh(A,C_k[C_q,\dots,C_q])=\Phi_k(A)$ and the numerical part of the theorem, for arbitrary trees (with stumps or not; $C_0$ included) (Table~\ref{0-tab:lean}). For $S=C_m$ one recovers $\lambda_L=2^n+2+2^m$ and $\lambda_R=2^n+2^p+2$ (Corollary \ref{corol:corolas}). The identity between polynomials is only proved on paper, and \fichero{scripts/shuffle_assoc3.py} compares it with the general recursion for the size polynomials (Section \ref{sec:abierto}).
+
+\begin{corol}[The three parts]\label{corol:trespartes}
+For $D\in\J(S)$ and $e\in\fr(D)$ let
+$$w(D)=\sum_{v\in D}\bigl(p(a_v-n)+(a_v-p)\bigr),\quad A_e=x^{n-p}I^{(p)}_{S[e]}(x)^n,\quad B_e=I^{(n)}_{S[e]}(x^p),\quad C_e=I^{(n)}_{S[e]}(x)^p.$$
+Then $x^{-(N+p+1)}P_\Lft=\sum_Dx^{w(D)}\prod_{e}(A_e+B_e)$, $x^{-(N+p+1)}P_\Rgt=\sum_Dx^{w(D)}\bigl(\prod_eA_e+\prod_eC_e\bigr)$ (products over $e\in\fr(D)$), and
+$$x^{-(N+p+1)}\bigl(P_\Lft-P_\Rgt\bigr)=\sum_{D\in\J(S)}x^{w(D)}\bigl(\mathrm{Mix}_D-\mathrm{Off}_D\bigr),$$
+$$\mathrm{Mix}_D=\prod_e(A_e+B_e)-\prod_eA_e-\prod_eB_e\ \ge0,\qquad \mathrm{Off}_D=\prod_eC_e-\prod_eB_e\ \ge0.$$
+Moreover $x^{-(N+p+1)}P_{\Lft\cap\Rgt}=\sum_Dx^{w(D)}(\prod_eA_e+\prod_eB_e)$, so that $\sum_Dx^{w(D)}\mathrm{Mix}_D$ and $\sum_Dx^{w(D)}\mathrm{Off}_D$ are, normalized, the size polynomials of $\Lft\setminus\Rgt$ and of $\Rgt\setminus\Lft$.
+\end{corol}
+\begin{proof}
+The formula for $P_\Lft$ is Lemma \ref{lema:frontera}(iii) applied to $\Psi_S$, with $h(A)=A_\cdot+B_\cdot$ (that is, $h(\eta)=x^{n-p}+1$) and $c(v)=x^{p(a_v-n)+(a_v-p)}$. For $x^{N+p+1}\Phi^{(p,n)}_S$ it is applied with $h(A)=I^{(n)}_A{}^p$ and the same $c$. For $x^{N+n+1}\Phi^{(n,p)}_S$, with $h(A)=I^{(p)}_A{}^n$ and $c'(v)=x^{(a_v-n)+n(a_v-p)}$; since $(a-n)+n(a-p)=p(a-n)+(a-p)+(n-p)(a-1)$ and $|\fr(D)|=1+\sum_{v\in D}(a_v-1)$ (Lemma \ref{lema:frontera}(i)), $x^{n-p}\prod_{v\in D}c'(v)=x^{w(D)}x^{(n-p)|\fr(D)|}$, which distributes a factor $x^{n-p}$ to each edge of the frontier. $C_e\ge B_e$ because $I(x)^p=\sum_{E_1,\dots,E_p}x^{\sum_ig_n(E_i)}$ contains the diagonal summands $E_1=\dots=E_p$, which add up to $I(x^p)$.
+
+For $\Lft\cap\Rgt$ we use Theorem \ref{teo:fijos}: $\Lft\cap\Rgt$ are the elements of $\Rgt$ fixed by the rotation $\sigma$ of the leaves of $C_p$. An element of $\Rgt$ is a pair $(R'',X)$ with $R''\in\Sh(C_n,C_p)$ and $X\in\Sh(S,R'')$, and $\sigma$ fixes each $R''$ and acts on $\Sh(S,R'')$ through the automorphism it induces on $R''$. For $R''=C_n[C_p,\dots,C_p]$ that automorphism fixes all the vertices of $R''$ (it only permutes the leaves of each copy of $u$); since $X$ is determined by the set $B_X\subseteq V(S)\times V(R'')$ (Theorem \ref{I-teo:reticulo}) and $\sigma$ acts on it through its action on $V(R'')$, it fixes all the $X$: these contribute $x^{N+n+1}\Phi^{(n,p)}_S$. For $R''=C_p[C_n,\dots,C_n]$, with root $u$ and copies $t_1,\dots,t_p$ of $t$, $\sigma$ cyclically permutes the $t_i$. By the decomposition at the root, an $X\in\Sh(A,R'')$ is either $r[X_1,\dots,X_a]$ with $X_j\in\Sh(A_j,R'')$, fixed if and only if all the $X_j$ are, or $u[Y_1,\dots,Y_p]$ with $Y_i\in\Sh(A,C_n)$ (the shuffle over the input $i$, which leads to $t_i$), and then $\sigma$ permutes the $Y_i$ and $X$ is fixed if and only if $Y_1=\dots=Y_p$. Thus the size polynomial $Z_A$ of the fixed points of $\Sh(A,R'')$ satisfies $Z_\eta=x^{p+1}$, $Z_A=x\prod_jZ_{A_j}+x\,F(A,C_n)(x^p)$, which is the recursion for $F(A,R'')$ in Lemma \ref{lema:Fcorola}(ii) with $F(A,C_n)^p$ replaced by $F(A,C_n)(x^p)$; since $F(A,C_n)(x^p)$ and $F(A,C_n)^p$ have the same factor $x^{p(n\,n_A+1)}$, repeating the computation and the expansion by ideals, $Z_S=x^{N+p+1}\sum_Dx^{w(D)}\prod_eB_e$.
+\end{proof}
+
+Thus, in the class, $\Lft\setminus\Rgt$ are the triple shuffles consistent in $(S,T)$ in which the order of $t$ and $u$ changes from one branch to another (if $D$ is the ideal of the vertices of $S$ that are crossed before $t$ and $u$, for each edge of $\fr(D)$ one chooses ``$t$ before $u$'', factor $A_e$, or ``$u$ before $t$'', factor $B_e$, without all the choices coinciding), and $\Rgt\setminus\Lft$ those consistent in $(T,U)$, with $u$ before $t$, in which the ideal of $S$ crossed before $t$ depends on the input of $u$ (the nondiagonal $p$-tuples of $C_e$). At $x=1$, $|\Lft\cap\Rgt|=\Phi_n(S)+\Theta(S)$ with $\Theta(\eta)=1$, $\Theta(A)=J(A)+\prod_j\Theta(A_j)$, and the congruence $\lambda_R\equiv|\Lft\cap\Rgt|\pmod p$ of Corollary \ref{corol:congruencias} is $\Phi_p(S)\equiv\Theta(S)$, formalized in Lean (with the Fermat hypothesis). For $p$ prime, the same congruence, coefficientwise, is seen in Corollary \ref{corol:trespartes}: $C_e=I(x)^p\equiv I(x^p)=B_e\pmod p$, hence $\mathrm{Off}_D\equiv0$.
+
+\section{Separation criteria}\label{sec:criterios}
+
+For a tree $A$ and $k\ge1$ let $\mu_k(A)=\min_{E\in\J(A)}g_k(E)\le0$ and $\nu_k(A)=\max_{E\in\J(A)}g_k(E)\ge0$ (the empty ideal gives $0$), and $\kappa_k(A)$, $\kappa'_k(A)$ the number of ideals at which they are attained. For $D\in\J(S)$ we put
+$$\omega(D)=w(D)+p\sum_{e\in\fr(D)}\mu_n(S[e]),\qquad \Omega(D)=w(D)+p\sum_{e\in\fr(D)}\nu_n(S[e]),$$
+which are $\lo$ and $\hi$ of $x^{w(D)}\prod_eB_e$ and of $x^{w(D)}\prod_eC_e$. An ideal is \emph{$\omega$-optimal} if it minimizes $\omega$, and \emph{$\Omega$-optimal} if it maximizes $\Omega$. We abbreviate $\mu_e=\mu_n(S[e])$, etc.
+
+\begin{lema}\label{lema:aristas}
+For every edge $e$ of $S$:
+\begin{enumerate}[{\rm (i)}]
+\item if $n<p$, $\lo(A_e)\le\lo(B_e)-(p-n)$ and $\hi(A_e)\le\hi(B_e)-(p-n)$;
+\item if $n>p$, $\lo(A_e)\ge\lo(B_e)+(n-p)$ and $\hi(A_e)\ge\hi(B_e)+(n-p)$;
+\item if $n=p$, $A_e=C_e$.
+\end{enumerate}
+Moreover $\lo(B_e)=\lo(C_e)=p\mu_e$ and $\hi(B_e)=\hi(C_e)=p\nu_e$, with extreme coefficients $\kappa_e$ and $\kappa_e^p$ (resp.\ $\kappa'_e$ and $\kappa'^p_e$).
+\end{lema}
+\begin{proof}
+$\lo(A_e)=(n-p)+n\min_Eg_p(E)$, $\hi(A_e)=(n-p)+n\max_Eg_p(E)$, with $E$ in $\J(S[e])$, and $g_p(E)=g_n(E)-(p-n)|E|$. (i) Let $E^*$ with $g_n(E^*)=\mu_e$. Then $\lo(A_e)-p\mu_e\le(n-p)+n\mu_e-n(p-n)|E^*|-p\mu_e=(p-n)\bigl(-1-\mu_e-n|E^*|\bigr)$, and $-\mu_e=\sum_{v\in E^*}(n-a_v)\le(n-1)|E^*|$, so the parenthesis is $\le-1-|E^*|\le-1$. For $\hi$: $g_p\le g_n$, so $\hi(A_e)\le(n-p)+n\nu_e\le(n-p)+p\nu_e$, since $\nu_e\ge0$. (ii) Let $E$ with $g_p(E)$ minimal. Then $\lo(A_e)-p\mu_e\ge(n-p)+ng_p(E)-pg_n(E)=(n-p)\bigl(1+g_n(E)+n|E|\bigr)=(n-p)\bigl(1+\sum_{v\in E}a_v\bigr)\ge n-p$. For $\hi$, with $E^*$ maximizing $g_n$: $\hi(A_e)\ge(n-p)+ng_p(E^*)=(n-p)+n\nu_e+n(n-p)|E^*|\ge(n-p)+p\nu_e$. (iii) is the definition. The last claim is clear: the extreme monomial of $I(x)^p$ is given by the $p$-tuples of extreme ideals, and that of $I(x^p)$ by the extreme ideals.
+\end{proof}
+
+\begin{lema}[Extension]\label{lema:extension}
+\begin{enumerate}[{\rm (i)}]
+\item If $n<p$ and $D$ is $\omega$-optimal, $\kappa_e=1$ for every $e\in\fr(D)$ (the only ideal of $S[e]$ that minimizes $g_n$ is the empty one).
+\item If $n>p$ and $D$ is $\Omega$-optimal, $\kappa'_e=1$ for every $e\in\fr(D)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Suppose that a nonempty $E\in\J(S[e])$ satisfies $g_n(E)=\mu_e$, and let $D'=D\sqcup E$, an ideal of $V(S)$ with $\fr(D')=(\fr(D)\setminus\{e\})\sqcup\fr_{S[e]}(E)$ (Lemma \ref{lema:frontera}(ii)). For any ideals $E_f$ of the $S[f]$, $f\in\fr_{S[e]}(E)$, $E\sqcup\bigsqcup_fE_f$ is an ideal of $S[e]$, hence $\mu_e\le g_n(E)+\sum_f\mu_f=\mu_e+\sum_f\mu_f$; since the $\mu_f$ are $\le0$, they are all $0$. Therefore
+\begin{align*}
+\omega(D')&=\omega(D)-p\mu_e+\sum_{v\in E}\bigl(p(a_v-n)+(a_v-p)\bigr)\\
+&=\omega(D)+g_p(E)=\omega(D)+\mu_e-(p-n)|E|<\omega(D),
+\end{align*}
+contradicting optimality. (ii) Likewise with maxima: $\nu_e\ge g_n(E)+\sum_f\nu_f$ gives $\nu_f=0$, and $\Omega(D')=\Omega(D)+g_p(E)=\Omega(D)+\nu_e+(n-p)|E|>\Omega(D)$.
+\end{proof}
+
+\begin{teo}[Criteria]\label{teo:criterios}
+Let $S$ be an open tree, $n\ge1$, $p\ge2$, $\Delta=P_\Lft-P_\Rgt$ for the triple $(S,C_n,C_p)$, and $M=\min\omega$, $M'=\max\Omega$. In each of the following cases $\Delta\neq0$; precisely, the lowest-degree coefficient of $\Delta$ (cases {\rm(a)}, {\rm(d)}, {\rm(e)} with $\lo$) or the highest-degree one (cases {\rm(b)}, {\rm(c)}, {\rm(e)} with $\hi$) has the indicated sign.
+\begin{enumerate}[{\rm (a)}]
+\item $n<p$ and some $\omega$-optimal ideal $D$ has $|\fr(D)|\ge2$ (it contains a vertex with at least two inputs): lowest coefficient positive; there are elements of $\Lft\setminus\Rgt$ smaller than all those of $\Rgt\setminus\Lft$.
+\item $n<p$ and some $\Omega$-optimal ideal $D$ has an edge $e\in\fr(D)$ with $\kappa'_e\ge2$: highest coefficient negative.
+\item $n>p$ and some $\Omega$-optimal ideal $D$ has $|\fr(D)|\ge2$: highest coefficient positive.
+\item $n>p$ and some $\omega$-optimal ideal $D$ has an edge $e\in\fr(D)$ with $\kappa_e\ge2$: lowest coefficient negative.
+\item $n=p$ and, either all $\omega$-optimal ideals have $\kappa_e=1$ on their whole frontier and some has $|\fr(D)|\ge2$ (lowest coefficient positive), or all have $|\fr(D)|=1$ and some has an edge with $\kappa_e\ge2$ (lowest coefficient negative); and the same with $\Omega$, $\kappa'$ and the highest coefficient.
+\end{enumerate}
+\end{teo}
+
+For $n=p$, case (e) is a special case of Theorem \ref{teo:tamnp} (Section \ref{sec:tam}).
+\begin{proof}
+We normalize by $x^{N+p+1}$ and use Corollary \ref{corol:trespartes}:
+$$\Delta=\sum_Dx^{w(D)}\mathrm{Mix}_D-\sum_Dx^{w(D)}\mathrm{Off}_D=:\mathrm{Mix}-\mathrm{Off},$$
+with $\mathrm{Mix},\mathrm{Off}\ge0$. If $\lo(\mathrm{Mix})<\lo(\mathrm{Off})$, the lowest coefficient of $\Delta$ is that of $\mathrm{Mix}$, positive; if $\lo(\mathrm{Off})<\lo(\mathrm{Mix})$, it is negative; likewise with $\hi$. For every $D$, $\lo(x^{w(D)}\mathrm{Off}_D)\ge\omega(D)\ge M$ and $\hi(x^{w(D)}\mathrm{Off}_D)\le\Omega(D)\le M'$ (Lemma \ref{lema:aristas}), and the coefficient of $x^{\omega(D)}$ in $x^{w(D)}\mathrm{Off}_D$ is $\prod_e\kappa_e^p-\prod_e\kappa_e$, which is $>0$ if and only if some $\kappa_e\ge2$; likewise for $\Omega$ with $\kappa'$.
+
+(a) By Lemma \ref{lema:extension}(i), for the $\omega$-optimal $D$ all the $\kappa_e$ equal $1$, and so $\lo(\mathrm{Off})\ge M+1$. Let $D$ be $\omega$-optimal with $|\fr(D)|\ge2$ and $e_0\in\fr(D)$. $\mathrm{Mix}_D\ge\prod_{e\ne e_0}A_e\cdot B_{e_0}$, whose $\lo$ is, by Lemma \ref{lema:aristas}(i), $\le\sum_ep\mu_e-(p-n)(|\fr(D)|-1)$; hence $\lo(\mathrm{Mix})\le M-(p-n)<M$.
+
+(b) For every $D$, each summand of $\mathrm{Mix}_D$ has some factor $A_e$, hence $\hi(\mathrm{Mix}_D)\le\sum_e\hi(B_e)-(p-n)$ and $\hi(\mathrm{Mix})\le M'-(p-n)$. For the $D$ of the statement the coefficient of $x^{M'}$ in $x^{w(D)}\mathrm{Off}_D$ is positive, so $\hi(\mathrm{Off})=M'$.
+
+(c) Symmetric to (a): by Lemma \ref{lema:extension}(ii), $\hi(\mathrm{Off})\le M'-1$, and for $D$ $\Omega$-optimal with $|\fr(D)|\ge2$, $\hi(\mathrm{Mix}_D)\ge\sum_{e\ne e_0}\hi(A_e)+\hi(B_{e_0})\ge\Omega(D)-w(D)+(n-p)(|\fr(D)|-1)$, hence $\hi(\mathrm{Mix})>M'$.
+
+(d) Symmetric to (b): every summand of $\mathrm{Mix}_D$ has a factor $A_e$, hence $\lo(\mathrm{Mix})\ge M+(n-p)>M$, and $\lo(\mathrm{Off})=M$ by the $D$ of the statement.
+
+(e) If $n=p$, $A_e=C_e$ and $\mathrm{Mix}_D-\mathrm{Off}_D=\prod_e(A_e+B_e)-2\prod_eA_e$. Since $\lo(A_e)=\lo(B_e)=p\mu_e$, all the terms of $x^{w(D)}(\mathrm{Mix}_D-\mathrm{Off}_D)$ have degree $\ge\omega(D)$, and the coefficient of $x^M$ in $\Delta$ is
+$$\sum_{D\ \omega\text{-optimal}}\Bigl(\prod_{e\in\fr(D)}(\kappa_e^p+\kappa_e)-2\prod_{e\in\fr(D)}\kappa_e^p\Bigr).$$
+If all the $\kappa_e$ equal $1$, it is $\sum_D(2^{|\fr(D)|}-2)$, which is $\ge0$ and $>0$ if some $|\fr(D)|\ge2$. If all the $D$ have a single frontier edge, it is $\sum_D(\kappa_e-\kappa_e^p)$, which is $\le0$ and $<0$ if some $\kappa_e\ge2$. The same for $x^{M'}$.
+\end{proof}
+
+\begin{corol}\label{corol:aridades}
+Let $S$ be open and nonlinear. Conjecture \ref{conj:tamanos} (and hence \ref{conj:asoc}) holds for $(S,C_n,C_p)$, $p\ge2$, if any of these conditions holds:
+\begin{enumerate}[{\rm (i)}]
+\item $n<p$ and all the vertices of $S$ have at most $n$ inputs;
+\item $n>p$ and all the vertices of $S$ have at least $n+1$ inputs;
+\item $n=p$ and all the vertices of $S$ have fewer than $n$ inputs, or all have more than $n$.
+\end{enumerate}
+\end{corol}
+
+For $n=p$, (iii) is a special case of Theorem \ref{teo:tamnp} (Section \ref{sec:tam}).
+\begin{proof}
+(i) All the summands of $g_n$ are $\le0$, so $\mu_e=g_n(V(S[e]))$, and by Lemma \ref{lema:frontera}(i), $\omega(D)=p\,g_n(D)+g_p(D)+p\,g_n(V(S)\setminus D)=p\,g_n(V(S))+g_p(D)$. Since $a_v-p<0$ for all $v$, the only $\omega$-optimal ideal is $V(S)$, whose frontier consists of the $\ell_S\ge2$ leaves; (a) applies. (ii) Now all the summands of $g_n$ are $>0$, $\nu_e=g_n(V(S[e]))$, $\Omega(D)=p\,g_n(V(S))+g_p(D)$ with $a_v-p>0$, and the only $\Omega$-optimal one is $V(S)$; (c) applies. (iii) If all the arities are $<n$, $g_n$ is strictly decreasing when vertices are added, hence $\kappa_e=1$ on every edge, and as in (i) the only $\omega$-optimal ideal is $V(S)$, with $\ell_S\ge2$ frontier edges; (e) applies. If all are $>n$, the same with $\Omega$.
+\end{proof}
+
+\begin{corol}[$T=L_1$]\label{corol:L1}
+Let $S$ be open and nonlinear and $p\ge2$. If
+\begin{enumerate}[{\rm (a$'$)}]
+\item some ideal $D$ of $V(S)$ that minimizes $\sum_{v\in D}\bigl((p+1)a_v-2p\bigr)$ contains a vertex with at least two inputs, or
+\item some ideal $D$ that maximizes $\sum_{v\in D}(a_v-p)$ leaves out a vertex with one input all of whose descendants have one input,
+\end{enumerate}
+holds, then $P_\Lft(S,L_1,C_p)\ne P_\Rgt(S,L_1,C_p)$.
+\end{corol}
+\begin{proof}
+It is Theorem \ref{teo:criterios}(a),(b) with $n=1$. Since $g_1(E)=\sum_{v\in E}(a_v-1)\ge0$, $\mu_1=0$ and $\omega(D)=w(D)=\sum_{v\in D}((p+1)a_v-2p)$; $|\fr(D)|\ge2$ if and only if $D$ contains a vertex with two or more inputs. On the other hand $\nu_1(A)=g_1(V(A))=\ell_A-1$, attained exactly by the ideals that contain all the vertices with two or more inputs; there is more than one if and only if $A$ has a vertex with one input with no vertices with more inputs above it. By Lemma \ref{lema:frontera}(i), $\Omega(D)=w(D)+p(\ell_S-|\fr(D)|)=p(\ell_S-1)+\sum_{v\in D}(a_v-p)$, and $V(S)\setminus D=\bigsqcup_{e\in\fr(D)}V(S[e])$.
+\end{proof}
+
+For example, for $(C_2[L_k,\eta],L_1,C_2)$, $k\ge1$, the ideals that maximize $\sum_D(a_v-2)$ are $\varnothing$ and $\{s_0\}$, and the second leaves out the chain $s_1<\dots<s_k$: (b$'$) applies.
+
+\paragraph{Evidence in the class.} With the recursions of Theorem \ref{teo:formulas}, $\lambda_L$ and $\lambda_R$ are computed in time linear in $n_S$, and the polynomials with Corollary \ref{corol:trespartes}. In an exploratory computation, which is not in the repository and of which only a part has been independently reproduced (that of the script, below, with $88$ coincidences; an independent program also gives $99$ with at most $8$ vertices and $3$ inputs, not cross-checked against the exploratory computation), we have run through all open $S$ with at most $8$ vertices and $3$ inputs per vertex, $12$ vertices and $2$ inputs, or $7$ vertices and $4$ inputs, with $1\le n\le5$ and $2\le p\le5$ ($p=1$ has no content: $U$ is linear and Theorem \ref{teo:comparacion} separates the counts unless $S$ is linear). There are $273$ coincidences $\lambda_L=\lambda_R$ with $S\not\cong C_p$; in $157$ of them $T=L_1$. In all of them $P_\Lft\ne P_\Rgt$. By cases:
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+& total & Theorem \ref{teo:criterios} & only mod.\ $p$ & extremes of $\mathrm{Mix}$, $\mathrm{Off}$ & extreme coef.\\
+\midrule
+$n<p$ & 200 & 172 & 26 & 2 & --\\
+$n=p$ & 64 & 31 & 4 & 27 & 2\\
+$n>p$ & 9 & 0 & 9 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+``Only mod.\ $p$'' means that no criterion of Theorem \ref{teo:criterios} applies, $p$ is prime and $\sum_Dx^{w(D)}\mathrm{Mix}_D\not\equiv0\pmod p$, so that $P_\Lft\not\equiv P_\Rgt\pmod p$ (Corollaries \ref{corol:congruencias} and \ref{corol:trespartes}). The $2$ cases with $n<p$ in the fourth column have $p=4$; in the $27$ with $n=p$, $\lo$ or $\hi$ of $\mathrm{Mix}$ and $\mathrm{Off}$ differ although no hypothesis of (e) holds; and in the remaining $2$, $(C_1[C_2[C_3,\eta]],C_2,C_2)$ (Section \ref{sec:abierto}) and $(C_2[C_1[C_1[C_1[C_1[C_2[C_2[C_1,\eta],C_2]]]]],\allowbreak C_1[C_1[C_2]]],\allowbreak C_2,C_2)$, not even that, and they separate the highest coefficient ($22$ versus $10$) and the lowest ($400$ versus $50$) of $P_\Lft$ and $P_\Rgt$. All those with $n=p$ are separated by Theorem \ref{teo:tamnp} (Section \ref{sec:tam}); the only ones separated solely by direct computation are the $2$ with $n<p$ in the fourth column. With $n=p=2$ the criterion modulo $2$ never applies: then $A_e=C_e\equiv B_e\pmod 2$ and $\mathrm{Mix}_D\equiv(2^{|\fr(D)|}-2)\prod_eB_e\equiv0\pmod2$. Thirteen of the coincidences are in the classes of Corollary \ref{corol:aridades}; for example $(C_1[C_2[C_2[C_2[C_2[C_2,\eta],\eta],\eta],\eta]],C_3,C_3)$ ($\lambda_L=\lambda_R=1568$), which satisfies (iii). \fichero{scripts/shuffle_assoc3.py} repeats the search with at most $7$ vertices and $3$ inputs, or $10$ and $2$ ($88$ coincidences); its other checks are listed in the paragraph Computation at the end.
+
+\section{The sizes conjecture in the class $(S,C_p,C_p)$}\label{sec:tam}
+
+We follow Sections \ref{sec:assoc3}--\ref{sec:criterios}. All trees are open (no stumps) and carry their external edges; $a_v\ge1$ is the number of inputs of a vertex $v$, $a_r$ that of the root, and for $A=r[A_1,\dots,A_a]$ the $A_j$ are the trees above the inputs of $r$. We fix $p\ge2$ and write
+$$g(E)=g_p(E)=\sum_{v\in E}(a_v-p),\qquad I_A(x)=I^{(p)}_A(x)=\sum_{E\in\J(A)}x^{g(E)},$$
+so that $I_\eta=1$ and $I_A=1+x^{a_r-p}\prod_jI_{A_j}$. Let $\mu(A)=\mu_p(A)=\min_Eg(E)\le0$ and $\nu(A)=\nu_p(A)=\max_Eg(E)\ge0$ (the empty ideal gives $0$), and $\kappa(A)$, $\kappa'(A)$ the numbers of ideals attaining them (Section \ref{sec:criterios}). For $n=p$, Lemma \ref{lema:Fcorola} and Theorem \ref{teo:formulas} give (this is their specialisation to $n=p$, not a new result), with $N=p^2n_S$,
+$$P_\Lft(S,C_p,C_p)=x^{N+p+1}\Psi_S,\qquad P_\Rgt(S,C_p,C_p)=2x^{N+p+1}\Phi_S,$$
+where $\Psi$ of Lemma \ref{lema:Fcorola}(iii) and $\Phi=\Phi^{(p,p)}$ of Lemma \ref{lema:Fcorola}(ii) satisfy
+\begin{equation}\label{eq:tamrec}
+\begin{gathered}
+\Psi_\eta=2,\qquad \Psi_A=I_A^{\,p}+I_A(x^p)+x^{(p+1)(a_r-p)}\prod_j\Psi_{A_j},\\
+\Phi_\eta=1,\qquad \Phi_A=I_A^{\,p}+x^{(p+1)(a_r-p)}\prod_j\Phi_{A_j}.
+\end{gathered}
+\end{equation}
+(Indeed, for $n=p$: $x^{n-p}=1$, $p(a-n)+(a-p)=(a-p)+p(a-p)=(p+1)(a-p)$ and $\Phi^{(n,p)}=\Phi^{(p,n)}$.) We put $\Delta_A=\Psi_A-2\Phi_A$, so that
+$$P_\Lft(S,C_p,C_p)-P_\Rgt(S,C_p,C_p)=x^{N+p+1}\,\Delta_S .$$
+For a tree $X$ and $k\ge0$, $C_1^{k}[X]$ is the tree obtained by putting $k$ vertices with one input below $X$ ($C_1^0[X]=X$, $C_1^{k}[X]=C_1[C_1^{k-1}[X]]$); the linear trees are the $C_1^k[\eta]$. We define two classes of open trees:
+\begin{align*}\Pos&=\{A:\ g(E)>0\ \text{for every non-empty ideal}\ E\ \text{of}\ V(A)\},\\ \Neg&=\{A:\ g(E)<0\ \text{for every non-empty ideal}\ E\ \text{of}\ V(A)\},\end{align*}
+with $\eta\in\Pos\cap\Neg$; a tree $A\neq\eta$ cannot be in both (the ideal $\{r\}$), and if $A\ne\eta$ the non-empty ideals are those containing the root. Finally,
+\begin{align*}
+\Zlo&=\{C_1^k[X]:\ k\ge0,\ X\in\Pos\}\ \cup\ \{C_1^k[C_p[X_1,\dots,X_p]]:\ k\ge0,\ X_1,\dots,X_p\in\Pos\},\\
+\Zhi&=\Neg\ \cup\ \{C_p[Y_1,\dots,Y_p]:\ Y_1,\dots,Y_p\in\Neg\}.
+\end{align*}
+For instance $C_p\in\Zlo\cap\Zhi$, linear trees lie in $\Zlo\cap\Zhi$ (with $X=\eta$, and in $\Neg$), and if all arities of $S$ are $<p$, then $S\in\Neg$.
+
+The triple $(S,C_p,C_p)$ is trivial (Section \ref{sec:aislamiento}) if and only if $S=\eta$, $S=C_p$, or $p=1$ and $S$ is linear. The main result is:
+
+\begin{teo}\label{teo:tamnp}
+\emph{(Proved.)} Let $p\ge1$ and let $S$ be an open tree. Then $P_\Lft(S,C_p,C_p)=P_\Rgt(S,C_p,C_p)$ if and only if the triple $(S,C_p,C_p)$ is trivial. Hence Conjectures \ref{conj:tamanos} and \ref{conj:asoc} hold for all triples $(S,C_p,C_p)$ and, by the inversion $(S,T,U)\mapsto(U,T,S)$, for all triples $(C_p,C_p,U)$. More precisely, if $p\ge2$ and $S\notin\{\eta,C_p\}$, let $s_{\min}=N+p+1+(p+1)\mu(S)$ and $s_{\max}=N+p+1+(p+1)\nu(S)$. All elements of $\Lft(S,C_p,C_p)$ and of $\Rgt(S,C_p,C_p)$ have between $s_{\min}$ and $s_{\max}$ vertices, both sets have elements with $s_{\min}$ and with $s_{\max}$ vertices, and:
+\begin{enumerate}[{\rm (a)}]
+\item $\Lft$ has at least as many elements of size $s_{\min}$ as $\Rgt$, and strictly more if and only if $S\notin\Zlo$;
+\item $\Lft$ has at least as many elements of size $s_{\max}$ as $\Rgt$, and strictly more if and only if $S\notin\Zhi$;
+\item $\Zlo\cap\Zhi=\{\eta,C_p\}\cup\{C_1[A]\in\Neg:\ A\in\Zlo\}$; thus, if $S\in\Zlo\cap\Zhi$ and $S\ne\eta,C_p$, then $S=C_1[A]$ with $S\in\Neg$ (equivalently $\nu(A)\le p-2$), and the largest size at which $\Lft$ and $\Rgt$ have different numbers of elements is $N+2+\nu(A)$, where $\Rgt$ has $p\,\kappa'(A)$ more elements than $\Lft$.
+\end{enumerate}
+\end{teo}
+
+For $p=1$ there is nothing new: $U=C_1$ is linear and, if $S$ is not linear, $\lambda_L>\lambda_R$ (Theorem \ref{teo:comparacion} and Corollary \ref{corol:simetria}). Theorem \ref{teo:tamnp} contains Corollary \ref{corol:aridades}(iii) and case (e) of Theorem \ref{teo:criterios}, and settles the $n=p$ part of item (1) of ``Open'' in Section \ref{sec:assoc3abierto}.
+
+\paragraph{The coefficients of the extreme sizes}
+
+\begin{lema}\label{lema:tamgrados}
+\emph{(Proved.)} Let $A$ be an open tree and, if $A=r[A_1,\dots,A_a]$, $s(A)=a-p+\sum_j\mu(A_j)$ and $s'(A)=a-p+\sum_j\nu(A_j)$.
+\begin{enumerate}[{\rm (i)}]
+\item $\mu(A)=\min(0,s(A))$, $\nu(A)=\max(0,s'(A))$, $\kappa(A)=\Iv{\mu(A)=0}+\Iv{s(A)=\mu(A)}\prod_j\kappa(A_j)$ and $\kappa'(A)=\Iv{\nu(A)=0}+\Iv{s'(A)=\nu(A)}\prod_j\kappa'(A_j)$, where $\Iv{\cdot}$ is $1$ if the condition holds and $0$ otherwise; for $A=\eta$, $\mu=\nu=0$ and $\kappa=\kappa'=1$.
+\item All exponents of $\Psi_A$ and of $\Phi_A$ lie in the interval $[(p+1)\mu(A),(p+1)\nu(A)]$.
+\item Let $\psi(A)$ and $\varphi(A)$ be the coefficients of $x^{(p+1)\mu(A)}$ in $\Psi_A$ and in $\Phi_A$. Then $\psi(\eta)=2$, $\varphi(\eta)=1$ and, if $A\ne\eta$,
+$$\psi(A)=\Iv{\mu=0}\bigl(\kappa^p+\kappa\bigr)+\Iv{s=\mu}\prod_j\psi(A_j),\quad \varphi(A)=\Iv{\mu=0}\,\kappa^p+\Iv{s=\mu}\prod_j\varphi(A_j),$$
+with $\mu=\mu(A)$, $s=s(A)$, $\kappa=\kappa(A)$.
+\item The same holds for the coefficients $\psi'(A)$, $\varphi'(A)$ of $x^{(p+1)\nu(A)}$, with $\nu$, $s'$ and $\kappa'$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) The ideals of $V(A)$ are $\varnothing$, with $g=0$, and the sets $\{r\}\cup\bigcup_jE_j$ with $E_j\in\J(A_j)$, with $g=a-p+\sum_jg(E_j)$. The minimum of the latter is $s(A)$, attained exactly when each $E_j$ minimises $g$ on $A_j$; this gives $\mu(A)$ and $\kappa(A)$. The same with maxima.
+
+(ii) By induction on $n_A$; for $\eta$ it is clear. $I_A=\sum_Ex^{g(E)}$ has its exponents in $[\mu,\nu]$, so $I_A^{\,p}$ and $I_A(x^p)$ have them in $[p\mu,p\nu]\subseteq[(p+1)\mu,(p+1)\nu]$, since $\mu\le0\le\nu$. By induction, those of $x^{(p+1)(a-p)}\prod_j\Psi_{A_j}$ lie in $(p+1)\,[a-p+\sum_j\mu(A_j),\,a-p+\sum_j\nu(A_j)]=(p+1)[s,s']$, and $\mu\le s$, $s'\le\nu$ by (i). The same for $\Phi_A$.
+
+(iii) The coefficient of $x^{(p+1)\mu}$ in $I_A^{\,p}$ is $\kappa^p$ if $\mu=0$ (the lowest exponent of $I_A^{\,p}$ is $p\mu$, with coefficient $\kappa^p$) and $0$ if $\mu<0$ (because $(p+1)\mu<p\mu$); in $I_A(x^p)$ it is $\kappa$ if $\mu=0$ and $0$ otherwise. In the third summand, by (ii) applied to the $A_j$, the lowest possible exponent is $(p+1)s\ge(p+1)\mu$, and its coefficient is the product of the coefficients of the lowest possible exponents of the factors, $\prod_j\psi(A_j)$; so it contributes $\prod_j\psi(A_j)$ if $s=\mu$ and nothing if $s>\mu$. The same for $\Phi_A$. (iv) is symmetric.
+\end{proof}
+
+Thus $s_{\min}$ and $s_{\max}$ of Theorem \ref{teo:tamnp} are the extreme \emph{natural} sizes, $\psi(S)$ and $2\varphi(S)$ are the numbers of elements of $\Lft$ and of $\Rgt$ of size $s_{\min}$, and $\psi'(S)$, $2\varphi'(S)$ those of size $s_{\max}$. The coefficient of $x^{s_{\min}}$ in $P_\Lft-P_\Rgt$ is
+$$\delta(S)=\psi(S)-2\varphi(S),$$
+and that of $x^{s_{\max}}$ is $\delta'(S)=\psi'(S)-2\varphi'(S)$. Note that, by Lemma \ref{lema:tamgrados}(i), $A\ne\eta$ lies in $\Pos$ if and only if $s(A)>0$, and in $\Neg$ if and only if $s'(A)<0$ (the non-empty ideals are those containing the root).
+
+\begin{lema}\label{lema:tamelem}
+\emph{(Proved; $h_p(K)\ge K-1$ and the last inequality are in Lean.)} Let $p\ge2$ and $K\ge1$ be integers. Then $(1+K)^p\le2^{p-1}(1+K^p)$ and
+$$h_p(K)=(2^p-2)K^p+(1+K)-(1+K)^p\ \ge\ K-1,$$
+so $h_p(K)\ge0$, with equality if and only if $K=1$. Moreover $(1+K)^p\le(2K)^p$.
+\end{lema}
+\begin{proof}
+The first inequality, by induction on $p\ge1$: for $p=1$ it is an equality, and
+\begin{multline*}2^p(1+K^{p+1})-(1+K)\,2^{p-1}(1+K^p)\\=2^{p-1}\bigl(2+2K^{p+1}-(1+K)(1+K^p)\bigr)=2^{p-1}(K-1)(K^p-1)\ge0 .\end{multline*}
+Then $h_p(K)\ge(2^p-2)K^p+1+K-2^{p-1}-2^{p-1}K^p=(2^{p-1}-2)K^p+1+K-2^{p-1}\ge K-1$, because $2^{p-1}-2\ge0$ and $K^p\ge1$. For $K=1$, $h_p(1)=2^p-2+2-2^p=0$. The last one is $1+K\le2K$.
+\end{proof}
+
+\begin{prop}[The smallest size]\label{prop:tambajo}
+\emph{(Proved; the inequality is in Lean.)} For every open tree $A$: $\varphi(A)\ge\kappa(A)^p\ge1$, $\delta(A)=\psi(A)-2\varphi(A)\ge0$, and $\delta(A)=0$ if and only if $A\in\Zlo$.
+\end{prop}
+\begin{proof}
+By induction on $n_A$. For $A=\eta$, $\varphi=\kappa=1$, $\delta=0$ and $\eta\in\Pos\subseteq\Zlo$. Let $A=r[A_1,\dots,A_a]$, $a\ge1$, and abbreviate $\psi_j=\psi(A_j)$, $\varphi_j=\varphi(A_j)$, $\kappa_j=\kappa(A_j)$, $\delta_j=\delta(A_j)$, $K=\prod_j\kappa_j\ge1$, and $s=s(A)$. By induction $\varphi_j\ge\kappa_j^p\ge1$ and $\psi_j=2\varphi_j+\delta_j\ge2\varphi_j$, whence
+\begin{equation}\label{eq:tamprod}
+\prod_j\psi_j-2\prod_j\varphi_j\ \ge\ (2^a-2)\prod_j\varphi_j\ \ge\ (2^a-2)K^p\ \ge0,
+\end{equation}
+with equality in the first inequality if and only if all $\delta_j$ are $0$ (the factors are positive). There are three cases (Lemma \ref{lema:tamgrados}).
+
+\emph{$s>0$, that is, $A\in\Pos$.} Then $\mu=0$, $\kappa=1$, $\psi=2$, $\varphi=1$ and $\delta=0$; and $A\in\Zlo$.
+
+\emph{$s<0$.} Then $\mu=s$, $\kappa=K$, $\varphi=\prod_j\varphi_j\ge K^p$ and $\delta=\prod_j\psi_j-2\prod_j\varphi_j\ge(2^a-2)\prod_j\varphi_j\ge0$. If $a\ge2$, $\delta>0$; if $a=1$, $\delta=\delta_1$. So, in this case, $\delta=0$ if and only if $a=1$ and $\delta(A_1)=0$. (Every $C_1[A_1]$ falls in this case: $s=1-p+\mu(A_1)<0$.)
+
+\emph{$s=0$.} Then $\sum_j\mu(A_j)=p-a$, so $a\ge p$ (the $\mu(A_j)$ are $\le0$); $\mu=0$, $\kappa=1+K$, $\varphi=\kappa^p+\prod_j\varphi_j\ge\kappa^p$, and by \eqref{eq:tamprod}
+$$\delta=\kappa-\kappa^p+\prod_j\psi_j-2\prod_j\varphi_j\ \ge\ (1+K)-(1+K)^p+(2^a-2)K^p\ \ge\ h_p(K)\ \ge\ 0$$
+(Lemma \ref{lema:tamelem}, using $2^a-2\ge2^p-2$). Equality requires equality at every step: all $\delta_j=0$, $\prod_j\varphi_j=K^p$ (that is, $\varphi_j=\kappa_j^p$ for all $j$, because $2^a-2>0$), $a=p$ (if $a>p$, $(2^a-2)K^p>(2^p-2)K^p$) and $K=1$. With $a=p$, $s=0$ forces $\mu(A_j)=0$ for all $j$, and $\kappa_j=1$ says that $\varnothing$ is the only ideal of $A_j$ with $g=0$, that is, $A_j\in\Pos$. Conversely, if $a=p$ and all $A_j$ lie in $\Pos$, then $s=0$, $\psi_j=2$, $\varphi_j=\kappa_j=1$, $\kappa=2$ and $\delta=2-2^p+2^p-2=0$.
+
+Putting the (mutually exclusive) cases together, $\delta(A)=0$ if and only if $A\in\Pos$, or $A=C_1[A_1]$ with $\delta(A_1)=0$, or $A=C_p[X_1,\dots,X_p]$ with all $X_i\in\Pos$. By induction, this says that $\delta(A)=0$ if and only if $A\in\Zlo$, because $\Zlo$ satisfies the same description: a tree whose root has arity different from $1$ lies in $\Zlo$ if and only if it lies in $\Pos$ or is a $C_p[X_1,\dots,X_p]$ with $X_i\in\Pos$ (taking $k=0$), and $C_1[A_1]$ lies in $\Zlo$ if and only if $A_1$ does (no $C_1[A_1]$ lies in $\Pos$, since $g(\{r\})=1-p<0$, nor is of the form $C_p[\cdots]$, since $p\ge2$).
+\end{proof}
+
+\begin{prop}[The largest size]\label{prop:tamalto}
+\emph{(Proved; the inequalities are in Lean.)} For every open tree $A$: $\varphi'(A)\ge\kappa'(A)^p\ge1$, $\delta'(A)=\psi'(A)-2\varphi'(A)\ge0$; if $\nu(A)\ge1$, then $\psi'(A)\ge2^{p+1}\varphi'(A)$ (in particular $\delta'(A)>0$); and $\delta'(A)=0$ if and only if $A\in\Zhi$.
+\end{prop}
+\begin{proof}
+By induction on $n_A$, with the notation of the previous proof for maxima: $\psi'_j$, $\varphi'_j$, $\kappa'_j$, $K=\prod_j\kappa'_j$, $s'=s'(A)$; let $\rho_j=\psi'_j/\varphi'_j\ge2$. For $\eta$: $\nu=0$, $\varphi'=\kappa'=1$, $\delta'=0$, $\eta\in\Neg$.
+
+\emph{$s'<0$, that is, $A\in\Neg$.} $\nu=0$, $\kappa'=1$, $\psi'=2$, $\varphi'=1$, $\delta'=0$.
+
+\emph{$s'>0$.} $\nu=s'\ge1$, $\kappa'=K$, $\varphi'=\prod_j\varphi'_j\ge K^p$ and $\psi'=\prod_j\psi'_j=\prod_j\rho_j\cdot\varphi'$. If $a\ge p+1$, $\prod_j\rho_j\ge2^a\ge2^{p+1}$. If $a\le p$, $\sum_j\nu(A_j)=s'-a+p\ge1$, so some $A_j$ has $\nu(A_j)\ge1$ and, by induction, $\rho_j\ge2^{p+1}$; since the other $\rho_i\ge2$, $\prod_j\rho_j\ge2^{p+1}$. In both cases $\psi'\ge2^{p+1}\varphi'$ and $\delta'\ge(2^{p+1}-2)\varphi'>0$.
+
+\emph{$s'=0$.} $\nu=0$, $\kappa'=1+K$, $\varphi'=\kappa'^p+\prod_j\varphi'_j\ge\kappa'^p$, $\sum_j\nu(A_j)=p-a\ge0$, so $a\le p$, and
+$$\delta'=\kappa'-\kappa'^p+\Bigl(\prod_j\rho_j-2\Bigr)\prod_j\varphi'_j .$$
+If $a<p$, some $\nu(A_j)\ge1$, $\prod_j\rho_j\ge2^{p+1}$ as before, and $\delta'\ge(1+K)-(1+K)^p+(2^{p+1}-2)K^p\ge(1+K)+(2^p-2)K^p>0$, using $(1+K)^p\le2^pK^p$ (Lemma \ref{lema:tamelem}). If $a=p$, all $\nu(A_j)=0$ and, as in Proposition \ref{prop:tambajo}, $\delta'\ge(1+K)-(1+K)^p+(2^p-2)K^p=h_p(K)\ge0$, with equality if and only if all $\delta'_j=0$, $\varphi'_j=\kappa_j'^p$ and $K=1$, that is, if and only if all $A_j$ lie in $\Neg$ ($\nu(A_j)=0$ with a single maximising ideal, the empty one); and in that case $\delta'=2-2^p+2^p-2=0$.
+
+So $\delta'(A)=0$ if and only if $A\in\Neg$ or $A=C_p[Y_1,\dots,Y_p]$ with $Y_i\in\Neg$, that is, $A\in\Zhi$.
+\end{proof}
+
+The asymmetry between the two propositions is real: $s=0$ forces $a\ge p$ at the smallest size, but $s'=0$ forces $a\le p$ at the largest, where the bound $\psi'\ge2^{p+1}\varphi'$ for $\nu\ge1$ is also needed.
+
+\paragraph{A root with one input}
+
+The following lemma also holds for $n<p$; we state it in the general class $(S,C_n,C_p)$ with the notation of Section \ref{sec:clase}: $g_n$, $\nu_n$, $\kappa'_n$, $I^{(n)}$, and $\Delta^{(n,p)}_A=\Psi_A-x^{n-p}\Phi^{(n,p)}_A-\Phi^{(p,n)}_A$, so that $P_\Lft-P_\Rgt=x^{N+p+1}\Delta^{(n,p)}_S$ with $N=np\,n_S$ (Theorem \ref{teo:formulas}). For $n=p$, $\Delta^{(p,p)}=\Delta$.
+
+\begin{lema}\label{lema:tamunario}
+\emph{(Proved.)} Let $2\le n\le p$ and let $S=C_1[A]$ be an open tree such that $g_n(E)<0$ for every non-empty ideal $E$ of $V(S)$, that is, $\nu_n(A)\le n-2$. Then the highest-degree monomial of $\Delta^{(n,p)}_S$ is
+$$-\,p\,\kappa'_n(A)\,x^{\,1-n+\nu_n(A)} ;$$
+in particular $P_\Lft(S,C_n,C_p)\ne P_\Rgt(S,C_n,C_p)$, and at the largest size at which they differ, $N+p+2-n+\nu_n(A)$, $\Rgt$ has $p\,\kappa'_n(A)$ more elements than $\Lft$.
+\end{lema}
+\begin{proof}
+\emph{Step 1: a degree bound.} For every open tree $B$, the exponents of $\Psi_B$, $x^{n-p}\Phi^{(n,p)}_B$ and $\Phi^{(p,n)}_B$ are $\le(p+1)\nu_n(B)$. By induction on $n_B$, with the recursions of Lemma \ref{lema:Fcorola}, which we write with $c(B)=p(a-n)+(a-p)=(p+1)(a-n)+(n-p)$ ($a=a_r$):
+\begin{gather*}
+\Psi_B=x^{n-p}I^{(p)}_B{}^n+I^{(n)}_B(x^p)+x^{c(B)}\prod_j\Psi_{B_j},\\
+x^{n-p}\Phi^{(n,p)}_B=x^{n-p}I^{(p)}_B{}^n+x^{c(B)}\prod_jx^{n-p}\Phi^{(n,p)}_{B_j},\\
+\Phi^{(p,n)}_B=I^{(n)}_B{}^p+x^{c(B)}\prod_j\Phi^{(p,n)}_{B_j}
+\end{gather*}
+(the second because $(n-p)+(a-n)+n(a-p)=c(B)+a(n-p)$; for $\eta$ the three are $1+x^{n-p}$, $x^{n-p}$ and $1$, with exponents $\le0$). Since $n\le p$, $g_p\le g_n$, so $\nu_p(B)\le\nu_n(B)$ and $\hi(x^{n-p}I^{(p)}_B{}^n)\le(n-p)+n\nu_n(B)\le p\,\nu_n(B)$; moreover $\hi(I^{(n)}_B(x^p))=\hi(I^{(n)}_B{}^p)=p\,\nu_n(B)$. By induction, the exponents of the third summands are $\le(p+1)\bigl(a-n+\sum_j\nu_n(B_j)\bigr)+(n-p)\le(p+1)\nu_n(B)$, since $a-n+\sum_j\nu_n(B_j)$ is the maximum of $g_n$ over the ideals containing the root and $n\le p$.
+
+\emph{Step 2: the recursion.} For $S=C_1[A]$, $c(S)=p(1-n)+(1-p)=1-pn$, and subtracting the three recursions,
+$$\Delta^{(n,p)}_S=x^{1-pn}\,\Delta^{(n,p)}_A\ -\ \bigl(I^{(n)}_S{}^p-I^{(n)}_S(x^p)\bigr),\qquad I^{(n)}_S=1+x^{1-n}I^{(n)}_A .$$
+
+\emph{Step 3: comparison.} Let $\nu=\nu_n(A)$ and $\kappa'=\kappa'_n(A)$. The exponents of $x^{1-n}I^{(n)}_A$ are $\le1-n+\nu<0$, with coefficient $\kappa'$ at $1-n+\nu$. Expanding the $p$-th power, $I^{(n)}_S{}^p=1+p\kappa'x^{1-n+\nu}+(\text{degrees}<1-n+\nu)$: the products with a single factor different from $1$ that is not the top one, or with at least two, have smaller degree. And $I^{(n)}_S(x^p)=1+(\text{degrees}\le p(1-n+\nu)<1-n+\nu)$. Hence $I^{(n)}_S{}^p-I^{(n)}_S(x^p)=p\kappa'x^{1-n+\nu}+(\text{lower degrees})$. By step 1, the exponents of $x^{1-pn}\Delta^{(n,p)}_A$ are $\le1-pn+(p+1)\nu$, and
+$$1-n+\nu-\bigl(1-pn+(p+1)\nu\bigr)=n(p-1)-p\nu\ \ge\ n(p-1)-p(n-2)=2p-n\ >0 .$$
+Therefore the highest-degree monomial of $\Delta^{(n,p)}_S$ is $-p\kappa'x^{1-n+\nu}$.
+\end{proof}
+
+For $n=p$ the lemma applies exactly to the $S=C_1[A]\in\Neg$. For $n<p$ it is a new criterion for Conjecture \ref{conj:tamanos} (negative top coefficient) which is not criterion (b) of Theorem \ref{teo:criterios}: under its hypotheses the coefficient of $x^{M'}$, $M'=\max\Omega\ge0$, vanishes, because the top degree of $\Delta^{(n,p)}_S$ is negative (criterion (a), which looks at the other end, may apply at the same time). Among the coincidences we know with $n<p$ (below) it applies to $5$ (four of the $273$ of Section \ref{sec:criterios}), and Theorem \ref{teo:criterios} also separates all of them.
+
+\paragraph{Proof of Theorem \ref{teo:tamnp}}
+
+If the triple is trivial, $P_\Lft=P_\Rgt$ (discussion after Conjecture \ref{conj:asoc}). The case $p=1$ is explained after the statement. Let $p\ge2$ and $S\notin\{\eta,C_p\}$. By Lemma \ref{lema:tamgrados}, all exponents of $P_\Lft=x^{N+p+1}\Psi_S$ and of $P_\Rgt=2x^{N+p+1}\Phi_S$ lie in $[s_{\min},s_{\max}]$; since $\psi\ge2\varphi\ge2$ and $\psi'\ge2\varphi'\ge2$ (Propositions \ref{prop:tambajo} and \ref{prop:tamalto}), both sets have elements of sizes $s_{\min}$ and $s_{\max}$, and (a) and (b) are Propositions \ref{prop:tambajo} and \ref{prop:tamalto}, since $\delta(S)$ and $\delta'(S)$ are the coefficients of $x^{s_{\min}}$ and $x^{s_{\max}}$ in $P_\Lft-P_\Rgt$.
+
+(c) Let $S\in\Zlo\cap\Zhi$, $S\ne\eta,C_p$, with root of arity $a$.
+\begin{itemize}
+\item If $S=C_p[Y_1,\dots,Y_p]$ with $Y_i\in\Neg$: since $a=p\ge2$, $S\in\Zlo$ forces $k=0$ and either $S\in\Pos$ (impossible, $g(\{r\})=0$) or $Y_i\in\Pos$ for all $i$; since $\Pos\cap\Neg=\{\eta\}$, $S=C_p$, excluded.
+\item If $S\in\Neg$: $g(\{r\})=a-p<0$, so $a<p$. If $a\ge2$, $S\in\Zlo$ would force $k=0$ and either $S\in\Pos$ (impossible, $g(\{r\})<0$) or $a=p$ (impossible). So $a=1$, $S=C_1[A]\in\Neg$, $A\in\Zlo$ (no $C_1[A]$ lies in $\Pos$ or is a $C_p[\cdots]$, so $C_1[A]\in\Zlo$ if and only if $A\in\Zlo$) and $\nu(A)\le p-2$ because $g(\{r\}\cup E)=1-p+g(E)$.
+\end{itemize}
+This proves ``$\subseteq$'' in (c); ``$\supseteq$'': $\eta,C_p\in\Zlo\cap\Zhi$, and $C_1[A]\in\Neg\subseteq\Zhi$ lies in $\Zlo$ if $A\in\Zlo$. In the second case Lemma \ref{lema:tamunario} applies with $n=p$. Thus in every non-trivial case $P_\Lft\ne P_\Rgt$: by (a) if $S\notin\Zlo$, by (b) if $S\notin\Zhi$, and by (c) otherwise. Conjectures \ref{conj:tamanos} and \ref{conj:asoc} for $(S,C_p,C_p)$ follow (different sizes imply different shapes). For $(C_p,C_p,U)$, the inversion of coordinates takes $\Lft(C_p,C_p,U)$ to $\Rgt(U,C_p,C_p)$ and $\Rgt(C_p,C_p,U)$ to $\Lft(U,C_p,C_p)$ preserving shapes (Corollary \ref{corol:simetria}), and the triple $(C_p,C_p,U)$ is trivial if and only if $(U,C_p,C_p)$ is. \qed
+
+\begin{ex}\label{ex:tamejemplos}
+(1) For $(C_1[C_2[C_3,\eta]],C_2,C_2)$ ($\lambda_L=\lambda_R=60$, Section \ref{sec:abierto}), $p=2$, $g$ takes the values $-1$, $0$, $1$ on the three vertices, $\mu(S)=-1$ and $\nu(S)=0$. $S=C_1^1[C_2[C_3,\eta]]$ with $C_3,\eta\in\mathcal P_2$, so $S\in\mathcal Z^{\lo}_2$ and $\psi(S)=2\varphi(S)=10$: the $10$ elements of smallest size $12$ on each side. But $S\notin\mathcal N_2$ ($g(V(S))=0$) and the root of $S$ does not have two inputs, so $S\notin\mathcal Z^{\hi}_2$: $\psi'(S)=22>10=2\varphi'(S)$, the coefficient of size $15$ of Section \ref{sec:abierto}.
+
+(2) For $(C_2[C_1[C_1[C_1[C_1[C_2[C_2[C_1,\eta],C_2]]]]],C_1[C_1[C_2]]],C_2,C_2)$, the other coincidence that the paper separated only by computation, $\mu(S)=-7$, $S\notin\mathcal Z^{\lo}_2$ and $\psi(S)=400>50=2\varphi(S)$ (and $\delta'(S)=0$: $\psi'(S)=2\varphi'(S)=10$).
+
+(3) For $(C_1^5[C_4[C_4,\eta,\eta,\eta]],C_2,C_2)$, one of the coincidences of the paper's search ($\lambda_L=\lambda_R$), $S\in\mathcal N_2$ (the values of $g$ on the non-empty ideals are $-1,\dots,-5,-3,-1$) and $S\in\mathcal Z^{\lo}_2$ ($X=C_4[C_4,\eta,\eta,\eta]\in\mathcal P_2$), so $\delta(S)=\delta'(S)=0$ and (c) applies: with $A=C_1^4[X]$, $\nu(A)=0$ and $\kappa'(A)=2$ (the empty ideal and $V(A)$), and the top coefficient of $\Delta_S$ is $-4$, in degree $-1$.
+\end{ex}
+
+\begin{obs}\label{obs:tamcoinc}
+\emph{(Computation.)} Repeating the search at the end of Section \ref{sec:criterios} ($S$ open with at most $8$ vertices and $3$ inputs, $12$ vertices and $2$ inputs, or $7$ vertices and $4$ inputs; $1\le n\le5$, $2\le p\le5$) we obtain exactly the $273$ coincidences $\lambda_L=\lambda_R$ with $S\ne C_p$ ($200$ with $n<p$, $64$ with $n=p$, $9$ with $n>p$). Of the $64$ with $n=p$, $62$ have $\delta(S)>0$, one ($C_1[C_2[C_3,\eta]]$, $p=2$) has $\delta(S)=0<\delta'(S)$, and one ($C_1^5[C_4[C_4,\eta,\eta,\eta]]$, $p=2$) falls in case (c). \fichero{scripts/shuffle\_assoc4.py} checks Propositions \ref{prop:tambajo} and \ref{prop:tamalto} (inequalities, and $\Zlo$, $\Zhi$ against the enumeration of ideals) for all $S$ with at most $6$ vertices and $4$ inputs or $9$ vertices and $2$ inputs and $2\le p\le5$, Lemma \ref{lema:tamgrados} (recursions against the coefficients of the polynomials) and Lemma \ref{lema:tamunario} ($2\le n\le p$) on the part of that range with at most $8$ vertices if $p\le3$ and $5$ if $p\ge4$, and the split into cases (a), (b), (c) for the $S$ with at most $7$ vertices and $3$ inputs or $11$ vertices and $2$ inputs ($865\,229$, $8\,403$ and $142$ pairs $(S,p)$).
+\end{obs}
+
+\paragraph{The case $n\ne p$.}\label{sec:tamnnp} The argument does not carry over. For $n=p$ the factors $A_e$, $B_e$, $C_e$ of Corollary \ref{corol:trespartes} have the same natural degree on every edge (Lemma \ref{lema:aristas}(iii)), so the mixtures of $\Lft\setminus\Rgt$ compete with those of $\Rgt\setminus\Lft$ in the same degree. If $n\ne p$, at one end the natural coefficient of $P_\Lft-P_\Rgt$ is $0$ and at the other it is $\sum_D\bigl(\prod_e\kappa_e-\prod_e\kappa_e^p\bigr)\le0$ (criteria (b) and (d) of Theorem \ref{teo:criterios}); and at second order ($\lo$ and $\hi$ of $\mathrm{Mix}$ and $\mathrm{Off}$) there are cancellations at both ends that are not coincidences: for instance for $(C_2[C_1[C_2],C_1[C_2]],C_3,C_2)$ and $(C_2[C_3[C_3[C_1[C_2],C_2,\eta],\eta,\eta],\eta],C_1,C_2)$ ($\lambda_L-\lambda_R=354$ and $1648$) the extreme degrees and coefficients of $\mathrm{Mix}$ and $\mathrm{Off}$ agree and, with them, those of $P_\Lft$ and $P_\Rgt$. This happens for $66$ triples $(S,n,p)$ with $S\ne C_p$ non-linear, at most $6$ vertices and $3$ inputs or $9$ vertices and $2$ inputs, $1\le n\le4$, $2\le p\le4$, $n\ne p$ ($2$ with $n<p$, $64$ with $n>p$), and for none with $n=p$ (exploratory computation, not included in the repository). So for $n\ne p$ a proof will have to use the coincidence $\lambda_L=\lambda_R$ itself or an invariant that is not an extreme coefficient.
+
+\emph{Extended evidence} (long computation, exact integer arithmetic, outside \fichero{scripts/check_all.sh}; \fichero{scripts/shuffle_assoc4_big.py}, about 6 minutes). Among the $5\,602\,150$ open trees with at most $9$ vertices and $3$ inputs, $8$ vertices and $4$ inputs, or $13$ vertices and $2$ inputs, with $1\le n\le6$, $2\le p\le6$, $n\ne p$, there are $457$ coincidences $\lambda_L=\lambda_R$ with $S\neq C_p$ ($445$ with $n<p$ and $12$ with $n>p$), and in all of them $P_\Lft\ne P_\Rgt$ (full polynomials, Theorem \ref{teo:formulas}); $\lo$ or $\hi$ differing between $\mathrm{Mix}$ and $\mathrm{Off}$ is checked only for the last $17$. $380$ are separated by Theorem \ref{teo:criterios}, $60$ more by the congruence modulo $p$ ($p$ prime; Corollaries \ref{corol:congruencias} and \ref{corol:trespartes}) and the remaining $17$ by the extreme degrees of $\mathrm{Mix}$ and $\mathrm{Off}$ ($15$ with $(n,p)=(1,4)$ and $2$ with $(n,p)=(2,4)$). \fichero{scripts/shuffle_assoc4.py} repeats with the full polynomials the $80$ coincidences with $n\ne p$ in the range of the split (a), (b), (c) of Remark \ref{obs:tamcoinc}. For $n=p$, Theorem \ref{teo:tamnp} also gives a weak partial answer to Question \ref{preg:coinciden}: coincidences $\lambda_L=\lambda_R$ do exist ($64$ in the search) but they never extend to the sizes.
+
+\paragraph{Lean}
+
+In \fichero{lean/ShuffleAssoc4.lean} (Table~\ref{0-tab:lean}) the inequality $h_p(K)\ge K-1$ of Lemma \ref{lema:tamelem} is formalized in the form $(1+K)^p+2K^p\le2^pK^p+2$ (\texttt{tam\_key}, by induction on $p$, without convexity), together with $(1+K)^p\le2^pK^p$; the recursions of Lemma \ref{lema:tamgrados}(i),(iii),(iv) are the definitions of \texttt{low} and \texttt{top}.
+
+\section{Triple shuffles with a corolla: what remains open}\label{sec:assoc3abierto}
+
+\paragraph{Evaluations.} In the $29$ nontrivial coincidences up to inversion of the searches of Section \ref{sec:abierto} (the $22$ of \fichero{scripts/shuffle_assoc2.py} and those of the two exploratory searches), both $P(-1)$ and $P'(1)$ (the sum of the sizes) separate $\Lft$ from $\Rgt$. But they are not structural invariants: in an exploratory computation (not included in the repository), among the $77\,616$ nontrivial triples with $S$, $U$ of at most $3$ vertices ($4$ vertices and $2$ inputs) and $T$ of at most $2$, $P_\Lft(-1)=P_\Rgt(-1)$ in $828$, $P'_\Lft(1)=P'_\Rgt(1)$ in $2$ and the mean size coincides in $108$; and at the coincidences the sign of $P'_\Lft(1)-P'_\Rgt(1)$ varies (in $(C_2[L_1,\eta],C_2,C_2)$, $276<282$; in $(C_1[C_2[C_3,\eta]],C_2,C_2)$, $828>810$). Nor does $P(-1)$ have a useful multiplicative recursion: $F(A,B)(-1)$ takes many different values already for trees with four vertices.
+
+\paragraph{The $q$-statistics.} $\mathrm{inv}$, $\mathrm{coinv}$ and $\kappa$ are statistics on $\Sh(S,T,U)$, not on the shapes, so their distributions on $\Lft$ and on $\Rgt$ do not decide Conjecture \ref{conj:asoc}. What does come out of Section \ref{sec:kgraduado} is the structure: $\Lft$ is a sublattice (Corollary \ref{corol:subreticulo}, and Remark \ref{obs:noconvexo} in general) that is neither an interval nor an ideal, and the distributions of $\mathrm{inv}$ and $\kappa$ on $\Lft$ and on $\Sh(S,T,C_p)$ are congruent modulo $p$ (Corollary \ref{corol:congruencias}).
+
+\paragraph{Open.} (1) Conjecture \ref{conj:tamanos} in general, and already in the class $(S,C_n,C_p)$ with $n\ne p$ (for $n=p$ it is settled by Theorem \ref{teo:tamnp}): the criteria of Theorem \ref{teo:criterios} only use the extreme degrees, and there are trees $S$ (not coincidences) for which the extreme degrees of $\mathrm{Mix}$ and $\mathrm{Off}$ coincide; in the coincidences found some of them always differs, but we do not know why. (2) Is $\Lft(S,T,U)$ always a sublattice? (3) Is there an analogue of Theorem \ref{teo:fijos} for arbitrary $U$? For $U$ not a corolla, $\Lft(S,T,U)$ is not the set of fixed points of $\Aut(U)$ (if $U=C_2[L_1,L_1]$, the automorphism that exchanges the two branches moves elements of $\Lft$), and the congruence modulo $p$ ceases to make direct sense.
+
+\input{biblio_en}
+
+\end{document}

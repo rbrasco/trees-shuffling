@@ -1,6 +1,6 @@
 """Triple shuffles with a corolla: fixed points, congruences, and the class (S, C_n, C_p).
 
-Companion of sec:assoc3 in latex/extensiones/extensiones.tex and lean/ShuffleAssoc3.lean.
+Companion of sec:assoc3 in latex/extensiones/extensiones_V_asociatividad.tex and lean/ShuffleAssoc3.lean.
 Trees with leaves: None = unit tree eta, a tuple = a vertex whose entries are its
 inputs (open trees: no empty tuples). L = triple shuffles consistent on (S,T),
 R = consistent on (T,U); P_L, P_R = size polynomials (sum of x^{#vertices}).

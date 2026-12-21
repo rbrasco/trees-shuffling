@@ -1,6 +1,6 @@
 """The class (S, C_p, C_p): the size polynomials of the two bracketings always differ.
 
-Companion of latex/extensiones/extensiones.tex, §sec:tam (theorem `teo:tamnp`) and lean/ShuffleAssoc4.lean.
+Companion of latex/extensiones/extensiones_V_asociatividad.tex, §sec:tam (theorem `teo:tamnp`) and lean/ShuffleAssoc4.lean.
 Trees with leaves: None = unit tree eta, a tuple = a vertex whose entries are its
 inputs (open trees: no empty tuples). For n = p, normalising by x^(p^2 n_S + p + 1),
     P_L = Psi_S,   P_R = 2 Phi_S,   Delta = Psi_S - 2 Phi_S,

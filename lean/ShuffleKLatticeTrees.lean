@@ -4,7 +4,7 @@ import ShuffleKLattice
 # The exchange order on k-fold shuffles of stump-free trees is a lattice
 (Lean 4 core, no Mathlib)
 
-Companion to `teo:kreticulo` of `latex/extensiones/extensiones.tex`. Imports
+Companion to `teo:kreticulo` of `latex/extensiones/extensiones_V_asociatividad.tex`. Imports
 `ShuffleKLattice.lean`: Part 1 (the abstract `GreedySystem` and its theorems) and the
 type definitions `PT`, `Sh`, `Letter`, `PT.size`, `PT.sizeL`, `prodLists` (and, in the
 faithfulness section, `State`, `PT.sub`, `PT.isLeaf`, `push`, `cur`, `gen`, `fuelOf`,

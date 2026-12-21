@@ -139,8 +139,9 @@ dmypy.json
 notes/email_*.md
 wip/
 
-# LaTeX build products
+# LaTeX build products (scripts/build_papers.sh also deletes them)
 *.aux
+*.out
 *.fls
 *.fdb_latexmk
 *.synctex.gz

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks for wip/round17/cor4 (the symmetric discrete row/column correlation
-conj:simetrica3 of latex/extensiones/extensiones.tex beyond the arborescent class):
+conj:simetrica3 of latex/extensiones/extensiones_III_cadenas.tex beyond the arborescent class):
 
     F_{X,Q}(K) = Omega_{X x Q}(K) K^{nm} - Omega_X(K)^m Omega_Q(K)^n >= 0.
 

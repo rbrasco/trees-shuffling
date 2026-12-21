@@ -13,7 +13,7 @@ trees passed over), `shkq w ts` is the q-analogue of the k-fold recursion
 
     F(S_1,…,S_k) = Σ_i q^{w(S_1,…,S_{i-1})} ∏_{c input of S_i} F(S_1,…,c,…,S_k).
 
-Two weights matter (see `latex/extensiones/extensiones.tex`, §`sec:kgraduado`):
+Two weights matter (see `latex/extensiones/extensiones_V_asociatividad.tex`, §`sec:kgraduado`):
 * `invW`  = total number of vertices of the earlier trees: `shkq invW` is the
   generating function of the inversion statistic;
 * `kapW`  = Σ_l |V(S_l)|·∏_{l'<l} (#leaves of S_{l'}): `shkq kapW` is the rank

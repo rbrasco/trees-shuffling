@@ -4,7 +4,7 @@ import ShuffleKOrder
 # The exchange order on k-fold shuffles of linear trees: the multinomial lattice
 (Lean 4 core, no Mathlib)
 
-Imports `ShuffleKOrder.lean` (Parts 1–3). Part 4 formalises Prop. korden (v) of `latex/extensiones/extensiones.tex`,
+Imports `ShuffleKOrder.lean` (Parts 1–3). Part 4 formalises Prop. korden (v) of `latex/extensiones/extensiones_V_asociatividad.tex`,
 sec. kgraduado, for every list `ts` of linear trees
 (`hlin : ∀ t ∈ ts, ∃ n, t = lin n`, `n_l = (tr ts l).size`):
 

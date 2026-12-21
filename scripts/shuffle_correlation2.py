@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for teo:correlacion2 in latex/extensiones/extensiones.tex (positive
+"""Checks for teo:correlacion2 in latex/extensiones/extensiones_III_cadenas.tex (positive
 correlation of rows and columns of X x Q for two arbitrary finite posets).
 
 Posets are on {0,...,n-1}; down[i] is the bitmask of the elements < i.

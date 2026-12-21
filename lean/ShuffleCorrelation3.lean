@@ -5,7 +5,7 @@ import ShuffleCorrelationFull
 
 Companion of `wip/round15/correlacion3/correlacion3.tex` (the symmetric discrete version
 `Ω_{X×Q}(K) K^{nm} ≥ Ω_X(K)^m Ω_Q(K)^n` of `obs:correlacion2b`(iii) of
-`latex/extensiones/extensiones.tex`, proved there when `X` or `Q` is arborescent).
+`latex/extensiones/extensiones_III_cadenas.tex`, proved there when `X` or `Q` is arborescent).
 Imports `ShuffleCorrelationFull.lean` (`bsum`, `AD_box`, `mono`, `Om`, `prodRel`, …).
 
 **Formalised** (`sorry`-free; `native_decide` only in `example`s):

@@ -1,6 +1,7 @@
-% Preámbulo común (independiente del idioma) de extensiones.tex (español, versión de referencia)
-% y extensions_en.tex (traducción inglesa). Cada documento carga antes \documentclass, inputenc,
-% fontenc y babel, y define \nombreteo, ..., \nombrepreg y \textfigurapendiente.
+% Preámbulo común (independiente del idioma) de los doce documentos de las extensiones: el documento
+% general y las partes I-V, en español (versión de referencia: extensiones_*.tex) y en inglés
+% (extensions_*_en.tex). Cada documento carga antes \documentclass e idioma_es.tex o idioma_en.tex
+% (inputenc, fontenc, babel, \nombreteo, ..., \nombrepreg y \textfigurapendiente).
 \usepackage{amsfonts, amsmath, amssymb, amsthm, enumerate}
 \usepackage{booktabs}
 \usepackage{array}
@@ -10,11 +11,13 @@
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{calc,positioning,arrows.meta,decorations.pathreplacing}
+\usepackage{xr-hyper} % referencias entre documentos (\externaldocument); debe ir antes de hyperref
 \usepackage[hidelinks]{hyperref}
 \usepackage{etoolbox}
 \usepackage{placeins}
 \makeatletter
-\patchcmd{\l@section}{1.5em}{2.3em}{}{} % sitio para números de sección de dos cifras en el índice
+\patchcmd{\l@section}{1.5em}{3.4em}{}{} % sitio en el índice para números de sección como III.10
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.4em}{3.6em}}
 \makeatother
 \parskip=5pt
 \emergencystretch=3em
@@ -59,3 +62,23 @@
 \newcommand{\Zhi}{\mathcal Z^{\hi}_p}
 \newcommand{\Iv}[1]{[\,#1\,]}
 
+% Numeración de cada documento: \prefijoparte{II} numera secciones II.1, resultados II.1.3, ecuaciones
+% (II.1.3), figuras y tablas II.1, ...; el documento general usa \prefijoparte{0}. Las referencias a otro
+% documento llevan el prefijo de xr-hyper: \ref{II-teo:simcasos} (véase scripts/build_papers.sh).
+\newcommand{\prefijoparte}[1]{%
+  \renewcommand{\thesection}{#1.\arabic{section}}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}}
+\makeatletter
+% los enlaces a otro PDF (xr-hyper) van a un destino con nombre; sin esto hyperref avisa en cada
+% enlace de una página remota 0 que no se usa
+\pretocmd{\Hy@MakeRemoteAction}{\let\Hy@href@page\@empty}{}{}
+% etiqueta para una parte entera: \etiquetaparte{III}{sec:cadenas} hace que \ref{sec:cadenas} dé "III"
+\newcommand{\etiquetaparte}[2]{\begingroup\phantomsection\def\@currentlabel{#1}\label{#2}\endgroup}
+% Bibliografía: biblio.tex / biblio_en.tex tienen todas las entradas como \bibentrada{clave}{texto}, y cada
+% documento imprime solo las que cita, según los \citation del .aux de la pasada anterior (si no hay
+% .aux, todas).
+\newif\ifhaycitas
+\def\citation#1{\global\haycitastrue\@for\@clavecita:=#1\do{\expandafter\gdef\csname citada@\@clavecita\endcsname{}}}
+\newcommand{\bibentrada}[2]{\ifhaycitas\@ifundefined{citada@#1}{}{\bibitem{#1}#2}\else\bibitem{#1}#2\fi}
+\makeatother

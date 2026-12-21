@@ -3,7 +3,7 @@ import Shuffle.Assoc
 /-!
 # The class `(S, C_p, C_p)`: the coefficients of the extreme sizes (Lean 4 core, no Mathlib)
 
-Companion of `latex/extensiones/extensiones.tex`, §sec:tam (Lemma `lema:tamelem`, Propositions
+Companion of `latex/extensiones/extensiones_V_asociatividad.tex`, §sec:tam (Lemma `lema:tamelem`, Propositions
 `prop:tambajo`, `prop:tamalto`) and `scripts/shuffle_assoc4.py`.
 
 For `n = p` the size polynomials are `P_L = x^c Ψ_S` and `P_R = 2 x^c Φ_S`, and the

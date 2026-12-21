@@ -9,7 +9,7 @@ import Shuffle.Limits
 Imports `Shuffle/Bounds.lean`, `Shuffle/Correlation2.lean` (`cdf_dom`, `quant`, …) and
 `Shuffle/Limits.lean`; the rest is proved here. Formalises, for **all** finite posets `X`, `Q`, the
 theorems `teo:correlacion2disc` and `teo:correlacion2` of
-`latex/extensiones/extensiones.tex`; the §`sec:verificacion` paragraph on Lean
+`latex/extensiones/extensiones_III_cadenas.tex`; the §`sec:verificacion` paragraph on Lean (overview, `extensiones_0_resumen.tex`)
 describes where the argument differs.
 
 **Encoding.** A poset on `{0, …, p-1}` is given by a relation `r : Nat → Nat → Bool`

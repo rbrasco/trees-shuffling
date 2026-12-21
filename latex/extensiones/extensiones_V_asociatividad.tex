@@ -1,0 +1,1174 @@
+% Parte V: El producto tensorial de conjuntos dendroidales: extensiones (español, versión de referencia). Traducción inglesa: extensions_V_associativity_en.tex.
+% Los seis documentos (0, I-V) se compilan con scripts/build_papers.sh; las referencias entre ellos usan xr-hyper.
+% Todo cambio debe reflejarse en la traducción inglesa en el mismo commit (véase REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_es}
+\input{preamble}
+\externaldocument[0-]{extensiones_0_resumen}[extensiones_0_resumen.pdf]
+\externaldocument[I-]{extensiones_I_reticulo}[extensiones_I_reticulo.pdf]
+\externaldocument[II-]{extensiones_II_rangos}[extensiones_II_rangos.pdf]
+\externaldocument[III-]{extensiones_III_cadenas}[extensiones_III_cadenas.pdf]
+\externaldocument[IV-]{extensiones_IV_sperner}[extensiones_IV_sperner.pdf]
+\prefijoparte{V}
+
+\title{El producto tensorial de conjuntos dendroidales: extensiones\\[4pt] \Large Parte V: Varios árboles y asociatividad}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Parte~V de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
+
+Esta parte estudia los shuffles de $k$ árboles, que describen el producto tensorial de $k$ factores \cite{HeM,HiM}, y su relación con la no asociatividad del producto tensorial: su recursión (Proposición~\ref{prop:reck}), qué shuffles triples provienen de un producto iterado (Proposición~\ref{prop:iterado}), la comparación de los recuentos de los dos paréntesis (Teorema~\ref{teo:comparacion}), el aislamiento de sus coincidencias y una familia infinita de ellas (Teoremas~\ref{teo:aislamiento} y~\ref{teo:familia}), los puntos fijos cuando el tercer árbol es una corola (Teorema~\ref{teo:fijos}) y la clase $(S,C_n,C_p)$ (Teoremas~\ref{teo:formulas}, \ref{teo:criterios} y~\ref{teo:tamnp}); sobre los shuffles $k$-ples, $q$-recursiones con una ley de inversión (Proposiciones~\ref{prop:kqrec} y~\ref{prop:kinversion}) y un orden por intercambios, que es un retículo (Teorema~\ref{teo:kreticulo}) y cuya graduación se caracteriza (Teorema~\ref{teo:kgraduado}).
+\end{abstract}
+
+\tableofcontents
+
+\section{Shuffles de varios árboles y no asociatividad}\label{sec:kfold}
+
+Salvo en la Observación \ref{obs:tocones} y en el apartado \ref{sec:parentesis}, donde se indica qué se supone en cada caso, en esta parte todos los árboles son sin tocones.
+
+\begin{defi}
+Sean $S_1,\dots,S_k$ árboles. Un \emph{shuffle $k$-ple} es un árbol $R$ cuyas aristas son $k$-tuplas $(e_1,\dots,e_k)\in E(S_1)\times\dots\times E(S_k)$, con raíz la tupla de raíces y hojas todas las tuplas de hojas, y cuyos vértices son de la forma $(e_1,\dots,v_i,\dots,e_k)$: un vértice $v_i$ de un $S_i$ junto con aristas de los demás, con entradas $(e_1,\dots,a,\dots,e_k)$ para $a$ recorriendo las entradas de $v_i$ y salida $(e_1,\dots,\mathrm{out}(v_i),\dots,e_k)$. Denotamos por $\sh(S_1,\dots,S_k)$ su número.
+\end{defi}
+
+Los shuffles $k$-ples no son nuevos: el producto tensorial de $n$ factores se describe como unión de shuffles en \cite[\S4.4, Proposición~4.28]{HeM} y en el Apéndice A.2 de \cite{HiM}. Como el producto tensorial de conjuntos dendroidales no es asociativo (véase el Ejemplo \ref{ex:noasoc}), la expresión sin paréntesis $\Omega[S_1]\otimes\dots\otimes\Omega[S_k]$ no tiene a priori sentido, y la \emph{definimos}, como en \cite[\S4.4]{HeM}, como
+$$\Omega[S_1]\otimes\dots\otimes\Omega[S_k]\ :=\ N_d\big(\Omega(S_1)\otimes_{BV}\dots\otimes_{BV}\Omega(S_k)\big),$$
+usando que el producto de Boardman--Vogt de operads sí es asociativo salvo isomorfismo. Para $k=2$ es el producto tensorial del trabajo, y en general es la unión de los $\Omega[R]$ con $R$ shuffle $k$-ple (\cite[Proposición~4.10]{HeM} para $k=2$; para $k$ árboles, \cite[Proposición~4.28]{HeM} y el Apéndice A.2 de \cite{HiM}).
+
+\begin{prop}\label{prop:reck}
+Si algún $S_i=\eta$, $\sh(S_1,\dots,S_k)=\sh(S_1,\dots,\widehat{S_i},\dots,S_k)$. En otro caso, si $S_i=C_{m_i}[S_i^{(1)},\dots,S_i^{(m_i)}]$,
+$$\sh(S_1,\dots,S_k)=\sum_{i=1}^k\ \prod_{j=1}^{m_i}\sh(S_1,\dots,S_i^{(j)},\dots,S_k).$$
+Para árboles lineales $\sh(L_{n_1},\dots,L_{n_k})=\binom{n_1+\dots+n_k}{n_1,\dots,n_k}$.
+\end{prop}
+\begin{proof}
+Si $S_i=\eta$, la coordenada $i$-ésima de todas las aristas es la única arista de $\eta$, y suprimirla es una biyección. En otro caso, la raíz de $R$ es un vértice $(\rho_1,\dots,r_i,\dots,\rho_k)$ de algún $S_i$ (la coordenada que avanza primero), y por encima de cada una de sus $m_i$ entradas queda un shuffle $k$-ple de $(S_1,\dots,S_i^{(j)},\dots,S_k)$; recíprocamente, injertando shuffles de esas familias sobre ese vértice se obtiene un shuffle $k$-ple, y las dos construcciones son inversas, como en la demostración del Teorema \ref{I-teo:reticulo}. La fórmula multinomial se sigue por inducción sobre $n_1+\dots+n_k$, pues los coeficientes multinomiales cumplen la misma recursión.
+\end{proof}
+
+\begin{obs}\label{obs:hojas}
+A diferencia del caso $k=2$, para $k\ge 3$ el número de shuffles depende de las aristas externas: cruzar primero una corola $C_m$ produce $m$ copias independientes del problema restante, y el producto vale $\sh(\text{resto})^m$. Por ejemplo $\sh(L_1,L_1,C_1)=6$ pero $\sh(L_1,L_1,C_2)=8$. Por eso la recursión para $k$ árboles se formaliza sobre árboles con hojas (Tabla~\ref{0-tab:lean}).
+\end{obs}
+
+Para comparar con los productos iterados necesitamos dos hechos sobre un shuffle $R'$ de dos árboles $S$ y $T$ sin tocones. Llamamos \emph{rama} de un árbol a un camino de la raíz a una hoja; un shuffle (doble o triple) \emph{pasa por} un vértice $v$ de uno de los factores si cruza una copia de $v$.
+\begin{enumerate}[(R1)]
+\item Toda arista de un árbol sin tocones está en alguna rama (subiendo siempre se llega a una hoja), y $R'$ no tiene tocones.
+\item La rama de $R'$ que acaba en $(l_S,l_T)$ cruza exactamente los vértices de $S$ por debajo de $l_S$ y los de $T$ por debajo de $l_T$ (por $(\ast)$), y cruza $v$ antes que $w$ si y solo si $(v,w)\notin B_{R'}$: si cruza antes $v$, la copia de $v$ en la rama tiene coordenada de $T$ por debajo de $w$, que es el caso (a) del Lema \ref{I-lema:dicotomia}; si cruza antes $w$, estamos en el caso (b).
+\end{enumerate}
+
+\begin{defi}
+Un shuffle triple $R$ de $S$, $T$, $U$ es \emph{consistente en $(S,T)$} si para cada $v\in V(S)$ y $w\in V(T)$ el orden en que se cruzan $v$ y $w$ es el mismo en todas las ramas de $R$ que pasan por ambos. Análogamente se define la consistencia en $(T,U)$.
+\end{defi}
+
+\begin{prop}\label{prop:iterado}
+Sean $S$, $T$, $U$ árboles sin tocones. Si $R'$ es un shuffle de $S$ y $T$ y $R''$ es un shuffle de $R'$ y $U$, entonces $R''$, con sus aristas $((e_S,e_T),e_U)$ leídas como ternas, es un shuffle triple de $S$, $T$, $U$ consistente en $(S,T)$, y la aplicación $(R',R'')\mapsto R''$ es una biyección entre el conjunto de tales pares y el de los shuffles triples consistentes en $(S,T)$. En particular,
+$$\sum_{R'\in\Sh(S,T)}\sh(R',U)\ =\ \#\{\text{shuffles triples consistentes en }(S,T)\}\ \le\ \sh(S,T,U),$$
+y análogamente $\sum_{R''\in\Sh(T,U)}\sh(S,R'')$ es el número de shuffles triples consistentes en $(T,U)$.
+\end{prop}
+\begin{proof}
+\emph{$R''$ es un shuffle triple.} Sus aristas están en $E(R')\times E(U)\subseteq E(S)\times E(T)\times E(U)$, su raíz es la terna de raíces y sus hojas son los pares (hoja de $R'$, hoja de $U$), es decir, todas las ternas de hojas. Un vértice blanco $x\otimes u$ de $R''$ con $x=v\otimes e_T$ un vértice blanco de $R'$ tiene entradas $((a,e_T),u)$, $a\in\mathrm{in}(v)$, y salida $((\mathrm{out}(v),e_T),u)$: es el vértice $(v,e_T,u)$ de un shuffle triple; lo mismo si $x=e_S\otimes w$ es negro, y un vértice negro $(e_S,e_T)\otimes z$ de $R''$ es el vértice $(e_S,e_T,z)$.
+
+\emph{$R''$ es consistente.} A lo largo de una rama de $R''$ que acaba en $((l_S,l_T),l_U)$, la coordenada en $R'$ sube por la rama de $R'$ que acaba en $(l_S,l_T)$, atravesando sus vértices en orden (por $(\ast)$ aplicado a $R''$ como shuffle de $R'$ y $U$). Así, el orden en que la rama de $R''$ cruza $v$ y $w$ es el de la rama de $R'$, que por (R2) solo depende de si $(v,w)\in B_{R'}$.
+
+\emph{Inyectividad.} Por lo anterior, $R''$ determina $B_{R'}$: $(v,w)\in B_{R'}$ si y solo si las ramas de $R''$ que pasan por $v$ y por $w$ cruzan antes $w$ (existen tales ramas porque no hay tocones). Por el Teorema \ref{I-teo:reticulo}, $B_{R'}$ determina $R'$, y conocidos $R'$ y el árbol $R''$, este es el mismo árbol leído como shuffle de $R'$ y $U$.
+
+\emph{Sobreyectividad.} Sea $R$ un shuffle triple consistente en $(S,T)$. Para $v\in V(S)$ y $w\in V(T)$ hay ramas de $R$ que pasan por ambos: basta tomar hojas $l_S$ por encima de $v$, $l_T$ por encima de $w$ y cualquier $l_U$, que existen por no haber tocones; la rama hacia $(l_S,l_T,l_U)$ cruza todos los vértices por debajo de cada hoja. Sea $B$ el conjunto de las parejas $(v,w)$ tales que esas ramas cruzan antes $w$; por la consistencia no depende de la rama. $B$ es admisible: si $w$ se cruza antes que $v$ y $v\le v'$, en una rama que pase por $v'$ (y por tanto por $v$) y por $w$, $v'$ se cruza después de $v$, luego después de $w$; y si $w'\le w$, en una rama por $v$ y $w$, $w'$ se cruza antes que $w$, luego antes que $v$. Sea $R'$ el shuffle con $B_{R'}=B$ (Teorema \ref{I-teo:reticulo}). Para una rama de $R$ hacia $(l_S,l_T,l_U)$, la sucesión de sus aristas proyectadas a las dos primeras coordenadas (suprimiendo las repeticiones debidas a los vértices de $U$) es la intercalación de la rama de $S$ hacia $l_S$ y la de $T$ hacia $l_T$ en el orden dado por $B$, que por (R2) es la rama de $R'$ hacia $(l_S,l_T)$. Por (R1) toda arista de $R$ está en una rama, así que toda arista $(e_S,e_T,e_U)$ de $R$ tiene $(e_S,e_T)\in E(R')$. Además, un vértice $(v,e_T,e_U)$ de $R$ aparece en una rama de $R$ donde la proyección pasa de $(\mathrm{out}(v),e_T)$ a $(a,e_T)$ con $a\in\mathrm{in}(v)$, luego $v\otimes e_T$ es un vértice de $R'$ y $(v,e_T,e_U)=(v\otimes e_T)\otimes e_U$; lo mismo para los vértices de $T$, y los de $U$ son $(e_S,e_T)\otimes z$ con $(e_S,e_T)\in E(R')$. Por tanto $R$ es un shuffle de $R'$ y $U$, y es la imagen de $(R',R)$.
+\end{proof}
+
+\begin{obs}\label{obs:tocones}
+La hipótesis ``sin tocones'' se usa en (R1) y en la existencia de ramas que pasan por $v$ y $w$, y es necesaria. Sean $S=T=L_1$ y $U=C_2[C_0,C_0]$, que no tiene hojas. Hay $35$ shuffles triples de $(L_1,L_1,U)$ (Proposición \ref{prop:reck}); como ninguno tiene hojas, ninguno tiene ramas, la condición de consistencia es vacía y los $35$ son consistentes en $(S,T)$. (Si se sustituyen las ramas por los caminos maximales desde la raíz, que pueden terminar en un tocón, son consistentes $33$.) En cambio $\sum_{R'}\sh(R',U)=2\,\sh(L_2,U)=2\cdot14=28$ (Corolario \ref{I-cor:estrella}), y los $28$ pares $(R',R'')$ producen solo $27$ shuffles triples distintos: la aplicación $(R',R'')\mapsto R''$ deja de ser inyectiva, porque el shuffle de $R'$ y $U$ que cruza primero los tres vértices de $U$ consta solo de copias $(\rho_S,\rho_T)\otimes u$ de vértices de $U$ sobre la arista raíz de $R'$, no contiene ningún vértice de $R'$ y es el mismo shuffle triple para los dos shuffles $R'$ de $L_1$ y $L_1$. Tampoco es sobreyectiva sobre los consistentes en ningún sentido ($27<33<35$): una rama que termina en un tocón no cruza todos los vértices de $S$ y de $T$, y no determina $B_{R'}$. Con $U=C_0$ ocurre incluso que $\sum_{R'}\sh(R',C_0)=2\cdot3=6$ supera el número total $\sh(L_1,L_1,C_0)=5$ de shuffles triples. (Las cifras se comprueban por enumeración directa de los shuffles triples y de los pares $(R',R'')$ en \fichero{scripts/shuffle_assoc.py}.)
+\end{obs}
+
+\begin{obs}\label{obs:categorico}
+La Proposición \ref{prop:iterado} es puramente combinatoria. Como $\otimes$ conmuta con colímites en cada variable \cite[\S4.1]{HeM} y $\Omega[S]\otimes\Omega[T]$ es el colímite de los $\Omega[A]$ con $A$ intersección finita de shuffles \cite[\S5.3]{HM} (con demostración en \cite[Proposición~4.10]{HeM}), $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ es el colímite de los $\Omega[A]\otimes\Omega[U]$, y cada $\Omega[R']\otimes\Omega[U]$ es la unión de los $\Omega[R'']$ con $R''$ shuffle de $R'$ y $U$; así $\sum_{R'}\sh(R',U)$ cuenta los representables que aparecen en esa construcción. En el Ejemplo \ref{ex:noasoc} comprobamos directamente que son exactamente los dendrices maximales no degenerados del producto iterado; no afirmamos que esto valga en general. Que la aplicación de comparación $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]\to N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ es un monomorfismo normal lo afirma \cite[Proposición~4.30]{HeM}, cuya demostración se deja allí como ejercicio (y, para conjuntos dendroidales normales, \cite[Corolario~4.32]{HeM}, que se deduce de ella). Esa proposición describe además el producto iterado como la unión de los $\Omega[R]$ con $R$ un shuffle $k$-ple que cumple una condición sobre sus proyecciones; no hemos comprobado en general que esa condición sea la consistencia de la Proposición \ref{prop:iterado}. En el Apéndice A.4 de \cite{HiM} se ve $\Omega[R]\otimes(\Omega[S]\otimes\Omega[T])$ como la unión de una parte de los shuffles triples.
+\end{obs}
+
+Un dendrex $x\in X(R)$ de un conjunto dendroidal es \emph{degenerado} si $x=\sigma^*y$ para una degeneración $\sigma:R\to R'$ que no es un isomorfismo, y un dendrex no degenerado es \emph{maximal} si no es de la forma $f^*y$ con $y$ no degenerado y $f$ una cara que no es un isomorfismo. El número de dendrices maximales no degenerados es un invariante de isomorfismo. Si $X\subseteq P$ es un subobjeto, un dendrex de $X$ es degenerado en $X$ si y solo si lo es en $P$: si $x=\sigma^*y$ con $y\in P(R')$ y $\delta$ es una sección de $\sigma$, entonces $y=\delta^*\sigma^*y=\delta^*x\in X(R')$.
+
+\begin{lema}\label{lema:maximales}
+\begin{enumerate}[{\rm (i)}]
+\item Si $S$ y $T$ son árboles sin tocones, los dendrices maximales no degenerados de $\Omega[S]\otimes\Omega[T]$ son exactamente los $\sh(S,T)$ dendrices dados por los shuffles.
+\item Sea $P=X\sqcup_ZY$ un empuje de monomorfismos $Z\to X$, $Z\to Y$ de conjuntos dendroidales. Si ningún dendrex maximal no degenerado de $X$ ni de $Y$ está en $Z$, los de $P$ son la unión disjunta de los de $X$ y los de $Y$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Por el Corolario 4.8 de \cite{TFG}, $\Omega[S]\otimes\Omega[T]$ es la unión de los subobjetos $\Omega[R]$, con $R$ shuffle. En un representable $\Omega[R]$ los dendrices no degenerados son las caras de $R$ (todo morfismo de $\Omega$ es una degeneración seguida de un isomorfismo y una cara), de modo que todo dendrex no degenerado de la unión es una cara de uno de los dendrices $R$, y estos son no degenerados por la observación anterior. Falta ver que un shuffle $R$ no es cara de otro $R'$. Los colores (aristas) de un dendrex $R$ son los pares de $E(R)$; una cara de $R'$ que contenga la raíz y todas las hojas, como $R$, es composición de caras interiores, que contraen aristas interiores y acortan alguna rama. Pero en un shuffle de árboles sin tocones cada rama hacia $(l_S,l_T)$ tiene exactamente tantos vértices como las ramas de $S$ y de $T$ hacia $l_S$ y $l_T$ juntas (por (R2)); luego la cara es la identidad y $R=R'$.
+
+(ii) En prehaces, el empuje de monomorfismos se calcula punto a punto, $X$ e $Y$ son subobjetos de $P$, $P=X\cup Y$ y $X\cap Y=Z$. Sea $x$ maximal no degenerado en $X$, con $x\notin Z$. Es no degenerado en $P$. Si $x=f^*y$ con $y$ no degenerado y $f$ una cara que no es isomorfismo, o bien $y\in Y$, y entonces $x\in X\cap Y=Z$, o bien $y\in X$, contra la maximalidad en $X$; luego $x$ es maximal en $P$. Recíprocamente, un dendrex maximal no degenerado de $P$ está en $X$ o en $Y$ y es maximal y no degenerado allí. Como ninguno de los de $X$ está en $Z\supseteq X\cap Y$, la unión es disjunta.
+\end{proof}
+
+\begin{ex}\label{ex:noasoc}
+Que el producto tensorial de conjuntos dendroidales no es asociativo es conocido: \cite[\S6.3]{HHM} lo señala explícitamente, y es asociativo salvo equivalencia débil (\cite[Proposición A.4.1]{HiM}; para árboles abiertos, \cite[Proposición 6.3.6]{HHM}). El ejemplo siguiente es el de \cite[Ejemplo~4.27]{HeM}, con los mismos árboles; allí se describen los dos paréntesis como uniones de shuffles, y aquí contamos los dendrices maximales. Sean $S=T=L_1$, con vértices $a$ y $b$ y aristas $s_0<s_1$ y $t_0<t_1$, y $U=C_2$, con vértice $c$, raíz $u$ y hojas $u_1,u_2$. Veamos que
+$$(\Omega[L_1]\otimes\Omega[L_1])\otimes\Omega[C_2]\qquad\text{y}\qquad\Omega[L_1]\otimes(\Omega[L_1]\otimes\Omega[C_2])$$
+tienen $6$ y $8$ dendrices maximales no degenerados, respectivamente; en particular no son isomorfos.
+
+\emph{Primer paréntesis.} Los shuffles de $S$ y $T$ son $A$, con aristas $(s_0,t_0)$, $(s_1,t_0)$, $(s_1,t_1)$ ($a$ primero), y $A'$, con aristas $(s_0,t_0)$, $(s_0,t_1)$, $(s_1,t_1)$; ambos son isomorfos a $L_2$, y su intersección $A\cap A'$, con aristas $(s_0,t_0)$, $(s_1,t_1)$, es la cara interior de cada uno que omite la arista central. Como $\Omega[S]\otimes\Omega[T]$ es el colímite de los $\Omega$ de las intersecciones finitas de shuffles \cite[\S5.3]{HM}, con dos shuffles es el empuje $\Omega[A]\sqcup_{\Omega[A\cap A']}\Omega[A']$. Como $-\otimes\Omega[U]$ conmuta con colímites \cite[\S4.1]{HeM},
+$$(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]\ \cong\ X\sqcup_{Z}Y,$$
+donde $X=\Omega[A]\otimes\Omega[U]$, $Y=\Omega[A']\otimes\Omega[U]$ y $Z=\Omega[A\cap A']\otimes\Omega[U]$,
+y los dos morfismos son monomorfismos (normales): $\Omega[A\cap A']\to\Omega[A]$ es la imagen de una cara $\Delta[1]\to\Delta[2]$, y el producto pushout de un monomorfismo de conjuntos simpliciales con un monomorfismo normal es un monomorfismo normal \cite[Proposición~4.21]{HeM} (aplicado a $\emptyset\to\Omega[U]$, el producto pushout es $\Omega[A\cap A']\otimes\Omega[U]\to\Omega[A]\otimes\Omega[U]$); alternativamente, todos los árboles son abiertos y se aplica \cite[Proposición~4.26(i)]{HeM}. Sin hipótesis, $X\otimes-$ no conserva los monomorfismos normales \cite[Ejemplo~4.19]{HeM}. Por el Lema \ref{lema:maximales}(i), $\Omega[A]\otimes\Omega[U]$ tiene $\sh(L_2,C_2)=3$ dendrices maximales no degenerados; cada uno es un shuffle de $A$ y $U$, que tiene alguna arista con primera coordenada la arista central $(s_1,t_0)$ de $A$ (toda rama cruza los dos vértices de $A$), mientras que los dendrices de $\Omega[A\cap A']\otimes\Omega[U]=N_d(\Omega(A\cap A')\otimes_{BV}\Omega(U))$ tienen sus colores en $E(A\cap A')\times E(U)$. Lo mismo vale para $A'$ con $(s_0,t_1)$. Por el Lema \ref{lema:maximales}(ii) hay $3+3=6$ dendrices maximales no degenerados.
+
+\emph{Segundo paréntesis.} Los shuffles de $T$ y $U$ son $D$ ($b$ primero), con aristas $(t_0,u)$, $(t_1,u)$, $(t_1,u_1)$, $(t_1,u_2)$, cuyos vértices forman una cadena de dos, y $D'$ ($c$ primero), con aristas $(t_0,u)$, $(t_0,u_1)$, $(t_0,u_2)$, $(t_1,u_1)$, $(t_1,u_2)$, cuyos vértices forman una garra (una raíz con dos vértices encima). Su intersección, con aristas $(t_0,u)$, $(t_1,u_1)$, $(t_1,u_2)$, es una corola, cara interior de $D$ (omite $(t_1,u)$) y de $D'$ (omite $(t_0,u_1)$ y $(t_0,u_2)$). Igual que antes (ahora el monomorfismo de conjuntos simpliciales de \cite[Proposición~4.21]{HeM} es $\emptyset\to\Omega[S]$, con $S=L_1$),
+$$\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])\ \cong\ X'\sqcup_{Z'}Y',$$
+donde $X'=\Omega[S]\otimes\Omega[D]$, $Y'=\Omega[S]\otimes\Omega[D']$ y $Z'=\Omega[S]\otimes\Omega[D\cap D']$,
+con $\sh(L_1,D)=3$ y $\sh(L_1,D')=d(\text{garra})=5$ dendrices maximales no degenerados, ninguno en la intersección (usan colores con segunda coordenada $(t_1,u)$, respectivamente $(t_0,u_1)$). En total, $3+5=8$.
+
+El producto triple $N_d(\Omega(S)\otimes_{BV}\Omega(T)\otimes_{BV}\Omega(U))$ tiene $\sh(L_1,L_1,C_2)=8$ shuffles triples: $a$ o $b$ en la raíz ($2+2$) y $c$ en la raíz con una de las dos ordenaciones de $a,b$ en cada rama ($2^2$). De acuerdo con la Proposición \ref{prop:iterado}, los $6$ del primer paréntesis son los consistentes en $(S,T)$: se excluyen los dos con $c$ en la raíz y ordenaciones distintas en las dos ramas (Figura \ref{fig:noasoc}). Simétricamente, $(C_2,L_1,L_1)$ da $8$ y $6$.
+\end{ex}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/noasoc_L1L1C2.tex}
+\caption{Los $8$ shuffles triples de $(L_1,L_1,C_2)$ del Ejemplo \ref{ex:noasoc}; $a$, $b$ y $c$ son los vértices de $S$, $T$ y $U$. Los seis primeros son consistentes en $(S,T)$ y son los dendrices maximales de $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$; los dos del recuadro, con $c$ en la raíz y $a$, $b$ en órdenes distintos en las dos ramas, no lo son. Los ocho son los de $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$.}\label{fig:noasoc}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh(S,T,U)$ & $\sum_{R'\in\Sh(S,T)}\sh(R',U)$ & $\sum_{R''\in\Sh(T,U)}\sh(S,R'')$\\
+\midrule
+$(L_1,L_1,C_2)$ & 8 & 6 & 8\\
+$(L_2,L_1,C_2)$ & 20 & 12 & 20\\
+$(L_1,L_1,St_2)$ & 46 & 28 & 46\\
+$(C_2,C_2,C_2)$ & 12 & 10 & 10\\
+$(L_2,C_2,C_2)$ & 28 & 20 & 28\\
+$(St_2,L_1,C_2)$ & 94 & 46 & 64\\
+\bottomrule
+\end{tabular}
+\caption{Número de shuffles triples y de shuffles triples consistentes en $(S,T)$ y en $(T,U)$ (Proposición \ref{prop:iterado}), con $St_2=C_2[C_1,C_1]$ (\texttt{scripts/nfold\_shuffles.py}). Para $k\ge3$ las hojas importan: con $C_2[C_2,C_2]$ en lugar de $St_2$, la fila $(L_1,L_1,\cdot)$ da $74$, $28$ y $74$. Para tres corolas ambos paréntesis pierden dos de los doce shuffles.}
+\end{table}
+
+\begin{obs}
+Para $k\ge3$ las comparaciones dos a dos ya no son consistentes en general (Ejemplo \ref{ex:noasoc}), de modo que la construcción de $B_R$ del Teorema \ref{I-teo:reticulo} no se extiende directamente. Los intercambios sí se extienden y definen un orden parcial (apartado \ref{sec:kgraduado}), pero no sabemos si el conjunto de shuffles triples admite una caracterización ``topológica'' análoga a la Proposición 4.1 de \cite{HM}.
+\end{obs}
+
+\section{Estructura graduada de los shuffles \texorpdfstring{$k$}{k}-ples}\label{sec:kgraduado}
+
+Para $k=2$ el conjunto de shuffles es el retículo distributivo $\J(V(S)^{\op}\times V(T))$, graduado por la altura $h(R)=|B_R|$, y su polinomio de rangos cumple la $q$-recursión \eqref{II-eq:qrec}. Estudiamos aquí qué queda de esto para $k\ge3$. La respuesta tiene dos partes. Por un lado, la recursión de la Proposición \ref{prop:reck} admite $q$-análogos naturales, el más simple de los cuales cuenta los vértices de árboles anteriores que cada vértice adelanta; se reduce a \eqref{II-eq:qrec} para $k=2$ y a los coeficientes $q$-multinomiales para árboles lineales, y cumple una ley de inversión en dos variables. Por otro lado, el orden por intercambios (percolaciones) de vértices de árboles distintos sigue siendo un orden parcial con mínimo y máximo, en el que cada intercambio es una cobertura, y es un retículo (Teorema \ref{teo:kreticulo}), pero \emph{no es graduado} en general: ya no lo es para $(L_1,L_1,C_2)$. Caracterizamos exactamente cuándo lo es (Teorema \ref{teo:kgraduado}): para $k\ge4$ árboles no triviales solo si todos son lineales, y para $k=3$ solo si los vértices de cada árbol tienen todos la misma aridad $p$, $r$, $m$ con $r=p+m-1$; en esos casos la función de rango es una segunda estadística $\kappa$, cuyo polinomio cumple una $q$-recursión del mismo tipo con otros pesos.
+
+\paragraph{Convenios.} Como en la Sección \ref{sec:kfold}, los árboles $S_1,\dots,S_k$ tienen hojas y no tienen tocones; $\eta$ es el árbol sin vértices. Para una arista $e$ de $S_l$, $S_l[e]$ es el árbol por encima de $e$ (sus vértices son los $u$ con $e\sqsubseteq u$, y es $\eta$ si $e$ es una hoja), $n_l(e)=|V(S_l[e])|$ y $\ell_l(e)$ es su número de hojas; escribimos $n_l=n_l(\rho_l)$, $\ell_l=\ell_l(\rho_l)$, y $m_u$ para el número de entradas (aridad) de un vértice $u$. Un vértice $x$ de un shuffle $k$-ple $R$ es una copia de un vértice $v$ de algún $S_i$; escribimos $i(x)=i$ y $e(x)=(e_1,\dots,e_k)$ para la arista de salida de $x$ (su \emph{estado}), de modo que $v$ es la raíz de $S_i[e_i]$. Si $S_i=C_{m}[S_i^{(1)},\dots,S_i^{(m)}]$ escribimos $\mathbf S^{(i,j)}=(S_1,\dots,S_i^{(j)},\dots,S_k)$. Recordamos la descomposición por la raíz de la demostración de la Proposición \ref{prop:reck}: un shuffle $R$ de $\mathbf S=(S_1,\dots,S_k)$ cuya raíz es una copia de la raíz $r_i$ de $S_i$ es lo mismo que una familia $(R_1,\dots,R_{m_{r_i}})$ con $R_j$ shuffle de $\mathbf S^{(i,j)}$, y los vértices de $R$ distintos de la raíz son los de los $R_j$, con los mismos estados (leídos en $\mathbf S^{(i,j)}$, pues $S_i[e]=S_i^{(j)}[e]$ para las aristas $e$ de $S_i^{(j)}$). Los árboles $\eta$ de la lista se pueden suprimir (Proposición \ref{prop:reck}); salvo que se diga otra cosa, \emph{no triviales} significa distintos de $\eta$.
+
+\paragraph{Tres estadísticas y sus $q$-recursiones.}
+
+\begin{defi}\label{defi:kstat}
+Para un shuffle $k$-ple $R$ de $\mathbf S$ y un vértice $x$ de $R$ con $i=i(x)$ y $e=e(x)$, ponemos
+$$\mathrm{inv}(x)=\sum_{l<i}n_l(e),\qquad \mathrm{coinv}(x)=\sum_{l>i}n_l(e),\qquad \kappa(x)=\sum_{l<i}n_l(e)\prod_{l'<l}\ell_{l'}(e),$$
+y $\mathrm{inv}(R)=\sum_x\mathrm{inv}(x)$, y lo mismo para $\mathrm{coinv}$ y $\kappa$. Es decir, $\mathrm{inv}(R)$ cuenta los pares $(x,u)$ formados por un vértice $x$ de $R$, copia de un vértice de $S_i$, y un vértice $u$ de un árbol anterior $S_l$, $l<i$, que todavía no se ha cruzado por debajo de $x$ (está por encima de la coordenada $e_l$ de $x$): los vértices de árboles anteriores que $x$ \emph{adelanta}. $\mathrm{coinv}$ cuenta lo mismo con árboles posteriores. En $\kappa(x)$ el vértice $u$ de $S_l$ pesa $\prod_{l'<l}\ell_{l'}(e)$, que es su número de copias en el shuffle mínimo del problema que queda por encima de $x$ (el que cruza primero $S_1[e_1]$, después $S_2[e_2]$ sobre cada hoja, etc.); así $\kappa(x)$ es el número de vértices de ese shuffle mínimo que son copias de vértices de árboles anteriores a $S_i$. Ponemos
+$$F_{\mathbf S}(q)=\sum_Rq^{\mathrm{inv}(R)},\qquad K_{\mathbf S}(q)=\sum_Rq^{\kappa(R)},\qquad G_{\mathbf S}(q,t)=\sum_Rq^{\mathrm{inv}(R)}t^{\mathrm{coinv}(R)}.$$
+\end{defi}
+
+Para árboles lineales un shuffle $k$-ple es una palabra con $n_i$ letras $i$ (la sucesión de árboles que se van cruzando), $\ell_l(e)=1$ siempre, y $\mathrm{inv}=\kappa$ es el número de inversiones de la palabra: pares de posiciones con la letra mayor delante.
+
+\begin{prop}[$q$-recursiones]\label{prop:kqrec}
+$F_{\mathbf S}=K_{\mathbf S}=1$ y $G_{\mathbf S}=1$ si todos los $S_i$ son $\eta$; en otro caso
+\begin{align*}
+F_{\mathbf S}(q)&=\sum_{i:\,S_i\ne\eta}q^{\,n_1+\dots+n_{i-1}}\prod_{j=1}^{m_{r_i}}F_{\mathbf S^{(i,j)}}(q),\\
+K_{\mathbf S}(q)&=\sum_{i:\,S_i\ne\eta}q^{\,c_i(\mathbf S)}\prod_{j=1}^{m_{r_i}}K_{\mathbf S^{(i,j)}}(q),\qquad c_i(\mathbf S)=\sum_{l<i}n_l\prod_{l'<l}\ell_{l'},\\
+G_{\mathbf S}(q,t)&=\sum_{i:\,S_i\ne\eta}q^{\,\sum_{l<i}n_l}\,t^{\,\sum_{l>i}n_l}\prod_{j=1}^{m_{r_i}}G_{\mathbf S^{(i,j)}}(q,t).
+\end{align*}
+\end{prop}
+\begin{proof}
+Agrupamos los shuffles según el árbol $S_i$ cuyo vértice raíz $r_i$ está en la raíz $x_0$ de $R$. Por la descomposición por la raíz, esos shuffles son las familias $(R_j)_j\in\prod_j\Sh(\mathbf S^{(i,j)})$. El estado de $x_0$ es la tupla de aristas raíz, luego $\mathrm{inv}(x_0)=\sum_{l<i}n_l$, $\mathrm{coinv}(x_0)=\sum_{l>i}n_l$ y $\kappa(x_0)=c_i(\mathbf S)$. Los demás vértices de $R$ son los de los $R_j$, con el mismo estado, y $\mathrm{inv}(x)$, $\mathrm{coinv}(x)$, $\kappa(x)$ solo dependen de $i(x)$ y de los árboles $S_l[e_l(x)]$, que son los mismos leídos en $\mathbf S$ o en $\mathbf S^{(i,j)}$. Por tanto $\mathrm{inv}(R)=\sum_{l<i}n_l+\sum_j\mathrm{inv}(R_j)$, y lo mismo para las otras dos, lo que da las tres fórmulas.
+\end{proof}
+
+\begin{corol}\label{corol:kqprop}
+\begin{enumerate}[{\rm (i)}]
+\item $F_{\mathbf S}(1)=K_{\mathbf S}(1)=\sh(S_1,\dots,S_k)$.
+\item Para $k=2$, $\mathrm{inv}(R)=\kappa(R)=h(R)=|B_R|$, y $F_{S,T}=K_{S,T}$ es el polinomio de rangos de la Sección \ref{II-sec:rangos}; en particular solo depende de $V(S)$ y $V(T)$.
+\item El coeficiente constante de $F_{\mathbf S}$ y el de $K_{\mathbf S}$ es $1$: el único shuffle con $\mathrm{inv}(R)=0$, y el único con $\kappa(R)=0$, es el shuffle $R_{\min}$ que en cada estado cruza el primer árbol no trivial (primero todo $S_1$, después $S_2$ sobre cada hoja de $S_1$, etc.).
+\item Para árboles lineales, $F=K$ es el coeficiente $q$-multinomial:
+$$F_{L_{n_1},\dots,L_{n_k}}(q)=\begin{bmatrix}n_1+\dots+n_k\\ n_1,\dots,n_k\end{bmatrix}_q=\prod_{i=1}^k\begin{bmatrix}n_1+\dots+n_i\\ n_i\end{bmatrix}_q.$$
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) Evaluar en $q=1$ las recursiones de la Proposición \ref{prop:kqrec} da la de la Proposición \ref{prop:reck}.
+
+(ii) Para $k=2$ los pesos de la raíz son $0$ si se elige $S$ y $n_S$ si se elige $T$, tanto para $\mathrm{inv}$ como para $\kappa$ ($c_2=n_1$); son los de \eqref{II-eq:qrec}. En la demostración del Teorema \ref{I-teo:reticulo} se ve que $|B_R|$ cumple la misma recursión: $B_R=\bigsqcup_iB_{R_i}$ si la raíz es blanca y $B_R=(V(S)\times\{r_T\})\sqcup\bigsqcup_jB_{R'_j}$ si es negra. Por inducción, $\mathrm{inv}(R)=\kappa(R)=|B_R|$.
+
+(iii) En la recursión, el sumando del primer índice $i_0$ con $S_{i_0}\neq\eta$ tiene peso $0$ y los demás tienen peso $\ge n_{i_0}\ge1$; por inducción el coeficiente constante es $\prod_j1=1$, y el único shuffle de estadística $0$ elige siempre el primer árbol no trivial.
+
+(iv) Las dos fórmulas coinciden porque $\ell=1$ en árboles lineales. La recursión de $F$ es la de los coeficientes $q$-multinomiales, $\genfrac{[}{]}{0pt}{}{N}{\mathbf n}_q=\sum_{i:\,n_i>0}q^{n_1+\dots+n_{i-1}}\genfrac{[}{]}{0pt}{}{N-1}{\mathbf n-\mathbf e_i}_q$ (es la descomposición de las palabras según su primera letra: una primera letra $i$ forma una inversión con cada una de las $n_1+\dots+n_{i-1}$ letras menores). Que el producto de binomiales gaussianos la cumple se prueba por inducción en $k$: si $\mathbf n=(\mathbf n',c)$ con $N'=|\mathbf n'|\ge1$ y $c\ge1$, los sumandos con $i\le k-1$ suman, por hipótesis de inducción, $\genfrac{[}{]}{0pt}{}{N'}{\mathbf n'}_q\genfrac{[}{]}{0pt}{}{N-1}{c}_q$, el de $i=k$ es $q^{N'}\genfrac{[}{]}{0pt}{}{N'}{\mathbf n'}_q\genfrac{[}{]}{0pt}{}{N-1}{c-1}_q$, y $\genfrac{[}{]}{0pt}{}{N-1}{c}_q+q^{N'}\genfrac{[}{]}{0pt}{}{N-1}{c-1}_q=\genfrac{[}{]}{0pt}{}{N}{c}_q$ es la regla de Pascal.
+\end{proof}
+
+\begin{ex}\label{ex:kpolis}
+Sean $a$, $b$ y $c$ los vértices de $S_1=L_1$, $S_2=L_1$ y $S_3=C_2$. Los ocho shuffles de $(L_1,L_1,C_2)$ son $abc$, $ac(b|b)$, $bac$, $bc(a|a)$ y $c(xy|zt)$ con $xy,zt\in\{ab,ba\}$, donde $c(\cdot|\cdot)$ indica lo que se cruza por encima de cada entrada de $c$. Sus valores de $(\mathrm{inv},\mathrm{coinv})$ son $(0,3)$, $(1,2)$, $(1,2)$, $(2,1)$, $(2,2)$, $(3,1)$, $(3,1)$, $(4,0)$, y $\kappa=\mathrm{inv}$. Así $F_{L_1,L_1,C_2}=1+2q+2q^2+2q^3+q^4$, mientras que $F_{C_2,L_1,L_1}=1+3q+3q^2+q^3$: el grado y la simetría de $F$ ya no son los de $k=2$. Para tres corolas, $F_{C_2,C_2,C_2}=1+3q+4q^2+3q^3+q^4$.
+\end{ex}
+
+\paragraph{Ley de inversión.}
+
+\begin{prop}[Ley de inversión]\label{prop:kinversion}
+$G_{S_k,\dots,S_1}(q,t)=G_{S_1,\dots,S_k}(t,q)$. En particular $F_{S_k,\dots,S_1}(q)=\sum_Rq^{\mathrm{coinv}(R)}$, la suma sobre los shuffles de $(S_1,\dots,S_k)$.
+\end{prop}
+\begin{proof}
+Invertir el orden de las coordenadas de las aristas es una biyección entre los shuffles de $(S_1,\dots,S_k)$ y los de $(S_k,\dots,S_1)$ que conserva los estados (leídos al revés) y convierte los árboles anteriores a $S_i$ en los posteriores; por tanto intercambia $\mathrm{inv}$ y $\mathrm{coinv}$. (También se sigue por inducción de la recursión de $G$.)
+\end{proof}
+
+Para $k=2$ cada pareja $(v,w)\in V(S)\times V(T)$ se resuelve exactamente una vez, $\mathrm{inv}(R)+\mathrm{coinv}(R)=n_Sn_T$ (por inducción con la recursión: $G_{S,T}$ es homogéneo de grado $n_Sn_T$), y la Proposición \ref{prop:kinversion} es el Corolario \ref{II-cor:inversion}. Para $k\ge3$ la suma $N(R)=\mathrm{inv}(R)+\mathrm{coinv}(R)=\sum_x\sum_{l\neq i(x)}n_l(e(x))$ depende de $R$: en el Ejemplo \ref{ex:kpolis} vale $3$ en $abc$ y $4$ en $c(ab|ab)$, porque al cruzar primero $c$ la pareja $(a,b)$ se resuelve dos veces. El siguiente teorema dice exactamente cuándo la ley de inversión toma la forma de $k=2$.
+
+\begin{teo}\label{teo:kN}
+Sean $S_1,\dots,S_k$, $k\ge3$, no triviales. $N(R)$ es constante sobre los shuffles de $\mathbf S$ si y solo si existe $m\ge1$ tal que todo vértice de todo $S_i$ tiene $m$ entradas. En ese caso
+$$N=\sum_{A\subseteq\{1,\dots,k\},\ |A|\ge2}(m-1)^{|A|-2}\prod_{l\in A}n_l\qquad\text{y}\qquad F_{S_k,\dots,S_1}(q)=q^NF_{S_1,\dots,S_k}(q^{-1}),$$
+con el convenio $0^0=1$ (que interviene si $m=1$, en los sumandos con $|A|=2$).
+\end{teo}
+\begin{proof}
+\emph{Suficiencia.} Sea $d=m-1$, $\Phi(\mathbf n)=\sum_{|A|\ge2}d^{|A|-2}\prod_An_l$ y $P(\mathbf n)=\prod_l(1+dn_l)$, de modo que $d^2\Phi=P-1-d\sum_ln_l$ (si $d=0$, $\Phi=\sum_{l<l'}n_ln_{l'}$ y el argumento es el mismo con la fórmula directa). Por la recursión de $G$, basta ver que, para cada $i$ con $S_i\neq\eta$, $\sum_{l\ne i}n_l+\sum_j\Phi(\mathbf n^{(i,j)})=\Phi(\mathbf n)$, donde $\mathbf n^{(i,j)}$ son los tamaños de $\mathbf S^{(i,j)}$: por inducción, entonces, todo shuffle tiene $N=\Phi(\mathbf n)$. Como $r_i$ tiene $m=d+1$ entradas y $\sum_jn_i^{(j)}=n_i-1$, con $P'=\prod_{l\ne i}(1+dn_l)$ y $\Sigma'=\sum_{l\ne i}n_l$,
+$$\sum_jd^2\Phi(\mathbf n^{(i,j)})=P'\,(m+d(n_i-1))-m-dm\Sigma'-d(n_i-1)=P-1-d(d+1)\Sigma'-dn_i,$$
+pues $m+d(n_i-1)=1+dn_i$; sumando $d^2\Sigma'$ queda $P-1-d\sum_ln_l=d^2\Phi(\mathbf n)$. La ley de inversión se sigue de la Proposición \ref{prop:kinversion} con $t=q^{-1}$ y $\mathrm{coinv}=N-\mathrm{inv}$.
+
+\emph{Necesidad.} Primero, si $N$ es constante sobre $\Sh(\mathbf S)$ lo es sobre $\Sh(\mathbf S^{(i,j)})$: en los shuffles con raíz $r_i$, $N(R)=\sum_{l\neq i}n_l+\sum_jN(R_j)$ con los $R_j$ independientes. Iterando, $N$ es constante sobre los shuffles de $(S_1[e_1],\dots,S_k[e_k])$ para cualesquiera aristas $e_l$ (se baja por cada árbol hasta $e_l$). Sean $a,b,c$ índices distintos, $y$ y $z$ vértices maximales de $S_a$ y $S_b$, de aridades $p$ y $r$, y $v$ un vértice cualquiera de $S_c$; tomando $e_a=\mathrm{out}(y)$, $e_b=\mathrm{out}(z)$, $e_c=\mathrm{out}(v)$ y hojas en los demás árboles, nos quedan las corolas $C_p$, $C_r$ y el árbol $X=S_c[e_c]$, de raíz $v$ y $n_X$ vértices, con hijos $X_1,\dots,X_{m_v}$. Como $N$ es simétrico en los índices, el orden de los tres árboles no importa. Comparamos tres shuffles:
+\begin{itemize}
+\item $R_1$: $y$, después $z$ sobre cada entrada de $y$, después $X$ entero: $N(R_1)=(1+n_X)+p\,n_X$;
+\item $R_3$: lo mismo intercambiando $y$ y $z$: $N(R_3)=(1+n_X)+r\,n_X$;
+\item $R_2$: $v$ primero, y sobre cada entrada $j$ de $v$, $y$, después $z$, después $X_j$: $N(R_2)=2+\sum_j\big(1+(1+p)\,n(X_j)\big)=2+m_v+(1+p)(n_X-1)$.
+\end{itemize}
+De $N(R_1)=N(R_3)$ sale $p=r$, y de $N(R_1)=N(R_2)$ sale $m_v=p$. Así, para tres árboles distintos cualesquiera, todos los vértices de $S_c$ tienen la aridad común de los vértices maximales de $S_a$ y $S_b$; como $k\ge3$, todo árbol puede hacer el papel de $S_c$, y todas las aridades coinciden.
+\end{proof}
+
+Así, por ejemplo, $F_{C_2,C_2,C_2}$ es palíndromo con $N=4$, pero la ley de inversión no relaciona $F_{L_1,L_1,C_2}$ y $F_{C_2,L_1,L_1}$ (el primero es palíndromo por casualidad). El grado de $F_{\mathbf S}$ tampoco tiene la forma sencilla de $k=2$: el shuffle máximo $R_{\max}$ del orden que sigue (cruzar primero $S_k$, después $S_{k-1}$ sobre cada hoja, etc.) tiene $\mathrm{inv}(R_{\max})=\sum_in_i\big(\sum_{l<i}n_l\big)\prod_{j>i}\ell_j$, pero no siempre es el de mayor $\mathrm{inv}$ (falla en $657$ de las $1728$ ternas de árboles con a lo sumo dos vértices de aridad $\le3$).
+
+\paragraph{El orden por intercambios.}
+
+\begin{defi}\label{defi:kintercambio}
+Sea $x$ un vértice de un shuffle $k$-ple $R$, copia de $v\in V(S_i)$ en el estado $e$, tal que todas sus entradas son salidas de vértices $x_a$ ($a\in\mathrm{in}(v)$) de un mismo árbol $S_j$, $j\neq i$. Como la coordenada $j$ de esas entradas es $e_j$, todos los $x_a$ son copias del mismo vértice $w$ de $S_j$ (la raíz de $S_j[e_j]$). El \emph{intercambio} en $x$ sustituye esta configuración por una copia de $w$ en el estado $e$, sobre cada una de cuyas entradas $b\in\mathrm{in}(w)$ se coloca una copia de $v$ en el estado $e[j\leftarrow b]$, y sobre la entrada $(a,b)$ de esta (estado $e[i\leftarrow a,j\leftarrow b]$) el mismo subárbol $G_{a,b}$ que había en $R$ sobre la entrada $b$ de $x_a$. El resultado $R'$ es un shuffle $k$-ple (sus aristas siguen siendo tuplas, su raíz y sus hojas no cambian). Decimos que el intercambio es \emph{ascendente} si $j>i$ (un vértice de un árbol posterior pasa por debajo de uno anterior). El \emph{orden por intercambios} $\le$ en $\Sh(\mathbf S)$ es el cierre reflexivo y transitivo de los intercambios ascendentes.
+\end{defi}
+
+Para $k=2$ es el intercambio de \cite[\S4.2]{TFG} (Corolario \ref{I-cor:reticulo}). Para trabajar con él usamos las \emph{ramas}: como no hay tocones, las hojas de $R$ son exactamente las tuplas $\lambda=(\lambda_1,\dots,\lambda_k)$ de hojas, y el camino de la raíz a $\lambda$ cruza, por el análogo para $k$ árboles de la observación $(\ast)$ de la Sección \ref{I-sec:reticulo}, exactamente una vez cada vértice de cada $S_l$ por debajo de $\lambda_l$. Llamamos $\mathrm{Inv}_\lambda(R)$ al conjunto de parejas $(u,u')$, $u\in V(S_l)$, $u'\in V(S_{l'})$, $l<l'$, ambas en la rama, tales que la rama cruza $u'$ antes que $u$.
+
+\begin{prop}\label{prop:korden}
+Sean $S_1,\dots,S_k$ árboles sin tocones.
+\begin{enumerate}[{\rm (i)}]
+\item Un intercambio ascendente en $x$, que intercambia $v\in S_i$ con $w\in S_j$, añade $(v,w)$ a $\mathrm{Inv}_\lambda$ para las ramas $\lambda$ que pasan por $x$ y no cambia las demás. En particular $\Phi(R)=\sum_\lambda|\mathrm{Inv}_\lambda(R)|$ crece estrictamente, y $\le$ es un orden parcial.
+\item Cada intercambio ascendente es una cobertura de $\le$.
+\item $R_{\min}$ (Corolario \ref{corol:kqprop}(iii)) es el mínimo y $R_{\max}$, que en cada estado cruza el último árbol no trivial, es el máximo.
+\item Invertir el orden de las coordenadas es un antiisomorfismo de $\Sh(S_1,\dots,S_k)$ en $\Sh(S_k,\dots,S_1)$.
+\item Si todos los $S_i$ son lineales, $\Sh(\mathbf S)$ es el conjunto de palabras con $n_i$ letras $i$ ordenado por inclusión de los conjuntos de inversiones (el retículo multinomial de Bennett y Birkhoff \cite{BB94}), graduado por $\mathrm{inv}$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Las ramas que pasan por $x$ son las hojas de $R$ por encima de $x$. En ellas, la palabra de vértices cruzados tiene $v$ (en $x$) seguido inmediatamente de $w$ (en el $x_a$ correspondiente); tras el intercambio tiene $w$ seguido de $v$, y el prefijo y el sufijo (los subárboles $G_{a,b}$) no cambian. Las ramas que no pasan por $x$ no cambian. Como todo vértice tiene alguna rama por encima, $\Phi$ crece al menos en $1$, y la relación generada es antisimétrica.
+
+(ii) Supongamos que $R'$ se obtiene de $R$ por un intercambio en $x$ y que $R=R_0<R_1<\dots<R_t=R'$ con intercambios ascendentes. Por (i), cada paso añade una pareja a ciertas ramas y nunca quita ninguna, y en total se ha añadido $(v,w)$ a las ramas por encima de $x$ y nada más. El primer paso, en un vértice $x_1$, añade una pareja a todas las ramas por encima de $x_1$ (que son al menos una); luego esa pareja es $(v,w)$ y esas ramas pasan por $x$. Así $x_1$ es una copia de $v$ que comparte una rama con $x$, y como una rama cruza $v$ una sola vez, $x_1=x$, de modo que $R_1=R'$ y $t=1$.
+
+(iii) Llamamos \emph{malo} a un vértice $x$ de $R$ tal que $S_l[e_l(x)]\ne\eta$ para algún $l<i(x)$; por inducción desde la raíz, $R=R_{\min}$ si y solo si $R$ no tiene vértices malos. Si $R\neq R_{\min}$, sea $x$ un vértice malo sin vértices malos por encima. Los subárboles sobre las entradas de $x$ no tienen vértices malos, luego son shuffles mínimos de sus estados, y su raíz es una copia de la raíz del primer árbol no trivial $S_{l_0}[e_{l_0}]$, con $l_0<i(x)$ el mismo para todas las entradas (las coordenadas $l<i(x)$ no cambian). Así $x$ admite un intercambio descendente, y $R$ no es minimal. Como $\Sh(\mathbf S)$ es finito, su único elemento minimal es el mínimo. El máximo se sigue de (iv).
+
+(iv) La biyección de la Proposición \ref{prop:kinversion} convierte un intercambio que baja un vértice de $S_j$ por debajo de uno de $S_i$, $j>i$, en uno que baja un vértice de la posición $k+1-j$ por debajo de uno de la posición $k+1-i>k+1-j$.
+
+(v) Una palabra es un shuffle; un intercambio ascendente transpone dos letras adyacentes distintas poniendo delante la mayor, y añade una inversión. Es el orden débil de las permutaciones de un multiconjunto, que es un retículo graduado por el número de inversiones: el retículo multinomial de \cite{BB94}. No hay que confundirlo con el retículo de shuffles de Greene \cite{Gre88}, cuyos elementos son los shuffles de subpalabras de dos palabras dadas (se permite borrar letras).
+\end{proof}
+
+\begin{prop}[Bloques e intervalos]\label{prop:kbloques}
+Sea $B_i\subseteq\Sh(\mathbf S)$ el conjunto de shuffles cuya raíz es una copia de $r_i$.
+\begin{enumerate}[{\rm (i)}]
+\item El índice $i$ de la raíz no decrece a lo largo de los intercambios ascendentes; si $R\le R'$ están en $B_i$, todo $R''$ con $R\le R''\le R'$ está en $B_i$, y $R\le R'$ si y solo si $R_j\le R'_j$ en $\Sh(\mathbf S^{(i,j)})$ para todo $j$. Así $B_i\cong\prod_j\Sh(\mathbf S^{(i,j)})$ es un intervalo de $\Sh(\mathbf S)$.
+\item Para cualesquiera aristas $e_l\in E(S_l)$, $\Sh(S_1[e_1],\dots,S_k[e_k])$ es isomorfo a un intervalo de $\Sh(\mathbf S)$.
+\item Un intercambio en la raíz lleva de $B_i$ a $B_j$, $i<j$, y existe (para algún elemento de $B_i$) en cuanto $S_i$ y $S_j$ son no triviales. Sea $\bot_j$ el mínimo de $B_j$ y sea $i_0$ el primer índice con $S_{i_0}\neq\eta$. Para $j>i_0$ con $S_j\ne\eta$, el elemento $R'=r_{i_0}[\,\bot_j(\mathbf S^{(i_0,a)})\,]_a$ de $B_{i_0}$ admite un intercambio en la raíz, y su resultado es $\bot_j$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Un intercambio que no está en la raíz no la cambia, y uno en la raíz baja un vértice de un árbol posterior. Si $R,R'\in B_i$ y $R\le R''\le R'$, el índice de la raíz de $R''$ está entre $i$ e $i$. Una cadena de $R$ a $R'$ dentro de $B_i$ no usa intercambios en la raíz, y cada uno de sus pasos es un intercambio dentro de uno de los $R_j$; recíprocamente, los intercambios dentro de un $R_j$ son intercambios de $R$. Un producto de conjuntos ordenados acotados es acotado, y $B_i$ es el intervalo entre su mínimo y su máximo.
+
+(ii) Fijando en $B_i$ todos los factores salvo el $j$-ésimo se obtiene un intervalo de $B_i$ (luego de $\Sh(\mathbf S)$) isomorfo a $\Sh(\mathbf S^{(i,j)})$. Iterando, bajando por cada $S_l$ hasta $e_l$, se obtiene (ii).
+
+(iii) Si $S_i,S_j\neq\eta$, $i<j$, cualquier $R\in B_i$ cuyos $R_a$ estén todos en el bloque de $S_j$ admite el intercambio en la raíz. Para $R'$, los $\bot_j(\mathbf S^{(i_0,a)})$ tienen raíz $r_j$ y por encima de cada entrada $b$ de $r_j$ el mínimo de $\mathbf S^{(i_0,a),(j,b)}$; tras el intercambio queda $r_j$ con, sobre cada entrada $b$, la copia de $r_{i_0}$ con esos mínimos encima, que es el mínimo de $\mathbf S^{(j,b)}$ (su raíz es $r_{i_0}$, el primer árbol no trivial). Es $\bot_j$.
+\end{proof}
+
+\begin{ex}[No graduación]\label{ex:kcontra}
+En el Ejemplo \ref{ex:kpolis} los intercambios ascendentes son $abc\to bac$, $abc\to ac(b|b)$, $bac\to bc(a|a)$, $ac(b|b)\to c(ab|ab)$, $bc(a|a)\to c(ba|ba)$, $c(ab|ab)\to c(ba|ab),c(ab|ba)$ y $c(ba|ab),c(ab|ba)\to c(ba|ba)$. Las cadenas maximales $abc<bac<bc(a|a)<c(ba|ba)$ y $abc<ac(b|b)<c(ab|ab)<c(ba|ab)<c(ba|ba)$ tienen longitudes $3$ y $4$: el orden no es graduado. La razón es que la pareja $(a,b)$ se resuelve una vez si se cruza antes que $c$ y dos veces si se cruza después. El conjunto ordenado es un retículo, y $\mathrm{inv}$ no es una función de rango (el intercambio $bc(a|a)\to c(ba|ba)$ la aumenta en $2$).
+\end{ex}
+
+\begin{teo}[Graduación]\label{teo:kgraduado}
+Sean $S_1,\dots,S_k$ árboles no triviales sin tocones, $k\ge3$. El orden por intercambios de $\Sh(S_1,\dots,S_k)$ es graduado si y solo si
+\begin{enumerate}[{\rm (a)}]
+\item todos los $S_i$ son lineales, o
+\item $k=3$ y existen $p,m\ge1$ tales que todo vértice de $S_1$ tiene $p$ entradas, todo vértice de $S_3$ tiene $m$ entradas y todo vértice de $S_2$ tiene $p+m-1$ entradas.
+\end{enumerate}
+En ese caso la función de rango es $\kappa$, y el polinomio de rangos es $K_{\mathbf S}$. Para $k\le2$ árboles no triviales el orden es siempre graduado, por $\kappa=\mathrm{inv}=h$.
+\end{teo}
+
+La demostración se basa en el cálculo de cómo cambia $\kappa$ en un intercambio.
+
+\begin{lema}\label{lema:kdelta}
+Sea $R'$ el resultado de un intercambio ascendente en un vértice $x$ de estado $e$ que intercambia $v\in S_i$ con $w\in S_j$, $i<j$. Con $c_i=c_i(e)=\sum_{l<i}n_l(e)\prod_{l'<l}\ell_{l'}(e)$ y $\Pi_{<i}=\prod_{l<i}\ell_l(e)$,
+$$\kappa(R')-\kappa(R)=\Pi_{<i}-(m_v-m_w)\,c_i .$$
+En particular, si $S_l[e_l]=\eta$ para todo $l<i$, el intercambio aumenta $\kappa$ en $1$.
+\end{lema}
+\begin{proof}
+Solo cambian los vértices de la configuración, y $\kappa(y)$ solo depende de $i(y)$ y del estado. Antes hay $x$ (peso $c_i(e)$) y las $m_v$ copias de $w$ en los estados $e[i\leftarrow a]$; después, la copia de $w$ en $e$ y las $m_w$ copias de $v$ en $e[j\leftarrow b]$, que pesan $c_i(e)$ cada una porque la coordenada $j>i$ no interviene en $c_i$. Escribimos $c_j(e)=c_i+n_i\Pi_{<i}+X$ con $X=\sum_{i<l<j}n_l\prod_{l'<l}\ell_{l'}$. En $e[i\leftarrow a]$, $n_i$ y $\ell_i$ pasan a ser $n_i^{(a)}=n_i(a)$ y $\ell_i^{(a)}=\ell_i(a)$, con $\sum_an_i^{(a)}=n_i-1$ y $\sum_a\ell_i^{(a)}=\ell_i$, luego
+$$\sum_ac_j(e[i\leftarrow a])=m_vc_i+\Pi_{<i}(n_i-1)+X .$$
+Por tanto $\kappa(R')-\kappa(R)=c_j(e)+m_wc_i-c_i-\sum_ac_j(e[i\leftarrow a])=\Pi_{<i}-(m_v-m_w)c_i$. Si los árboles anteriores a $S_i$ están agotados, $c_i=0$ y $\Pi_{<i}=1$.
+\end{proof}
+
+\begin{proof}[Demostración del Teorema \ref{teo:kgraduado}]
+Para $k\le2$ árboles no triviales es el Corolario \ref{I-cor:reticulo} (suprimir los $\eta$ no cambia el orden). Sea $k\ge3$.
+
+\emph{Suficiencia.} $\kappa(R_{\min})=0$, pues todo vértice de $R_{\min}$ es del primer árbol no trivial de su estado. Basta ver que todo intercambio ascendente aumenta $\kappa$ en $1$, y por el Lema \ref{lema:kdelta} basta comprobar $(m_v-m_w)c_i=\Pi_{<i}-1$ en todo estado en que se pueda intercambiar. En el caso (a) todas las aridades son $1$ y todos los $\ell$ valen $1$. En el caso (b), si $i=1$ o $S_1[e_1]=\eta$ no hay nada que probar; si $i=2$, $j=3$ y $S_1[e_1]\neq\eta$, todo subárbol de $S_1$ tiene $\ell-1=(p-1)n$ (inducción: un vértice con $p$ entradas suma las hojas de sus $p$ entradas), luego $\Pi_{<2}-1=\ell_1(e)-1=(p-1)n_1(e)=\big((p+m-1)-m\big)c_2(e)$.
+
+\emph{Necesidad.} Supongamos que el orden de $\Sh(\mathbf S)$ es graduado, con función de rango $\rho$, $\rho(R_{\min})=0$. Por la Proposición \ref{prop:kbloques}(ii) el de cualquier $\Sh(S_1[e_1],\dots,S_k[e_k])$ también lo es (un intervalo de un conjunto graduado es graduado). Veamos primero, por inducción sobre $\sum_ln_l$, que $\rho=\kappa$. En $B_i\cong\prod_j\Sh(\mathbf S^{(i,j)})$, que es un intervalo, $\rho(R)=\rho(\bot_i)+\sum_j\rho_j(R_j)$, con $\rho_j=\kappa$ la función de rango de $\Sh(\mathbf S^{(i,j)})$ (hipótesis de inducción). Para $i=i_0$, $\bot_{i_0}=R_{\min}$ tiene rango $0=c_{i_0}$. Para $i>i_0$, por la Proposición \ref{prop:kbloques}(iii) y el Lema \ref{lema:kdelta} (en la raíz, con $c_{i_0}=0$),
+$$\rho(\bot_i)=\rho(R')+1=\sum_a\kappa\big(\bot_i(\mathbf S^{(i_0,a)})\big)+1=\kappa(R')+1=\kappa(\bot_i)=c_i(\mathbf S).$$
+Luego $\rho(R)=c_i(\mathbf S)+\sum_j\kappa(R_j)=\kappa(R)$. En consecuencia, todo intercambio ascendente aumenta $\kappa$ en $1$, y por el Lema \ref{lema:kdelta}
+\begin{equation}\label{eq:kcond}
+(m_v-m_w)\,c_i(e)=\Pi_{<i}(e)-1
+\end{equation}
+para todo estado $e$ y todo par $i<j$ con $S_i[e_i],S_j[e_j]\ne\eta$, siendo $v$, $w$ las raíces de estos (todos los estados aparecen como raíz de un intervalo, y en la raíz el intercambio existe).
+
+Sean $a<b<c$ tres índices. Tomando hojas en los demás árboles y $e_a$ no hoja, \eqref{eq:kcond} con $i=b$, $j=c$ dice $(m_v-m_w)\,n_a(e_a)=\ell_a(e_a)-1$ para todo vértice $v$ de $S_b$, todo $w$ de $S_c$ y todo subárbol $S_a[e_a]\ne\eta$. Variando $v$ y $w$ por separado, las aridades son constantes en $S_b$ y en $S_c$, digamos $r_b$ y $r_c$, y con $d=r_b-r_c$ todo subárbol de $S_a$ cumple $\ell-1=dn$. Para un vértice $u$ de $S_a$, aplicando esto a los subárboles sobre sus $m_u$ entradas (una hoja cuenta con $n=0$, $\ell=1$), $\ell(S_a[u])=\sum(\text{hojas sobre cada entrada})=d\,(n(S_a[u])-1)+m_u$, y como también $\ell(S_a[u])-1=d\,n(S_a[u])$, resulta $m_u=d+1$: todas las aridades de $S_a$ valen $r_a=d+1$ (y $d\ge0$). Así, para todo $a<b<c$, los tres árboles tienen aridad constante y $r_b=r_a+r_c-1$. Si $k=3$ esto es (b). Si $k\ge4$, las ternas $(1,2,3)$ y $(1,2,4)$ dan $r_3=r_4$; $(1,3,4)$ da entonces $r_1=1$, y $(2,3,4)$ da $r_2=1$; con $(1,2,3)$, $r_3=1=r_4$; y $(1,2,t)$ da $r_t=r_2-r_1+1=1$ para todo $t\ge3$: todos los árboles son lineales.
+\end{proof}
+
+\begin{corol}\label{corol:krango}
+En el caso (b), el polinomio de rangos es $K_{\mathbf S}$, con $c_1=0$, $c_2=n_1$ y $c_3=n_1+\ell_1n_2=n_1+((p-1)n_1+1)n_2$, y el rango del máximo es
+$$\kappa(R_{\max})=n_1n_2+n_1n_3+n_2n_3+(p+m-2)\,n_1n_2n_3 .$$
+Además $K_{S_3,S_2,S_1}(q)=q^{\kappa(R_{\max})}K_{S_1,S_2,S_3}(q^{-1})$, pues $(S_3,S_2,S_1)$ también cumple (b) (con $p$ y $m$ intercambiados) y su orden es el dual (Proposición \ref{prop:korden}(iv)).
+\end{corol}
+\begin{proof}
+En $R_{\max}$ cada vértice de $S_3$ se cruza una vez, en un estado con $S_1$ y $S_2$ enteros (peso $c_3$); después, sobre cada una de las $\ell_3=(m-1)n_3+1$ hojas de $S_3$, cada vértice de $S_2$ se cruza una vez con $S_1$ entero (peso $n_1$), y los de $S_1$ pesan $0$. Así $\kappa(R_{\max})=n_3(n_1+\ell_1n_2)+\ell_3n_1n_2$, que es la fórmula del enunciado.
+\end{proof}
+
+\begin{ex}[Tres corolas]\label{ex:kcorolas}
+Sean $S_1=C_p$, $S_2=C_r$, $S_3=C_m$, con vértices $y$, $z$, $v$. Cada bloque $B_i$ es un producto de copias del problema de dos corolas, que tiene dos shuffles: $B_1\cong\mathbf{2}^p$, $B_2\cong\mathbf{2}^r$, $B_3\cong\mathbf{2}^m$. Los intercambios en la raíz son tres: del mínimo $0_1$ de $B_1$ al mínimo $0_2$ de $B_2$, del máximo $1_1$ de $B_1$ a $0_3$, y de $1_2$ a $1_3$. Por tanto las cadenas maximales de $0_1$ a $1_3$ tienen longitud $r+2$ (por $B_2$) o $p+1+m$ (por $B_3$), y el orden es graduado si y solo si $r=p+m-1$, de acuerdo con el Teorema \ref{teo:kgraduado}. Es siempre un retículo: dentro de cada bloque, supremos e ínfimos son los de $\mathbf 2^p$, $\mathbf 2^r$ o $\mathbf 2^m$; el supremo de $x\in B_1$ e $y\in B_2$ es $y$ si $x=0_1$ y $1_3$ si no; el de $x\in B_1$ e $y\in B_3$ es $y$ (todo $B_1$ está por debajo de todo $B_3$, pues $1_1<0_3$); y el de un elemento de $B_2$ y uno de $B_3$ es $1_3$. Dualmente, el ínfimo de $x\in B_2$ e $y\in B_3$ es $x$ si $y=1_3$ y $0_1$ si no; el de $x\in B_1$ e $y\in B_3$ es $x$; y el de un elemento de $B_1$ y uno de $B_2$ es $0_1$. En el caso graduado, $K_{\mathbf S}=(1+q)^p+q(1+q)^r+q^{p+1}(1+q)^m$; por ejemplo $K_{L_1,C_2,C_2}=1+2q+3q^2+3q^3+q^4$.
+\end{ex}
+
+\paragraph{El orden por intercambios es un retículo.} En todos los casos calculados el orden por intercambios es un retículo (Observación \ref{obs:kevid}), y lo demostramos ahora en general (Teorema \ref{teo:kreticulo}): para árboles sin tocones $S_1,\dots,S_k$, el orden por intercambios de $\Sh(S_1,\dots,S_k)$ es un retículo. La demostración sigue el modelo del orden débil de las permutaciones, que es un retículo cuyos elementos se comparan por inclusión de sus conjuntos de inversiones (\cite{Bj84}, \cite[\S\S3.1--3.2]{BjBr05}); para árboles lineales nuestro orden es el retículo multinomial de \cite{BB94} (Proposición \ref{prop:korden}(v)). El papel del conjunto de inversiones lo hace la familia de los conjuntos $\mathrm{Inv}_\lambda(R)$ de todas las ramas $\lambda$, y el del cierre transitivo de la unión, un \emph{shuffle perezoso} construido de abajo arriba. La comparación por pares de árboles no sirve: para $k\ge3$ la restricción de un shuffle a dos de los árboles no es, en general, un shuffle de esos dos árboles (Observación \ref{obs:kpares}).
+
+\emph{Ramas, palabras y estados.} Las ramas de un shuffle $R$ de $\mathbf S=(S_1,\dots,S_k)$ son las tuplas $\lambda=(\lambda_1,\dots,\lambda_k)$ de hojas; para cada $l$, la \emph{cadena} $C_l(\lambda)$ son los vértices de $S_l$ por debajo de $\lambda_l$, ordenados desde la raíz. La \emph{palabra} $W_\lambda(R)$ es la sucesión de vértices de $S_1\sqcup\dots\sqcup S_k$ (las \emph{letras}) de los que son copia los vértices del camino de la raíz de $R$ a la hoja $\lambda$; es un shuffle de las cadenas $C_1(\lambda),\dots,C_k(\lambda)$, es decir, contiene cada letra de cada cadena exactamente una vez, y las de cada cadena en su orden. Escribimos $u\prec_\lambda u'$ si $u$ aparece antes que $u'$ en $W_\lambda(R)$, y para una letra $u$ escribimos $t(u)$ para el índice de su árbol. El conjunto
+$$\mathcal G=\{(\lambda,u,u'):\ u\in C_l(\lambda),\ u'\in C_{l'}(\lambda),\ l<l'\}$$
+es el mismo para todos los shuffles de $\mathbf S$, y
+$$\mathrm{Inv}(R)=\{(\lambda,u,u')\in\mathcal G:\ u'\prec_\lambda u\}=\bigsqcup_\lambda\mathrm{Inv}_\lambda(R)$$
+es el conjunto de las \emph{inversiones de las ramas} de $R$. Para un estado $e=(e_1,\dots,e_k)$ (una tupla de aristas) sea $\Lambda(e)$ el conjunto de las ramas $\lambda$ con $\lambda_l$ por encima de $e_l$ (o igual) para todo $l$, y llamamos \emph{pendientes en $e$} a las letras de $S_1[e_1]\sqcup\dots\sqcup S_k[e_k]$; si $S_i[e_i]\neq\eta$, $v_i(e)$ es su raíz. Recordamos dos hechos inmediatos de la definición de shuffle. Si $x$ es un vértice de $R$ con estado $e$, el subárbol de $R$ por encima de $x$ (con $x$) es un shuffle de $(S_1[e_1],\dots,S_k[e_k])$, de modo que las ramas que pasan por $x$ son exactamente las de $\Lambda(e)$; y para cada $\lambda\in\Lambda(e)$, las letras de $W_\lambda(R)$ desde $x$ (incluida la de $x$) son exactamente las letras pendientes en $e$ de las cadenas de $\lambda$, y las anteriores a $x$ no son pendientes. En particular la letra de $x$ es $v_{i(x)}(e)$.
+
+\emph{Las palabras de las ramas determinan el shuffle.} Si $\lambda\neq\mu$ son ramas y $\lambda_l\neq\mu_l$, los caminos de la raíz de $S_l$ a $\lambda_l$ y a $\mu_l$ comparten un tramo inicial y se separan en un vértice $s_l(\lambda,\mu)$ de $S_l$, por entradas distintas; lo llamamos la \emph{letra de separación} de $\lambda$ y $\mu$ en $S_l$. Las letras de separación están en $C_l(\lambda)\cap C_l(\mu)$, luego en las dos palabras, y hay al menos una.
+
+\begin{prop}\label{prop:kfamilias}
+\begin{enumerate}[{\rm (i)}]
+\item Para todo shuffle $R$ y todo par de ramas $\lambda\neq\mu$, las palabras $W_\lambda(R)$ y $W_\mu(R)$ coinciden hasta la primera letra de separación de $\lambda$ y $\mu$ que aparece en ellas, incluida (que es la misma en las dos).
+\item Recíprocamente, toda familia $(W_\lambda)_\lambda$, con $W_\lambda$ un shuffle de las cadenas $C_1(\lambda),\dots,C_k(\lambda)$, que cumple la condición de (i) para todo par de ramas (una familia \emph{consistente}) es la familia de palabras de un único shuffle $R$. En particular $R\mapsto(W_\lambda(R))_\lambda$ y $R\mapsto\mathrm{Inv}(R)$ son inyectivas.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) Los caminos de la raíz de $R$ a las hojas $\lambda$ y $\mu$ comparten un tramo inicial y se separan en un vértice $x$, copia de $v\in V(S_i)$, por entradas distintas $a\neq b$ de $v$. Las hojas por encima de la entrada $a$ de $x$ tienen la coordenada $i$ por encima de la entrada $a$ de $v$, luego $\lambda_i$ está por encima de $a$ y $\mu_i$ por encima de $b$: $v=s_i(\lambda,\mu)$. Un vértice $y$ anterior a $x$ en el tramo común, copia de $u\in V(S_l)$, se deja por la misma entrada $c$ en los dos caminos, luego $\lambda_l$ y $\mu_l$ están por encima de la misma entrada $c$ de $u$, y como cada letra aparece una sola vez en cada palabra, $u$ no es la letra de separación en $S_l$. Así las dos palabras empiezan por las letras del tramo común hasta $x$ inclusive, la última de las cuales, $v$, es la primera letra de separación.
+
+(ii) Por inducción sobre $\sum_ln_l$. Si todos los árboles son $\eta$ hay una sola rama, con la palabra vacía, y un solo shuffle. En otro caso todas las palabras son no vacías, y por la condición (aplicada con una letra de separación, que existe) todas empiezan por la misma letra, que es la primera de alguna cadena, es decir, la raíz $r_i$ de algún $S_i\neq\eta$. Para cada entrada $a$ de $r_i$, las ramas con $\lambda_i$ por encima de $a$ son las ramas de $\mathbf S^{(i,a)}$, sus cadenas son las de $\lambda$ sin $r_i$, y la familia de las palabras $W_\lambda$ sin su primera letra cumple la condición (para dos de estas ramas la letra de separación en $S_i$ no es $r_i$, y las demás no cambian); por hipótesis de inducción es la familia de un único shuffle $R_a$ de $\mathbf S^{(i,a)}$, y $R=r_i[R_a]_a$ tiene la familia dada. Es el único: la raíz de un shuffle con esa familia es una copia de $r_i$ (la primera letra de cualquier palabra), y por la descomposición por la raíz los subárboles por encima de sus entradas son shuffles de los $\mathbf S^{(i,a)}$ con las familias anteriores. Finalmente, $\mathrm{Inv}_\lambda(R)$ determina $W_\lambda(R)$: es el orden total de las letras de $\lambda$ que extiende los órdenes de las cadenas y en el que $u'\prec u$ ($t(u)<t(u')$) si y solo si $(\lambda,u,u')\in\mathrm{Inv}(R)$.
+\end{proof}
+
+Así, $R\mapsto(W_\lambda(R))_\lambda$ identifica $\Sh(\mathbf S)$ con un subconjunto del producto $\prod_\lambda M_\lambda$, donde $M_\lambda$ es el conjunto de los shuffles de las cadenas de $\lambda$ con el orden débil (inclusión de inversiones), que es el retículo multinomial \cite{BB94}. El Teorema \ref{teo:kreticulo}(i) dirá que el orden por intercambios es el orden inducido; pero $\Sh(\mathbf S)$ no es un subretículo del producto (Observación \ref{obs:kproducto}).
+
+\emph{El shuffle perezoso.} Para $X\subseteq\mathcal G$ ponemos $X_\lambda=\{(u,u'):(\lambda,u,u')\in X\}$ y
+$$U(X)=\{R\in\Sh(\mathbf S):\ X\subseteq\mathrm{Inv}(R)\}.$$
+
+\begin{defi}\label{defi:kperezoso}
+Sea $X\subseteq\mathcal G$ y sea $e$ un estado. Un índice $i$ con $S_i[e_i]\neq\eta$ está \emph{bloqueado por $X$ en $e$} si existen $\lambda\in\Lambda(e)$ y una letra $u'$ pendiente en $e$, con $t(u')>i$, tales que $(v_i(e),u')\in X_\lambda$. El \emph{shuffle perezoso} $G(X)$ se construye desde la raíz: en cada estado $e$ en que algún $S_l[e_l]$ es no trivial, se cruza el menor índice $i$ no trivial y no bloqueado por $X$ en $e$, es decir, se pone una copia de $v_i(e)$ y se continúa en los estados $e[i\leftarrow a]$, $a\in\mathrm{in}(v_i(e))$.
+\end{defi}
+
+El shuffle perezoso está bien definido: el mayor índice no trivial en $e$ nunca está bloqueado, porque no quedan letras pendientes de árboles posteriores. Con $X=\emptyset$ ningún índice está bloqueado y $G(\emptyset)=R_{\min}$. La palabra ``perezoso'' alude a que, en cada estado, se adelanta un árbol posterior solo cuando $X$ obliga a ello.
+
+\begin{lema}\label{lema:kperezoso}
+Sea $X\subseteq\mathcal G$.
+\begin{enumerate}[{\rm (i)}]
+\item $X\subseteq\mathrm{Inv}(G(X))$, es decir, $G(X)\in U(X)$.
+\item Si $R\in U(X)$ y $x$ es un vértice de $R$ con estado $e$, el índice $i(x)$ no está bloqueado por $X$ en $e$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(ii) Para $\lambda\in\Lambda(e)$, la letra $v_{i(x)}(e)$ de $x$ precede en $W_\lambda(R)$ a todas las demás letras pendientes en $e$ de la rama. Si $(v_{i(x)}(e),u')\in X_\lambda$ con $u'$ pendiente, entonces $v_{i(x)}(e)\prec_\lambda u'$ y $(\lambda,v_{i(x)}(e),u')\notin\mathrm{Inv}(R)$, contra $X\subseteq\mathrm{Inv}(R)$.
+
+(i) Sea $(\lambda,u,u')\in X$, con $t(u)=l<l'=t(u')$, y sea $z$ el primer vértice del camino de la raíz de $G(X)$ a $\lambda$ que es copia de $u$ o de $u'$; sea $e$ su estado. Si es copia de $u'$, entonces $u'\prec_\lambda u$ en $G(X)$, como queremos. Si es copia de $u$, entonces $u=v_l(e)$, $u'$ está pendiente en $e$ y $\lambda\in\Lambda(e)$, luego $l$ está bloqueado por $X$ en $e$; pero la construcción eligió $l$ en $e$, y nunca elige un índice bloqueado.
+\end{proof}
+
+\emph{El lema clave.} Decimos que un vértice $x$ de un shuffle $R$, con estado $e$, es \emph{$X$-malo} si $i(x)$ no es el índice que elige $G(X)$ en $e$. Un shuffle sin vértices $X$-malos es $G(X)$: por inducción desde la raíz, cada vértice está en el mismo estado y es copia de la misma letra que en $G(X)$. Más en general, si ningún vértice de $R$ por encima de un vértice $y$ (incluido $y$), de estado $e'$, es $X$-malo, el subárbol de $R$ por encima de $y$ es el de $G(X)$ construido a partir del estado $e'$; en particular $y$ es una copia de $v_{l}(e')$, con $l$ el índice que elige $G(X)$ en $e'$.
+
+\begin{lema}[Lema clave]\label{lema:kclave}
+Sea $X=\bigcup_{t\in T}\mathrm{Inv}(R_t)$ la unión de los conjuntos de inversiones de una familia finita (quizá vacía) de shuffles de $\mathbf S$. Si $R\in U(X)$ y $R\neq G(X)$, existe un intercambio ascendente $R^\circ\to R$ con $R^\circ\in U(X)$.
+\end{lema}
+\begin{proof}
+Como $R\neq G(X)$, $R$ tiene vértices $X$-malos; sea $x$ uno sin vértices $X$-malos por encima. Sea $e$ su estado, $j=i(x)$, $w=v_j(e)$ su letra, y sea $l$ el índice que elige $G(X)$ en $e$: el menor índice no trivial no bloqueado por $X$ en $e$. Por el Lema \ref{lema:kperezoso}(ii), $j$ no está bloqueado, y como $j\neq l$, es $l<j$. Escribimos $v_l=v_l(e)$ y, para cada entrada $b$ de $w$, $e^b=e[j\leftarrow b]$.
+
+\emph{Paso 1: en cada $e^b$, el índice que elige $G(X)$ es $l$.} Como $\Lambda(e^b)\subseteq\Lambda(e)$, las letras pendientes en $e^b$ lo son en $e$, $l\neq j$ y $v_l(e^b)=v_l$, el índice $l$, que es no trivial en $e^b$, no está bloqueado en $e^b$. Sea $i<l$ con $S_i[e_i]\neq\eta$; veamos que $i$ está bloqueado en $e^b$ (y como $i\neq j$, $v_i(e^b)=v_i(e)=:v_i$). Como $i$ está bloqueado en $e$, hay $t\in T$, $\lambda\in\Lambda(e)$ y $u'$ pendiente en $e$ con $t(u')>i$ y $u'\prec_\lambda v_i$ en $R_t$. Sea $\mu$ la rama que coincide con $\lambda$ salvo, si $\lambda_j$ no está por encima de la entrada $b$ de $w$, en la coordenada $j$, que sustituimos por una hoja por encima de $b$. Entonces $\mu\in\Lambda(e^b)$ y, si $\mu\neq\lambda$, la única letra de separación de $\lambda$ y $\mu$ es $w$; por la Proposición \ref{prop:kfamilias}(i), $W_\lambda(R_t)$ y $W_\mu(R_t)$ coinciden hasta $w$ inclusive (si $\mu=\lambda$, trivialmente). Hay dos casos, que cubren también el caso $\mu=\lambda$ (no se puede prescindir de ellos: aunque $\mu=\lambda$, hay que ver que la letra que da el bloqueo sigue pendiente en $e^b$).
+\begin{itemize}
+\item Si $v_i\prec_\lambda w$ en $R_t$, entonces $u'$ y $v_i$ están en el tramo común, y $u'\prec_\mu v_i$ en $R_t$. La letra $u'$ está pendiente en $e^b$: si $t(u')\neq j$ su coordenada no ha cambiado, y $t(u')=j$ es imposible, porque las letras de $S_j$ pendientes en $e$ son $w$ y las que están por encima de $w$, y todas ellas van detrás de $w$ en $W_\lambda(R_t)$, mientras que $u'\prec_\lambda v_i\prec_\lambda w$. Así $(v_i,u')\in\mathrm{Inv}_\mu(R_t)\subseteq X_\mu$ e $i$ está bloqueado en $e^b$.
+\item Si $w\prec_\lambda v_i$ en $R_t$: como $l$ no está bloqueado en $e$ y $w$ es pendiente en $e$ con $t(w)=j>l$, $(v_l,w)\notin X_\lambda\supseteq\mathrm{Inv}_\lambda(R_t)$, es decir, $v_l\prec_\lambda w$ en $R_t$. Entonces $v_l$ está en el tramo común y $v_l\prec_\mu w$. Además $w\prec_\mu v_i$: si fuera $v_i\prec_\mu w$, $v_i$ estaría en el tramo común y sería $v_i\prec_\lambda w$. Luego $v_l\prec_\mu v_i$ en $R_t$, con $t(v_l)=l>i$ y $v_l$ pendiente en $e^b$, de modo que $(v_i,v_l)\in X_\mu$ e $i$ está bloqueado en $e^b$.
+\end{itemize}
+Por tanto el menor índice no trivial no bloqueado en $e^b$ es $l$.
+
+\emph{Paso 2: el intercambio.} Los hijos de $x$ no son hojas ($S_l[e_l]\neq\eta$), y por encima de ellos no hay vértices $X$-malos; por la observación previa al lema y el Paso 1, el hijo de $x$ sobre la entrada $b$ es una copia de $v_l(e^b)=v_l$, para todo $b$. Así todas las entradas de $x$ son salidas de copias de un mismo vértice $v_l$ de $S_l$, $l<j$, y el intercambio en $x$ (Definición \ref{defi:kintercambio}) da un shuffle $R^\circ$ cuyo vértice en el estado $e$ es una copia de $v_l$ con copias de $w$ encima; el intercambio en ese vértice de $R^\circ$ es ascendente y devuelve $R$ (la configuración es simétrica). Por la Proposición \ref{prop:korden}(i), $\mathrm{Inv}(R^\circ)=\mathrm{Inv}(R)\setminus\{(\lambda,v_l,w):\lambda\in\Lambda(e)\}$. Como $l$ no está bloqueado en $e$ y $w$ es pendiente en $e$ con $t(w)>l$, ninguna de las ternas quitadas está en $X$, y $R^\circ\in U(X)$.
+\end{proof}
+
+El Paso 1 es el único lugar donde se usa que $X$ es una unión de conjuntos de inversiones (a través de la Proposición \ref{prop:kfamilias}(i)). Para un $X$ arbitrario el enunciado es falso: en $(L_1,L_1,C_2)$, con vértices $a$, $b$, $c$, y $X=\{(\lambda,a,b)\}$ para la rama $\lambda$ por la entrada izquierda de $c$, $U(X)$ tiene dos elementos minimales, $bac$ y $c(ba|ab)$.
+
+\begin{teo}\label{teo:kreticulo}
+Sean $S_1,\dots,S_k$ árboles sin tocones.
+\begin{enumerate}[{\rm (i)}]
+\item Para $R,R'\in\Sh(\mathbf S)$, $R\le R'$ si y solo si $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$. En particular $G(\mathrm{Inv}(R))=R$.
+\item Para toda familia finita $(R_t)_{t\in T}$, el shuffle perezoso $G\big(\bigcup_t\mathrm{Inv}(R_t)\big)$ es el supremo de la familia (para $T=\emptyset$, el mínimo $R_{\min}$).
+\item $\Sh(\mathbf S)$ es un retículo. El ínfimo de $R$ y $R'$ es el supremo del conjunto de sus cotas inferiores comunes y, también, la imagen por la inversión de las coordenadas (Proposición \ref{prop:korden}(iv)) del supremo de las imágenes de $R$ y $R'$ en $\Sh(S_k,\dots,S_1)$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+Sea $X=\bigcup_t\mathrm{Inv}(R_t)$ y $G=G(X)$. \emph{Afirmación: $G\le R$ para todo $R\in U(X)$.} Por inducción sobre $\Phi(R)=|\mathrm{Inv}(R)|$: si $R=G$ es trivial; si no, el Lema \ref{lema:kclave} da $R^\circ\to R$ con $R^\circ\in U(X)$ y $\Phi(R^\circ)<\Phi(R)$ (Proposición \ref{prop:korden}(i)), y por inducción $G\le R^\circ<R$.
+
+(i) Si $R\le R'$, $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$ por la Proposición \ref{prop:korden}(i). Con la familia $\{R\}$: $R\in U(\mathrm{Inv}(R))$, luego $G(\mathrm{Inv}(R))\le R$ por la afirmación; si fueran distintos, por la Proposición \ref{prop:korden}(i) $\mathrm{Inv}(G(\mathrm{Inv}(R)))\subsetneq\mathrm{Inv}(R)$, contra el Lema \ref{lema:kperezoso}(i). Así $G(\mathrm{Inv}(R))=R$, y si $\mathrm{Inv}(R)\subseteq\mathrm{Inv}(R')$, entonces $R'\in U(\mathrm{Inv}(R))$ y $R=G(\mathrm{Inv}(R))\le R'$.
+
+(ii) Por el Lema \ref{lema:kperezoso}(i), $\mathrm{Inv}(R_t)\subseteq X\subseteq\mathrm{Inv}(G)$, luego $R_t\le G$ por (i). Si $R\ge R_t$ para todo $t$, por (i) $X\subseteq\mathrm{Inv}(R)$, y $G\le R$ por la afirmación. Para $T=\emptyset$, $G(\emptyset)=R_{\min}$.
+
+(iii) Por (ii) existen todos los supremos finitos, y en un conjunto ordenado finito con supremos de todos sus subconjuntos (incluido el vacío) el supremo de las cotas inferiores comunes de $R$ y $R'$ es su ínfimo. La segunda descripción se sigue de que la inversión de las coordenadas es un antiisomorfismo.
+\end{proof}
+
+La demostración da además una descripción del supremo, local y de abajo arriba: en cada estado se cruza el primer árbol que ninguno de los $R_t$ obliga a retrasar. Para árboles lineales (una sola rama) el Teorema \ref{teo:kreticulo} es el hecho de que el orden multinomial es un retículo \cite{BB94}; para $k=2$ recupera que el orden por intercambios es el retículo $\J(V(S)^{\op}\times V(T))$ de \cite{HM} (Corolario \ref{I-cor:reticulo}), salvo la distributividad, que para $k\ge3$ falla ya para árboles lineales: el orden de $(L_1,L_1,L_1)$ es el orden débil de las permutaciones de $\{1,2,3\}$, un hexágono, que no es distributivo.
+
+\begin{ex}
+En el Ejemplo \ref{ex:kcontra}, sean $R=bac$ y $R'=ac(b|b)$. Entonces $X=\mathrm{Inv}(R)\cup\mathrm{Inv}(R')$ contiene $(\lambda,a,b)$ y $(\lambda,b,c)$ para las dos ramas. En la raíz, $1$ está bloqueado (por $(a,b)$) y $2$ también (por $(b,c)$); el perezoso cruza $c$. Sobre cada entrada de $c$, $1$ sigue bloqueado por $(a,b)$, y se cruza $b$ y después $a$: $R\vee R'=c(ba|ba)=R_{\max}$, de acuerdo con el diagrama del Ejemplo \ref{ex:kcontra}.
+\end{ex}
+
+\begin{corol}\label{corol:kmultinomial}
+$R\le R'$ si y solo si $W_\lambda(R)\le W_\lambda(R')$ en el retículo multinomial $M_\lambda$ para toda rama $\lambda$. Es decir, $R\mapsto(W_\lambda(R))_\lambda$ es una inmersión de orden de $\Sh(\mathbf S)$ en $\prod_\lambda M_\lambda$, con imagen las familias consistentes.
+\end{corol}
+\begin{proof}
+Es el Teorema \ref{teo:kreticulo}(i), pues el orden de $M_\lambda$ es la inclusión de $\mathrm{Inv}_\lambda$, junto con la Proposición \ref{prop:kfamilias}.
+\end{proof}
+
+\begin{obs}[La imagen no es un subretículo]\label{obs:kproducto}
+Sean $S_1=C_2$, $S_2=S_3=L_1$, con vértices $a$, $b$, $c$, $R=a(bc|cb)$ y $R'=ba(c|c)$. Las ramas son las dos entradas de $a$; en el producto $M_{\lambda}\times M_{\mu}$ el supremo de $(abc,acb)$ y $(bac,bac)$ es $(bac,cba)$, que no es consistente (las palabras deben empezar por la misma letra). En $\Sh(\mathbf S)$ el supremo es $G(X)$: en la raíz $1$ está bloqueado (por $(a,b)$ en las dos ramas) y $2$ también (por $(b,c)$ en la rama $\mu$), luego se cruza $c$, después $b$ (el $1$ sigue bloqueado por $(a,b)$) y por último $a$: $R\vee R'=cba$, cuyas dos palabras son $cba$, estrictamente mayor que el supremo $(bac,cba)$ en el producto. Así el supremo de $\Sh(\mathbf S)$ no se calcula rama a rama, y por eso la demostración pasa por el shuffle perezoso y no por un cierre transitivo en cada rama. Los dos supremos y la no consistencia están certificados en Lean (Tabla~\ref{0-tab:lean}); en $\Sh(\mathbf S)$, $cba$ es la única cota superior de $R$ y $R'$.
+\end{obs}
+
+\begin{obs}[Comparación por pares de árboles]\label{obs:kpares}
+Una idea natural sería codificar $R$ por la familia de sus restricciones a cada par de árboles $S_i$, $S_j$, cada una un ideal de $V(S_i)^{\op}\times V(S_j)$ como en el Teorema \ref{I-teo:reticulo}. Para $k\ge3$ no funciona: en $(L_1,L_1,C_2)$ el shuffle $c(ab|ba)$ cruza $a$ antes que $b$ sobre una entrada de $c$ y después sobre la otra, de modo que la posición relativa de $a$ y $b$ depende de la rama y no hay restricción a $(S_1,S_2)$. Es el mismo fenómeno que impide la graduación (Ejemplo \ref{ex:kcontra}). Lo que sí funciona es la codificación por ramas: $\mathrm{Inv}(R)$ registra, para cada pareja de vértices de árboles distintos, el conjunto de las ramas en que se cruzan en orden invertido. La lectura por palabras del ejemplo está certificada en Lean, no la formulación con ideales de $V(S_i)^{\op}\times V(S_j)$ (Tabla~\ref{0-tab:lean}).
+\end{obs}
+
+\begin{obs}[Comprobaciones del Teorema \ref{teo:kreticulo}]\label{obs:kevidret}
+\fichero{scripts/shuffle_klattice.py} (menos de medio minuto) comprueba: que los shuffles son exactamente las familias consistentes de palabras (Proposición \ref{prop:kfamilias}) por enumeración de todas las familias en siete listas pequeñas; las dos Observaciones \ref{obs:kproducto} y \ref{obs:kpares}; y, en las listas de tres árboles con a lo sumo dos vértices (aridades $\le3$) con a lo sumo $80$ shuffles ($258$ listas) y en otras cuatro con $k=3,4$, que $\mathrm{Inv}$ es inyectiva, que cada intercambio la agranda estrictamente, que el orden es la inclusión, que $G(\mathrm{Inv}(R))=R$, que $G(\mathrm{Inv}(R)\cup\mathrm{Inv}(R'))$ es el supremo para todo par, que el orden es un retículo, y (en los órdenes con a lo sumo $40$ elementos) el Lema \ref{lema:kclave} tal como se demuestra: para todo par, todo $R\in U(X)$ distinto de $G(X)$ tiene un vértice $X$-malo sin vértices $X$-malos encima cuyos hijos son copias de $v_l$, y el intercambio en él queda en $U(X)$. Un cálculo más largo con el mismo código, que no está en el repositorio, dio lo mismo (el orden es la inclusión de los $\mathrm{Inv}$, es un retículo y el shuffle perezoso es el supremo, en todos los pares o en muestras aleatorias de pares) en los $4239$ órdenes de ternas de árboles con a lo sumo tres vértices (aridades $\le3$) con a lo sumo $1500$ elementos, en $185$ de cuaternas de árboles con a lo sumo dos vértices (aridades $\le2$) y en $6$ de quíntuplas de árboles con un vértice, con a lo sumo $3000$ elementos.
+\end{obs}
+
+\begin{obs}[Evidencia y comprobaciones]\label{obs:kevid}
+\fichero{scripts/shuffle_krank.py} enumera los shuffles $k$-ples como árboles y comprueba: que su número es el de la Proposición \ref{prop:reck}; que las distribuciones de $\mathrm{inv}$, $\kappa$ y $(\mathrm{inv},\mathrm{coinv})$, calculadas vértice a vértice según la Definición \ref{defi:kstat}, son $F$, $K$ y $G$ ($943$ listas con $k=3,4$); la Proposición \ref{prop:kinversion} y el Teorema \ref{teo:kN} en esas listas; que para $k=2$ $\mathrm{inv}(R)=|B_R|$ ($300$ pares); el multinomio para $(n_1,n_2,n_3)\in\{0,\dots,3\}^3$; y, en $505$ listas con $k=3,4$ y a lo sumo $250$ shuffles, que el orden por intercambios es acíclico, que cada intercambio es una cobertura, que $R_{\min}$ y $R_{\max}$ son el mínimo y el máximo, la dualidad de la Proposición \ref{prop:korden}(iv), que es graduado exactamente en los casos del Teorema \ref{teo:kgraduado} (con rango $\kappa$), y que es un retículo. Además, para la propiedad de retículo (Teorema \ref{teo:kreticulo}), con el mismo código: los $3027$ órdenes de ternas de árboles con a lo sumo tres vértices (aridades $\le3$) y de cuaternas de árboles con a lo sumo dos vértices (aridades $\le2$) que tienen entre $251$ y $1500$ elementos son todos retículos, y son graduados exactamente los $42$ que predice el Teorema \ref{teo:kgraduado} (unos nueve minutos; no está en el programa). La suma $\Phi(R)$ de la Proposición \ref{prop:korden}(i) es otra estadística con $q$-recursión (el peso de elegir $S_i$ es $\sum_{l<i}D_l\prod_{l'\ne l}\ell_{l'}$, con $D_l$ la suma de las profundidades de las hojas de $S_l$) que crece estrictamente en cada intercambio, en la cantidad de ramas que pasan por el vértice; también lo comprueba el programa. En cambio ni $\mathrm{inv}$ ni $\kappa$ son monótonas en general: en $(L_1,C_2,L_1)$, con vértices $a$, $b$, $c$, el intercambio en la raíz de $b(ca|ca)$, que da $cb(a|a)$, deja $\mathrm{inv}=\kappa=3$.
+\end{obs}
+
+
+\paragraph{Relación con la literatura.} Para $k=2$ el retículo es el de Hoffbeck y Moerdijk \cite{HM}, y para árboles lineales es el retículo multinomial \cite{BB94}; \cite{HeM,HiM} describen los shuffles $k$-ples, pero no conocemos ningún trabajo que estudie un orden, una graduación o una estructura de retículo sobre ellos, ni las $q$-recursiones de la Proposición \ref{prop:kqrec}; para dos árboles, Hoffbeck y Moerdijk \cite[Cor.~4.4]{HM} dan el retículo distributivo, y la demostración del Teorema \ref{teo:kreticulo} sigue el modelo de los conjuntos de inversiones de Björner \cite{Bj84,BjBr05}.
+
+\section{Los dos paréntesis: recursiones y comparación}\label{sec:parentesis}
+
+En este apartado los árboles llevan sus aristas externas (Observación \ref{obs:hojas}) y pueden tener tocones, salvo que se diga lo contrario; recordamos que el número $\sh(R',U)$ de shuffles de dos árboles solo depende de $V(R')$ y $V(U)$. Escribimos
+$$\lambda_L(S,T,U)=\sum_{R'\in\Sh(S,T)}\sh(R',U),\qquad \lambda_R(S,T,U)=\sum_{R'\in\Sh(T,U)}\sh(S,R').$$
+Para árboles sin tocones, por la Proposición \ref{prop:iterado}, $\lambda_L(S,T,U)$ y $\lambda_R(S,T,U)$ son los números de shuffles triples consistentes en $(S,T)$ y en $(T,U)$, es decir, los que provienen de $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ y de $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ en el sentido de la Observación \ref{obs:categorico}; todo lo que sigue son enunciados sobre estos números.
+
+\begin{prop}\label{prop:recL}
+Sean $S=C_m[S_1,\dots,S_m]$, $T=C_n[T_1,\dots,T_n]$ y $U=C_p[U_1,\dots,U_p]$ árboles cualesquiera (no $\eta$). Entonces
+\begin{align*}
+\sh(S,T,U)&=\prod_{i=1}^m\sh(S_i,T,U)+\prod_{j=1}^n\sh(S,T_j,U)+\prod_{k=1}^p\sh(S,T,U_k),\\
+\lambda_L(S,T,U)&=\prod_{i=1}^m\lambda_L(S_i,T,U)+\prod_{j=1}^n\lambda_L(S,T_j,U)+\sum_{R'\in\Sh(S,T)}\prod_{k=1}^p\sh(R',U_k).
+\end{align*}
+Además $\lambda_L(\eta,T,U)=\sh(T,U)$, $\lambda_L(S,\eta,U)=\sh(S,U)$ y $\lambda_L(S,T,\eta)=\sh(S,T)$, y lo mismo para $\sh(S,T,U)$.
+\end{prop}
+\begin{proof}
+La primera es la Proposición \ref{prop:reck}. Para la segunda, si $R'=x[R'_1,\dots,R'_q]$ es un shuffle de $S$ y $T$ (que no es $\eta$), \eqref{0-eq:rec} da $\sh(R',U)=\prod_l\sh(R'_l,U)+\prod_k\sh(R',U_k)$, y sumamos sobre $R'$. Por la descomposición de los shuffles por la raíz (demostración del Teorema \ref{I-teo:reticulo}), los $R'$ cuya raíz es una copia de la raíz de $S$ corresponden biyectivamente a las familias $(R'_1,\dots,R'_m)\in\prod_i\Sh(S_i,T)$, luego
+$$\sum_{R'\text{ con raíz en }S}\ \prod_{i}\sh(R'_i,U)=\prod_i\sum_{R'_i\in\Sh(S_i,T)}\sh(R'_i,U)=\prod_i\lambda_L(S_i,T,U),$$
+y del mismo modo para los $R'$ con raíz en $T$; los segundos sumandos dan el último término. Los casos con $\eta$ se siguen de $\Sh(\eta,T)=\{T\}$, $\Sh(S,\eta)=\{S\}$ y $\sh(R',\eta)=1$; para el producto triple, de la Proposición \ref{prop:reck}.
+\end{proof}
+
+La única diferencia entre las dos recursiones está en el último término: $\prod_k\sum_{R'}$ en el producto triple frente a $\sum_{R'}\prod_k$ en el paréntesis izquierdo. Es la traducción de la Proposición \ref{prop:iterado}: cuando la raíz cruza la de $U$, en un shuffle triple cada una de las $p$ entradas elige su shuffle de $(S,T)$ independientemente, y en uno consistente todas deben elegir el mismo. El último término todavía es una suma sobre $\Sh(S,T)$; la eliminamos con una recursión auxiliar. Sea $\sh^\circ(R',A)$ el número de shuffles de $R'$ y $A$ cuya raíz es un vértice de $R'$, es decir, $\prod_l\sh(R'_l,A)$ si $R'=x[R'_1,\dots,R'_q]$ y $0$ si $R'=\eta$, y para listas de árboles $\mathcal A$, $\mathcal B$ sea
+$$\lambda(S,T;\mathcal A;\mathcal B)=\sum_{R'\in\Sh(S,T)}\ \prod_{A\in\mathcal A}\sh^\circ(R',A)\prod_{B\in\mathcal B}\sh(R',B).$$
+
+\begin{prop}\label{prop:lambda}
+$\lambda$ está determinada por las reglas siguientes:
+\begin{enumerate}[(1)]
+\item $\lambda(S,T;\mathcal A;\eta,\mathcal B)=\lambda(S,T;\mathcal A;\mathcal B)$;
+\item $\lambda(S,T;\mathcal A;B,\mathcal B)=\lambda(S,T;B,\mathcal A;\mathcal B)+\lambda(S,T;\mathcal A;B_1,\dots,B_q,\mathcal B)$ si $B=C_q[B_1,\dots,B_q]$;
+\item $\lambda(\eta,\eta;\mathcal A;\varnothing)$ vale $1$ si $\mathcal A=\varnothing$ y $0$ en otro caso;
+\item si $S$ o $T$ no es $\eta$, $\lambda(S,T;\mathcal A;\varnothing)=\prod_i\lambda(S_i,T;\varnothing;\mathcal A)+\prod_j\lambda(S,T_j;\varnothing;\mathcal A)$, donde el primer producto se omite si $S=\eta$ y el segundo si $T=\eta$.
+\end{enumerate}
+En particular $\lambda_L(S,T,U)=\lambda(S,T;\varnothing;U)$ y $\lambda_R(S,T,U)=\lambda(U,T;\varnothing;S)$.
+\end{prop}
+\begin{proof}
+(1) porque $\sh(R',\eta)=1$. (2) porque $\sh(R',B)=\sh^\circ(R',B)+\prod_k\sh(R',B_k)$, que es \eqref{0-eq:rec} si $R'\ne\eta$ y $1=0+1$ si $R'=\eta$; basta desarrollar el producto. (3) porque $\Sh(\eta,\eta)=\{\eta\}$ y $\sh^\circ(\eta,A)=0$. (4) Si la raíz de $R'$ es la raíz de $S$, $R'=x[R'_1,\dots,R'_m]$ con $R'_i\in\Sh(S_i,T)$, y $\prod_A\sh^\circ(R',A)=\prod_i\prod_A\sh(R'_i,A)$; al sumar sobre las familias independientes $(R'_i)$ queda $\prod_i\lambda(S_i,T;\varnothing;\mathcal A)$. Igual si es la raíz de $T$. Las reglas determinan $\lambda$ porque cada paso disminuye lexicográficamente $\bigl(n_S+n_T,\ \sum_{B\in\mathcal B}n_B,\ |\mathcal B|\bigr)$. La última afirmación es la definición de $\lambda_L$ y, para $\lambda_R$, el Corolario \ref{corol:simetria} de más abajo.
+\end{proof}
+
+La recursión es análoga a la de $\sh(S_1,\dots,S_k)$: un árbol $B$ de la lista libre $\mathcal B$ o bien espera a que se cruce la raíz de $R'$ (pasa a $\mathcal A$) o bien cruza antes su raíz (se sustituye por sus entradas); cuando $\mathcal B$ se vacía se cruza la raíz de $R'$, que es la de $S$ o la de $T$, y por encima de cada entrada los árboles de $\mathcal A$ vuelven a estar libres.
+
+\begin{lema}\label{lema:sumaprod}
+Sean $x_{R,k}$ números naturales, con $R$ en un conjunto finito $\mathcal S$ y $1\le k\le p$. Si $p\ge 1$,
+$$\sum_{R\in\mathcal S}\prod_{k=1}^p x_{R,k}\ \le\ \prod_{k=1}^p\sum_{R\in\mathcal S}x_{R,k},$$
+y la desigualdad es estricta si $p\ge 2$, $|\mathcal S|\ge 2$ y todos los $x_{R,k}$ son $\ge 1$.
+\end{lema}
+\begin{proof}
+El lado derecho es la suma de $\prod_k x_{R_k,k}$ sobre todas las $p$-tuplas $(R_1,\dots,R_p)\in\mathcal S^p$, y el izquierdo la suma sobre las tuplas constantes. Con las hipótesis adicionales, una tupla con $R_1\ne R_2$ aporta al menos $1$. (Para $p=0$ el enunciado es falso: el lado izquierdo es $|\mathcal S|$ y el derecho $1$; ese es el origen del último ejemplo de la Observación \ref{obs:tocones}.)
+\end{proof}
+
+\begin{teo}\label{teo:comparacion}
+Sean $S$, $T$ árboles cualesquiera y $U$ un árbol sin tocones.
+\begin{enumerate}[{\rm (a)}]
+\item $\lambda_L(S,T,U)\le\sh(S,T,U)$.
+\item Si $S=\eta$, $T=\eta$, o $U$ es lineal o $\eta$, entonces $\lambda_L(S,T,U)=\sh(S,T,U)$.
+\item Si $S\ne\eta$, $T\ne\eta$ y $U$ no es lineal ni $\eta$, entonces $\lambda_L(S,T,U)<\sh(S,T,U)$.
+\end{enumerate}
+En consecuencia, para árboles sin tocones distintos de $\eta$, $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ ve todos los shuffles triples (todos son consistentes en $(S,T)$) si y solo si $U$ es lineal.
+\end{teo}
+\begin{proof}
+Por inducción sobre $n_S+n_T+n_U$. Si alguno de los tres es $\eta$, las dos cantidades coinciden por los casos base de la Proposición \ref{prop:recL}. En otro caso $U=C_p[U_1,\dots,U_p]$, con $p\ge1$ por no tener tocones, y comparamos término a término las dos recursiones de la Proposición \ref{prop:recL}. Los dos primeros términos cumplen $\prod_i\lambda_L(S_i,T,U)\le\prod_i\sh(S_i,T,U)$ y lo mismo con los $T_j$, por inducción. Para el tercero, por el Lema \ref{lema:sumaprod} (con $p\ge1$) y la inducción (los $U_k$ no tienen tocones),
+$$\sum_{R'\in\Sh(S,T)}\prod_k\sh(R',U_k)\ \le\ \prod_k\lambda_L(S,T,U_k)\ \le\ \prod_k\sh(S,T,U_k).\qquad(\dagger)$$
+Esto prueba (a). Para (b), si $U$ es lineal, $p=1$ y $U_1$ es lineal o $\eta$: la primera desigualdad de $(\dagger)$ es una igualdad y las demás lo son por inducción. Para (c), si $p\ge2$, la primera desigualdad de $(\dagger)$ es estricta por el Lema \ref{lema:sumaprod}: $\sh(S,T)\ge2$, porque los dos sumandos de \eqref{0-eq:rec} son $\ge1$, y todos los $\sh(R',U_k)$ son $\ge1$. Si $p=1$, $U_1$ no tiene tocones y no es lineal ni $\eta$, y la segunda desigualdad es estricta por inducción, pues todos los factores son $\ge1$. La consecuencia es la Proposición \ref{prop:iterado}.
+\end{proof}
+
+Para árboles sin tocones también se puede exhibir un shuffle triple que falta en (c): como $U$ no es lineal, tiene dos hojas distintas $\ell,\ell'$, y el shuffle triple que cruza primero todos los vértices de $U$ y coloca sobre las aristas que acaban en $\ell$ y en $\ell'$ dos shuffles distintos de $S$ y $T$ (existen porque $\sh(S,T)\ge2$) no es consistente en $(S,T)$, por (R2) y el Teorema \ref{I-teo:reticulo}.
+
+\begin{corol}\label{corol:simetria}
+$\lambda_R(S,T,U)=\lambda_L(U,T,S)$ y $\sh(S,T,U)=\sh(U,T,S)$. Por tanto, si $S$ no tiene tocones, $\lambda_R(S,T,U)\le\sh(S,T,U)$, y si además $S,T,U\ne\eta$, hay igualdad si y solo si $S$ es lineal.
+\end{corol}
+\begin{proof}
+Intercambiar las coordenadas, $(f,g)\mapsto(g,f)$, es una biyección $\Sh(T,U)\to\Sh(U,T)$ que conserva la forma de los árboles, y $\sh(S,R')=\sh(R',S)$; sumando, $\lambda_R(S,T,U)=\lambda_L(U,T,S)$. La simetría de $\sh(S,T,U)$ es clara (permutar las coordenadas de las aristas). El resto es el Teorema \ref{teo:comparacion} aplicado a $(U,T,S)$.
+\end{proof}
+
+\begin{prop}\label{prop:hojasU}
+$\lambda_L(S,T,U)$ solo depende de $U$ a través del conjunto ordenado $V(U)$; simétricamente, $\lambda_R(S,T,U)$ solo depende de $V(S)$. En cambio $\lambda_L$ depende de las aristas externas de $S$ y $T$ (Corolario \ref{corol:corolas}). En particular, para todo $p\ge1$,
+$$\lambda_L(S,T,C_p)=\sh(S,T,L_1)=\sum_{R'\in\Sh(S,T)}|\J(V(R'))|.$$
+\end{prop}
+\begin{proof}
+Cada $\sh(R',U)$ solo depende de $V(R')$ y $V(U)$. Como $V(C_p)=V(L_1)$, $\lambda_L(S,T,C_p)=\lambda_L(S,T,L_1)$, que vale $\sh(S,T,L_1)$ por el Teorema \ref{teo:comparacion}(b), y $\sh(R',L_1)=|\J(V(R'))|$.
+\end{proof}
+
+\section{Tres corolas y minimalidad}
+
+\begin{corol}\label{corol:corolas}
+Para corolas $C_m$, $C_n$, $C_p$ ($m,n,p\ge0$),
+\begin{gather*}
+\sh(C_m,C_n,C_p)=2^m+2^n+2^p,\\ \lambda_L(C_m,C_n,C_p)=2+2^m+2^n,\qquad \lambda_R(C_m,C_n,C_p)=2+2^n+2^p.
+\end{gather*}
+Por tanto, para $m,n,p\ge1$: $\lambda_L=\sh$ si y solo si $p=1$; $\lambda_R=\sh$ si y solo si $m=1$; y $\lambda_L=\lambda_R$ si y solo si $m=p$.
+\end{corol}
+\begin{proof}
+Si la raíz de un shuffle triple es el vértice de $C_m$, encima hay $m$ shuffles independientes de $(\eta,C_n,C_p)$, es decir, de $C_n$ y $C_p$, y $\sh(C_n,C_p)=2$; así se obtienen los tres sumandos $2^m$, $2^n$ y $2^p$. Los shuffles de $C_m$ y $C_n$ son $R'_1=C_m[C_n,\dots,C_n]$ y $R'_2=C_n[C_m,\dots,C_m]$, y por \eqref{0-eq:rec}, $\sh(R'_1,C_p)=\sh(C_n,C_p)^m+\sh(R'_1,\eta)^p=2^m+1$; igualmente $\sh(R'_2,C_p)=2^n+1$. La fórmula para $\lambda_R$ se sigue del Corolario \ref{corol:simetria}, y las equivalencias de la inyectividad de $k\mapsto 2^k$.
+\end{proof}
+
+Obsérvese que $\lambda_L(C_m,C_n,C_p)$ no depende de $p$ (Proposición \ref{prop:hojasU}), y que con $p=0$ las fórmulas dan $\lambda_L>\sh$, como en la Observación \ref{obs:tocones}.
+
+\begin{prop}\label{prop:minimal}
+\begin{enumerate}[{\rm (a)}]
+\item Si alguno de $S,T,U$ es $\eta$, $\lambda_L(S,T,U)=\lambda_R(S,T,U)=\sh(S,T,U)$.
+\item Si $S$ y $U$ son lineales, $\lambda_L=\lambda_R=\sh$; y $\lambda_L(S,T,S)=\lambda_R(S,T,S)$ para todos $S$, $T$.
+\item Si $\lambda_L(S,T,U)\ne\lambda_R(S,T,U)$, entonces $n_S+n_T+n_U\ge3$, y si vale $3$ la terna es $(C_m,C_n,C_p)$ con $m\ne p$.
+\end{enumerate}
+En particular, entre las ternas de árboles sin tocones, las de menor número total de vértices con $\lambda_L\ne\lambda_R$ son las $(C_m,C_n,C_p)$ con $m\ne p$, y entre ellas las de menos hojas son $(L_1,L_1,C_2)$ y $(C_2,L_1,L_1)$, con $6\ne8$ (Ejemplo \ref{ex:noasoc}).
+\end{prop}
+\begin{proof}
+(a) Por los casos base de la Proposición \ref{prop:recL} y el Corolario \ref{corol:simetria}. (b) Por el Teorema \ref{teo:comparacion}(b) y el Corolario \ref{corol:simetria}, que da también $\lambda_R(S,T,S)=\lambda_L(S,T,S)$. (c) Por (a) ninguno de los tres es $\eta$, luego cada uno tiene al menos un vértice; con tres vértices en total, cada uno tiene exactamente uno y es una corola, y se aplica el Corolario \ref{corol:corolas}. Con $m,n,p\ge1$ y $m\ne p$, $m+n+p\ge4$, con igualdad exactamente para $(1,1,2)$ y $(2,1,1)$.
+\end{proof}
+
+Si $m=p$, los dos paréntesis de $(C_m,C_n,C_m)$ son isomorfos por la simetría $X\otimes Y\cong Y\otimes X$ del producto tensorial: $(X\otimes Y)\otimes X\cong X\otimes(X\otimes Y)\cong X\otimes(Y\otimes X)$. Para $m\ne p$, el argumento del Ejemplo \ref{ex:noasoc} (que allí cuenta los dendrices maximales no degenerados de cada paréntesis) debería dar $\lambda_L\ne\lambda_R$ dendrices maximales, y por tanto productos no isomorfos; solo lo hemos comprobado en ese ejemplo. La no asociatividad del producto tensorial es conocida (\cite[\S6.3]{HHM}, \cite[Apéndice A.4]{HiM}); lo anterior precisa cuáles son, en este sentido, los ejemplos más pequeños.
+
+\section{¿Cuándo coinciden los dos paréntesis?}\label{sec:coinciden}
+
+Las condiciones suficientes de la Proposición \ref{prop:minimal} ($\eta$ entre los tres, $S=U$, o $S$ y $U$ lineales) no son necesarias para la igualdad $\lambda_L=\lambda_R$. Entre todas las ternas de árboles sin tocones con a lo sumo tres vértices y a lo sumo tres entradas por vértice cada uno ($52^3=140\,608$ ternas) hay exactamente ocho con $\lambda_L=\lambda_R$ que no cumplen ninguna de ellas: las cuatro de la tabla siguiente y sus inversas $(U,T,S)$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$(S,T,U)$ & $\sh(S,T,U)$ & $\lambda_L$ & $\lambda_R$\\
+\midrule
+$(C_2[L_1,\eta],\ C_2,\ C_2)$ & 38 & 28 & 28\\
+$(C_2[L_2,\eta],\ C_2,\ C_2)$ & 88 & 60 & 60\\
+$(C_1[C_2[C_3,\eta]],\ C_2,\ C_2)$ & 82 & 60 & 60\\
+$(C_2[C_2[C_3,\eta],\eta],\ C_3,\ C_3)$ & 332 & 200 & 200\\
+\bottomrule
+\end{tabular}
+\end{center}
+En todas ellas los dos conjuntos de shuffles triples consistentes se distinguen por un invariante más fino: el número de árboles con un número dado de vértices. Por ejemplo, para $(C_2[L_1,\eta],C_2,C_2)$ los shuffles triples tienen entre $8$ y $11$ vértices, y la distribución es $(4,6,8,10)$ para los consistentes en $(S,T)$ y $(2,4,12,10)$ para los consistentes en $(T,U)$. Por eso la conjetura natural no se refiere a los números, sino a los multiconjuntos de formas.
+
+\begin{conj}\label{conj:asoc}
+Para árboles $S$, $T$, $U$ sin tocones, los multiconjuntos de formas (árboles salvo isomorfismo) de los shuffles triples consistentes en $(S,T)$ y de los consistentes en $(T,U)$ coinciden si y solo si alguno de los tres es $\eta$, $S\cong U$, o $S$ y $U$ son lineales.
+\end{conj}
+
+La implicación ``si'' es inmediata: con $\eta$ o con $S$, $U$ lineales, ambos conjuntos son todo $\Sh(S,T,U)$ (Proposición \ref{prop:minimal} y Proposición \ref{prop:iterado}); si $S\cong U$, el intercambio de coordenadas $(e,f,g)\mapsto(g,f,e)$ lleva unos a otros conservando las formas. En el otro sentido, la conjetura se ha comprobado en las $1322$ ternas de árboles sin tocones con a lo sumo tres vértices y tres entradas por vértice cada uno, con $\sh(S,T,U)\le300$, que no cumplen ninguna de las tres condiciones (\fichero{scripts/shuffle_assoc.py}); un cálculo exploratorio, no incluido en el repositorio, la extiende a las $5750$ con $\sh\le3000$. Si los shuffles triples consistentes son los dendrices maximales de cada paréntesis, como en el Ejemplo \ref{ex:noasoc}, la conjetura implicaría que $(\Omega[S]\otimes\Omega[T])\otimes\Omega[U]$ y $\Omega[S]\otimes(\Omega[T]\otimes\Omega[U])$ solo pueden ser isomorfos en esos casos.
+
+
+\section{Monotonía y aislamiento de las coincidencias}\label{sec:aislamiento}
+
+Como en el apartado \ref{sec:parentesis}, los árboles llevan sus aristas externas y $\lambda_R(S,T,U)=\lambda_L(U,T,S)$ (Corolario \ref{corol:simetria}). Para árboles abiertos (sin tocones), $\Lft(S,T,U)$ y $\Rgt(S,T,U)$ denotan los conjuntos de shuffles triples consistentes en $(S,T)$ y en $(T,U)$; por la Proposición \ref{prop:iterado}, $\Lft(S,T,U)$ está en biyección, conservando la forma, con los pares $(R',R'')$, $R'\in\Sh(S,T)$, $R''\in\Sh(R',U)$ (la forma del shuffle triple es la de $R''$), y $|\Lft|=\lambda_L$; lo mismo para $\Rgt$. Llamamos \emph{triviales} a las ternas en que alguno de los tres árboles es $\eta$, $S\cong U$, o $S$ y $U$ son lineales: en ellas $\Lft$ y $\Rgt$ tienen los mismos multiconjuntos de formas (véase la discusión que sigue a la Conjetura \ref{conj:asoc}). Escribimos $L_k$ para el árbol lineal con $k$ vértices ($L_0=\eta$) y, dado un árbol $S=C_m[S_1,\dots,S_m]$ y $j\ge0$,
+$$S^{+j}=C_{m+j}[S_1,\dots,S_m,\underbrace{\eta,\dots,\eta}_{j}]$$
+para el árbol que se obtiene añadiendo $j$ hojas a la raíz; así $C_m=(C_0)^{+m}$. Como $V(S^{+j})=V(S)$, la Proposición \ref{prop:hojasU} da $\lambda_R(S^{+j},T,U)=\lambda_R(S,T,U)$.
+
+La evidencia y lo que sigue abierto están en el apartado \ref{sec:abierto}.
+
+Usamos la función $\lambda(S,T;\mathcal A;\mathcal B)$ de la Proposición \ref{prop:lambda} y sus reglas (1)--(4). Recordemos que $\lambda(S,T;\varnothing;\mathcal B)=\sum_{R'\in\Sh(S,T)}\prod_{B\in\mathcal B}\sh(R',B)$, de modo que $\lambda_L(S,T,U)=\lambda(S,T;\varnothing;U)$.
+
+\begin{lema}\label{lema:lampos}
+$\lambda(S,T;\varnothing;\mathcal B)\ge1$ para todos $S$, $T$, $\mathcal B$. En particular $\lambda_L(S,T,U)\ge1$.
+\end{lema}
+\begin{proof}
+$\Sh(S,T)$ no es vacío ($\sh(S,T)\ge1$) y cada producto $\prod_B\sh(R',B)$ es $\ge1$.
+\end{proof}
+
+\begin{lema}[Monotonía de $\lambda$]\label{lema:monolam}
+Sean $S=C_m[S_1,\dots,S_m]$, $x$ un árbol cualquiera y $S'=C_{m+1}[x,S_1,\dots,S_m]$. Para todos $T$, $\mathcal A$, $\mathcal B$,
+$$\lambda(S,T;\mathcal A;\mathcal B)\le\lambda(S',T;\mathcal A;\mathcal B).$$
+En particular $\lambda_L(S,T,U)\le\lambda_L(S',T,U)$ y $\Lambda(S,T;\mathcal U)\le\Lambda(S',T;\mathcal U)$ para toda lista $\mathcal U$, donde $\Lambda(S,T;\mathcal U)=\sum_{R'\in\Sh(S,T)}\prod_{U\in\mathcal U}\sh(R',U)=\lambda(S,T;\varnothing;\mathcal U)$.
+\end{lema}
+\begin{proof}
+Por inducción sobre $\bigl(n_T,\ \sum_{B\in\mathcal B}n_B,\ |\mathcal B|\bigr)$ en orden lexicográfico. Si $\mathcal B$ empieza por $\eta$ o por un árbol $B=C_q[B_1,\dots,B_q]$, las reglas (1) y (2) reescriben los dos lados del mismo modo, con argumentos menores, y basta la hipótesis de inducción. Si $\mathcal B=\varnothing$, como $S$ y $S'$ no son $\eta$ la regla (4) da
+$$\lambda(S',T;\mathcal A;\varnothing)=\lambda(x,T;\varnothing;\mathcal A)\prod_{i}\lambda(S_i,T;\varnothing;\mathcal A)+\prod_j\lambda(S',T_j;\varnothing;\mathcal A),$$
+y la misma expresión sin el factor $\lambda(x,T;\varnothing;\mathcal A)$ y con $S$ en lugar de $S'$ para el lado izquierdo (el segundo sumando falta en ambos si $T=\eta$). El factor es $\ge1$ por el Lema \ref{lema:lampos}, y $\lambda(S,T_j;\varnothing;\mathcal A)\le\lambda(S',T_j;\varnothing;\mathcal A)$ por inducción ($n_{T_j}<n_T$).
+\end{proof}
+
+\begin{prop}[Crecimiento estricto]\label{prop:estricto}
+Si $T,U\ne\eta$, entonces $\lambda_L(S,T,U)<\lambda_L(S^{+1},T,U)$ para todo árbol $S\ne\eta$. Por tanto $j\mapsto\lambda_L(S^{+j},T,U)$ es estrictamente creciente.
+\end{prop}
+\begin{proof}
+Por la Proposición \ref{prop:recL}, escribiendo $S^{+1}=C_{m+1}[\eta,S_1,\dots,S_m]$ (el orden de las entradas no cambia los recuentos),
+\begin{align*}
+\lambda_L(S^{+1},T,U)&=\sh(T,U)\prod_i\lambda_L(S_i,T,U)+\prod_j\lambda_L(S^{+1},T_j,U)+\Lambda(S^{+1},T;U_1,\dots,U_p),\\
+\lambda_L(S,T,U)&=\prod_i\lambda_L(S_i,T,U)+\prod_j\lambda_L(S,T_j,U)+\Lambda(S,T;U_1,\dots,U_p),
+\end{align*}
+pues $\lambda_L(\eta,T,U)=\sh(T,U)$. Como $T,U\ne\eta$, $\sh(T,U)\ge2$, y el producto $\prod_i\lambda_L(S_i,T,U)$ es $\ge1$ (Lema \ref{lema:lampos}): el primer sumando crece estrictamente. Los otros dos no decrecen por el Lema \ref{lema:monolam} con $x=\eta$.
+\end{proof}
+
+\begin{teo}[Aislamiento de las coincidencias]\label{teo:aislamiento}
+\begin{enumerate}[{\rm (a)}]
+\item Si $T,U\ne\eta$, para cada $S$ hay a lo sumo un $j\ge0$ con $\lambda_L(S^{+j},T,U)=\lambda_R(S^{+j},T,U)$.
+\item Si $S,T\ne\eta$, $p\mapsto\lambda_L(S,T,C_p)$ es constante y $p\mapsto\lambda_R(S,T,C_p)$ es estrictamente creciente; en particular hay a lo sumo un $p\ge0$ con $\lambda_L(S,T,C_p)=\lambda_R(S,T,C_p)$. Simétricamente, si $T,U\ne\eta$ hay a lo sumo un $m$ con $\lambda_L(C_m,T,U)=\lambda_R(C_m,T,U)$.
+\item Si $T\ne\eta$, entonces $\lambda_L(C_m,T,C_p)=\lambda_R(C_m,T,C_p)$ si y solo si $m=p$.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+(a) $\lambda_R(S^{+j},T,U)=\lambda_R(S,T,U)$ no depende de $j$ y $\lambda_L(S^{+j},T,U)$ es estrictamente creciente en $j$ (Proposición \ref{prop:estricto}). (b) $\lambda_L(S,T,C_p)=\sh(S,T,L_1)$ no depende de $p$ (Proposición \ref{prop:hojasU}), y $\lambda_R(S,T,C_p)=\lambda_L(C_p,T,S)=\lambda_L(C_0^{+p},T,S)$ es estrictamente creciente en $p$ por la Proposición \ref{prop:estricto}. La afirmación simétrica es (a) con $S=C_0$. (c) Por (b), $\lambda_L(C_m,T,C_p)=\lambda_L(C_m,T,C_1)$ y $\lambda_R(C_m,T,C_p)=\lambda_L(C_p,T,C_m)=\lambda_L(C_p,T,C_1)$, y $a\mapsto\lambda_L(C_a,T,C_1)$ es inyectiva por la Proposición \ref{prop:estricto}.
+\end{proof}
+
+El apartado (c) generaliza la última equivalencia del Corolario \ref{corol:corolas} (el caso $T=C_n$) a un árbol central arbitrario. Los enunciados numéricos anteriores valen para árboles cualesquiera, con tocones o no ($C_0$ incluido), y están formalizados en Lean (Tabla~\ref{0-tab:lean}; el crecimiento estricto de $p\mapsto\lambda_R(S,T,C_p)$, como consecuencia de dos teoremas); en el siguiente corolario los árboles son abiertos, y su paso de los números a las formas usa la Proposición \ref{prop:iterado}, que solo está demostrada en papel.
+
+\begin{corol}\label{corol:conjcorolas}
+La Conjetura \ref{conj:asoc} es cierta si $S$ y $U$ son corolas: para $m,p\ge1$ y $T$ abierto, $\Lft(C_m,T,C_p)$ y $\Rgt(C_m,T,C_p)$ tienen el mismo multiconjunto de formas si y solo si $T=\eta$ o $m=p$.
+\end{corol}
+\begin{proof}
+Si $T=\eta$ o $m=p$ la terna es trivial. Si $T\ne\eta$ y $m\ne p$, los dos multiconjuntos tienen cardinales distintos, $\lambda_L\ne\lambda_R$ (Proposición \ref{prop:iterado} y Teorema \ref{teo:aislamiento}(c)). Nótese que si $m\ne p$, $C_m$ y $C_p$ no son ambos lineales.
+\end{proof}
+
+\section{Una familia infinita de coincidencias no triviales}\label{sec:familia}
+
+Sea $S_k=C_2[L_k,\eta]$, el árbol cuya raíz $s_0$ tiene dos entradas, una hoja y una cadena $s_1<\dots<s_k$ de vértices con una entrada. Para $k\ge1$, $S_k$ no es lineal ni isomorfo a $C_2$ ($S_0=C_2$); las ternas $(S_k,C_2,C_2)$ no son triviales. Las dos primeras filas de la tabla del apartado \ref{sec:coinciden} son los casos $k=1,2$.
+
+\begin{teo}\label{teo:familia}
+Para todo $k\ge0$,
+$$\lambda_L(S_k,C_2,C_2)=\lambda_R(S_k,C_2,C_2)=2\sum_{i=1}^{k+2}i^2=\frac{(k+2)(k+3)(2k+5)}{3}.$$
+\end{teo}
+\begin{proof}
+Usaremos los valores, inmediatos por \eqref{0-eq:rec} e inducción sobre $k$: $\sh(C_2,L_k)=\sh(L_k,C_1)=k+1$, $\sh(S_k,C_1)=\sh(S_k,C_2)=k+2$ y $\sh(C_2,C_2)=2$.
+
+\emph{Paréntesis derecho.} Los dos shuffles de $C_2$ y $C_2$ tienen la forma $B=C_2[C_2,C_2]$ (Corolario \ref{corol:corolas}), luego $\lambda_R(S_k,C_2,C_2)=\lambda_L(C_2,C_2,S_k)=2\sh(B,S_k)$. Por \eqref{0-eq:rec}, $\sh(B,S_k)=\sh(C_2,S_k)^2+\sh(B,L_k)\sh(B,\eta)=(k+2)^2+a_k$ con $a_k=\sh(B,L_k)$, y $a_0=1$, $a_{k+1}=\sh(C_2,L_{k+1})^2+a_k=(k+2)^2+a_k$. Así $a_k=\sum_{i=1}^{k+1}i^2$ y $\lambda_R=2\sum_{i=1}^{k+2}i^2$.
+
+\emph{Paréntesis izquierdo.} Por la Proposición \ref{prop:hojasU}, $\lambda_L(S_k,C_2,C_2)=\sh(S_k,C_2,C_1)$, y por la Proposición \ref{prop:reck},
+\begin{align*}
+\sh(S_k,C_2,C_1)&=\sh(L_k,C_2,C_1)\,\sh(\eta,C_2,C_1)+\sh(S_k,\eta,C_1)^2+\sh(S_k,C_2,\eta)\\
+&=2g_k+(k+2)^2+(k+2),
+\end{align*}
+con $g_k=\sh(L_k,C_2,C_1)$; del mismo modo $g_0=\sh(C_2,C_1)=2$ y $g_{k+1}=g_k+\sh(L_{k+1},C_1)^2+\sh(L_{k+1},C_2)=g_k+(k+2)^2+(k+2)$.
+
+\emph{Igualdad.} Basta ver $2a_k+(k+2)^2=2g_k+(k+2)$, pues entonces $\lambda_L=2g_k+(k+2)^2+(k+2)=2a_k+2(k+2)^2=\lambda_R$. Para $k=0$ ambos lados valen $6$. Si vale para $k$, el lado izquierdo para $k+1$ es $2a_k+2(k+2)^2+(k+3)^2$, el derecho $2g_k+2(k+2)^2+2(k+2)+(k+3)$, y su diferencia es, por hipótesis, $(k+2)-(k+2)^2+(k+3)^2-2(k+2)-(k+3)=(2k+5)-(2k+5)=0$. La fórmula cerrada es la de la suma de cuadrados.
+\end{proof}
+
+En Lean están $\lambda_L=\lambda_R$ y $\lambda_R(S_k,C_2,C_2)=2\sum_{i\le k+2}i^2$; la fórmula cerrada $(k+2)(k+3)(2k+5)/3$ es la identidad elemental de la suma de cuadrados y no está formalizada (Tabla~\ref{0-tab:lean}). Así, los valores $28,60,110,182,280,\dots$ de la tabla y de la búsqueda (apartado \ref{sec:abierto}) para $k=1,2,3,\dots$ forman una sola familia, y las coincidencias no triviales no son un fenómeno finito. Por el Teorema \ref{teo:aislamiento}(b), en cada fila $(S_k,C_2,C_p)$ la única coincidencia es $p=2$.
+
+Para ver que la conjetura se cumple en esta familia contamos los shuffles triples de tamaño mínimo. Necesitamos los shuffles con una corola. Un \emph{ideal} de $V(R)$ es un conjunto de vértices cerrado hacia la raíz; $a(x)$ es el número de entradas de $x$.
+
+\begin{lema}\label{lema:corola}
+Sea $R$ un árbol y $p\ge1$. Los shuffles $X\in\Sh(R,C_p)$ están en biyección con los ideales $D\subseteq V(R)$ (los vértices de $R$ que $X$ cruza antes que el de $C_p$), y
+$$|V(X)|=|D|+p\,(n_R-|D|)+1+\sum_{x\in D}(a(x)-1).$$
+En particular, para $p=2$, $|V(X)|=2n_R+1+\sum_{x\in D}(a(x)-2)$.
+\end{lema}
+\begin{proof}
+Por inducción sobre $n_R$. Si $R=\eta$, $\Sh(\eta,C_p)=\{C_p\}$, $D=\varnothing$ y $|V(X)|=1$. Si $R=r[R_1,\dots,R_a]$, por la descomposición por la raíz, o bien la raíz de $X$ es la de $C_p$ y $X=C_p[R,\dots,R]$, con $1+p\,n_R$ vértices, que corresponde a $D=\varnothing$; o bien es $r$ y $X=r[X_1,\dots,X_a]$ con $X_l\in\Sh(R_l,C_p)$ independientes, que por inducción corresponden a ideales $D_l\subseteq V(R_l)$, y $D=\{r\}\cup\bigcup_lD_l$ recorre los ideales que contienen a $r$. En ese caso, por inducción,
+\begin{align*}
+|V(X)|&=1+\sum_l\Bigl(|D_l|+p(n_{R_l}-|D_l|)+1+\sum_{x\in D_l}(a(x)-1)\Bigr)\\
+&=|D|+p(n_R-|D|)+1+\sum_{x\in D}(a(x)-1),
+\end{align*}
+usando $\sum_l|D_l|=|D|-1$, $\sum_ln_{R_l}=n_R-1$ y que los $a=a(r)$ sumandos $1$ suman $1+(a(r)-1)$.
+\end{proof}
+
+\begin{teo}\label{teo:familiaformas}
+Para $k\ge1$, el menor número de vértices de un shuffle triple de $\Lft(S_k,C_2,C_2)$ y de $\Rgt(S_k,C_2,C_2)$ es $k+7$, y lo alcanzan exactamente $4$ elementos de $\Lft$ y $2$ de $\Rgt$. En particular las distribuciones de tamaños, y por tanto los multiconjuntos de formas, de $\Lft(S_k,C_2,C_2)$ y $\Rgt(S_k,C_2,C_2)$ son distintos: la Conjetura \ref{conj:asoc} se cumple en la familia del Teorema \ref{teo:familia}.
+\end{teo}
+\begin{proof}
+Todos los árboles que aparecen tienen vértices con una o dos entradas.
+
+\emph{Lado derecho.} Sus elementos son los $X\in\Sh(S_k,R')$ con $R'\in\Sh(C_2,C_2)$, y ambos $R'$ tienen la forma $B=C_2[C_2,C_2]$; como la distribución de tamaños de $\Sh(S_k,R')$ solo depende de la forma de $R'$, basta ver que $\Sh(S_k,B)$ tiene un único elemento de tamaño mínimo, igual a $k+7$. Primero, $\Sh(L_k,B)$ tiene un único elemento de tamaño mínimo $k+3$: para $k=0$ es $\{B\}$; para $k\ge1$, si la raíz de $X$ es $s_1$, $X=s_1[X']$ con $X'\in\Sh(L_{k-1},B)$, de tamaño $\ge k+3$ con un único caso de igualdad por inducción; si es la de $B$, $X=b[Y_1,Y_2]$ con $Y_i\in\Sh(L_k,C_2)$, y por el Lema \ref{lema:corola} $|V(Y_i)|=2k+1-|D_i|\ge k+1$, luego $|V(X)|\ge2k+3>k+3$. Ahora, si la raíz de $X\in\Sh(S_k,B)$ es $s_0$, $X=s_0[X_1,B]$ con $X_1\in\Sh(L_k,B)$, de tamaño $\ge1+(k+3)+3=k+7$, con un único caso de igualdad. Si es la de $B$, $X=b[Y_1,Y_2]$ con $Y_i\in\Sh(S_k,C_2)$, y por el Lema \ref{lema:corola} (en $S_k$ hay un vértice con dos entradas y $k$ con una) $|V(Y_i)|=2(k+1)+1-|D_i\setminus\{s_0\}|\ge k+3$, de modo que $|V(X)|\ge2k+7>k+7$.
+
+\emph{Lado izquierdo.} Sus elementos son los $X\in\Sh(R',C_2)$ con $R'\in\Sh(S_k,C_2)$. Por el Lema \ref{lema:corola}, $|V(X)|=2n_{R'}+1-|D\cap V_1(R')|$, donde $V_1(R')$ son los vértices de $R'$ con una entrada, luego el mínimo sobre $\Sh(R',C_2)$ es $2n_{R'}+1-|V_1(R')|$, alcanzado por los $X$ cuyo ideal $D$ contiene a $V_1(R')$. Los $R'\in\Sh(S_k,C_2)$ corresponden (Lema \ref{lema:corola}) a los ideales $D'$ de la cadena $V(S_k)=\{s_0<s_1<\dots<s_k\}$: $D'=\varnothing$ o $D'_j=\{s_0,\dots,s_{j-1}\}$ con $1\le j\le k+1$. Los vértices de $R'$ con dos entradas son las copias de $s_0$ y del vértice $t$ de $C_2$: si $D'=\varnothing$, $t$ aparece una vez y $s_0$ dos; si no, $s_0$ una vez y $t$ dos (es $1+\sum_{x\in D'}(a(x)-1)$). En todo caso $n_{R'}-|V_1(R')|=3$ y el mínimo sobre $\Sh(R',C_2)$ es $n_{R'}+4$. Por el Lema \ref{lema:corola}, $n_{R'}=2k+3$ si $D'=\varnothing$ y $n_{R'}=2k+4-j$ si $D'=D'_j$; como $k\ge1$, el mínimo $k+3$ solo se alcanza para $j=k+1$, es decir, para $R'=s_0[s_1[\cdots s_k[t]\cdots],t]$. El mínimo global es pues $k+7$, alcanzado por los ideales $D$ de $V(R')$ que contienen a $s_1,\dots,s_k$: contienen a $s_0$ y, a voluntad, a cada una de las dos copias de $t$, que son maximales. Son $4$.
+\end{proof}
+
+Para $k=1$ las distribuciones completas son $(4,6,8,10)$ y $(2,4,12,10)$ en tamaños $8,\dots,11$, como en el apartado \ref{sec:coinciden}. \fichero{scripts/shuffle_assoc2.py} comprueba el Teorema \ref{teo:familiaformas} para $k\le8$ con el polinomio de tamaños, y para $k\le2$ compara los multiconjuntos de formas por enumeración.
+
+\section{Polinomios de tamaños, búsqueda y problemas abiertos}\label{sec:abierto}
+
+\paragraph{Polinomios de tamaños.} Sea $P_{\Lft}(x)=\sum_{X\in\Lft(S,T,U)}x^{|V(X)|}$, e igual $P_{\Rgt}$. Se calcula sin enumerar con la recursión de la Proposición \ref{prop:lambda} ponderada: con $F(R,B)=\sum_{X\in\Sh(R,B)}x^{|V(X)|}$ y $F^\circ$ la parte con raíz en $R$, la suma
+$$\sum_{R'\in\Sh(S,T)}\prod_AF^\circ(R',A)\prod_BF(R',B)\,x^{e\,n_{R'}}$$
+cumple las reglas (1)--(4) con estos cambios: un $\eta$ en $\mathcal B$ aumenta $e$ en $1$ (pues $F(R',\eta)=x^{n_{R'}}$), el segundo sumando de (2) se multiplica por $x$, y el lado derecho de (4) por $x^{|\mathcal A|+e}$. Una distribución de tamaños distinta implica multiconjuntos de formas distintos, de modo que la conjetura siguiente implica la parte ``solo si'' de la Conjetura \ref{conj:asoc}.
+
+\begin{conj}\label{conj:tamanos}
+Si $S$, $T$, $U$ son abiertos y la terna no es trivial, $P_{\Lft}\ne P_{\Rgt}$.
+\end{conj}
+
+Cuando $\lambda_L\ne\lambda_R$ no hay nada que comprobar ($P_{\Lft}(1)\ne P_{\Rgt}(1)$); la conjetura solo tiene contenido en las coincidencias $\lambda_L=\lambda_R$, que son raras.
+
+\paragraph{Búsqueda.} \fichero{scripts/shuffle_assoc2.py} recorre todas las ternas de árboles abiertos $(S,T,U)$ con $S$, $U$ de a lo sumo $4$ vértices y $3$ entradas por vértice, o de $5$ vértices y a lo sumo $2$ entradas por vértice ($324$ árboles), y $T$ de a lo sumo $3$ vértices y $3$ entradas ($51$ árboles), es decir, unos $5{,}4$ millones de ternas, usando que $\lambda_L(S,T,U)$ solo depende de $V(U)$. Hay exactamente $22$ coincidencias no triviales (ternas ordenadas salvo isomorfismo; $11$ salvo la inversión $(S,T,U)\mapsto(U,T,S)$), y en todas $P_{\Lft}\ne P_{\Rgt}$: la Conjetura \ref{conj:tamanos}, y por tanto la Conjetura \ref{conj:asoc}, se cumple en ellas. Salvo inversión son (con $C_1=L_1$):
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+$(S,T,U)$ & $\lambda_L=\lambda_R$\\
+\midrule
+$(C_2[L_k,\eta],\ C_2,\ C_2)$, $k=1,2,3,4$ & $28,60,110,182$\\
+$(C_1[C_2[C_3,\eta]],\ C_2,\ C_2)$ & $60$\\
+$(C_2[C_1[C_2[C_2,\eta]],\eta],\ C_1,\ C_2)$ & $70$\\
+$(C_2[C_2[L_3,\eta],\eta],\ C_1,\ C_2)$ & $112$\\
+$(C_1[C_2[C_2,C_2]],\ C_2,\ C_2)$ & $172$\\
+$(C_2[C_2[C_3,\eta],\eta],\ C_3,\ C_3)$ & $200$\\
+$(C_1[C_2[L_2,\eta]],\ C_1,\ C_1[C_2[L_1,\eta]])$ & $616$\\
+$(C_1[C_2[C_1[C_1[C_2]],\eta]],\ C_1,\ C_2[L_4,\eta])$ & $12\,672$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dos búsquedas exploratorias más amplias, no incluidas en el repositorio por su duración ($S$, $U$ de a lo sumo $5$ vértices y $3$ entradas y $T$ de a lo sumo $4$ vértices: $42$ coincidencias no triviales; $S$, $U$ de a lo sumo $6$ vértices y $2$ entradas a partir de $4$ vértices, $T$ de a lo sumo $3$: $38$), tampoco encuentran ninguna con $P_{\Lft}=P_{\Rgt}$. En la primera aparecen coincidencias con $T$ no corola, como $(C_2,\ C_1[C_2],\ C_1[C_1[C_3[C_1[C_3],\eta,\eta]]])$ ($1204$) y $(C_2,\ L_2,\ C_1[C_3[C_2[L_1,\eta],L_1,\eta]])$ ($2694$).
+
+\paragraph{Ningún coeficiente extremo basta.} En la familia del Teorema \ref{teo:familia} separa el coeficiente de menor grado, pero no en general: para $(C_1[C_2[C_3,\eta]],C_2,C_2)$ el mínimo es $12$ con $10$ shuffles en ambos lados, y lo que separa es el coeficiente de mayor grado ($22$ shuffles con $15$ vértices en $\Lft$ frente a $10$ en $\Rgt$); para $(C_2[C_1[C_2[C_2,\eta]],\eta],C_1,C_2)$ coinciden ambos extremos ($3$ con $9$ vértices, $2$ con $17$) y difieren coeficientes intermedios. Para $n=p$, los coeficientes extremos junto con el lema de la raíz unaria sí bastan (Teorema \ref{teo:tamnp}); para $n\ne p$ y en general, una demostración de la Conjetura \ref{conj:tamanos} necesitará, pues, un invariante menos local.
+
+\paragraph{Las ternas con $\lambda_L=\lambda_R$.} En los ocho ejemplos pequeños del apartado \ref{sec:coinciden}, $T$ y uno de los árboles exteriores son la misma corola. El patrón no persiste en ternas mayores: en $(C_2[C_1[C_2[C_2,\eta]],\eta],C_1,C_2)$ ($\lambda_L=\lambda_R=70$) las corolas $T$ y $U$ son distintas; en $(C_1[C_2[L_2,\eta]],L_1,C_1[C_2[L_1,\eta]])$ ningún árbol exterior es una corola, y $\lambda_L=\lambda_R=616$, con $\sh(S,T,U)=1300$ y multiconjuntos de formas distintos; y en los dos ejemplos exploratorios anteriores $T$ no es una corola. Lo que sí se demuestra es el aislamiento (Teorema \ref{teo:aislamiento}) y la existencia de familias infinitas (Teorema \ref{teo:familia}).
+
+\begin{preg}\label{preg:coinciden}
+\textquestiondown{}Hay una descripción de las ternas con $\lambda_L=\lambda_R$?
+\end{preg}
+
+
+
+\section{Shuffles triples con una corola: puntos fijos}\label{sec:assoc3}
+
+Seguimos con la Conjetura \ref{conj:tamanos}: para una terna no trivial de árboles abiertos, los polinomios de tamaños
+$$P_\Lft(x)=\sum_{X\in\Lft(S,T,U)}x^{|V(X)|},\qquad P_\Rgt(x)=\sum_{X\in\Rgt(S,T,U)}x^{|V(X)|}$$
+deberían ser distintos. Como $P_\Lft(1)=\lambda_L$ y $P_\Rgt(1)=\lambda_R$, solo hay algo que demostrar en las coincidencias $\lambda_L=\lambda_R$. En este apartado y los tres siguientes todos los árboles son abiertos (sin tocones) y llevan sus aristas externas.
+La Conjetura \ref{conj:tamanos} en general sigue abierta; en el apartado \ref{sec:assoc3abierto} explicamos por qué los invariantes más simples (el valor en $x=-1$, la derivada en $x=1$, las $q$-estadísticas del apartado \ref{sec:kgraduado}) no bastan.
+
+\paragraph{Notación.} Para un árbol $A$, $a_v\ge1$ es el número de entradas de un vértice $v$, $n_A=|V(A)|$, $\ell_A$ su número de hojas, y $\J(A)$ el conjunto de los \emph{ideales} de $V(A)$ (subconjuntos cerrados hacia la raíz). Para un ideal $D$ de $V(A)$, su \emph{frontera} $\fr(D)$ es el conjunto de las aristas $e$ de $A$ (internas o externas) tales que todos los vértices por debajo de $e$ están en $D$ y el vértice por encima de $e$, si existe, no está en $D$; si $D=\varnothing$, $\fr(D)$ es la arista raíz. Escribimos $A[e]$ para el árbol por encima de $e$ y, para $k\ge1$ y $E\subseteq V(A)$,
+$$g_k(E)=\sum_{v\in E}(a_v-k).$$
+Trabajamos con polinomios de Laurent en $x$ con coeficientes enteros; si $f\neq0$, $\lo(f)$ y $\hi(f)$ son sus exponentes mínimo y máximo. Si $f,g\ne0$ tienen coeficientes no negativos, $\lo(fg)=\lo f+\lo g$, $\lo(f+g)=\min(\lo f,\lo g)$, y lo mismo para $\hi$ con máximos; $f\ge g$ significa coeficiente a coeficiente.
+
+\begin{lema}\label{lema:frontera}
+Sea $D\in\J(A)$.
+\begin{enumerate}[{\rm (i)}]
+\item $|\fr(D)|=1+\sum_{v\in D}(a_v-1)$, y $V(A)\setminus D=\bigsqcup_{e\in\fr(D)}V(A[e])$; en particular $\sum_{e\in\fr(D)}\ell_{A[e]}=\ell_A$.
+\item Los ideales de $V(A)$ que contienen a $D$ son los $D\sqcup\bigsqcup_{e\in\fr(D)}E_e$ con $E_e\in\J(A[e])$, y $\fr\bigl(D\sqcup\bigsqcup_eE_e\bigr)=\bigsqcup_e\fr_{A[e]}(E_e)$.
+\item \emph{(Desarrollo por ideales.)} Sean $h$ una función de los árboles en un anillo conmutativo, $c$ una función de los vértices y $X_A$ la función definida por $X_\eta=h(\eta)$ y $X_A=h(A)+c(r)\prod_jX_{A_j}$ si $A=r[A_1,\dots,A_a]$. Entonces
+$$X_A=\sum_{D\in\J(A)}\ \prod_{v\in D}c(v)\prod_{e\in\fr(D)}h(A[e]).$$
+\end{enumerate}
+\end{lema}
+\begin{proof}
+Por inducción sobre $n_A$, con la descomposición por la raíz: los ideales de $A=r[A_1,\dots,A_a]$ son $\varnothing$, con frontera la arista raíz, y los $\{r\}\cup\bigcup_jD_j$ con $D_j\in\J(A_j)$, cuya frontera es la unión disjunta de las $\fr_{A_j}(D_j)$ (la frontera de $\varnothing$ en $A_j$ es la entrada $j$ de $r$). (i) Para $D=\varnothing$ es claro; si no, $|\fr(D)|=\sum_j|\fr(D_j)|=a+\sum_j\sum_{v\in D_j}(a_v-1)=1+\sum_{v\in D}(a_v-1)$, y la partición de $V(A)\setminus D$ se obtiene de las de los $A_j$. (ii) Un ideal que contiene a $D$ corta cada $V(A[e])$, $e\in\fr(D)$, en un ideal de $A[e]$, y recíprocamente; la frontera se calcula en cada $A[e]$. (iii) El sumando $D=\varnothing$ da $h(A)$ y los demás $c(r)\prod_j\sum_{D_j}(\cdots)=c(r)\prod_jX_{A_j}$ por inducción.
+\end{proof}
+
+\paragraph{Puntos fijos de las rotaciones de la corola.}
+
+Sea $U=C_p$, con vértice $u$, arista raíz $\rho_U$ y hojas $1,\dots,p$. Cada permutación $g$ de las hojas es un automorfismo de $C_p$, y para un shuffle triple $X$ de $(S,T,C_p)$ sea $g\cdot X$ el árbol que se obtiene sustituyendo cada arista $(e_S,e_T,e_U)$ por $(e_S,e_T,g(e_U))$ (con $g(\rho_U)=\rho_U$). Es un shuffle triple, isomorfo a $X$ como árbol: los vértices $(v,e_T,e_U)$ y $(e_S,w,e_U)$ van a $(v,e_T,g e_U)$ y $(e_S,w,ge_U)$ con las entradas correspondientes, y las copias $(e_S,e_T,u)$ de $u$, cuyas entradas son las $(e_S,e_T,i)$ con $i$ recorriendo todas las hojas, a sí mismas. Así $\Aut(C_p)\cong\mathfrak S_p$ actúa sobre $\Sh(S,T,C_p)$ conservando formas y tamaños. Recordamos (apartado \ref{sec:kgraduado}) que las ramas de un shuffle triple son las ternas de hojas $\lambda=(\lambda_S,\lambda_T,i)$, que la palabra $W_\lambda(X)$ es la sucesión de las letras (vértices de $S\sqcup T\sqcup U$) que se cruzan en el camino de la raíz a $\lambda$, y que $X$ es consistente en $(S,T)$ si cada par de letras $v\in V(S)$, $w\in V(T)$ aparece en el mismo orden en todas las palabras que contienen a ambas.
+
+\begin{lema}\label{lema:palabrasdeterminan}
+Un shuffle triple de árboles abiertos está determinado por sus palabras $(W_\lambda)_\lambda$. Además $W_{(\lambda_S,\lambda_T,g(i))}(g\cdot X)=W_{(\lambda_S,\lambda_T,i)}(X)$.
+\end{lema}
+\begin{proof}
+Por la descripción de los caminos del apartado \ref{sec:kgraduado}, la arista de $X$ que sigue a un prefijo de $W_\lambda$ es el estado $(e_S,e_T,e_U)$ en que $e_l$ es la arista de la rama $\lambda_l$ que sale de la última letra de $S_l$ del prefijo (o la arista raíz). Así $W_\lambda$ determina el camino de la raíz a la hoja $\lambda$ como sucesión de aristas y de vértices; como no hay tocones, toda arista y todo vértice de $X$ están en algún camino, y $X$ es la unión de los caminos. La segunda afirmación es la definición de $g\cdot X$: el camino de $g\cdot X$ a $(\lambda_S,\lambda_T,g(i))$ es la imagen del de $X$ a $(\lambda_S,\lambda_T,i)$ y sus vértices son copias de las mismas letras.
+\end{proof}
+
+\begin{teo}[Puntos fijos]\label{teo:fijos}
+Sean $S$, $T$ árboles abiertos, $p\ge1$ y $G\subseteq\Aut(C_p)$ un subgrupo que actúa transitivamente sobre las hojas de $C_p$ (por ejemplo, el generado por un ciclo de longitud $p$). Entonces
+$$\Lft(S,T,C_p)=\Fix(G)=\{X\in\Sh(S,T,C_p):\ g\cdot X=X\ \text{para todo }g\in G\}.$$
+Además $G$ conserva $\Rgt(S,T,C_p)$. Simétricamente, $\Rgt(C_m,T,U)$ es el conjunto de puntos fijos de cualquier subgrupo transitivo de $\Aut(C_m)$, que conserva $\Lft(C_m,T,U)$.
+\end{teo}
+\begin{proof}
+Sea $X$ un shuffle triple y fijemos $(\lambda_S,\lambda_T)$. Los caminos hacia $(\lambda_S,\lambda_T,i)$ y hacia $(\lambda_S,\lambda_T,j)$, $i\ne j$, solo se separan en una copia $y$ de $u$: en las copias de vértices de $S$ y de $T$ ambos eligen la entrada indicada por $\lambda_S$ o $\lambda_T$. Por tanto las dos palabras coinciden hasta $u$ inclusive, y después de $u$ ambas constan de las letras de $S$ y de $T$ de las cadenas de $\lambda_S$ y $\lambda_T$ que no se han cruzado antes de $y$, cada una en algún orden compatible con las cadenas.
+
+($\Lft\subseteq\Fix(G)$.) Si $X$ es consistente en $(S,T)$, el orden relativo de las letras de $S$ y de $T$ es el mismo en las dos palabras, luego $W_{(\lambda_S,\lambda_T,i)}(X)=W_{(\lambda_S,\lambda_T,j)}(X)$ para todos $i,j$. Por el Lema \ref{lema:palabrasdeterminan}, $g\cdot X$ y $X$ tienen las mismas palabras, y $g\cdot X=X$.
+
+($\Fix(G)\subseteq\Lft$.) Sea $X$ fijo por $G$. Por el Lema \ref{lema:palabrasdeterminan} y la transitividad, $W_{(\lambda_S,\lambda_T,i)}(X)$ no depende de $i$. Sean $v\in V(S)$, $w\in V(T)$ y dos ramas $\lambda=(\lambda_S,\lambda_T,i)$ y $\lambda'=(\lambda'_S,\lambda'_T,j)$ cuyas palabras contienen a $v$ y a $w$, y sea $\lambda''=(\lambda'_S,\lambda'_T,i)$; su palabra es la de $\lambda'$. Los caminos hacia $\lambda$ y hacia $\lambda''$ tienen la misma hoja de $U$, así que se separan en una copia $y$ de un vértice $s$ de $S$ (con $\lambda_S$ y $\lambda'_S$ por encima de entradas distintas de $s$) o de un vértice $t$ de $T$. En el primer caso $v$ está en las dos cadenas de $S$, luego $v\le s$ y $v$ se cruza en $y$ o antes, en el tramo común: si $w$ también está en el tramo común, el orden de $v$ y $w$ es el mismo en las dos palabras; si no, $w$ va después de $v$ en ambas. El segundo caso es simétrico. Así el orden de $v$ y $w$ es el mismo en $\lambda$, $\lambda''$ y $\lambda'$, y $X\in\Lft$.
+
+($G$ conserva $\Rgt$.) $X$ es consistente en $(T,U)$ si cada letra $w$ de $T$ está en todas sus palabras del mismo lado de $u$, que está en todas. Por el Lema \ref{lema:palabrasdeterminan} las palabras de $g\cdot X$ son las de $X$, reindexadas, y la condición se conserva.
+
+La afirmación simétrica se obtiene aplicando lo anterior a $(U,T,C_m)$ y la inversión de las coordenadas, que lleva $\Rgt(C_m,T,U)$ a $\Lft(U,T,C_m)$ (Corolario \ref{corol:simetria}).
+\end{proof}
+
+\begin{corol}\label{corol:subreticulo}
+$\Lft(S,T,C_p)$ es un subretículo de $\Sh(S,T,C_p)$ con el orden por intercambios (Teorema \ref{teo:kreticulo}) que contiene al mínimo y al máximo; lo mismo $\Rgt(C_m,T,U)$ en $\Sh(C_m,T,U)$.
+\end{corol}
+\begin{proof}
+Cada $g\in\Aut(C_p)$ conmuta con los intercambios: si $X'$ se obtiene de $X$ por el intercambio ascendente en un vértice $y$, entonces $g\cdot X'$ se obtiene de $g\cdot X$ por el intercambio ascendente en el vértice correspondiente $g(y)$, porque $g$ solo cambia el nombre de las coordenadas de $U$ de los estados (no cambia a qué árbol pertenece cada vértice ni el orden en que se cruzan las letras); lo mismo vale para $g^{-1}$. Así $g$ y $g^{-1}$ conservan el orden por intercambios, que es el cierre reflexivo y transitivo de los intercambios ascendentes, y $g$ es un automorfismo del orden y, por tanto, del retículo. Si $X$, $Y$ son fijos, $g(X\vee Y)=gX\vee gY=X\vee Y$, y lo mismo para $\wedge$. El mínimo y el máximo son únicos, luego fijos.
+\end{proof}
+
+\begin{obs}\label{obs:noconvexo}
+$\Lft$ no es en general un intervalo ni un conjunto convexo: en $(L_1,L_1,C_2)$, con la notación del Ejemplo \ref{ex:kpolis}, $c(ab|ab)<c(ab|ba)<c(ba|ba)$ por dos intercambios ascendentes, los extremos están en $\Lft$ y el del medio no. Sí parece ser siempre un subretículo: en las $43$ ternas pequeñas (con $U$ cualquiera) que comprueba \fichero{scripts/shuffle_assoc3.py}, y en $349$ ternas (para $\Lft$) y $275$ (para $\Rgt$) de un cálculo exploratorio (no incluido en el repositorio ni reproducido independientemente), $\Lft$ y $\Rgt$ son cerrados por supremos (calculados como el shuffle perezoso de la unión de los conjuntos de inversiones), y por la inversión de las coordenadas, que lleva $\Lft(S,T,U)$ a $\Rgt(U,T,S)$ invirtiendo el orden, también por ínfimos. No tenemos una demostración para $U$ arbitrario.
+\end{obs}
+
+\begin{corol}[Congruencias]\label{corol:congruencias}
+Sea $p$ primo y $f$ una función de los shuffles triples de $(S,T,C_p)$ invariante por $\Aut(C_p)$: por ejemplo el tamaño, la forma, o las estadísticas $\mathrm{inv}$, $\mathrm{coinv}$ y $\kappa$ de la Definición \ref{defi:kstat}. Para cada valor $c$,
+\begin{gather*}
+\#\{X\in\Sh(S,T,C_p):f(X)=c\}\equiv\#\{X\in\Lft:f(X)=c\}\pmod p,\\
+\#\{X\in\Rgt:f(X)=c\}\equiv\#\{X\in\Lft\cap\Rgt:f(X)=c\}\pmod p.
+\end{gather*}
+En particular, coeficiente a coeficiente,
+$$P_\Lft-P_\Rgt\equiv P_{\Lft\setminus\Rgt}\equiv P_{\Sh(S,T,C_p)}-P_\Rgt\pmod p,$$
+y lo mismo para los multiconjuntos de formas. En $x=1$:
+$$\sh(S,T,C_p)\equiv\lambda_L(S,T,C_p)=\sh(S,T,L_1)\pmod p.$$
+\end{corol}
+\begin{proof}
+Sea $\sigma$ un ciclo de longitud $p$. Por el Teorema \ref{teo:fijos} las órbitas de $\langle\sigma\rangle\cong\mathbb Z/p$ en $\Sh(S,T,C_p)$ tienen un elemento (los de $\Lft$) o $p$ elementos, y $f$ es constante en cada órbita; como $\langle\sigma\rangle$ conserva $\Rgt$, lo mismo vale en $\Rgt$, cuyos puntos fijos son $\Rgt\cap\Lft$. El tamaño y la forma son invariantes porque $g\cdot X\cong X$. Para $\mathrm{inv}$, $\mathrm{coinv}$ y $\kappa$: $g$ conserva el árbol al que pertenece cada vértice y los árboles $S[e_S]$, $T[e_T]$ de su estado, y cambia $e_U$ por $g(e_U)$, con $C_p[g(e_U)]=C_p[e_U]$. La última igualdad es la Proposición \ref{prop:hojasU}.
+\end{proof}
+
+Para tres corolas, $\sh(C_m,C_n,C_p)=2^m+2^n+2^p$ y $\sh(C_m,C_n,L_1)=2^m+2^n+2$ (Corolario \ref{corol:corolas}), y la congruencia es $2^p\equiv2\pmod p$. La congruencia numérica tiene también una demostración algebraica: por las Proposiciones \ref{prop:reck} y \ref{prop:recL}, con $S$, $T\ne\eta$, los dos lados cumplen recursiones que solo difieren en el último término, $\sh(S,T)^p$ en $\sh(S,T,C_p)$ y $\sum_{R'\in\Sh(S,T)}\prod_{k=1}^p\sh(R',\eta)=\sh(S,T)$ en $\lambda_L(S,T,C_p)$, y $a^p\equiv a\pmod p$. Esta es la demostración formalizada (Tabla~\ref{0-tab:lean}), para todo $p$ que cumpla $a^p\equiv a\pmod p$ para todo $a$, comprobado para $p=2,3,5,7$ (Lean básico no tiene el teorema de Fermat). La versión para los polinomios de tamaños se demuestra igual, porque el último término es $x\,F(S,T)(x)^p\equiv x\,F(S,T)(x^p)\pmod p$ en un caso y $x\sum_{R'}x^{p\,n_{R'}}=x\,F(S,T)(x^p)$ en el otro, donde $F(S,T)(x)=\sum_{R'\in\Sh(S,T)}x^{n_{R'}}$; pero la congruencia $P_\Rgt\equiv P_{\Lft\cap\Rgt}$ no tiene análogo numérico directo, porque $|\Lft\cap\Rgt|$ no tiene en general una recursión conocida.
+
+\begin{corol}\label{corol:criteriop}
+Sea $p$ primo. Si para algún tamaño $k$ el número de elementos de $\Lft(S,T,C_p)\setminus\Rgt(S,T,C_p)$ (o de $\Sh(S,T,C_p)\setminus\Rgt$) con $k$ vértices no es múltiplo de $p$, entonces $P_\Lft\ne P_\Rgt$ y la Conjetura \ref{conj:asoc} se cumple en $(S,T,C_p)$. Lo mismo con $S=C_m$, $m$ primo, y $\Rgt\setminus\Lft$.
+\end{corol}
+
+En una coincidencia $\lambda_L=\lambda_R$, $|\Lft\setminus\Rgt|=|\Rgt\setminus\Lft|\equiv0\pmod p$, de modo que el criterio necesita la distribución por tamaños y no solo el número.
+
+\section{La clase \texorpdfstring{$(S,C_n,C_p)$}{(S,Cn,Cp)}}\label{sec:clase}
+
+Sea $F(A,B)(x)=\sum_{X\in\Sh(A,B)}x^{|V(X)|}$. Por la descomposición por la raíz,
+\begin{equation}\label{eq:Frec}
+F(\eta,B)=x^{n_B},\qquad F(A,\eta)=x^{n_A},\qquad F(A,B)=x\prod_iF(A_i,B)+x\prod_jF(A,B_j),
+\end{equation}
+y, por la Proposición \ref{prop:iterado}, $P_\Lft=\sum_{R'\in\Sh(S,T)}F(R',U)$ y $P_\Rgt=\sum_{R''\in\Sh(T,U)}F(S,R'')$. Para $k\ge1$ y un árbol $A$ ponemos
+$$I^{(k)}_A(x)=\sum_{E\in\J(A)}x^{g_k(E)},\qquad I^{(k)}_\eta=1,\qquad I^{(k)}_A=1+x^{a_r-k}\prod_jI^{(k)}_{A_j}\quad(A=r[A_1,\dots,A_a]),$$
+donde la recursión es la descomposición de los ideales por la raíz (o el Lema \ref{lema:frontera}(iii) con $h\equiv1$ y $c(v)=x^{a_v-k}$).
+
+\begin{lema}\label{lema:Fcorola}
+Para todo árbol $A$ y $q\ge1$:
+\begin{enumerate}[{\rm (i)}]
+\item $F(A,C_q)=x^{q\,n_A+1}\,I^{(q)}_A(x)$;
+\item $F\bigl(A,C_k[C_q,\dots,C_q]\bigr)=x^{kq\,n_A+k+1}\,\Phi^{(k,q)}_A(x)$, con $\Phi^{(k,q)}_\eta=1$ y $\Phi^{(k,q)}_A=I^{(q)}_A(x)^k+x^{(a_r-k)+k(a_r-q)}\prod_j\Phi^{(k,q)}_{A_j}$;
+\item $\sum_{R'\in\Sh(A,C_n)}x^{p\,n_{R'}}I^{(p)}_{R'}(x)=x^{pn\,n_A+p}\,\Psi_A(x)$, con $\Psi_\eta=1+x^{n-p}$ y
+$$\Psi_A=x^{n-p}I^{(p)}_A(x)^n+I^{(n)}_A(x^p)+x^{p(a_r-n)+(a_r-p)}\prod_j\Psi_{A_j}.$$
+\end{enumerate}
+($\Psi$ depende de $n$ y $p$; no lo indicamos.)
+\end{lema}
+\begin{proof}
+Por inducción sobre $n_A$; para $A=\eta$ las tres son inmediatas ($\Sh(\eta,C_n)=\{C_n\}$ e $I^{(p)}_{C_n}=1+x^{n-p}$). Sea $A=r[A_1,\dots,A_a]$, con $\sum_jn_{A_j}=n_A-1$.
+
+(i) Por \eqref{eq:Frec}, $F(A,C_q)=x\prod_jF(A_j,C_q)+x\cdot x^{q\,n_A}$, y el primer término es $x^{1+q(n_A-1)+a}\prod_jI^{(q)}_{A_j}=x^{qn_A+1}x^{a-q}\prod_jI^{(q)}_{A_j}$. (Es el Lema \ref{lema:corola}.)
+
+(ii) Con $B=C_k[C_q,\dots,C_q]$, $n_B=k+1$ y, por \eqref{eq:Frec} e (i), $F(A,B)=x\prod_jF(A_j,B)+x\,F(A,C_q)^k$. El segundo término es $x^{1+k(qn_A+1)}I^{(q)}_A{}^k$, y el primero $x^{1+kq(n_A-1)+a(k+1)}\prod_j\Phi^{(k,q)}_{A_j}$, con $1+kq(n_A-1)+a(k+1)=kqn_A+k+1+(a-k)+k(a-q)$.
+
+(iii) Los shuffles de $A$ y $C_n$ son los $R'=r[R'_1,\dots,R'_a]$ con $R'_j\in\Sh(A_j,C_n)$ y el shuffle $C_n[A,\dots,A]$ (raíz en el vértice $t$ de $C_n$). En el primer caso $n_{R'}=1+\sum_jn_{R'_j}$ e $I^{(p)}_{R'}=1+x^{a-p}\prod_jI^{(p)}_{R'_j}$, de modo que la suma sobre estos $R'$ es
+$$x^p\prod_j\sum_{R'_j}x^{p\,n_{R'_j}}+x^{a}\prod_j\sum_{R'_j}x^{p\,n_{R'_j}}I^{(p)}_{R'_j}.$$
+El primer producto es $\prod_jF(A_j,C_n)(x^p)=x^{p(n(n_A-1)+a)}\prod_jI^{(n)}_{A_j}(x^p)$ por (i), y
+$$x^p\,x^{p(n(n_A-1)+a)}\prod_jI^{(n)}_{A_j}(x^p)=x^{pnn_A+p}\,x^{p(a-n)}\prod_jI^{(n)}_{A_j}(x^p)=x^{pnn_A+p}\bigl(I^{(n)}_A(x^p)-1\bigr).$$ El segundo es $x^a\prod_jx^{pnn_{A_j}+p}\Psi_{A_j}=x^{pnn_A+p}x^{p(a-n)+(a-p)}\prod_j\Psi_{A_j}$ por inducción. Para $R'=C_n[A,\dots,A]$, $n_{R'}=1+n\,n_A$ e $I^{(p)}_{R'}=1+x^{n-p}I^{(p)}_A{}^n$, que aporta $x^{pnn_A+p}\bigl(1+x^{n-p}I^{(p)}_A{}^n\bigr)$. Sumando sale la recursión de $\Psi_A$.
+\end{proof}
+
+\begin{teo}[Fórmulas]\label{teo:formulas}
+Sean $S$ un árbol abierto y $n,p\ge1$, y $N=np\,n_S$. Entonces
+\begin{gather*}
+P_\Lft(S,C_n,C_p)=x^{N+p+1}\,\Psi_S(x),\\
+P_\Rgt(S,C_n,C_p)=x^{N+n+1}\,\Phi^{(n,p)}_S(x)+x^{N+p+1}\,\Phi^{(p,n)}_S(x).
+\end{gather*}
+En $x=1$, con $J(A)=|\J(A)|$ ($J(\eta)=1$, $J(A)=1+\prod_jJ(A_j)$),
+$$\lambda_L(S,C_n,C_p)=\Psi_n(S),\qquad \lambda_R(S,C_n,C_p)=\Phi_n(S)+\Phi_p(S),$$
+donde $\Psi_n(\eta)=2$, $\Psi_n(A)=J(A)^n+J(A)+\prod_j\Psi_n(A_j)$, $\Phi_k(\eta)=1$ y $\Phi_k(A)=J(A)^k+\prod_j\Phi_k(A_j)$. Así, en la clase, $\lambda_L=\lambda_R$ si y solo si $\Psi_n(S)=\Phi_n(S)+\Phi_p(S)$.
+\end{teo}
+\begin{proof}
+$P_\Lft=\sum_{R'\in\Sh(S,C_n)}F(R',C_p)=x\sum_{R'}x^{pn_{R'}}I^{(p)}_{R'}$ por el Lema \ref{lema:Fcorola}(i), que es $x^{N+p+1}\Psi_S$ por (iii). Los shuffles de $C_n$ y $C_p$ son $C_n[C_p,\dots,C_p]$ y $C_p[C_n,\dots,C_n]$ (Corolario \ref{corol:corolas}), y (ii) da $P_\Rgt$. En $x=1$, $I^{(k)}_A(1)=J(A)$.
+\end{proof}
+
+En Lean están $\sh(A,C_q)=J(A)$, $\sh(A,C_k[C_q,\dots,C_q])=\Phi_k(A)$ y la parte numérica del teorema, para árboles cualesquiera (con tocones o no; $C_0$ incluido) (Tabla~\ref{0-tab:lean}). Para $S=C_m$ se recuperan $\lambda_L=2^n+2+2^m$ y $\lambda_R=2^n+2^p+2$ (Corolario \ref{corol:corolas}). La identidad entre polinomios solo está demostrada en papel, y \fichero{scripts/shuffle_assoc3.py} la compara con la recursión general de los polinomios de tamaños (apartado \ref{sec:abierto}).
+
+\begin{corol}[Las tres partes]\label{corol:trespartes}
+Para $D\in\J(S)$ y $e\in\fr(D)$ sean
+$$w(D)=\sum_{v\in D}\bigl(p(a_v-n)+(a_v-p)\bigr),\quad A_e=x^{n-p}I^{(p)}_{S[e]}(x)^n,\quad B_e=I^{(n)}_{S[e]}(x^p),\quad C_e=I^{(n)}_{S[e]}(x)^p.$$
+Entonces $x^{-(N+p+1)}P_\Lft=\sum_Dx^{w(D)}\prod_{e}(A_e+B_e)$, $x^{-(N+p+1)}P_\Rgt=\sum_Dx^{w(D)}\bigl(\prod_eA_e+\prod_eC_e\bigr)$ (productos sobre $e\in\fr(D)$), y
+$$x^{-(N+p+1)}\bigl(P_\Lft-P_\Rgt\bigr)=\sum_{D\in\J(S)}x^{w(D)}\bigl(\mathrm{Mix}_D-\mathrm{Off}_D\bigr),$$
+$$\mathrm{Mix}_D=\prod_e(A_e+B_e)-\prod_eA_e-\prod_eB_e\ \ge0,\qquad \mathrm{Off}_D=\prod_eC_e-\prod_eB_e\ \ge0.$$
+Además $x^{-(N+p+1)}P_{\Lft\cap\Rgt}=\sum_Dx^{w(D)}(\prod_eA_e+\prod_eB_e)$, de modo que $\sum_Dx^{w(D)}\mathrm{Mix}_D$ y $\sum_Dx^{w(D)}\mathrm{Off}_D$ son, normalizados, los polinomios de tamaños de $\Lft\setminus\Rgt$ y de $\Rgt\setminus\Lft$.
+\end{corol}
+\begin{proof}
+La fórmula de $P_\Lft$ es el Lema \ref{lema:frontera}(iii) aplicado a $\Psi_S$, con $h(A)=A_\cdot+B_\cdot$ (es decir, $h(\eta)=x^{n-p}+1$) y $c(v)=x^{p(a_v-n)+(a_v-p)}$. Para $x^{N+p+1}\Phi^{(p,n)}_S$ se aplica con $h(A)=I^{(n)}_A{}^p$ y el mismo $c$. Para $x^{N+n+1}\Phi^{(n,p)}_S$, con $h(A)=I^{(p)}_A{}^n$ y $c'(v)=x^{(a_v-n)+n(a_v-p)}$; como $(a-n)+n(a-p)=p(a-n)+(a-p)+(n-p)(a-1)$ y $|\fr(D)|=1+\sum_{v\in D}(a_v-1)$ (Lema \ref{lema:frontera}(i)), $x^{n-p}\prod_{v\in D}c'(v)=x^{w(D)}x^{(n-p)|\fr(D)|}$, que reparte un factor $x^{n-p}$ a cada arista de la frontera. $C_e\ge B_e$ porque $I(x)^p=\sum_{E_1,\dots,E_p}x^{\sum_ig_n(E_i)}$ contiene los sumandos diagonales $E_1=\dots=E_p$, que suman $I(x^p)$.
+
+Para $\Lft\cap\Rgt$ usamos el Teorema \ref{teo:fijos}: $\Lft\cap\Rgt$ son los elementos de $\Rgt$ fijos por la rotación $\sigma$ de las hojas de $C_p$. Un elemento de $\Rgt$ es un par $(R'',X)$ con $R''\in\Sh(C_n,C_p)$ y $X\in\Sh(S,R'')$, y $\sigma$ fija cada $R''$ y actúa sobre $\Sh(S,R'')$ por el automorfismo que induce en $R''$. Para $R''=C_n[C_p,\dots,C_p]$ ese automorfismo fija todos los vértices de $R''$ (solo permuta las hojas de cada copia de $u$); como $X$ está determinado por el conjunto $B_X\subseteq V(S)\times V(R'')$ (Teorema \ref{I-teo:reticulo}) y $\sigma$ actúa sobre él a través de su acción sobre $V(R'')$, fija todos los $X$: estos aportan $x^{N+n+1}\Phi^{(n,p)}_S$. Para $R''=C_p[C_n,\dots,C_n]$, con raíz $u$ y copias $t_1,\dots,t_p$ de $t$, $\sigma$ permuta cíclicamente las $t_i$. Por la descomposición por la raíz, un $X\in\Sh(A,R'')$ es o bien $r[X_1,\dots,X_a]$ con $X_j\in\Sh(A_j,R'')$, fijo si y solo si lo son todos los $X_j$, o bien $u[Y_1,\dots,Y_p]$ con $Y_i\in\Sh(A,C_n)$ (el shuffle sobre la entrada $i$, que lleva a $t_i$), y entonces $\sigma$ permuta los $Y_i$ y $X$ es fijo si y solo si $Y_1=\dots=Y_p$. Así el polinomio de tamaños $Z_A$ de los fijos de $\Sh(A,R'')$ cumple $Z_\eta=x^{p+1}$, $Z_A=x\prod_jZ_{A_j}+x\,F(A,C_n)(x^p)$, que es la recursión de $F(A,R'')$ en el Lema \ref{lema:Fcorola}(ii) con $F(A,C_n)^p$ sustituido por $F(A,C_n)(x^p)$; como $F(A,C_n)(x^p)$ y $F(A,C_n)^p$ tienen el mismo factor $x^{p(n\,n_A+1)}$, repitiendo el cálculo y el desarrollo por ideales, $Z_S=x^{N+p+1}\sum_Dx^{w(D)}\prod_eB_e$.
+\end{proof}
+
+Así, en la clase, $\Lft\setminus\Rgt$ son los shuffles triples consistentes en $(S,T)$ en los que el orden de $t$ y $u$ cambia de una rama a otra (si $D$ es el ideal de los vértices de $S$ que se cruzan antes que $t$ y que $u$, para cada arista de $\fr(D)$ se elige ``$t$ antes que $u$'', factor $A_e$, o ``$u$ antes que $t$'', factor $B_e$, sin que todas las elecciones coincidan), y $\Rgt\setminus\Lft$ los consistentes en $(T,U)$, con $u$ antes que $t$, en que el ideal de $S$ cruzado antes de $t$ depende de la entrada de $u$ (las $p$-uplas no diagonales de $C_e$). En $x=1$, $|\Lft\cap\Rgt|=\Phi_n(S)+\Theta(S)$ con $\Theta(\eta)=1$, $\Theta(A)=J(A)+\prod_j\Theta(A_j)$, y la congruencia $\lambda_R\equiv|\Lft\cap\Rgt|\pmod p$ del Corolario \ref{corol:congruencias} es $\Phi_p(S)\equiv\Theta(S)$, formalizada en Lean (con la hipótesis de Fermat). Para $p$ primo, la misma congruencia, coeficiente a coeficiente, se ve en el Corolario \ref{corol:trespartes}: $C_e=I(x)^p\equiv I(x^p)=B_e\pmod p$, luego $\mathrm{Off}_D\equiv0$.
+
+\section{Criterios de separación}\label{sec:criterios}
+
+Para un árbol $A$ y $k\ge1$ sean $\mu_k(A)=\min_{E\in\J(A)}g_k(E)\le0$ y $\nu_k(A)=\max_{E\in\J(A)}g_k(E)\ge0$ (el ideal vacío da $0$), y $\kappa_k(A)$, $\kappa'_k(A)$ el número de ideales en que se alcanzan. Para $D\in\J(S)$ ponemos
+$$\omega(D)=w(D)+p\sum_{e\in\fr(D)}\mu_n(S[e]),\qquad \Omega(D)=w(D)+p\sum_{e\in\fr(D)}\nu_n(S[e]),$$
+que son $\lo$ y $\hi$ de $x^{w(D)}\prod_eB_e$ y de $x^{w(D)}\prod_eC_e$. Un ideal es \emph{$\omega$-óptimo} si minimiza $\omega$, y \emph{$\Omega$-óptimo} si maximiza $\Omega$. Abreviamos $\mu_e=\mu_n(S[e])$, etc.
+
+\begin{lema}\label{lema:aristas}
+Para toda arista $e$ de $S$:
+\begin{enumerate}[{\rm (i)}]
+\item si $n<p$, $\lo(A_e)\le\lo(B_e)-(p-n)$ y $\hi(A_e)\le\hi(B_e)-(p-n)$;
+\item si $n>p$, $\lo(A_e)\ge\lo(B_e)+(n-p)$ y $\hi(A_e)\ge\hi(B_e)+(n-p)$;
+\item si $n=p$, $A_e=C_e$.
+\end{enumerate}
+Además $\lo(B_e)=\lo(C_e)=p\mu_e$ y $\hi(B_e)=\hi(C_e)=p\nu_e$, con coeficientes extremos $\kappa_e$ y $\kappa_e^p$ (resp.\ $\kappa'_e$ y $\kappa'^p_e$).
+\end{lema}
+\begin{proof}
+$\lo(A_e)=(n-p)+n\min_Eg_p(E)$, $\hi(A_e)=(n-p)+n\max_Eg_p(E)$, con $E$ en $\J(S[e])$, y $g_p(E)=g_n(E)-(p-n)|E|$. (i) Sea $E^*$ con $g_n(E^*)=\mu_e$. Entonces $\lo(A_e)-p\mu_e\le(n-p)+n\mu_e-n(p-n)|E^*|-p\mu_e=(p-n)\bigl(-1-\mu_e-n|E^*|\bigr)$, y $-\mu_e=\sum_{v\in E^*}(n-a_v)\le(n-1)|E^*|$, luego el paréntesis es $\le-1-|E^*|\le-1$. Para $\hi$: $g_p\le g_n$, así que $\hi(A_e)\le(n-p)+n\nu_e\le(n-p)+p\nu_e$, pues $\nu_e\ge0$. (ii) Sea $E$ con $g_p(E)$ mínimo. Entonces $\lo(A_e)-p\mu_e\ge(n-p)+ng_p(E)-pg_n(E)=(n-p)\bigl(1+g_n(E)+n|E|\bigr)=(n-p)\bigl(1+\sum_{v\in E}a_v\bigr)\ge n-p$. Para $\hi$, con $E^*$ que maximiza $g_n$: $\hi(A_e)\ge(n-p)+ng_p(E^*)=(n-p)+n\nu_e+n(n-p)|E^*|\ge(n-p)+p\nu_e$. (iii) es la definición. Lo último es claro: el monomio extremo de $I(x)^p$ lo dan las $p$-uplas de ideales extremos, y el de $I(x^p)$ los ideales extremos.
+\end{proof}
+
+\begin{lema}[Extensión]\label{lema:extension}
+\begin{enumerate}[{\rm (i)}]
+\item Si $n<p$ y $D$ es $\omega$-óptimo, $\kappa_e=1$ para toda $e\in\fr(D)$ (el único ideal de $S[e]$ que minimiza $g_n$ es el vacío).
+\item Si $n>p$ y $D$ es $\Omega$-óptimo, $\kappa'_e=1$ para toda $e\in\fr(D)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Supongamos que $E\in\J(S[e])$ no vacío cumple $g_n(E)=\mu_e$, y sea $D'=D\sqcup E$, un ideal de $V(S)$ con $\fr(D')=(\fr(D)\setminus\{e\})\sqcup\fr_{S[e]}(E)$ (Lema \ref{lema:frontera}(ii)). Para cualesquiera ideales $E_f$ de los $S[f]$, $f\in\fr_{S[e]}(E)$, $E\sqcup\bigsqcup_fE_f$ es un ideal de $S[e]$, luego $\mu_e\le g_n(E)+\sum_f\mu_f=\mu_e+\sum_f\mu_f$; como los $\mu_f$ son $\le0$, son todos $0$. Por tanto
+\begin{align*}
+\omega(D')&=\omega(D)-p\mu_e+\sum_{v\in E}\bigl(p(a_v-n)+(a_v-p)\bigr)\\
+&=\omega(D)+g_p(E)=\omega(D)+\mu_e-(p-n)|E|<\omega(D),
+\end{align*}
+contra la optimalidad. (ii) Igual con máximos: $\nu_e\ge g_n(E)+\sum_f\nu_f$ da $\nu_f=0$, y $\Omega(D')=\Omega(D)+g_p(E)=\Omega(D)+\nu_e+(n-p)|E|>\Omega(D)$.
+\end{proof}
+
+\begin{teo}[Criterios]\label{teo:criterios}
+Sean $S$ un árbol abierto, $n\ge1$, $p\ge2$, $\Delta=P_\Lft-P_\Rgt$ para la terna $(S,C_n,C_p)$, y $M=\min\omega$, $M'=\max\Omega$. En cada uno de los casos siguientes $\Delta\neq0$; precisamente, el coeficiente de menor grado de $\Delta$ (casos {\rm(a)}, {\rm(d)}, {\rm(e)} con $\lo$) o el de mayor grado (casos {\rm(b)}, {\rm(c)}, {\rm(e)} con $\hi$) tiene el signo indicado.
+\begin{enumerate}[{\rm (a)}]
+\item $n<p$ y algún ideal $\omega$-óptimo $D$ tiene $|\fr(D)|\ge2$ (contiene un vértice con al menos dos entradas): coeficiente menor positivo; hay elementos de $\Lft\setminus\Rgt$ más pequeños que todos los de $\Rgt\setminus\Lft$.
+\item $n<p$ y algún ideal $\Omega$-óptimo $D$ tiene una arista $e\in\fr(D)$ con $\kappa'_e\ge2$: coeficiente mayor negativo.
+\item $n>p$ y algún ideal $\Omega$-óptimo $D$ tiene $|\fr(D)|\ge2$: coeficiente mayor positivo.
+\item $n>p$ y algún ideal $\omega$-óptimo $D$ tiene una arista $e\in\fr(D)$ con $\kappa_e\ge2$: coeficiente menor negativo.
+\item $n=p$ y, o bien todos los ideales $\omega$-óptimos tienen $\kappa_e=1$ en toda su frontera y alguno tiene $|\fr(D)|\ge2$ (coeficiente menor positivo), o bien todos tienen $|\fr(D)|=1$ y alguno tiene una arista con $\kappa_e\ge2$ (coeficiente menor negativo); y lo mismo con $\Omega$, $\kappa'$ y el coeficiente mayor.
+\end{enumerate}
+\end{teo}
+
+Para $n=p$, los casos (e) son casos particulares del Teorema \ref{teo:tamnp} (apartado \ref{sec:tam}).
+\begin{proof}
+Normalizamos por $x^{N+p+1}$ y usamos el Corolario \ref{corol:trespartes}:
+$$\Delta=\sum_Dx^{w(D)}\mathrm{Mix}_D-\sum_Dx^{w(D)}\mathrm{Off}_D=:\mathrm{Mix}-\mathrm{Off},$$
+con $\mathrm{Mix},\mathrm{Off}\ge0$. Si $\lo(\mathrm{Mix})<\lo(\mathrm{Off})$, el coeficiente menor de $\Delta$ es el de $\mathrm{Mix}$, positivo; si $\lo(\mathrm{Off})<\lo(\mathrm{Mix})$, es negativo; igual con $\hi$. Para todo $D$, $\lo(x^{w(D)}\mathrm{Off}_D)\ge\omega(D)\ge M$ y $\hi(x^{w(D)}\mathrm{Off}_D)\le\Omega(D)\le M'$ (Lema \ref{lema:aristas}), y el coeficiente de $x^{\omega(D)}$ en $x^{w(D)}\mathrm{Off}_D$ es $\prod_e\kappa_e^p-\prod_e\kappa_e$, que es $>0$ si y solo si algún $\kappa_e\ge2$; igual para $\Omega$ con $\kappa'$.
+
+(a) Por el Lema \ref{lema:extension}(i), en los $D$ $\omega$-óptimos todos los $\kappa_e$ valen $1$, y así $\lo(\mathrm{Off})\ge M+1$. Sea $D$ $\omega$-óptimo con $|\fr(D)|\ge2$ y $e_0\in\fr(D)$. $\mathrm{Mix}_D\ge\prod_{e\ne e_0}A_e\cdot B_{e_0}$, cuyo $\lo$ es, por el Lema \ref{lema:aristas}(i), $\le\sum_ep\mu_e-(p-n)(|\fr(D)|-1)$; luego $\lo(\mathrm{Mix})\le M-(p-n)<M$.
+
+(b) Para todo $D$, cada sumando de $\mathrm{Mix}_D$ tiene algún factor $A_e$, luego $\hi(\mathrm{Mix}_D)\le\sum_e\hi(B_e)-(p-n)$ y $\hi(\mathrm{Mix})\le M'-(p-n)$. Para el $D$ del enunciado el coeficiente de $x^{M'}$ en $x^{w(D)}\mathrm{Off}_D$ es positivo, así que $\hi(\mathrm{Off})=M'$.
+
+(c) Simétrico de (a): por el Lema \ref{lema:extension}(ii), $\hi(\mathrm{Off})\le M'-1$, y para $D$ $\Omega$-óptimo con $|\fr(D)|\ge2$, $\hi(\mathrm{Mix}_D)\ge\sum_{e\ne e_0}\hi(A_e)+\hi(B_{e_0})\ge\Omega(D)-w(D)+(n-p)(|\fr(D)|-1)$, luego $\hi(\mathrm{Mix})>M'$.
+
+(d) Simétrico de (b): todo sumando de $\mathrm{Mix}_D$ tiene un factor $A_e$, luego $\lo(\mathrm{Mix})\ge M+(n-p)>M$, y $\lo(\mathrm{Off})=M$ por el $D$ del enunciado.
+
+(e) Si $n=p$, $A_e=C_e$ y $\mathrm{Mix}_D-\mathrm{Off}_D=\prod_e(A_e+B_e)-2\prod_eA_e$. Como $\lo(A_e)=\lo(B_e)=p\mu_e$, todos los términos de $x^{w(D)}(\mathrm{Mix}_D-\mathrm{Off}_D)$ tienen grado $\ge\omega(D)$, y el coeficiente de $x^M$ en $\Delta$ es
+$$\sum_{D\ \omega\text{-óptimo}}\Bigl(\prod_{e\in\fr(D)}(\kappa_e^p+\kappa_e)-2\prod_{e\in\fr(D)}\kappa_e^p\Bigr).$$
+Si todos los $\kappa_e$ valen $1$, es $\sum_D(2^{|\fr(D)|}-2)$, que es $\ge0$ y $>0$ si algún $|\fr(D)|\ge2$. Si todos los $D$ tienen una sola arista de frontera, es $\sum_D(\kappa_e-\kappa_e^p)$, que es $\le0$ y $<0$ si algún $\kappa_e\ge2$. Lo mismo para $x^{M'}$.
+\end{proof}
+
+\begin{corol}\label{corol:aridades}
+Sea $S$ abierto y no lineal. La Conjetura \ref{conj:tamanos} (y por tanto la \ref{conj:asoc}) se cumple en $(S,C_n,C_p)$, $p\ge2$, si se da alguna de estas condiciones:
+\begin{enumerate}[{\rm (i)}]
+\item $n<p$ y todos los vértices de $S$ tienen a lo sumo $n$ entradas;
+\item $n>p$ y todos los vértices de $S$ tienen al menos $n+1$ entradas;
+\item $n=p$ y todos los vértices de $S$ tienen menos de $n$ entradas, o todos más de $n$.
+\end{enumerate}
+\end{corol}
+
+Para $n=p$, (iii) es un caso particular del Teorema \ref{teo:tamnp} (apartado \ref{sec:tam}).
+\begin{proof}
+(i) Todos los sumandos de $g_n$ son $\le0$, así que $\mu_e=g_n(V(S[e]))$, y por el Lema \ref{lema:frontera}(i), $\omega(D)=p\,g_n(D)+g_p(D)+p\,g_n(V(S)\setminus D)=p\,g_n(V(S))+g_p(D)$. Como $a_v-p<0$ para todo $v$, el único ideal $\omega$-óptimo es $V(S)$, cuya frontera son las $\ell_S\ge2$ hojas; se aplica (a). (ii) Ahora todos los sumandos de $g_n$ son $>0$, $\nu_e=g_n(V(S[e]))$, $\Omega(D)=p\,g_n(V(S))+g_p(D)$ con $a_v-p>0$, y el único $\Omega$-óptimo es $V(S)$; se aplica (c). (iii) Si todas las aridades son $<n$, $g_n$ es estrictamente decreciente al añadir vértices, luego $\kappa_e=1$ en toda arista, y como en (i) el único $\omega$-óptimo es $V(S)$, con $\ell_S\ge2$ aristas de frontera; se aplica (e). Si todas son $>n$, igual con $\Omega$.
+\end{proof}
+
+\begin{corol}[$T=L_1$]\label{corol:L1}
+Sean $S$ abierto y no lineal y $p\ge2$. Si se cumple
+\begin{enumerate}[{\rm (a$'$)}]
+\item algún ideal $D$ de $V(S)$ que minimiza $\sum_{v\in D}\bigl((p+1)a_v-2p\bigr)$ contiene un vértice con al menos dos entradas, o
+\item algún ideal $D$ que maximiza $\sum_{v\in D}(a_v-p)$ deja fuera un vértice con una entrada cuyos descendientes tienen todos una entrada,
+\end{enumerate}
+entonces $P_\Lft(S,L_1,C_p)\ne P_\Rgt(S,L_1,C_p)$.
+\end{corol}
+\begin{proof}
+Es el Teorema \ref{teo:criterios}(a),(b) con $n=1$. Como $g_1(E)=\sum_{v\in E}(a_v-1)\ge0$, $\mu_1=0$ y $\omega(D)=w(D)=\sum_{v\in D}((p+1)a_v-2p)$; $|\fr(D)|\ge2$ si y solo si $D$ contiene un vértice con dos o más entradas. Por otra parte $\nu_1(A)=g_1(V(A))=\ell_A-1$, alcanzado exactamente por los ideales que contienen todos los vértices con dos o más entradas; hay más de uno si y solo si $A$ tiene un vértice con una entrada sin vértices de más entradas por encima. Por el Lema \ref{lema:frontera}(i), $\Omega(D)=w(D)+p(\ell_S-|\fr(D)|)=p(\ell_S-1)+\sum_{v\in D}(a_v-p)$, y $V(S)\setminus D=\bigsqcup_{e\in\fr(D)}V(S[e])$.
+\end{proof}
+
+Por ejemplo, para $(C_2[L_k,\eta],L_1,C_2)$, $k\ge1$, los ideales que maximizan $\sum_D(a_v-2)$ son $\varnothing$ y $\{s_0\}$, y el segundo deja fuera la cadena $s_1<\dots<s_k$: se aplica (b$'$).
+
+\paragraph{Evidencia en la clase.} Con las recursiones del Teorema \ref{teo:formulas}, $\lambda_L$ y $\lambda_R$ se calculan en tiempo lineal en $n_S$, y los polinomios con el Corolario \ref{corol:trespartes}. En un cálculo exploratorio, que no está en el repositorio y del que solo una parte se ha reproducido independientemente (la del guion, más abajo, con $88$ coincidencias; un programa independiente da además $99$ con a lo sumo $8$ vértices y $3$ entradas, sin contrastar con el cálculo exploratorio), hemos recorrido todos los $S$ abiertos con a lo sumo $8$ vértices y $3$ entradas por vértice, $12$ vértices y $2$ entradas, o $7$ vértices y $4$ entradas, con $1\le n\le5$ y $2\le p\le5$ ($p=1$ no tiene contenido: $U$ es lineal y el Teorema \ref{teo:comparacion} separa los recuentos salvo que $S$ sea lineal). Hay $273$ coincidencias $\lambda_L=\lambda_R$ con $S\not\cong C_p$; en $157$ de ellas $T=L_1$. En todas $P_\Lft\ne P_\Rgt$. Por casos:
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+& total & Teorema \ref{teo:criterios} & solo mód.\ $p$ & extremos de $\mathrm{Mix}$, $\mathrm{Off}$ & coef.\ extremos\\
+\midrule
+$n<p$ & 200 & 172 & 26 & 2 & --\\
+$n=p$ & 64 & 31 & 4 & 27 & 2\\
+$n>p$ & 9 & 0 & 9 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+``Solo mód.\ $p$'' significa que no se aplica ningún criterio del Teorema \ref{teo:criterios}, $p$ es primo y $\sum_Dx^{w(D)}\mathrm{Mix}_D\not\equiv0\pmod p$, de modo que $P_\Lft\not\equiv P_\Rgt\pmod p$ (Corolarios \ref{corol:congruencias} y \ref{corol:trespartes}). Los $2$ casos con $n<p$ de la cuarta columna tienen $p=4$; en los $27$ con $n=p$, $\lo$ o $\hi$ de $\mathrm{Mix}$ y $\mathrm{Off}$ difieren aunque no se cumpla ninguna hipótesis de (e); y en los $2$ restantes, $(C_1[C_2[C_3,\eta]],C_2,C_2)$ (apartado \ref{sec:abierto}) y $(C_2[C_1[C_1[C_1[C_1[C_2[C_2[C_1,\eta],C_2]]]]],\allowbreak C_1[C_1[C_2]]],\allowbreak C_2,C_2)$, ni siquiera eso, y separan el coeficiente mayor ($22$ frente a $10$) y el menor ($400$ frente a $50$) de $P_\Lft$ y $P_\Rgt$. Todas las de $n=p$ las separa el Teorema \ref{teo:tamnp} (apartado \ref{sec:tam}); las únicas que solo se separan por cálculo directo son las $2$ con $n<p$ de la cuarta columna. Con $n=p=2$ el criterio módulo $2$ nunca se aplica: entonces $A_e=C_e\equiv B_e\pmod 2$ y $\mathrm{Mix}_D\equiv(2^{|\fr(D)|}-2)\prod_eB_e\equiv0\pmod2$. Trece de las coincidencias están en las clases del Corolario \ref{corol:aridades}; por ejemplo $(C_1[C_2[C_2[C_2[C_2[C_2,\eta],\eta],\eta],\eta]],C_3,C_3)$ ($\lambda_L=\lambda_R=1568$), que cumple (iii). \fichero{scripts/shuffle_assoc3.py} repite la búsqueda con a lo sumo $7$ vértices y $3$ entradas, o $10$ y $2$ ($88$ coincidencias); sus demás comprobaciones se enumeran en el apartado Computación, al final.
+
+\section{La Conjetura de los tamaños en la clase $(S,C_p,C_p)$}\label{sec:tam}
+
+Seguimos los apartados \ref{sec:assoc3}--\ref{sec:criterios}. Todos los árboles son abiertos (sin tocones) y llevan sus aristas externas; $a_v\ge1$ es el número de entradas de un vértice $v$, $a_r$ el de la raíz, y para $A=r[A_1,\dots,A_a]$ los $A_j$ son los árboles por encima de las entradas de $r$. Fijamos $p\ge2$ y escribimos
+$$g(E)=g_p(E)=\sum_{v\in E}(a_v-p),\qquad I_A(x)=I^{(p)}_A(x)=\sum_{E\in\J(A)}x^{g(E)},$$
+de modo que $I_\eta=1$ e $I_A=1+x^{a_r-p}\prod_jI_{A_j}$. Sean $\mu(A)=\mu_p(A)=\min_Eg(E)\le0$ y $\nu(A)=\nu_p(A)=\max_Eg(E)\ge0$ (el ideal vacío da $0$), y $\kappa(A)$, $\kappa'(A)$ el número de ideales en que se alcanzan (apartado \ref{sec:criterios}). Para $n=p$, el Lema \ref{lema:Fcorola} y el Teorema \ref{teo:formulas} dan (es su especialización a $n=p$, no un resultado nuevo), con $N=p^2n_S$,
+$$P_\Lft(S,C_p,C_p)=x^{N+p+1}\Psi_S,\qquad P_\Rgt(S,C_p,C_p)=2x^{N+p+1}\Phi_S,$$
+donde $\Psi=\Psi$ del Lema \ref{lema:Fcorola}(iii) y $\Phi=\Phi^{(p,p)}$ del Lema \ref{lema:Fcorola}(ii) cumplen
+\begin{equation}\label{eq:tamrec}
+\begin{gathered}
+\Psi_\eta=2,\qquad \Psi_A=I_A^{\,p}+I_A(x^p)+x^{(p+1)(a_r-p)}\prod_j\Psi_{A_j},\\
+\Phi_\eta=1,\qquad \Phi_A=I_A^{\,p}+x^{(p+1)(a_r-p)}\prod_j\Phi_{A_j}.
+\end{gathered}
+\end{equation}
+(En efecto, para $n=p$: $x^{n-p}=1$, $p(a-n)+(a-p)=(a-p)+p(a-p)=(p+1)(a-p)$ y $\Phi^{(n,p)}=\Phi^{(p,n)}$.) Ponemos $\Delta_A=\Psi_A-2\Phi_A$, de modo que
+$$P_\Lft(S,C_p,C_p)-P_\Rgt(S,C_p,C_p)=x^{N+p+1}\,\Delta_S .$$
+Para un árbol $X$ y $k\ge0$, $C_1^{k}[X]$ es el árbol que se obtiene poniendo $k$ vértices con una entrada debajo de $X$ ($C_1^0[X]=X$, $C_1^{k}[X]=C_1[C_1^{k-1}[X]]$); los árboles lineales son los $C_1^k[\eta]$. Definimos dos clases de árboles abiertos:
+\begin{align*}\Pos&=\{A:\ g(E)>0\ \text{para todo ideal no vacío}\ E\ \text{de}\ V(A)\},\\ \Neg&=\{A:\ g(E)<0\ \text{para todo ideal no vacío}\ E\ \text{de}\ V(A)\},\end{align*}
+con $\eta\in\Pos\cap\Neg$; un árbol $A\neq\eta$ no puede estar en las dos (el ideal $\{r\}$), y si $A\ne\eta$ los ideales no vacíos son los que contienen a la raíz. Por último,
+\begin{align*}
+\Zlo&=\{C_1^k[X]:\ k\ge0,\ X\in\Pos\}\ \cup\ \{C_1^k[C_p[X_1,\dots,X_p]]:\ k\ge0,\ X_1,\dots,X_p\in\Pos\},\\
+\Zhi&=\Neg\ \cup\ \{C_p[Y_1,\dots,Y_p]:\ Y_1,\dots,Y_p\in\Neg\}.
+\end{align*}
+Por ejemplo $C_p\in\Zlo\cap\Zhi$, los árboles lineales están en $\Zlo\cap\Zhi$ (con $X=\eta$, y en $\Neg$), y si todas las aridades de $S$ son $<p$, $S\in\Neg$.
+
+La terna $(S,C_p,C_p)$ es trivial (apartado \ref{sec:aislamiento}) si y solo si $S=\eta$, $S=C_p$, o $p=1$ y $S$ es lineal. El resultado principal es:
+
+\begin{teo}\label{teo:tamnp}
+\emph{(Demostrado.)} Sean $p\ge1$ y $S$ un árbol abierto. Entonces $P_\Lft(S,C_p,C_p)=P_\Rgt(S,C_p,C_p)$ si y solo si la terna $(S,C_p,C_p)$ es trivial. Por tanto las Conjeturas \ref{conj:tamanos} y \ref{conj:asoc} se cumplen en todas las ternas $(S,C_p,C_p)$ y, por la inversión $(S,T,U)\mapsto(U,T,S)$, en todas las ternas $(C_p,C_p,U)$. Más precisamente, si $p\ge2$ y $S\notin\{\eta,C_p\}$, sean $s_{\min}=N+p+1+(p+1)\mu(S)$ y $s_{\max}=N+p+1+(p+1)\nu(S)$. Todos los elementos de $\Lft(S,C_p,C_p)$ y de $\Rgt(S,C_p,C_p)$ tienen entre $s_{\min}$ y $s_{\max}$ vértices, los dos conjuntos tienen elementos con $s_{\min}$ y con $s_{\max}$ vértices, y:
+\begin{enumerate}[{\rm (a)}]
+\item $\Lft$ tiene al menos tantos elementos de tamaño $s_{\min}$ como $\Rgt$, y estrictamente más si y solo si $S\notin\Zlo$;
+\item $\Lft$ tiene al menos tantos elementos de tamaño $s_{\max}$ como $\Rgt$, y estrictamente más si y solo si $S\notin\Zhi$;
+\item $\Zlo\cap\Zhi=\{\eta,C_p\}\cup\{C_1[A]\in\Neg:\ A\in\Zlo\}$; así, si $S\in\Zlo\cap\Zhi$ y $S\ne\eta,C_p$, entonces $S=C_1[A]$ con $S\in\Neg$ (equivalentemente $\nu(A)\le p-2$), y el mayor tamaño en que $\Lft$ y $\Rgt$ tienen distinto número de elementos es $N+2+\nu(A)$, donde $\Rgt$ tiene $p\,\kappa'(A)$ elementos más que $\Lft$.
+\end{enumerate}
+\end{teo}
+
+Para $p=1$ no hay nada nuevo: $U=C_1$ es lineal y, si $S$ no es lineal, $\lambda_L>\lambda_R$ (Teorema \ref{teo:comparacion} y Corolario \ref{corol:simetria}). El Teorema \ref{teo:tamnp} contiene el Corolario \ref{corol:aridades}(iii) y el caso (e) del Teorema \ref{teo:criterios}, y resuelve la parte $n=p$ del punto (1) de ``Abierto'' en el apartado \ref{sec:assoc3abierto}.
+
+\paragraph{Los coeficientes de los tamaños extremos}
+
+\begin{lema}\label{lema:tamgrados}
+\emph{(Demostrado.)} Sea $A$ un árbol abierto y, si $A=r[A_1,\dots,A_a]$, $s(A)=a-p+\sum_j\mu(A_j)$ y $s'(A)=a-p+\sum_j\nu(A_j)$.
+\begin{enumerate}[{\rm (i)}]
+\item $\mu(A)=\min(0,s(A))$, $\nu(A)=\max(0,s'(A))$, $\kappa(A)=\Iv{\mu(A)=0}+\Iv{s(A)=\mu(A)}\prod_j\kappa(A_j)$ y $\kappa'(A)=\Iv{\nu(A)=0}+\Iv{s'(A)=\nu(A)}\prod_j\kappa'(A_j)$, donde $\Iv{\cdot}$ vale $1$ si se cumple la condición y $0$ si no; para $A=\eta$, $\mu=\nu=0$ y $\kappa=\kappa'=1$.
+\item Todos los exponentes de $\Psi_A$ y de $\Phi_A$ están en el intervalo $[(p+1)\mu(A),(p+1)\nu(A)]$.
+\item Sean $\psi(A)$ y $\varphi(A)$ los coeficientes de $x^{(p+1)\mu(A)}$ en $\Psi_A$ y en $\Phi_A$. Entonces $\psi(\eta)=2$, $\varphi(\eta)=1$ y, si $A\ne\eta$,
+$$\psi(A)=\Iv{\mu=0}\bigl(\kappa^p+\kappa\bigr)+\Iv{s=\mu}\prod_j\psi(A_j),\quad \varphi(A)=\Iv{\mu=0}\,\kappa^p+\Iv{s=\mu}\prod_j\varphi(A_j),$$
+con $\mu=\mu(A)$, $s=s(A)$, $\kappa=\kappa(A)$.
+\item Lo mismo para los coeficientes $\psi'(A)$, $\varphi'(A)$ de $x^{(p+1)\nu(A)}$, con $\nu$, $s'$ y $\kappa'$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) Los ideales de $V(A)$ son $\varnothing$, con $g=0$, y los $\{r\}\cup\bigcup_jE_j$ con $E_j\in\J(A_j)$, con $g=a-p+\sum_jg(E_j)$. El mínimo de los segundos es $s(A)$, alcanzado exactamente cuando cada $E_j$ minimiza $g$ en $A_j$; de ahí $\mu(A)$ y $\kappa(A)$. Igual con máximos.
+
+(ii) Por inducción sobre $n_A$; para $\eta$ es claro. $I_A=\sum_Ex^{g(E)}$ tiene sus exponentes en $[\mu,\nu]$, luego $I_A^{\,p}$ e $I_A(x^p)$ los tienen en $[p\mu,p\nu]\subseteq[(p+1)\mu,(p+1)\nu]$, pues $\mu\le0\le\nu$. Por inducción, los de $x^{(p+1)(a-p)}\prod_j\Psi_{A_j}$ están en $(p+1)\,[a-p+\sum_j\mu(A_j),\,a-p+\sum_j\nu(A_j)]=(p+1)[s,s']$, y $\mu\le s$, $s'\le\nu$ por (i). Igual para $\Phi_A$.
+
+(iii) El coeficiente de $x^{(p+1)\mu}$ en $I_A^{\,p}$ es $\kappa^p$ si $\mu=0$ (el exponente mínimo de $I_A^{\,p}$ es $p\mu$, con coeficiente $\kappa^p$) y $0$ si $\mu<0$ (porque $(p+1)\mu<p\mu$); en $I_A(x^p)$ es $\kappa$ si $\mu=0$ y $0$ si no. En el tercer sumando, por (ii) aplicado a los $A_j$, el exponente mínimo posible es $(p+1)s\ge(p+1)\mu$, y su coeficiente es el producto de los coeficientes de los exponentes mínimos posibles de los factores, $\prod_j\psi(A_j)$; así contribuye $\prod_j\psi(A_j)$ si $s=\mu$ y nada si $s>\mu$. Igual para $\Phi_A$. (iv) es simétrico.
+\end{proof}
+
+Así, $s_{\min}$ y $s_{\max}$ del Teorema \ref{teo:tamnp} son los tamaños \emph{naturales} extremos, $\psi(S)$ y $2\varphi(S)$ son los números de elementos de $\Lft$ y de $\Rgt$ de tamaño $s_{\min}$, y $\psi'(S)$, $2\varphi'(S)$ los de tamaño $s_{\max}$. El coeficiente de $x^{s_{\min}}$ en $P_\Lft-P_\Rgt$ es
+$$\delta(S)=\psi(S)-2\varphi(S),$$
+y el de $x^{s_{\max}}$ es $\delta'(S)=\psi'(S)-2\varphi'(S)$. Nótese que, por el Lema \ref{lema:tamgrados}(i), $A\ne\eta$ está en $\Pos$ si y solo si $s(A)>0$, y en $\Neg$ si y solo si $s'(A)<0$ (los ideales no vacíos son los que contienen a la raíz).
+
+\begin{lema}\label{lema:tamelem}
+\emph{(Demostrado; $h_p(K)\ge K-1$ y la última desigualdad están en Lean.)} Sean $p\ge2$ y $K\ge1$ enteros. Entonces $(1+K)^p\le2^{p-1}(1+K^p)$ y
+$$h_p(K)=(2^p-2)K^p+(1+K)-(1+K)^p\ \ge\ K-1,$$
+de modo que $h_p(K)\ge0$, con igualdad si y solo si $K=1$. Además $(1+K)^p\le(2K)^p$.
+\end{lema}
+\begin{proof}
+La primera desigualdad, por inducción sobre $p\ge1$: para $p=1$ es una igualdad, y
+\begin{multline*}2^p(1+K^{p+1})-(1+K)\,2^{p-1}(1+K^p)\\=2^{p-1}\bigl(2+2K^{p+1}-(1+K)(1+K^p)\bigr)=2^{p-1}(K-1)(K^p-1)\ge0 .\end{multline*}
+Entonces $h_p(K)\ge(2^p-2)K^p+1+K-2^{p-1}-2^{p-1}K^p=(2^{p-1}-2)K^p+1+K-2^{p-1}\ge K-1$, porque $2^{p-1}-2\ge0$ y $K^p\ge1$. Para $K=1$, $h_p(1)=2^p-2+2-2^p=0$. La última es $1+K\le2K$.
+\end{proof}
+
+\begin{prop}[El tamaño mínimo]\label{prop:tambajo}
+\emph{(Demostrado; la desigualdad está en Lean.)} Para todo árbol abierto $A$: $\varphi(A)\ge\kappa(A)^p\ge1$, $\delta(A)=\psi(A)-2\varphi(A)\ge0$, y $\delta(A)=0$ si y solo si $A\in\Zlo$.
+\end{prop}
+\begin{proof}
+Por inducción sobre $n_A$. Para $A=\eta$, $\varphi=\kappa=1$, $\delta=0$ y $\eta\in\Pos\subseteq\Zlo$. Sea $A=r[A_1,\dots,A_a]$, $a\ge1$, y abreviamos $\psi_j=\psi(A_j)$, $\varphi_j=\varphi(A_j)$, $\kappa_j=\kappa(A_j)$, $\delta_j=\delta(A_j)$, $K=\prod_j\kappa_j\ge1$, y $s=s(A)$. Por inducción $\varphi_j\ge\kappa_j^p\ge1$ y $\psi_j=2\varphi_j+\delta_j\ge2\varphi_j$, de donde
+\begin{equation}\label{eq:tamprod}
+\prod_j\psi_j-2\prod_j\varphi_j\ \ge\ (2^a-2)\prod_j\varphi_j\ \ge\ (2^a-2)K^p\ \ge0,
+\end{equation}
+con igualdad en la primera desigualdad si y solo si todos los $\delta_j$ son $0$ (los factores son positivos). Hay tres casos (Lema \ref{lema:tamgrados}).
+
+\emph{$s>0$, es decir, $A\in\Pos$.} Entonces $\mu=0$, $\kappa=1$, $\psi=2$, $\varphi=1$ y $\delta=0$; y $A\in\Zlo$.
+
+\emph{$s<0$.} Entonces $\mu=s$, $\kappa=K$, $\varphi=\prod_j\varphi_j\ge K^p$ y $\delta=\prod_j\psi_j-2\prod_j\varphi_j\ge(2^a-2)\prod_j\varphi_j\ge0$. Si $a\ge2$, $\delta>0$; si $a=1$, $\delta=\delta_1$. Así, en este caso, $\delta=0$ si y solo si $a=1$ y $\delta(A_1)=0$. (Todo $C_1[A_1]$ cae en este caso: $s=1-p+\mu(A_1)<0$.)
+
+\emph{$s=0$.} Entonces $\sum_j\mu(A_j)=p-a$, luego $a\ge p$ (los $\mu(A_j)$ son $\le0$); $\mu=0$, $\kappa=1+K$, $\varphi=\kappa^p+\prod_j\varphi_j\ge\kappa^p$, y por \eqref{eq:tamprod}
+$$\delta=\kappa-\kappa^p+\prod_j\psi_j-2\prod_j\varphi_j\ \ge\ (1+K)-(1+K)^p+(2^a-2)K^p\ \ge\ h_p(K)\ \ge\ 0$$
+(Lema \ref{lema:tamelem}, usando $2^a-2\ge2^p-2$). La igualdad exige igualdad en cada paso: todos los $\delta_j=0$, $\prod_j\varphi_j=K^p$ (es decir $\varphi_j=\kappa_j^p$ para todo $j$, porque $2^a-2>0$), $a=p$ (si $a>p$, $(2^a-2)K^p>(2^p-2)K^p$) y $K=1$. Con $a=p$, $s=0$ obliga a $\mu(A_j)=0$ para todo $j$, y $\kappa_j=1$ dice que $\varnothing$ es el único ideal de $A_j$ con $g=0$, es decir $A_j\in\Pos$. Recíprocamente, si $a=p$ y todos los $A_j$ están en $\Pos$, entonces $s=0$, $\psi_j=2$, $\varphi_j=\kappa_j=1$, $\kappa=2$ y $\delta=2-2^p+2^p-2=0$.
+
+Reuniendo los casos (que se excluyen mutuamente), $\delta(A)=0$ si y solo si $A\in\Pos$, o $A=C_1[A_1]$ con $\delta(A_1)=0$, o $A=C_p[X_1,\dots,X_p]$ con todos los $X_i\in\Pos$. Por inducción, esto dice que $\delta(A)=0$ si y solo si $A\in\Zlo$, porque $\Zlo$ cumple la misma descripción: un árbol con raíz de aridad distinta de $1$ está en $\Zlo$ si y solo si está en $\Pos$ o es un $C_p[X_1,\dots,X_p]$ con $X_i\in\Pos$ (tomando $k=0$), y $C_1[A_1]$ está en $\Zlo$ si y solo si $A_1$ lo está (ningún $C_1[A_1]$ está en $\Pos$, porque $g(\{r\})=1-p<0$, ni es de la forma $C_p[\cdots]$, porque $p\ge2$).
+\end{proof}
+
+\begin{prop}[El tamaño máximo]\label{prop:tamalto}
+\emph{(Demostrado; las desigualdades están en Lean.)} Para todo árbol abierto $A$: $\varphi'(A)\ge\kappa'(A)^p\ge1$, $\delta'(A)=\psi'(A)-2\varphi'(A)\ge0$; si $\nu(A)\ge1$, entonces $\psi'(A)\ge2^{p+1}\varphi'(A)$ (en particular $\delta'(A)>0$); y $\delta'(A)=0$ si y solo si $A\in\Zhi$.
+\end{prop}
+\begin{proof}
+Por inducción sobre $n_A$, con la notación de la demostración anterior para los máximos: $\psi'_j$, $\varphi'_j$, $\kappa'_j$, $K=\prod_j\kappa'_j$, $s'=s'(A)$; llamamos $\rho_j=\psi'_j/\varphi'_j\ge2$. Para $\eta$: $\nu=0$, $\varphi'=\kappa'=1$, $\delta'=0$, $\eta\in\Neg$.
+
+\emph{$s'<0$, es decir, $A\in\Neg$.} $\nu=0$, $\kappa'=1$, $\psi'=2$, $\varphi'=1$, $\delta'=0$.
+
+\emph{$s'>0$.} $\nu=s'\ge1$, $\kappa'=K$, $\varphi'=\prod_j\varphi'_j\ge K^p$ y $\psi'=\prod_j\psi'_j=\prod_j\rho_j\cdot\varphi'$. Si $a\ge p+1$, $\prod_j\rho_j\ge2^a\ge2^{p+1}$. Si $a\le p$, $\sum_j\nu(A_j)=s'-a+p\ge1$, de modo que algún $A_j$ tiene $\nu(A_j)\ge1$ y, por inducción, $\rho_j\ge2^{p+1}$; como los demás $\rho_i\ge2$, $\prod_j\rho_j\ge2^{p+1}$. En ambos casos $\psi'\ge2^{p+1}\varphi'$ y $\delta'\ge(2^{p+1}-2)\varphi'>0$.
+
+\emph{$s'=0$.} $\nu=0$, $\kappa'=1+K$, $\varphi'=\kappa'^p+\prod_j\varphi'_j\ge\kappa'^p$, $\sum_j\nu(A_j)=p-a\ge0$, luego $a\le p$, y
+$$\delta'=\kappa'-\kappa'^p+\Bigl(\prod_j\rho_j-2\Bigr)\prod_j\varphi'_j .$$
+Si $a<p$, algún $\nu(A_j)\ge1$, $\prod_j\rho_j\ge2^{p+1}$ como antes, y $\delta'\ge(1+K)-(1+K)^p+(2^{p+1}-2)K^p\ge(1+K)+(2^p-2)K^p>0$, usando $(1+K)^p\le2^pK^p$ (Lema \ref{lema:tamelem}). Si $a=p$, todos los $\nu(A_j)=0$, y como en la Proposición \ref{prop:tambajo}, $\delta'\ge(1+K)-(1+K)^p+(2^p-2)K^p=h_p(K)\ge0$, con igualdad si y solo si todos los $\delta'_j=0$, $\varphi'_j=\kappa_j'^p$ y $K=1$, es decir, si y solo si todos los $A_j$ están en $\Neg$ ($\nu(A_j)=0$ con un único ideal maximizante, el vacío); y en ese caso $\delta'=2-2^p+2^p-2=0$.
+
+Así $\delta'(A)=0$ si y solo si $A\in\Neg$ o $A=C_p[Y_1,\dots,Y_p]$ con $Y_i\in\Neg$, es decir $A\in\Zhi$.
+\end{proof}
+
+La asimetría entre las dos proposiciones es real: $s=0$ obliga a $a\ge p$ en el tamaño mínimo, pero $s'=0$ obliga a $a\le p$ en el máximo, donde hace falta además la cota $\psi'\ge2^{p+1}\varphi'$ para $\nu\ge1$.
+
+\paragraph{La raíz con una entrada}
+
+El lema siguiente vale también para $n<p$; lo enunciamos en la clase general $(S,C_n,C_p)$ con la notación del apartado \ref{sec:clase}: $g_n$, $\nu_n$, $\kappa'_n$, $I^{(n)}$, y $\Delta^{(n,p)}_A=\Psi_A-x^{n-p}\Phi^{(n,p)}_A-\Phi^{(p,n)}_A$, de modo que $P_\Lft-P_\Rgt=x^{N+p+1}\Delta^{(n,p)}_S$ con $N=np\,n_S$ (Teorema \ref{teo:formulas}). Para $n=p$, $\Delta^{(p,p)}=\Delta$.
+
+\begin{lema}\label{lema:tamunario}
+\emph{(Demostrado.)} Sean $2\le n\le p$ y $S=C_1[A]$ un árbol abierto tal que $g_n(E)<0$ para todo ideal no vacío $E$ de $V(S)$, es decir, $\nu_n(A)\le n-2$. Entonces el monomio de mayor grado de $\Delta^{(n,p)}_S$ es
+$$-\,p\,\kappa'_n(A)\,x^{\,1-n+\nu_n(A)} ;$$
+en particular $P_\Lft(S,C_n,C_p)\ne P_\Rgt(S,C_n,C_p)$, y en el mayor tamaño en que difieren, $N+p+2-n+\nu_n(A)$, $\Rgt$ tiene $p\,\kappa'_n(A)$ elementos más que $\Lft$.
+\end{lema}
+\begin{proof}
+\emph{Paso 1: una cota de grados.} Para todo árbol abierto $B$, los exponentes de $\Psi_B$, $x^{n-p}\Phi^{(n,p)}_B$ y $\Phi^{(p,n)}_B$ son $\le(p+1)\nu_n(B)$. Por inducción sobre $n_B$, con las recursiones del Lema \ref{lema:Fcorola}, que escribimos con $c(B)=p(a-n)+(a-p)=(p+1)(a-n)+(n-p)$ ($a=a_r$):
+\begin{gather*}
+\Psi_B=x^{n-p}I^{(p)}_B{}^n+I^{(n)}_B(x^p)+x^{c(B)}\prod_j\Psi_{B_j},\\
+x^{n-p}\Phi^{(n,p)}_B=x^{n-p}I^{(p)}_B{}^n+x^{c(B)}\prod_jx^{n-p}\Phi^{(n,p)}_{B_j},\\
+\Phi^{(p,n)}_B=I^{(n)}_B{}^p+x^{c(B)}\prod_j\Phi^{(p,n)}_{B_j}
+\end{gather*}
+(la segunda porque $(n-p)+(a-n)+n(a-p)=c(B)+a(n-p)$, y para $\eta$ los tres valen $1+x^{n-p}$, $x^{n-p}$ y $1$, con exponentes $\le0$). Como $n\le p$, $g_p\le g_n$, luego $\nu_p(B)\le\nu_n(B)$ y $\hi(x^{n-p}I^{(p)}_B{}^n)\le(n-p)+n\nu_n(B)\le p\,\nu_n(B)$; además $\hi(I^{(n)}_B(x^p))=\hi(I^{(n)}_B{}^p)=p\,\nu_n(B)$. Por inducción, los exponentes de los terceros sumandos son $\le(p+1)\bigl(a-n+\sum_j\nu_n(B_j)\bigr)+(n-p)\le(p+1)\nu_n(B)$, pues $a-n+\sum_j\nu_n(B_j)$ es el máximo de $g_n$ sobre los ideales que contienen a la raíz y $n\le p$.
+
+\emph{Paso 2: la recursión.} Para $S=C_1[A]$, $c(S)=p(1-n)+(1-p)=1-pn$, y restando las tres recursiones,
+$$\Delta^{(n,p)}_S=x^{1-pn}\,\Delta^{(n,p)}_A\ -\ \bigl(I^{(n)}_S{}^p-I^{(n)}_S(x^p)\bigr),\qquad I^{(n)}_S=1+x^{1-n}I^{(n)}_A .$$
+
+\emph{Paso 3: comparación.} Sea $\nu=\nu_n(A)$ y $\kappa'=\kappa'_n(A)$. Los exponentes de $x^{1-n}I^{(n)}_A$ son $\le1-n+\nu<0$, con coeficiente $\kappa'$ en $1-n+\nu$. Desarrollando la potencia $p$-ésima, $I^{(n)}_S{}^p=1+p\kappa'x^{1-n+\nu}+(\text{grados}<1-n+\nu)$: los productos con un solo factor distinto de $1$ que no es el máximo, o con al menos dos, tienen grado menor. Y $I^{(n)}_S(x^p)=1+(\text{grados}\le p(1-n+\nu)<1-n+\nu)$. Así $I^{(n)}_S{}^p-I^{(n)}_S(x^p)=p\kappa'x^{1-n+\nu}+(\text{grados menores})$. Por el paso 1, los exponentes de $x^{1-pn}\Delta^{(n,p)}_A$ son $\le1-pn+(p+1)\nu$, y
+$$1-n+\nu-\bigl(1-pn+(p+1)\nu\bigr)=n(p-1)-p\nu\ \ge\ n(p-1)-p(n-2)=2p-n\ >0 .$$
+Por tanto el monomio de mayor grado de $\Delta^{(n,p)}_S$ es $-p\kappa'x^{1-n+\nu}$.
+\end{proof}
+
+Para $n=p$ el lema se aplica exactamente a los $S=C_1[A]\in\Neg$. Para $n<p$ es un criterio nuevo de la Conjetura \ref{conj:tamanos} (coeficiente mayor negativo) que no es el criterio (b) del Teorema \ref{teo:criterios}: en sus hipótesis el coeficiente de $x^{M'}$, $M'=\max\Omega\ge0$, es nulo, porque el grado mayor de $\Delta^{(n,p)}_S$ es negativo (puede aplicarse a la vez el criterio (a), que mira el otro extremo). Entre las coincidencias que conocemos con $n<p$ (más abajo) se aplica en $5$ (cuatro de las $273$ del apartado \ref{sec:criterios}), y todas ellas las separa también el Teorema \ref{teo:criterios}.
+
+\paragraph{Demostración del Teorema \ref{teo:tamnp}}
+
+Si la terna es trivial, $P_\Lft=P_\Rgt$ (discusión que sigue a la Conjetura \ref{conj:asoc}). El caso $p=1$ está explicado tras el enunciado. Sean $p\ge2$ y $S\notin\{\eta,C_p\}$. Por el Lema \ref{lema:tamgrados}, todos los exponentes de $P_\Lft=x^{N+p+1}\Psi_S$ y de $P_\Rgt=2x^{N+p+1}\Phi_S$ están en $[s_{\min},s_{\max}]$; como $\psi\ge2\varphi\ge2$ y $\psi'\ge2\varphi'\ge2$ (Proposiciones \ref{prop:tambajo} y \ref{prop:tamalto}), los dos conjuntos tienen elementos de tamaños $s_{\min}$ y $s_{\max}$, y (a) y (b) son las Proposiciones \ref{prop:tambajo} y \ref{prop:tamalto}, pues $\delta(S)$ y $\delta'(S)$ son los coeficientes de $x^{s_{\min}}$ y $x^{s_{\max}}$ en $P_\Lft-P_\Rgt$.
+
+(c) Sea $S\in\Zlo\cap\Zhi$, $S\ne\eta,C_p$, con raíz de aridad $a$.
+\begin{itemize}
+\item Si $S=C_p[Y_1,\dots,Y_p]$ con $Y_i\in\Neg$: como $a=p\ge2$, $S\in\Zlo$ obliga a $k=0$ y a $S\in\Pos$ (imposible, $g(\{r\})=0$) o a $Y_i\in\Pos$ para todo $i$; como $\Pos\cap\Neg=\{\eta\}$, $S=C_p$, excluido.
+\item Si $S\in\Neg$: $g(\{r\})=a-p<0$, luego $a<p$. Si $a\ge2$, $S\in\Zlo$ obligaría a $k=0$ y a $S\in\Pos$ (imposible, $g(\{r\})<0$) o $a=p$ (imposible). Luego $a=1$, $S=C_1[A]\in\Neg$, $A\in\Zlo$ (ningún $C_1[A]$ está en $\Pos$ ni es un $C_p[\cdots]$, así que $C_1[A]\in\Zlo$ si y solo si $A\in\Zlo$) y $\nu(A)\le p-2$ porque $g(\{r\}\cup E)=1-p+g(E)$.
+\end{itemize}
+Esto prueba ``$\subseteq$'' en (c); ``$\supseteq$'': $\eta,C_p\in\Zlo\cap\Zhi$, y $C_1[A]\in\Neg\subseteq\Zhi$ está en $\Zlo$ si $A\in\Zlo$. En el segundo caso se aplica el Lema \ref{lema:tamunario} con $n=p$. Así, en todo caso no trivial $P_\Lft\ne P_\Rgt$: por (a) si $S\notin\Zlo$, por (b) si $S\notin\Zhi$, y por (c) si no. Las Conjeturas \ref{conj:tamanos} y \ref{conj:asoc} para $(S,C_p,C_p)$ se siguen (tamaños distintos implican formas distintas). Para $(C_p,C_p,U)$, la inversión de coordenadas lleva $\Lft(C_p,C_p,U)$ a $\Rgt(U,C_p,C_p)$ y $\Rgt(C_p,C_p,U)$ a $\Lft(U,C_p,C_p)$ conservando las formas (Corolario \ref{corol:simetria}), y la terna $(C_p,C_p,U)$ es trivial si y solo si lo es $(U,C_p,C_p)$. \qed
+
+\begin{ex}\label{ex:tamejemplos}
+(1) Para $(C_1[C_2[C_3,\eta]],C_2,C_2)$ ($\lambda_L=\lambda_R=60$, apartado \ref{sec:abierto}), $p=2$, $g$ vale $-1$, $0$, $1$ en los tres vértices, $\mu(S)=-1$ y $\nu(S)=0$. $S=C_1^1[C_2[C_3,\eta]]$ con $C_3,\eta\in\mathcal P_2$, luego $S\in\mathcal Z^{\lo}_2$ y $\psi(S)=2\varphi(S)=10$: los $10$ elementos de tamaño mínimo $12$ de cada lado. Pero $S\notin\mathcal N_2$ ($g(V(S))=0$) y $S$ no tiene raíz con dos entradas, así que $S\notin\mathcal Z^{\hi}_2$: $\psi'(S)=22>10=2\varphi'(S)$, el coeficiente de tamaño $15$ del apartado \ref{sec:abierto}.
+
+(2) Para $(C_2[C_1[C_1[C_1[C_1[C_2[C_2[C_1,\eta],C_2]]]]],C_1[C_1[C_2]]],C_2,C_2)$, la otra coincidencia que el artículo separaba solo por cálculo, $\mu(S)=-7$, $S\notin\mathcal Z^{\lo}_2$ y $\psi(S)=400>50=2\varphi(S)$ (y $\delta'(S)=0$: $\psi'(S)=2\varphi'(S)=10$).
+
+(3) Para $(C_1^5[C_4[C_4,\eta,\eta,\eta]],C_2,C_2)$, una de las coincidencias de la búsqueda del artículo ($\lambda_L=\lambda_R$), $S\in\mathcal N_2$ (los valores de $g$ en los ideales no vacíos son $-1,\dots,-5,-3,-1$) y $S\in\mathcal Z^{\lo}_2$ ($X=C_4[C_4,\eta,\eta,\eta]\in\mathcal P_2$), así que $\delta(S)=\delta'(S)=0$ y se aplica (c): con $A=C_1^4[X]$, $\nu(A)=0$ y $\kappa'(A)=2$ (el ideal vacío y $V(A)$), y el coeficiente mayor de $\Delta_S$ es $-4$, en grado $-1$.
+\end{ex}
+
+\begin{obs}\label{obs:tamcoinc}
+\emph{(Cálculo.)} Repitiendo la búsqueda del final del apartado \ref{sec:criterios} ($S$ abierto con a lo sumo $8$ vértices y $3$ entradas, $12$ vértices y $2$ entradas, o $7$ vértices y $4$ entradas; $1\le n\le5$, $2\le p\le5$) obtenemos exactamente las $273$ coincidencias $\lambda_L=\lambda_R$ con $S\ne C_p$ ($200$ con $n<p$, $64$ con $n=p$, $9$ con $n>p$). De las $64$ con $n=p$, $62$ tienen $\delta(S)>0$, una ($C_1[C_2[C_3,\eta]]$, $p=2$) tiene $\delta(S)=0<\delta'(S)$, y una ($C_1^5[C_4[C_4,\eta,\eta,\eta]]$, $p=2$) está en el caso (c). \fichero{scripts/shuffle_assoc4.py} comprueba las Proposiciones \ref{prop:tambajo} y \ref{prop:tamalto} (desigualdades, y $\Zlo$, $\Zhi$ frente a la enumeración de los ideales) para todos los $S$ con a lo sumo $6$ vértices y $4$ entradas o $9$ vértices y $2$ entradas y $2\le p\le5$, el Lema \ref{lema:tamgrados} (recursiones frente a los coeficientes de los polinomios) y el Lema \ref{lema:tamunario} ($2\le n\le p$) en la parte de ese rango con a lo sumo $8$ vértices si $p\le3$ y $5$ si $p\ge4$, y el reparto en los casos (a), (b), (c) para los $S$ con a lo sumo $7$ vértices y $3$ entradas o $11$ vértices y $2$ entradas ($865\,229$, $8\,403$ y $142$ pares $(S,p)$).
+\end{obs}
+
+\paragraph{El caso $n\ne p$.}\label{sec:tamnnp} El argumento no se traslada. Para $n=p$ los factores $A_e$, $B_e$, $C_e$ del Corolario \ref{corol:trespartes} tienen en cada arista el mismo grado natural (Lema \ref{lema:aristas}(iii)), de modo que las mezclas de $\Lft\setminus\Rgt$ compiten con las de $\Rgt\setminus\Lft$ en el mismo grado. Si $n\ne p$, en un extremo el coeficiente natural de $P_\Lft-P_\Rgt$ es $0$ y en el otro vale $\sum_D\bigl(\prod_e\kappa_e-\prod_e\kappa_e^p\bigr)\le0$ (criterios (b) y (d) del Teorema \ref{teo:criterios}); y en el segundo orden ($\lo$ y $\hi$ de $\mathrm{Mix}$ y $\mathrm{Off}$) hay cancelaciones en los dos extremos que no son coincidencias: por ejemplo en $(C_2[C_1[C_2],C_1[C_2]],C_3,C_2)$ y $(C_2[C_3[C_3[C_1[C_2],C_2,\eta],\eta,\eta],\eta],C_1,C_2)$ ($\lambda_L-\lambda_R=354$ y $1648$) coinciden los grados y los coeficientes extremos de $\mathrm{Mix}$ y $\mathrm{Off}$ y, con ellos, los de $P_\Lft$ y $P_\Rgt$. Esto ocurre en $66$ pares $(S,n,p)$ con $S\ne C_p$ no lineal, a lo sumo $6$ vértices y $3$ entradas o $9$ vértices y $2$ entradas, $1\le n\le4$, $2\le p\le4$, $n\ne p$ ($2$ con $n<p$, $64$ con $n>p$), y en ninguno con $n=p$ (cálculo exploratorio, no incluido en el repositorio). Así, para $n\ne p$ una demostración tendrá que usar la propia coincidencia $\lambda_L=\lambda_R$ o un invariante que no sea un coeficiente extremo.
+
+\emph{Evidencia ampliada} (cálculo largo, aritmética entera exacta, fuera de \fichero{scripts/check_all.sh}; \fichero{scripts/shuffle_assoc4_big.py}, unos 6 minutos). Entre los $5\,602\,150$ árboles abiertos con a lo sumo $9$ vértices y $3$ entradas, $8$ vértices y $4$ entradas, o $13$ vértices y $2$ entradas, con $1\le n\le6$, $2\le p\le6$, $n\ne p$, hay $457$ coincidencias $\lambda_L=\lambda_R$ con $S\neq C_p$ ($445$ con $n<p$ y $12$ con $n>p$), y en todas $P_\Lft\ne P_\Rgt$ (polinomios completos, Teorema \ref{teo:formulas}); $\lo$ o $\hi$ difiere entre $\mathrm{Mix}$ y $\mathrm{Off}$ solo se comprueba en las $17$ últimas. $380$ se separan por el Teorema \ref{teo:criterios}, $60$ más por la congruencia módulo $p$ ($p$ primo; Corolarios \ref{corol:congruencias} y \ref{corol:trespartes}) y las $17$ restantes por los grados extremos de $\mathrm{Mix}$ y $\mathrm{Off}$ ($15$ con $(n,p)=(1,4)$ y $2$ con $(n,p)=(2,4)$). \fichero{scripts/shuffle_assoc4.py} repite con los polinomios completos las $80$ coincidencias con $n\ne p$ del rango del reparto (a), (b), (c) de la Observación \ref{obs:tamcoinc}. Para $n=p$ el Teorema \ref{teo:tamnp} da además una respuesta parcial, en sentido débil, a la Pregunta \ref{preg:coinciden}: las coincidencias $\lambda_L=\lambda_R$ existen ($64$ en la búsqueda) pero nunca se extienden a los tamaños.
+
+\paragraph{Lean}
+
+En \fichero{lean/ShuffleAssoc4.lean} (Tabla~\ref{0-tab:lean}) la desigualdad $h_p(K)\ge K-1$ del Lema \ref{lema:tamelem} se formaliza en la forma $(1+K)^p+2K^p\le2^pK^p+2$ (\texttt{tam\_key}, por inducción sobre $p$, sin pasar por la convexidad), junto con $(1+K)^p\le2^pK^p$; las recursiones del Lema \ref{lema:tamgrados}(i),(iii),(iv) son las definiciones de \texttt{low} y \texttt{top}.
+
+\section{Shuffles triples con una corola: lo que queda abierto}\label{sec:assoc3abierto}
+
+\paragraph{Evaluaciones.} En las $29$ coincidencias no triviales salvo inversión de las búsquedas del apartado \ref{sec:abierto} (las $22$ de \fichero{scripts/shuffle_assoc2.py} y las de las dos búsquedas exploratorias), tanto $P(-1)$ como $P'(1)$ (la suma de los tamaños) separan $\Lft$ de $\Rgt$. Pero no son invariantes estructurales: en un cálculo exploratorio (no incluido en el repositorio), entre las $77\,616$ ternas no triviales con $S$, $U$ de a lo sumo $3$ vértices ($4$ vértices y $2$ entradas) y $T$ de a lo sumo $2$, $P_\Lft(-1)=P_\Rgt(-1)$ en $828$, $P'_\Lft(1)=P'_\Rgt(1)$ en $2$ y el tamaño medio coincide en $108$; y en las coincidencias el signo de $P'_\Lft(1)-P'_\Rgt(1)$ varía (en $(C_2[L_1,\eta],C_2,C_2)$, $276<282$; en $(C_1[C_2[C_3,\eta]],C_2,C_2)$, $828>810$). Tampoco $P(-1)$ tiene una recursión multiplicativa útil: $F(A,B)(-1)$ toma muchos valores distintos ya para árboles de cuatro vértices.
+
+\paragraph{Las $q$-estadísticas.} $\mathrm{inv}$, $\mathrm{coinv}$ y $\kappa$ son estadísticas sobre $\Sh(S,T,U)$, no sobre las formas, de modo que sus distribuciones en $\Lft$ y en $\Rgt$ no deciden la Conjetura \ref{conj:asoc}. Lo que sí sale del apartado \ref{sec:kgraduado} es la estructura: $\Lft$ es un subretículo (Corolario \ref{corol:subreticulo}, y Observación \ref{obs:noconvexo} en general) que no es un intervalo ni un ideal, y las distribuciones de $\mathrm{inv}$ y $\kappa$ en $\Lft$ y en $\Sh(S,T,C_p)$ son congruentes módulo $p$ (Corolario \ref{corol:congruencias}).
+
+\paragraph{Abierto.} (1) La Conjetura \ref{conj:tamanos} en general, y ya en la clase $(S,C_n,C_p)$ con $n\ne p$ (para $n=p$ la resuelve el Teorema \ref{teo:tamnp}): los criterios del Teorema \ref{teo:criterios} solo usan los grados extremos, y hay árboles $S$ (no coincidencias) en que los grados extremos de $\mathrm{Mix}$ y $\mathrm{Off}$ coinciden; en las coincidencias encontradas siempre difiere alguno, pero no sabemos por qué. (2) ¿Es $\Lft(S,T,U)$ siempre un subretículo? (3) ¿Hay un análogo del Teorema \ref{teo:fijos} para $U$ arbitrario? Para $U$ no corola, $\Lft(S,T,U)$ no es el conjunto de puntos fijos de $\Aut(U)$ (si $U=C_2[L_1,L_1]$, el automorfismo que intercambia las dos ramas mueve elementos de $\Lft$), y la congruencia módulo $p$ deja de tener sentido directo.
+
+\input{biblio}
+
+\end{document}

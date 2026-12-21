@@ -4,7 +4,7 @@ import Shuffle.SemanticsB
 /-!
 # Shuffles up to automorphisms: Burnside's lemma (Lean 4 core, no Mathlib)
 
-Formalises Proposición `prop:burnside` of `latex/extensiones/extensiones.tex`
+Formalises Proposición `prop:burnside` of `latex/extensiones/extensiones_I_reticulo.tex`
 (§"Shuffles salvo automorfismos"). Imports `Shuffle/Burnside.lean` and `Shuffle/SemanticsB.lean` (the tree definitions of
 §5, from `inductive Tree` to `Admissible`, moved unchanged from
 `ShuffleLattice.lean`: a tree is its vertex poset; vertices are root paths, ordered by

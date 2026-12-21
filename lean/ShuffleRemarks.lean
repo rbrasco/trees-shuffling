@@ -2,7 +2,7 @@ import ShuffleKOrder
 import ShuffleLimits
 
 /-!
-# Paper-only remarks of `extensiones.tex`, formalised (Lean 4 core, no Mathlib)
+# Paper-only remarks of the extensions (`latex/extensiones/extensiones_*.tex`), formalised (Lean 4 core, no Mathlib)
 
 Imports `ShuffleKOrder.lean` and `ShuffleLimits.lean`. Two independent parts:
 

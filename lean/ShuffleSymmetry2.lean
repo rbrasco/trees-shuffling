@@ -7,7 +7,7 @@ Imports `Shuffle/Symmetry.lean` (from `ShuffleSymmetry.lean`: trees as vertex po
 `rankPoly S T` the coefficient list of `F_{S,T}(q)` defined by the `q`-recursion, the
 reversal law, `palindromic_iff_comm`, `c₀ = 1`, `c₁ = w_S`).
 
-Proved here (paper: `teo:primeradif`, `sec:primeradif` in `latex/extensiones/extensiones.tex`):
+Proved here (paper: `teo:primeradif`, `sec:primeradif` in `latex/extensiones/extensiones_II_rangos.tex`):
 
 * `EqBelow n p q`: `p ≡ q (mod q^n)`; it is preserved by sums, products and
   shifts (`eqBelow_polyMul`, `eqBelow_polyProd_map`, `eqBelow_shiftBy`), and

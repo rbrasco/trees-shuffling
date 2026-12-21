@@ -5,7 +5,7 @@ import ShuffleLattice
 # The dendroidal half of the lattice theorem for two trees
 (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/extensiones.tex`, Thm. `teo:reticulo` and
+Companion to `latex/extensiones/extensiones_I_reticulo.tex`, Thm. `teo:reticulo` and
 Cor. `cor:reticulo`, and to its §`sec:verificacion` paragraph.
 Imports `ShuffleKOrder.lean` (namespace `KLattice`: `PT`, `Sh`, `IsSh`, `Step`, `exLe`,
 `Inv`, `exLe_iff_inv_subset`, faithfulness lemmas `mem_allSh_iff`, `inv_iff_invW`,

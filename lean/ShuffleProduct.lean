@@ -3,7 +3,7 @@ import ShuffleStars2
 /-!
 # The product theorem for the normalized matching property (Lean 4 core, no Mathlib)
 
-Companion to `latex/extensiones/extensiones.tex`, §`sec:cubos` (paragraph "Flujos normalizados"):
+Companion to `latex/extensiones/extensiones_IV_sperner.tex`, §`sec:cubos` (paragraph "Flujos normalizados"):
 `lema:flujonormal`, `teo:producto` (Harper; Hsieh–Kleitman) and `corol:productocadenas`, the input
 of the cascade `teo:cascada` (`lean/ShuffleStars3.lean`, `Cubos.Cascada`).  Everything is over `ℚ`
 (core `Rat`); no `sorry`, no new axioms, no `native_decide`.

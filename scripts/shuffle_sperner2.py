@@ -1,4 +1,4 @@
-"""The Sperner question for the shuffle lattice, part 2 (sec:sperner2 in latex/extensiones/extensiones.tex).
+"""The Sperner question for the shuffle lattice, part 2 (sec:sperner2 in latex/extensiones/extensiones_IV_sperner.tex).
 
 Stdlib only; reuses scripts/shuffle_sperner.py (trees, q-recursion, lattices,
 widths) and writes, compiles (cc -O2) and runs a C program (C_SOURCE below) that

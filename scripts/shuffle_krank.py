@@ -1,6 +1,6 @@
 """Graded structure of k-fold shuffles: exchange order and q-analogues.
 
-Companion to sec:kgraduado in latex/extensiones/extensiones.tex and lean/ShuffleKRank.lean.
+Companion to sec:kgraduado in latex/extensiones/extensiones_V_asociatividad.tex and lean/ShuffleKRank.lean.
 Trees carry their leaves: 'L' is a bare edge (eta), a tuple of trees is a
 vertex with those inputs.  All trees here are stump-free.  A k-fold shuffle is
 'L' (all coordinates are leaves) or (i, (R_1, ..., R_m)): a copy of the root

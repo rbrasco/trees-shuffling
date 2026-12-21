@@ -4,7 +4,7 @@ F_{S,T}(q) = sum over ideals I of P = V(S)^op x V(T) of q^{|I|}, computed by the
 q-recursion F(S,T) = prod_i F(S_i,T) + q^{n_S} prod_j F(S,T_j) (a tree is the
 tuple of its children; () is a vertex without children), here truncated modulo
 q^K when only low coefficients are needed.  F_{S,T} is palindromic iff
-F_{S,T} = F_{T,S}.  Companion of teo:segunda in latex/extensiones/extensiones.tex and
+F_{S,T} = F_{T,S}.  Companion of teo:segunda in latex/extensiones/extensiones_II_rangos.tex and
 lean/ShuffleSymmetry3.lean.
 
 Notation (root at depth 1): nu_i(S) = #{v : |S_v| = i}, delta_j(T) = #{u at

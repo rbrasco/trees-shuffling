@@ -1,6 +1,6 @@
 """Linear trees and stars: the Sperner property of J(V(S)^op x V(T)) when each of S, T
 is linear or a star (conj:estrellas, sec:estrellas, teo:L2estrella, obs:estrellasnuevas in
-latex/extensiones/extensiones.tex).
+latex/extensiones/extensiones_IV_sperner.tex).
 
 Stdlib only (plus a C compiler: the C program C_SOURCE below is written, compiled with
 cc -O2 and run, as in shuffle_sperner2.py).  Trees and the generic lattice come from

@@ -4,7 +4,7 @@ import ShuffleCorrelation3
 # Polynomial certificates for the symmetric row/column correlation (Lean 4 core, no Mathlib)
 
 Companion of `wip/round17/cor4/cor4.tex` (conj:simetrica3 of
-`latex/extensiones/extensiones.tex`: `F_{X,Q}(K) = Ω_{X×Q}(K) K^{nm} - Ω_X(K)^m Ω_Q(K)^n ≥ 0`).
+`latex/extensiones/extensiones_III_cadenas.tex`: `F_{X,Q}(K) = Ω_{X×Q}(K) K^{nm} - Ω_X(K)^m Ω_Q(K)^n ≥ 0`).
 Imports `ShuffleCorrelation3.lean` (and through it `Om`, `prodRel` of
 `ShuffleCorrelationFull.lean`).
 

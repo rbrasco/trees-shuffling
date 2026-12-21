@@ -1,6 +1,6 @@
 """Palindromic rank polynomials, part IV: brooms C_1^k[St_m] with k >= 3.
 
-Companion of teo:escobas3 in latex/extensiones/extensiones.tex and lean/ShuffleSymmetry4.lean.
+Companion of teo:escobas3 in latex/extensiones/extensiones_II_rangos.tex and lean/ShuffleSymmetry4.lean.
 Self-contained (standard library only).  Exit status 1 if a check fails.
 
 F_{S,T}(q) is computed with the q-recursion F(S,T) = prod_i F(S_i,T) + q^{n_S} prod_j F(S,T_j)

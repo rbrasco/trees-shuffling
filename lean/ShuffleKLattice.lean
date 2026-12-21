@@ -1,7 +1,7 @@
 /-!
 # The exchange order on k-fold shuffles is a lattice (Lean 4 core, no Mathlib)
 
-Companion to `teo:kreticulo` of `latex/extensiones/extensiones.tex`.
+Companion to `teo:kreticulo` of `latex/extensiones/extensiones_V_asociatividad.tex`.
 
 **Part 1 (abstract, proved for all instances).** A `GreedySystem` is a set
 `α` with an "inversion set" map `inv : α → G → Prop`, a covering relation

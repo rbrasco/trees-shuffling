@@ -24,7 +24,7 @@ from `Shuffle/Assoc.lean`; namespace `Tree.PTree`). With
   for three corollas it is `2^p ≡ 2`); instances `shk_C_mod2` … `shk_C_mod7`.
 
 Not formalised: the size polynomials and their identities (the paper proofs in
-`latex/extensiones/extensiones.tex`, §`sec:assoc3`), the action of `Aut(C_p)` on the
+`latex/extensiones/extensiones_V_asociatividad.tex`, §`sec:assoc3`), the action of `Aut(C_p)` on the
 triple shuffles, and the searches (`scripts/shuffle_assoc3.py`). The `example`s
 use `native_decide`; no theorem does.
 -/

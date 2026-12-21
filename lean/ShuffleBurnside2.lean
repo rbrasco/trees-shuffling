@@ -5,7 +5,7 @@ import ShuffleBurnside
 (Lean 4 core, no Mathlib)
 
 Completes the formalisation of Proposición `prop:burnside` of
-`latex/extensiones/extensiones.tex` begun in `ShuffleBurnside.lean` (imported:
+`latex/extensiones/extensiones_I_reticulo.tex` begun in `ShuffleBurnside.lean` (imported:
 §1–§5 up to `quotient_order`). Proved here: §4′ and the end of §5.
 
 **Proved (no `sorry`, no `native_decide`; only `propext`, `Classical.choice`,

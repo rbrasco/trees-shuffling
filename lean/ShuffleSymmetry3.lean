@@ -7,7 +7,7 @@ Imports `ShuffleSymmetry2.lean` (trees as vertex posets, `rankPoly`, the reversa
 `palindromic_iff_comm`, `EqBelow`, `eqBelow_trunc`, `eqBelow_stem`, the evaluator
 `rankPolyF`, …, up to `not_palindromic_Y_spi`).
 
-Proved here (paper: `teo:segunda`, `sec:segundadif` in `latex/extensiones/extensiones.tex`):
+Proved here (paper: `teo:segunda`, `sec:segundadif` in `latex/extensiones/extensiones_II_rangos.tex`):
 
 * `rankPolyT K k S T`: the `q`-recursion truncated modulo `q^K` after every product and
   sum; `eqBelow_rankPolyT` shows `rankPolyT K k S T ≡ F_{S,T} (mod q^K)` as soon as the

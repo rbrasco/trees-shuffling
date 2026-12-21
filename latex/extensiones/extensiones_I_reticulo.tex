@@ -1,0 +1,395 @@
+% Parte I: El producto tensorial de conjuntos dendroidales: extensiones (español, versión de referencia). Traducción inglesa: extensions_I_lattice_en.tex.
+% Los seis documentos (0, I-V) se compilan con scripts/build_papers.sh; las referencias entre ellos usan xr-hyper.
+% Todo cambio debe reflejarse en la traducción inglesa en el mismo commit (véase REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_es}
+\input{preamble}
+\externaldocument[0-]{extensiones_0_resumen}[extensiones_0_resumen.pdf]
+\externaldocument[II-]{extensiones_II_rangos}[extensiones_II_rangos.pdf]
+\externaldocument[III-]{extensiones_III_cadenas}[extensiones_III_cadenas.pdf]
+\externaldocument[IV-]{extensiones_IV_sperner}[extensiones_IV_sperner.pdf]
+\externaldocument[V-]{extensiones_V_asociatividad}[extensiones_V_asociatividad.pdf]
+\prefijoparte{I}
+
+\title{El producto tensorial de conjuntos dendroidales: extensiones\\[4pt] \Large Parte I: El retículo y el conteo}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Parte~I de las extensiones, complemento del trabajo final de grado \cite{TFG}; véase el documento general (\fichero{extensiones_0_resumen.pdf}), que contiene la introducción y la notación, el resumen de las cinco partes, la verificación (Lean y guiones) y el trabajo futuro. Los números de las otras partes llevan delante su número romano (0 para el documento general).
+
+Esta parte estudia el conjunto de shuffles de dos árboles como retículo, y su número. Se da una demostración elemental, con las definiciones del trabajo, de que los shuffles de $S$ y $T$ forman el retículo distributivo de los ideales de orden de $V(S)^{\op}\times V(T)$ (Hoffbeck y Moerdijk), y se identifica el orden con el orden por intercambios del trabajo (Teorema~\ref{teo:reticulo} y Corolario~\ref{cor:reticulo}). A partir de un principio de monotonía se obtienen cotas cerradas para $\sh(S,T)$ (Teorema~\ref{teo:cotas}), y se prueba que ninguna cota expresada en número de vértices, alturas y anchuras puede ser ajustada, ni siquiera añadiendo el número de ideales de cada árbol (Proposición~\ref{prop:imposible} y Teorema~\ref{teo:noF}). Siguen los dibujos del retículo en los ejemplos del trabajo, fórmulas cerradas para familias, entre ellas árbol contra estrella y árboles binarios completos (Corolario~\ref{cor:estrella} y Proposición~\ref{prop:binarios}), y el recuento de los shuffles salvo automorfismos mediante Burnside (Proposición~\ref{prop:burnside}).
+\end{abstract}
+
+\tableofcontents
+
+\section{El retículo de shuffles}\label{sec:reticulo}
+
+En \cite{TFG} se define el orden parcial sobre los shuffles mediante intercambios (percolaciones) y se dibuja su ``esqueleto'' en ejemplos. El siguiente teorema identifica esa estructura. Es la Proposición 4.1 junto con el Corolario 4.4 de \cite{HM}, donde $\Sh(S,T)$ se identifica con los abiertos de $V(S)\times V(T)^{\vee}$, es decir, con los ideales de $V(S)^{\op}\times V(T)$; la Observación 4.2 de \cite{HM} describe ya el conjunto $B_R$ como las parejas $(v,w)$ tales que $w$ ha percolado a través de $v$. Lo que aportamos es una demostración elemental que usa solo las definiciones del trabajo (y vale también con tocones) y la identificación del orden con el orden por intercambios del trabajo (Corolario \ref{cor:reticulo}).
+
+\emph{Notación.} Recordamos la definición del trabajo: un shuffle $R$ de $S$ y $T$ es un árbol con aristas en $E(S)\times E(T)$, cuya raíz es el par $(\rho_S,\rho_T)$ de aristas raíz y cuyas hojas son todos los pares de hojas, y cuyos vértices son \emph{blancos}, $v\otimes x$ con $v\in V(S)$ y $x\in E(T)$, de entradas $(a,x)$ para $a\in\mathrm{in}(v)$ y salida $(\mathrm{out}(v),x)$, o \emph{negros}, $a\otimes w$ con $a\in E(S)$ y $w\in V(T)$, de entradas $(a,y)$ para $y\in\mathrm{in}(w)$ y salida $(a,\mathrm{out}(w))$. Llamamos a $v\otimes x$ una \emph{copia} de $v$ y a $a\otimes w$ una copia de $w$. Las aristas de un árbol están ordenadas con la raíz como mínimo. Para $a\in E(S)$ y $v\in V(S)$ escribimos $a\sqsubseteq v$ si $a\le\mathrm{out}(v)$, es decir, si $a$ está en el camino de la raíz a $\mathrm{out}(v)$: subiendo desde $a$ todavía no se ha atravesado $v$. Si $a\sqsubseteq v$ y $v\le v'$, entonces $a\sqsubseteq v'$. Lo mismo para $T$.
+
+Usaremos repetidamente la siguiente observación $(\ast)$: a lo largo del camino de $R$ que sube desde la raíz hasta una arista $(e_S,e_T)$, cada vértice cambia exactamente una coordenada y la sube a través de un vértice (un vértice blanco $v\otimes x$ lleva la coordenada de $S$ de $\mathrm{out}(v)$ a una entrada de $v$, y uno negro hace lo mismo con la de $T$); por tanto las coordenadas de $S$ recorren, de forma no decreciente, el camino de $S$ de $\rho_S$ a $e_S$, y las de $T$ el de $\rho_T$ a $e_T$.
+
+\begin{lema}[Dicotomía]\label{lema:dicotomia}
+Sean $R$ un shuffle de $S$ y $T$, $v\in V(S)$ y $w\in V(T)$. Se da exactamente una de las dos situaciones siguientes:
+\begin{enumerate}[{\rm (a)}]
+\item $R$ contiene una copia $v\otimes x$ de $v$ con $x\sqsubseteq w$ (``$v$ se cruza antes que $w$'');
+\item $R$ contiene una copia $a\otimes w$ de $w$ con $a\sqsubseteq v$ (``$w$ se cruza antes que $v$'').
+\end{enumerate}
+\end{lema}
+\begin{proof}
+\emph{Al menos una.} Construimos un camino ascendente en $R$ que mantiene el invariante de estar en una arista $(a,y)$ con $a\sqsubseteq v$ e $y\sqsubseteq w$; la raíz $(\rho_S,\rho_T)$ lo cumple. Una tal arista no es una hoja de $R$, porque $a\le\mathrm{out}(v)$ y una hoja de $S$ es maximal y no es la salida de ningún vértice. Sea $z$ el vértice de $R$ con salida $(a,y)$. Si $z=u\otimes y$ es blanco, entonces $\mathrm{out}(u)=a\le\mathrm{out}(v)$: o bien $u=v$, y $z$ es una copia de $v$ con $y\sqsubseteq w$, que es (a); o bien $u<v$, y la entrada $a'$ de $u$ que está en el camino hacia $\mathrm{out}(v)$ cumple $a'\sqsubseteq v$, de modo que $(a',y)$ es una entrada de $z$ que conserva el invariante. Si $z=a\otimes u$ es negro, el argumento simétrico lleva a (b) o a una entrada $(a,y')$ de $z$ con $y'\sqsubseteq w$. Como $R$ es finito, el proceso termina, y solo puede terminar en (a) o en (b).
+
+\emph{A lo sumo una.} Supongamos que $z_1=v\otimes x$ con $x\sqsubseteq w$ y $z_2=a\otimes w$ con $a\sqsubseteq v$ son vértices de $R$. El vértice $z_1$ no está en el camino de la raíz a $z_2$: si lo estuviera, por $(\ast)$ la coordenada de $S$ habría subido por encima de $v$ antes de llegar a $z_2$, y no podría ser $a\le\mathrm{out}(v)$. Simétricamente, $z_2$ no está en el camino a $z_1$. Así, los dos caminos desde la raíz se separan en un vértice $z$ por dos entradas distintas. Si $z=u\otimes y$ es blanco, esas entradas son $(b_1,y)$ y $(b_2,y)$ con $b_1\ne b_2$ en $\mathrm{in}(u)$; por $(\ast)$, el camino hacia $z_1$ tiene coordenadas de $S$ entre $b_1$ y $\mathrm{out}(v)$, luego $b_1\le\mathrm{out}(v)$, y el camino hacia $z_2$ las tiene entre $b_2$ y $a\le\mathrm{out}(v)$, luego $b_2\le\mathrm{out}(v)$. Pero dos entradas distintas de un mismo vértice son incomparables y no pueden estar ambas en la cadena de la raíz a $\mathrm{out}(v)$. Si $z$ es negro, el mismo argumento en $T$ da dos entradas distintas de un vértice de $T$ por debajo de $\mathrm{out}(w)$.
+\end{proof}
+
+\begin{teo}\label{teo:reticulo}
+Sean $S$ y $T$ dos árboles. La aplicación que envía un shuffle $R$ al conjunto
+$$B_R=\{(v,w)\in V(S)\times V(T) : \text{$R$ contiene una copia $a\otimes w$ de $w$ con $a\sqsubseteq v$}\},$$
+es decir, al conjunto de parejas para las que la copia de $w$ está por debajo de $v$ (caso (b) del Lema \ref{lema:dicotomia}), es una biyección entre el conjunto de shuffles de $S$ y $T$ y el conjunto de subconjuntos $B\subseteq V(S)\times V(T)$ que son cerrados hacia arriba en la coordenada de $S$ y cerrados hacia abajo en la coordenada de $T$ (que llamaremos \emph{admisibles}); es decir, los ideales de orden de $V(S)^{\op}\times V(T)$.
+\end{teo}
+
+\begin{proof}
+\emph{$B_R$ es admisible.} Si $(v,w)\in B_R$ y $v\le v'$, la copia $a\otimes w$ con $a\sqsubseteq v$ cumple también $a\sqsubseteq v'$, luego $(v',w)\in B_R$. Si $(v,w)\in B_R$ y $w'\le w$ pero $(v,w')\notin B_R$, por el Lema \ref{lema:dicotomia} hay una copia $v\otimes x$ con $x\sqsubseteq w'$, y entonces $x\sqsubseteq w$: se darían (a) y (b) para $(v,w)$, lo que es imposible.
+
+\emph{Descomposición de los shuffles por la raíz.} Si $S=\eta$ o $T=\eta$, hay un único shuffle y $V(S)\times V(T)=\emptyset$ tiene un único subconjunto, y no hay nada que probar. En otro caso, sean $S=C_m[S_1,\dots,S_m]$ y $T=C_n[T_1,\dots,T_n]$ ($m,n\ge 0$), con vértices raíz $r_S$, $r_T$ y entradas $a_1,\dots,a_m$ de $r_S$ y $b_1,\dots,b_n$ de $r_T$. El vértice de $R$ con salida $(\rho_S,\rho_T)$ es o bien el blanco $r_S\otimes\rho_T$ o bien el negro $\rho_S\otimes r_T$. En el primer caso, por $(\ast)$ el subárbol $R_i$ de $R$ por encima de la entrada $(a_i,\rho_T)$ tiene sus aristas en $E(S_i)\times E(T)$ y contiene todas las hojas $(l,l_T)$ con $l$ hoja de $S_i$; es un shuffle de $S_i$ y $T$. Recíprocamente, injertando shuffles $R_i$ de $S_i$ y $T$ sobre $r_S\otimes\rho_T$ se obtiene un shuffle de $S$ y $T$ con raíz blanca, y como las aristas de $R$ son pares distintos, $R\mapsto(R_1,\dots,R_m)$ es una biyección entre los shuffles con raíz blanca y $\prod_i\Sh(S_i,T)$. Del mismo modo, los shuffles con raíz negra corresponden biyectivamente a las familias $(R'_1,\dots,R'_n)$ con $R'_j$ shuffle de $S$ y $T_j$. (Es la demostración de \eqref{0-eq:rec} en \cite[Proposición 4.4]{TFG} y \cite[Proposición 2.5]{HM}.)
+
+\emph{El conjunto $B_R$ en esa descomposición.} Si la raíz de $R$ es blanca, es una copia $r_S\otimes\rho_T$ de $r_S$ con $\rho_T\sqsubseteq w$ para todo $w$, luego $(r_S,w)\notin B_R$ para todo $w$. Por $(\ast)$, toda arista de $R$ distinta de la raíz tiene su coordenada de $S$ en algún $E(S_i)$; así, si $v\in V(S_i)$, una copia $a\otimes w$ con $a\sqsubseteq v$ tiene $a\in E(S_i)$ y está en $R_i$, y la condición $a\sqsubseteq v$ es la misma en $S$ que en $S_i$. Por tanto $B_R=\bigsqcup_i B_{R_i}$. Si la raíz es negra, es una copia $\rho_S\otimes r_T$ de $r_T$ con $\rho_S\sqsubseteq v$ para todo $v$, luego $V(S)\times\{r_T\}\subseteq B_R$; y, con el mismo argumento aplicado a las copias $v\otimes x$ con $x\sqsubseteq w$ (caso (a), complementario de (b) por el Lema \ref{lema:dicotomia}), para $w\in V(T_j)$ se tiene $(v,w)\in B_R$ si y solo si $(v,w)\in B_{R'_j}$. Por tanto $B_R=(V(S)\times\{r_T\})\sqcup\bigsqcup_j B_{R'_j}$. En particular, la raíz de $R$ es negra si y solo si $(r_S,r_T)\in B_R$.
+
+\emph{Descomposición de los conjuntos admisibles.} Sea $B$ admisible. Si $(r_S,r_T)\notin B$, la clausura hacia abajo en $T$ impide que ninguna pareja $(r_S,w)$ esté en $B$, de modo que $B\subseteq\bigsqcup_i V(S_i)\times V(T)$ y cada $B_i=B\cap(V(S_i)\times V(T))$ es admisible para $(S_i,T)$, pues las dos condiciones de clausura se restringen. Recíprocamente, si cada $B_i$ es admisible para $(S_i,T)$, la unión $\bigsqcup_iB_i$ es admisible y no contiene $(r_S,r_T)$: es cerrada hacia abajo en $T$ porque cada pieza lo es, y hacia arriba en $S$ porque si $v\in V(S_i)$ y $v'\ge v$ entonces $v'\in V(S_i)$. Si $(r_S,r_T)\in B$, la clausura hacia arriba en $S$ obliga a que toda la fila $V(S)\times\{r_T\}$ esté en $B$, y cada $B_j=B\cap(V(S)\times V(T_j))$ es admisible para $(S,T_j)$. Recíprocamente, si cada $B_j$ es admisible, $(V(S)\times\{r_T\})\sqcup\bigsqcup_jB_j$ es admisible: es cerrado hacia arriba en $S$ porque cada pieza lo es, y hacia abajo en $T$ porque si $(v,w)\in B_j$ y $w'\le w$, o bien $w'\in V(T_j)$ y $(v,w')\in B_j$, o bien $w'=r_T$ y $(v,r_T)$ está en la fila.
+
+\emph{Biyección.} Por inducción sobre $n_S+n_T$. Por los dos párrafos anteriores, la aplicación $R\mapsto B_R$ envía los shuffles con raíz blanca a los admisibles sin $(r_S,r_T)$, y restringida a ellos es la composición de las biyecciones $R\mapsto(R_i)_i$, $(R_i)_i\mapsto(B_{R_i})_i$ (hipótesis de inducción, pues $n_{S_i}<n_S$) y $(B_i)_i\mapsto\bigsqcup_iB_i$; del mismo modo envía biyectivamente los shuffles con raíz negra a los admisibles que contienen $(r_S,r_T)$. Luego es una biyección.
+\end{proof}
+
+Contando en la demostración se recupera la recursión \eqref{0-eq:rec} para el número de conjuntos admisibles.
+
+\begin{corol}\label{cor:reticulo}
+Con el orden $R\le R'$ si y solo si $B_R\subseteq B_{R'}$:
+\begin{enumerate}[{\rm (i)}]
+\item El conjunto de shuffles es el retículo distributivo $\J(V(S)^{\op}\times V(T))$; en particular es un retículo, con mínimo $R_1$ ($B=\emptyset$, copias de $T$ sobre las hojas de $S$) y máximo $R_N$ ($B=V(S)\times V(T)$).
+\item $R'$ cubre a $R$ si y solo si $R'$ se obtiene de $R$ por un solo intercambio, y entonces $B_{R'}=B_R\sqcup\{(v,w)\}$ donde $w$ es el vértice negro que percola por debajo del blanco $v$.
+\item El retículo es graduado por $|B_R|$, y toda cadena maximal de $R_1$ a $R_N$ tiene longitud $n_S\,n_T$.
+\item Si se lee el orden por intercambios de \cite[\S4.2]{TFG} (definido allí mediante intercambios simples) como su cierre reflexivo y transitivo, coincide con este orden. Para árboles sin tocones, el ``esqueleto'' calculado por la clase \emph{ShuffleLattice} de \cite{TFG} es, por tanto, el diagrama de Hasse de $\J(V(S)^{\op}\times V(T))$.
+\end{enumerate}
+\end{corol}
+
+\begin{proof}
+(i) es la forma de la biyección del Teorema \ref{teo:reticulo}. Para (ii) y (iii) usamos un hecho general (\cite[\S3.4]{Sta12}): si $I\subsetneq I'$ son ideales de un conjunto ordenado finito $P$ y $p$ es minimal en $I'\setminus I$, entonces $I\sqcup\{p\}$ es un ideal (todo $q<p$ está en $I'$, y no puede estar en $I'\setminus I$ por la minimalidad de $p$); en consecuencia, $I'$ cubre a $I$ en $\J(P)$ si y solo si $I'=I\sqcup\{p\}$ para algún $p$, y $\J(P)$ es graduado por el cardinal, con todas sus cadenas maximales de longitud $|P|$. Esto da (iii), con $|P|=n_Sn_T$.
+
+Para (ii) recordamos el intercambio de \cite[\S4.2]{TFG} en la notación del Lema \ref{lema:dicotomia}: se aplica a un vértice blanco $v\otimes x$ con $x=\mathrm{out}(w)$ cuyas entradas $(b,x)$, $b\in\mathrm{in}(v)$, son todas salidas de copias $b\otimes w$ de un mismo vértice negro $w$, y sustituye esta configuración por la copia negra $\mathrm{out}(v)\otimes w$, sobre cada una de cuyas entradas $(\mathrm{out}(v),y)$, $y\in\mathrm{in}(w)$, se coloca una copia blanca $v\otimes y$ con entradas $(b,y)$, sobre las que se injertan los mismos subárboles que había sobre $(b,y)$ en $R$ (los casos $\mathrm{in}(v)=\emptyset$ o $\mathrm{in}(w)=\emptyset$ son los casos degenerados tratados en el trabajo).
+
+Sea $R'$ el resultado de un intercambio en $R$. En $R$, el vértice $v\otimes\mathrm{out}(w)$ es una copia de $v$ con $\mathrm{out}(w)\sqsubseteq w$, luego $(v,w)\notin B_R$; en $R'$, la copia $\mathrm{out}(v)\otimes w$ cumple $\mathrm{out}(v)\sqsubseteq v$, luego $(v,w)\in B_{R'}$. El intercambio solo quita y añade copias de $v$ y de $w$. Si $w'\ne w$, las copias de $w'$ son las mismas en $R$ y en $R'$, así que la condición (b) para $(v',w')$ no cambia; si $v'\ne v$, las copias de $v'$ son las mismas, así que la condición (a) para $(v',w)$ no cambia, y por el Lema \ref{lema:dicotomia} tampoco la pertenencia de $(v',w)$. Luego $B_{R'}=B_R\sqcup\{(v,w)\}$ y $R'$ cubre a $R$.
+
+Recíprocamente, supongamos que $R'$ cubre a $R$; por el hecho general, $B_{R'}=B_R\sqcup\{(v,w)\}$ para alguna pareja $(v,w)$. Como $(v,w)\notin B_R$, por el Lema \ref{lema:dicotomia} hay una copia $z=v\otimes x$ de $v$ en $R$ con $x\sqsubseteq w$. Primero, $x=\mathrm{out}(w)$: si no, $x$ es la salida de un vértice $w'<w$ del camino hacia $w$, y $z$ muestra que $(v,w')\notin B_R$; pero $(v,w')\in B_{R'}$ por la clausura hacia abajo en $T$, y $(v,w')\ne(v,w)$, contradicción. Segundo, para cada $b\in\mathrm{in}(v)$ la arista $(b,x)$ no es una hoja de $R$ (pues $x$ no es una hoja de $T$), luego es la salida de un vértice $z_b$. Si $z_b$ fuera blanco, sería una copia $v_b\otimes x$ del vértice $v_b>v$ con salida $b$, con $x\sqsubseteq w$, y $(v_b,w)\notin B_R$; pero $(v_b,w)\in B_{R'}$ por la clausura hacia arriba en $S$, y $(v_b,w)\neq(v,w)$, contradicción. Así $z_b=b\otimes w''$ es negro con $\mathrm{out}(w'')=x=\mathrm{out}(w)$, es decir, $w''=w$. Luego el intercambio en $z$ es posible; produce un shuffle $R''$ con $B_{R''}=B_R\sqcup\{(v,w)\}=B_{R'}$, y $R''=R'$ por el Teorema \ref{teo:reticulo}.
+
+(iv) Por (ii), la relación ``se obtiene por un solo intercambio'' es la relación de cobertura de $\J(V(S)^{\op}\times V(T))$, y en un conjunto ordenado finito el orden es el cierre reflexivo y transitivo de la relación de cobertura. La clase \emph{ShuffleLattice} poda antes los tocones (Observación 4.10 de \cite{TFG}), de modo que la afirmación sobre el esqueleto se refiere a árboles sin tocones.
+\end{proof}
+
+La Figura \ref{fig:diccionario} muestra el diccionario del Teorema \ref{teo:reticulo} en el primer ejemplo del trabajo, cuyos seis shuffles están dibujados en la Figura \ref{fig:hasse6}, y la Figura \ref{fig:intercambio} uno de sus intercambios.
+
+\begin{figure}[htb]
+\centering
+\begin{minipage}[b]{0.57\textwidth}\centering
+\figuraguardada{figs/diccionario_ejemplo6.tex}
+\caption{El Teorema \ref{teo:reticulo} en el primer ejemplo del trabajo: $S=L_2$, con vértices $v_1<v_2$, y $T$ la corola con un vértice sobre una de sus dos entradas, con vértices $w_1<w_2$. $P=V(S)^{\op}\times V(T)$ es la cuadrícula de columnas $w_1,w_2$ y filas $v_2$ (abajo) y $v_1$; sus ideales son los conjuntos de casillas cerrados hacia la izquierda y hacia abajo. Cada nodo de $\J(P)$ es el conjunto $B_{R_k}$ (en gris) del shuffle $R_k$ de la Figura \ref{fig:hasse6}.}\label{fig:diccionario}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.39\textwidth}\centering
+\figuraguardada{figs/intercambio_ejemplo6.tex}
+\caption{El intercambio de $R_1$ a $R_2$ (arista gruesa de la Figura \ref{fig:diccionario}). La copia de $v_2$ bajo la de $w_1$ (recuadro) se sustituye por una copia de $w_1$ con una copia de $v_2$ sobre cada una de sus dos entradas, y $B$ gana la casilla $(v_2,w_1)$ (Corolario \ref{cor:reticulo}(ii)).}\label{fig:intercambio}
+\end{minipage}
+\end{figure}
+
+\begin{obs}
+La verificación computacional de (iv) está en \fichero{scripts/shuffle_poset.py}: para pares de árboles aleatorios, la enumeración directa de ideales de orden produce los mismos árboles y el mismo diagrama de Hasse que el algoritmo de búsqueda en anchura del trabajo. La enumeración directa no necesita el paso de deduplicación de aquél.
+\end{obs}
+
+\section{Conteo: cotas y sus límites}\label{sec:cotas}
+
+\subsection{El número exacto}
+
+\begin{prop}\label{prop:exacto}
+$\sh(S,T)$ es el número de aplicaciones monótonas $V(T)\to\J(V(S))$. En particular, la recursión \eqref{0-eq:rec} memorizada sobre pares (subárbol de $S$, subárbol de $T$) calcula $\sh(S,T)$ con $O(n_S\,n_T)$ multiplicaciones de enteros, mientras que el resultado crece exponencialmente.
+\end{prop}
+\begin{proof}
+Es el isomorfismo estándar $\J(P\times Q)\cong\mathrm{Hom}(Q,\J(P))$, que es también un paso de la demostración del Corolario 4.6 de \cite{HM}. Explícitamente, un ideal $B$ de $V(S)^{\op}\times V(T)$ equivale a la familia $w\mapsto A_w=\{v:(v,w)\notin B\}$: cada $A_w$ es un ideal de $V(S)$, por ser el complementario de un conjunto cerrado hacia arriba, y $w\le w'$ implica $A_w\subseteq A_{w'}$ por la clausura hacia abajo de $B$ en $T$; recíprocamente, toda familia monótona de ideales define así un ideal $B$. En cuanto a la complejidad, los subárboles de $S$ son los $S_v$ que nacen en cada vértice $v$ más el árbol $\eta$, y cada uno de los $(n_S+1)(n_T+1)$ valores memorizados se calcula una vez; como $\sh(\eta,\cdot)=\sh(\cdot,\eta)=1$, los factores correspondientes a las hojas se omiten, y el valor en $(S_v,T_w)$ cuesta tantas multiplicaciones como hijos tienen $v$ y $w$ entre los vértices. Sumando sobre todos los pares, el total es $(n_S-1)n_T+n_S(n_T-1)<2n_Sn_T$.
+\end{proof}
+
+El algoritmo $sh$ del trabajo es \eqref{0-eq:rec} sin memorización; basta añadirla. No se conoce ninguna fórmula cerrada general, y la pregunta sigue abierta \cite[Introducción]{HM}.
+
+\subsection{Monotonía y cotas}
+
+\begin{lema}[Monotonía]\label{lema:mono}
+Sea $D(P)=|\J(P)|$. Si $P'$ es un subconjunto ordenado inducido de $P$, entonces $D(P')\le D(P)$; más en general, basta una aplicación $f\colon P'\to P$ que conserve y refleje el orden ($a\le b\iff f(a)\le f(b)$). Si $P''$ tiene los mismos elementos que $P$ y menos comparabilidades, entonces $D(P)\le D(P'')$.
+\end{lema}
+\begin{proof}
+La aplicación $I\mapsto f^{-1}(I)$ lleva ideales de $P$ a ideales de $P'$ y es sobreyectiva: si $I'$ es un ideal de $P'$, $I=\{y\in P:\ y\le f(a)\text{ para algún }a\in I'\}$ es un ideal de $P$ por transitividad, y $f^{-1}(I)=\{b: f(b)\le f(a),\ a\in I'\}=\{b:b\le a,\ a\in I'\}=I'$, porque $f$ refleja el orden e $I'$ es un ideal. Para la segunda afirmación, todo ideal de $P$ es ideal de $P''$ (aquí no se usa ninguna propiedad de orden; el lema vale para preórdenes finitos).
+\end{proof}
+
+Aplicado a $P=V(S)^{\op}\times V(T)$ el lema produce cotas sustituyendo $V(T)$ (o $V(S)$) por conjuntos ordenados más simples.
+
+\begin{teo}\label{teo:cotas}
+Sea $\pi_T$ una partición cualquiera de $V(T)$ en cadenas (por ejemplo, la partición en $w_T$ cadenas en que cada vértice no maximal se une a la cadena de uno de sus hijos) y análogamente $\pi_S$. Entonces
+\begin{align}
+\sh(S,T)&\ \ge\ \Omega_{V(S)}(n_T+1)\ \ge\ \binom{n_S+n_T}{n_S},\label{eq:lower1}\\
+\sh(S,T)&\ \ge\ d(T)^{w_S},\qquad d(T)=|\J(V(T))|=\sh(T,L_1),\label{eq:lower2}\\
+\sh(S,T)&\ \le\ \prod_{c\in\pi_T}\Omega_{V(S)}(|c|+1)\ \le\ \prod_{c\in\pi_S}\prod_{c'\in\pi_T}\binom{|c|+|c'|}{|c|},\label{eq:upper}
+\end{align}
+y las desigualdades simétricas intercambiando $S$ y $T$; en particular $\sh(S,T)\ge 2^{w_S w_T}$. Las desigualdades que sustituyen $V(T)$ por una cadena (la primera de \eqref{eq:lower1} y la primera de \eqref{eq:upper}) son igualdades cuando $T$ es lineal (con $\pi_T=\{V(T)\}$); las demás no lo son en general: para $S$ la garra y $T=L_1$, $\sh=5$ frente a $\binom{4}{3}=4$, $d(T)^{w_S}=4$ y $6$ en la segunda cota de \eqref{eq:upper}.
+\end{teo}
+\begin{proof}
+\eqref{eq:lower1}: una extensión lineal de $V(T)$ es una cadena con $n_T$ elementos y más comparabilidades, luego $\sh(S,T)\ge\sh(S,L_{n_T})=\Omega_{V(S)}(n_T+1)$ por el Lema \ref{lema:mono} y la Proposición \ref{prop:exacto}; aplicando lo mismo a $S$ se obtiene $\sh(L_{n_S},L_{n_T})$, el coeficiente binomial. \eqref{eq:lower2}: el subconjunto inducido $\max V(S)\times V(T)$ de $V(S)^{\op}\times V(T)$ es la unión disjunta de $w_S$ copias de $V(T)$, con $d(T)^{w_S}$ ideales; y $d(T)\ge 2^{w_T}$ porque los subconjuntos de $\max V(T)$ generan ideales distintos. \eqref{eq:upper}: declarar incomparables las cadenas de $\pi_T$ quita comparabilidades y produce una unión disjunta de cadenas, cuyas aplicaciones monótonas a $\J(V(S))$ se cuentan cadena a cadena; la segunda desigualdad repite el argumento en $S$. Si $T$ es lineal, la extensión lineal y la cadena coinciden con $V(T)$, y la partición en $w_T=1$ cadenas es $\{V(T)\}$.
+\end{proof}
+
+\begin{obs}[Comparación con \cite{HM}]\label{obs:compHM}
+La Proposición 3.3 de \cite{HM} da, para dos árboles (sin tocones) cualesquiera y con $\alpha$, $\beta$ recorriendo las ramas de $S$ y de $T$ (los caminos de la raíz a una hoja; $|\alpha|$ es su número de vértices),
+$$\binom{h_S+h_T}{h_S}\le\sh(S,T)\le\prod_{\alpha,\beta}\binom{|\alpha|-1+|\beta|}{|\beta|}+\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|-1}{|\alpha|}\le\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|}{|\beta|}.$$
+Como nuestras cotas solo dependen de $V(S)$ y $V(T)$, las comparamos con estas en árboles reducidos (Corolario 4.5 de \cite{HM}), donde las ramas corresponden biyectivamente a los vértices maximales; en un árbol no reducido hay ramas repetidas, cada una aporta factores $\ge1$, y las cotas superiores de \cite{HM} solo empeoran. Usamos que $\binom{a+b}{a}$ es creciente en $a$ y en $b$.
+\begin{itemize}
+\item \emph{Cota inferior.} Como $n_S\ge h_S$ y $n_T\ge h_T$, $\binom{n_S+n_T}{n_S}\ge\binom{h_S+h_T}{h_S}$, con desigualdad estricta si uno de los dos árboles no es lineal (y el otro no es $\eta$).
+\item \emph{Cota superior final.} Sea $\pi_S$ una partición de $V(S)$ en $w_S$ cadenas. Dos vértices maximales son incomparables, de modo que cada cadena contiene a lo sumo uno, y como hay $w_S$ cadenas y $w_S$ vértices maximales, cada cadena $c$ contiene exactamente uno, $m(c)$; como $m(c)$ es maximal, es el máximo de $c$, y $c$ está contenida en la rama $\alpha(c)$ que acaba en $m(c)$, que es distinta para cadenas distintas. Lo mismo para $\pi_T$. Entonces
+$$\prod_{c,c'}\binom{|c|+|c'|}{|c|}\le\prod_{c,c'}\binom{|\alpha(c)|+|\beta(c')|}{|\beta(c')|}\le\prod_{\alpha,\beta}\binom{|\alpha|+|\beta|}{|\beta|},$$
+es decir, la segunda cota de \eqref{eq:upper} nunca es peor que la cota final de \cite{HM}.
+\item \emph{Cota superior intermedia.} Aquí no tenemos una demostración general, y la primera cota de \eqref{eq:upper} sola puede ser peor: lo es en $32$ de los $7225$ pares de la Tabla \ref{tab:cotas}, por ejemplo para $S=C$ la corola de un vértice y $T$ la garra $C_2[C_1,C_1]$, donde da $\Omega_{V(C)}(3)\,\Omega_{V(C)}(2)=6$ frente a $\binom{2}{2}^2+\binom{2}{1}^2=5$ (y $\sh=5$). Tomando el mínimo con la versión simétrica (intercambiando $S$ y $T$, que aquí da $\Omega_{V(T)}(2)=5$), nuestra cota no es peor que la intermedia de \cite{HM} en ninguno de los pares calculados.
+\end{itemize}
+Para árboles lineales todas estas cotas coinciden con el valor exacto. En el ejemplo del Anexo A del trabajo ($296$ shuffles) se obtiene $146\le 296\le 420$ frente a $10\le 296\le 1552$.
+\end{obs}
+
+La Tabla \ref{tab:cotas} mide las cotas de forma exhaustiva sobre los $85^2$ pares de conjuntos ordenados de vértices (árboles con raíz, hijos no ordenados) con a lo sumo $7$ elementos; \texttt{python3 scripts/shuffle\_count.py -{}-exhaustive} la reproduce. Para las cotas no simétricas damos el peor cociente usando la mejor de las dos versiones (la cota y su simétrica) y, entre paréntesis, usando solo la versión enunciada.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lr}
+\toprule
+cota & peor cociente con el valor exacto\\
+\midrule
+cota superior por cadenas \eqref{eq:upper}, primera & $8{,}8$ \ ($45{,}8$)\\
+cota superior binomial \eqref{eq:upper}, segunda & $372$\\
+mejor cota inferior (\eqref{eq:lower1} o \eqref{eq:lower2}) & $352$ \ ($3577$)\\
+cota inferior binomial $\binom{n_S+n_T}{n_S}$, sola & $4{,}4\cdot 10^7$\\
+$\max\big(\binom{n_S+n_T}{n_S},2^{w_Sw_T}\big)$ & $2{,}3\cdot 10^4$\\
+cota inferior de \cite{HM} & $2{,}5\cdot 10^{10}$\\
+cota superior intermedia de \cite{HM} & $6{,}8\cdot 10^{18}$\\
+cota superior final de \cite{HM} & $1{,}4\cdot 10^{24}$\\
+\bottomrule
+\end{tabular}
+\caption{Peor cociente entre cada cota y $\sh(S,T)$ sobre todos los pares de árboles con $\le 7$ vértices (\texttt{scripts/shuffle\_count.py}). En las dos filas con dos valores, el primero usa el mínimo (cotas superiores) o el máximo (cotas inferiores) de la cota y su simétrica, y el segundo solo la versión enunciada en el Teorema \ref{teo:cotas}.}\label{tab:cotas}
+\end{table}
+
+\subsection{Ninguna fórmula en estadísticas gruesas puede ser ajustada}
+
+\begin{prop}\label{prop:imposible}
+Existen árboles $S\ne S'$ con $n_S=n_{S'}=7$, $h_S=h_{S'}=4$, $w_S=w_{S'}=4$ tales que $\sh(S',S')/\sh(S,S)>60$. En consecuencia, ninguna función $F$ de las seis estadísticas $n_S$, $n_T$, $h_S$, $h_T$, $w_S$, $w_T$ es una cota inferior ($F\le\sh\le\lambda F$) ni una cota superior ($F/\lambda\le\sh\le F$) de $\sh(S,T)$ con un factor $\lambda\le 60$, ni siquiera para árboles de $7$ vértices; y una aproximación por los dos lados, $F/\lambda\le\sh\le\lambda F$, exige $\lambda>\sqrt{60}$.
+\end{prop}
+\begin{proof}
+Tómese $S$ una cadena de tres vértices cuyo vértice superior tiene cuatro hijos, todos ellos maximales ($n_S=7$, $h_S=4$, $w_S=4$), y $S'$ la raíz con cuatro hijos, tres de ellos maximales y el cuarto el inicio de una cadena de tres vértices ($n_{S'}=7$, $h_{S'}=4$, $w_{S'}=4$). Entonces $\sh(S,S)=1\,892\,750$ y $\sh(S',S')=113\,776\,542$ (cálculo con \eqref{0-eq:rec}), con cociente $60{,}11\ldots$ Como $(S,S)$ y $(S',S')$ tienen las mismas seis estadísticas, $F$ toma el mismo valor en ambos pares, y $\sh/F$ varía en un factor mayor que $60$.
+\end{proof}
+
+\subsection{Tampoco con el número de ideales}\label{sec:coarse}
+
+Añadiendo a esas seis estadísticas el invariante $d(S)=\sh(S,L_1)=|\J(V(S))|$, el número de ideales de $V(S)$ (los subárboles que contienen la arista raíz, contando $\eta$), la mayor dispersión de $\sh$ entre pares de árboles con a lo sumo $7$ vértices y las ocho estadísticas $n,h,w,d$ de ambos árboles idénticas baja de $60$ a $1{,}30$. Sin embargo crece con el tamaño ($1{,}47$ con $8$ vértices y $1{,}63$ con $9$; prescindiendo de $h$, $1{,}36$, $1{,}74$, $2{,}18$ y $3{,}25$ con $7$, $8$, $9$ y $10$ vértices; \fichero{scripts/shuffle_coarse.py}), y de hecho no está acotada. En lo que sigue $C$ es el árbol de un vértice y, para un árbol $A$ y $k\ge 1$, $A^{(k)}=C_k[A,\dots,A]$ es la raíz con $k$ copias de $A$ encima.
+
+\begin{lema}[Amplificación]\label{lema:amplif}
+Sea $A$ un árbol con al menos un vértice y $k\ge1$. Entonces
+$$n_{A^{(k)}}=1+k\,n_A,\qquad w_{A^{(k)}}=k\,w_A,\qquad h_{A^{(k)}}=1+h_A,\qquad d(A^{(k)})=1+d(A)^k,$$
+y para todo $m\ge1$
+\begin{equation}\label{eq:amplif}
+\sh(A^{(k)},L_m)=1+\sum_{j=1}^{m}\sh(A,L_j)^k;
+\end{equation}
+en particular, $\sh(A^{(k)},L_2)=1+d(A)^k+\sh(A,L_2)^k$.
+\end{lema}
+\begin{proof}
+Las tres primeras igualdades son inmediatas, y la cuarta es el caso particular de la fórmula $d(C_k[S_1,\dots,S_k])=1+\prod_i d(S_i)$, válida porque un ideal de $V(C_k[S_1,\dots,S_k])$ es vacío o es la raíz junto con un ideal de cada $V(S_i)$. Para \eqref{eq:amplif}, como $L_1$ es un solo vértice, $\sh(A^{(k)},L_1)=d(A^{(k)})=1+d(A)^k=1+\sh(A,L_1)^k$. Para $m\ge2$, $L_m$ es una raíz con $L_{m-1}$ encima, y \eqref{0-eq:rec} da
+$$\sh(A^{(k)},L_m)=\prod_{i=1}^k\sh(A,L_m)+\sh(A^{(k)},L_{m-1})=\sh(A,L_m)^k+\sh(A^{(k)},L_{m-1}),$$
+se concluye por inducción sobre $m$.
+\end{proof}
+
+Si dos árboles $A$ y $B$ tienen las mismas $n$, $w$ y $d$ (y $h$), lo mismo les ocurre a $A^{(k)}$ y $B^{(k)}$ para todo $k$, mientras que, por \eqref{eq:amplif}, el cociente $\sh(A^{(k)},L_2)/\sh(B^{(k)},L_2)$ se comporta como $\big(\sh(A,L_2)/\sh(B,L_2)\big)^k$. Basta, pues, un par de árboles pequeños con las mismas estadísticas y distinto $\sh(\cdot,L_2)$. Como $L_2=C_1[L_1]$, \eqref{0-eq:rec} da
+$$\sh(C_r[S_1,\dots,S_r],L_2)=\prod_{i=1}^r\sh(S_i,L_2)+d(C_r[S_1,\dots,S_r]),$$
+con lo que $\sh(C,L_2)=3$, $\sh(L_2,L_2)=6$, $\sh(L_3,L_2)=10$ y $\sh(St_2,L_2)=3^2+5=14$, siendo $St_2=C_2[C,C]$ la garra. Tomamos
+\begin{align*}
+P&=C_2[St_2,St_2], & Q&=C_1\big[C_4[C,C,C,L_2]\big], & &n=7,\ w=4,\ d=26,\\
+P'&=C_2[St_2,L_3], & Q'&=C_2\big[C,C_2[L_2,L_2]\big], & &n=7,\ h=4,\ w=3,\ d=21
+\end{align*}
+(las alturas de $P$ y $Q$ son distintas, $h_P=3$ y $h_Q=4$). Con la fórmula anterior,
+\begin{align*}
+\sh(P,L_2)&=14^2+26=222, & \sh(Q,L_2)&=(3^3\cdot 6+25)+26=213,\\
+\sh(P',L_2)&=14\cdot10+21=161, & \sh(Q',L_2)&=3\,(6^2+10)+21=159.
+\end{align*}
+
+\begin{teo}\label{teo:noF}
+Para todo $k\ge1$, los árboles $S_k=P^{(k)}$ y $S'_k=Q^{(k)}$ tienen $n=7k+1$, $w=4k$, $d=1+26^k$, y
+\begin{gather*}
+\sh(S_k,L_2)=1+26^k+222^k,\qquad \sh(S'_k,L_2)=1+26^k+213^k,\\
+\frac{\sh(S_k,L_2)}{\sh(S'_k,L_2)}\ \ge\ \frac13\Big(\frac{222}{213}\Big)^{k}\ \ge\ \frac{213+9k}{639}.
+\end{gather*}
+Análogamente, $P'^{(k)}$ y $Q'^{(k)}$ tienen $n=7k+1$, $h=5$, $w=3k$, $d=1+21^k$, $\sh(\cdot,L_2)=1+21^k+161^k$ y $1+21^k+159^k$, respectivamente, y su cociente es al menos $\frac13(161/159)^k\ge(159+2k)/477$.
+
+En consecuencia, no existen una función $F$ de $n_S,n_T,w_S,w_T,d(S),d(T)$ ---ni siquiera añadiendo $h_S,h_T$--- y constantes $c_1,c_2>0$ con $c_1F\le\sh(S,T)\le c_2F$ para todos los árboles $S,T$. Esto ocurre ya con $T=L_2$ fijo, es decir, para el número de pares de ideales encajados $I\subseteq I'$ de $V(S)$.
+\end{teo}
+\begin{proof}
+Las estadísticas y las fórmulas cerradas salen del Lema \ref{lema:amplif} con los valores calculados arriba. Para la primera cota, sean $D=d(A)$ y $a$, $b$ los valores de $\sh(\cdot,L_2)$ de los dos árboles de partida, de modo que $D\le b\le a$ (aquí $26\le213\le222$ y $21\le159\le161$). Entonces $1+D^k+b^k\le 3b^k$ y $1+D^k+a^k\ge a^k$, luego
+$$a^k\,(1+D^k+b^k)\ \le\ 3\,b^k\,(1+D^k+a^k).$$
+La segunda cota se sigue de la desigualdad de Bernoulli $b^k(b+ek)\le b(b+e)^k$ con $a=b+e$ (es decir, $\frac13(a/b)^k\ge\frac{b+ek}{3b}$, con $e=9$, $b=213$ y con $e=2$, $b=159$), que se prueba por inducción sobre $k$: si vale para $k$,
+$$b^{k+1}(b+e(k+1))=b\cdot b^k(b+ek)+b\,e\,b^k\le b\cdot b(b+e)^k+b\,e\,(b+e)^k=b(b+e)^{k+1}.$$
+Si existieran $F$, $c_1$ y $c_2$, como $(S_k,L_2)$ y $(S'_k,L_2)$ tienen las seis estadísticas iguales, $F$ toma el mismo valor en ambos pares y
+$$\sh(S_k,L_2)\le c_2F\le (c_2/c_1)\,\sh(S'_k,L_2)$$
+para todo $k$, en contradicción con que el cociente no está acotado. Con $P'$ y $Q'$ el mismo argumento vale con las ocho estadísticas.
+\end{proof}
+
+Así queda refutada la conjetura natural de que $n_S,n_T,w_S,w_T,d(S),d(T)$ determinan $\sh(S,T)$ salvo un factor acotado.
+
+\begin{obs}\label{obs:coarse}
+El cociente crece exponencialmente con el tamaño, $(222/213)^{k}=(222/213)^{(n-1)/7}$, pero solo como una potencia pequeña del propio valor:
+$$\sh(S_k,L_2)/\sh(S'_k,L_2)\approx\sh(S'_k,L_2)^{0{,}0077}.$$ El Lema \ref{lema:amplif} con $L_m$, $m$ grande, y otros pares de partida da cocientes por paso algo mayores (por ejemplo, entre árboles de $11$ vértices con $n,w,d$ iguales, $\sh(\cdot,L_3)$ difiere en un factor $1{,}32$). En los datos exhaustivos los pares extremos son diagonales, $(S,S)$ frente a $(S',S')$, con $S'$ una estrella de la que sale una cadena larga ($C_4[C,C,C,L_6]$ frente a $C_2\big[C_2[C,L_2],\allowbreak C_1[C_2[C,L_2]]\big]$, con $10$ vértices). No sabemos cómo crece el peor cociente en función del número de vértices.
+\end{obs}
+
+\section{El retículo dibujado}\label{sec:dibujos}
+
+Las figuras de esta sección se generan con \fichero{scripts/shuffle_poset_viz.py}, que enumera los ideales de $V(S)^{\op}\times V(T)$, dibuja el diagrama de Hasse y etiqueta los nodos con los nombres $R_k$ del trabajo comparando cada árbol con la salida de la clase \emph{ShuffleLattice} de \cite{TFG}. En todas ellas $R_1$ (copias de $T$ sobre las hojas de $S$) está abajo y $R_N$ arriba; la altura de un nodo es su número de percolaciones desde $R_1$ (Definición \ref{II-defi:altura}), y cada arista es un intercambio simple (Corolario \ref{cor:reticulo}(ii)). Por la ley de inversión (Corolario \ref{II-cor:inversion}) la misma figura puesta boca abajo es el retículo de $T\otimes S$. El mismo guion genera además una versión interactiva en tres dimensiones del ejemplo grande (\fichero{viz/shuffle_poset_3d.html}, que no se guarda en el repositorio; véase \fichero{REBUILD_NOTES.md}).
+
+La Figura \ref{fig:hasse6} es el ejemplo de seis shuffles con el que el trabajo introduce los intercambios; el diagrama es el de $\binom{4}{2}_q$ (Ejemplo \ref{II-ex:rangos}(i)), con un único nivel de dos elementos y por tanto exactamente dos cadenas maximales. La Figura \ref{fig:hasse14} es el esqueleto del Ejemplo 4.6, que el trabajo dibuja con $R_1$ arriba; aquí está con $R_1$ abajo, de modo que los niveles $1,1,3,3,3,2,1$ del Ejemplo \ref{II-ex:rangos}(ii) se leen de abajo arriba. Las Figuras \ref{fig:poset296} y \ref{fig:niveles296} corresponden al ejemplo del Anexo A: en la primera los $296$ shuffles son puntos coloreados por altura, sin etiquetas, unidos por las $929$ aristas del diagrama de Hasse; la segunda es el perfil de los dieciséis niveles del Ejemplo \ref{II-ex:rangos}(iii), con el máximo $43$ a altura $7$ y una asimetría visible ($c_2=5$ frente a $c_{13}=7$); por la ley de inversión, el perfil de $T\otimes S$ es el mismo leído al revés.
+
+\begin{figure}[htb]
+\centering
+\begin{minipage}[b]{0.33\textwidth}\centering\sloppy\hbadness=10000 
+\figuraguardada{figs/hasse_ejemplo6.tex}
+\caption{Diagrama de Hasse de los seis shuffles del primer ejemplo del trabajo, con los árboles dibujados en los nodos; $R_1$ abajo. Niveles $1,1,2,1,1$.}\label{fig:hasse6}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.63\textwidth}\centering
+\figuraguardada{figs/hasse_ejemplo14.tex}
+\caption{Los $14$ shuffles del Ejemplo 4.6 de \cite{TFG} ($S=L_2$, $T=C_2[C_1,C_1]$). El trabajo dibuja este esqueleto con $R_1$ arriba; aquí $R_1$ está abajo. Niveles $1,1,3,3,3,2,1$; $16$ cadenas maximales.}\label{fig:hasse14}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/poset_anexo296.tex}
+\caption{El retículo de $296$ shuffles del ejemplo del Anexo A de \cite{TFG}: cada punto es un shuffle, coloreado por su altura, y cada una de las $929$ aristas es un intercambio. $R_1$ abajo, $R_N$ arriba.}\label{fig:poset296}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\figuraguardada{figs/niveles_anexo296.tex}
+\caption{Tamaños de los dieciséis niveles del retículo de la Figura \ref{fig:poset296}: 1, 2, 5, 11, 18, 28, 37, 43, 42, 37, 29, 21, 12, 7, 2, 1.}\label{fig:niveles296}
+\end{figure}
+\FloatBarrier
+
+\section{Fórmulas cerradas para familias}\label{sec:familias}
+
+Para un ideal $A\in\J(V(S))$ escribimos $\up A=\{A'\in\J(V(S)):A'\supseteq A\}$.
+
+\begin{prop}[Polinomio de orden arbóreo]\label{prop:dp}
+Sea $T=C_n[T_1,\dots,T_n]$. Definiendo $g_\eta(A)=1$ y $g_T(A)=\sum_{A'\in\up A}\prod_j g_{T_j}(A')$, se tiene $\sh(S,T)=\sum_{A\in\J(V(S))}\prod_j g_{T_j}(A)$.
+\end{prop}
+\begin{proof}
+Es la Proposición \ref{prop:exacto}: $g_T(A)$ cuenta las aplicaciones monótonas de $V(T)$ a $\J(V(S))$ cuyo valor en la raíz contiene $A$.
+\end{proof}
+
+\begin{corol}\label{cor:estrella}
+Sea $St_m=C_m[C_{k_1},\dots,C_{k_m}]$ la estrella con $m$ vértices sobre la raíz ($k_i\ge 0$). Entonces
+\begin{gather*}
+\sh(S,St_m)=\sum_{A\in\J(V(S))}|\up A|^m,\\
+\sh(St_a,St_b)=(1+2^b)^a+(1+2^a)^b,\qquad \sh(L_n,St_m)=\sum_{i=1}^{n+1}i^m .
+\end{gather*}
+\end{corol}
+\begin{proof}
+La primera fórmula es la Proposición \ref{prop:dp} con $g_{C_k}(A)=|\up A|$. Para la segunda, \eqref{0-eq:rec} da $\sh(C_k,St_b)=1+2^b$ y la recursión colapsa. Para la tercera, los ideales de una cadena de $n$ elementos son $n+1$ y sus conjuntos $\up A$ tienen tamaños $1,\dots,n+1$.
+\end{proof}
+
+La primera fórmula no la hemos encontrado en la literatura, pero es una especialización directa de la Proposición \ref{prop:exacto}: cuenta las aplicaciones monótonas de $V(St_m)$, una raíz con $m$ elementos maximales encima, en $\J(V(S))$. La segunda es consecuencia directa de la Proposición 3.1 de \cite{HM}, y la tercera es el cálculo de la demostración de la Proposición 3.5 de \cite{HM} (Ejemplo 3.6).
+
+\begin{obs}\label{obs:upcounts}
+La primera fórmula del Corolario \ref{cor:estrella} se calcula sin enumerar ideales. Sea $U(S)$ el multiconjunto de los números $|\up A|$, $A\in\J(V(S))$. Si $S=C_m[S_1,\dots,S_m]$, el ideal vacío tiene $|\up\emptyset|=d(S)$, y un ideal no vacío es $A=\{r_S\}\cup A_1\sqcup\dots\sqcup A_m$ con $A_i\in\J(V(S_i))$; los ideales que lo contienen son los $\{r_S\}\cup A'_1\sqcup\dots\sqcup A'_m$ con $A'_i\supseteq A_i$, de modo que $|\up A|=\prod_i|\up A_i|$. Por tanto
+$$U(C_m[S_1,\dots,S_m])=\{d(S)\}\uplus\Big\{\textstyle\prod_i x_i\ :\ (x_1,\dots,x_m)\in U(S_1)\times\dots\times U(S_m)\Big\},$$
+contado con multiplicidades, con $U(\eta)=\{1\}$, y $\sh(S,St_m)=\sum_{x\in U(S)}x^m$.
+\end{obs}
+
+El polinomio $P_S(n)=\sh(S,L_n)=\Omega_{V(S)}(n+1)$ tiene grado $n_S$ y coeficiente director $1/S!$, con $S!=\prod_{v}|\{v'\ge v\}|$ el producto de ganchos \cite[Prop. 3.5]{HM}. En efecto, el polinomio de orden $\Omega_P$ tiene grado $|P|$ y coeficiente director $e(P)/|P|!$, con $e(P)$ el número de extensiones lineales \cite[\S3.12]{Sta12}, y para un bosque la fórmula de los ganchos de Knuth (Proposición \ref{III-prop:cadenasgen}(ii)) da $e(V(S))=n_S!/\prod_v|\{v'\ge v\}|$; \cite{ADS} lo calcula para todos los conjuntos ordenados serie-paralelo. Para la garra $C_2[C_1,C_1]$ es $\sum_{i\le n+1}i^2$, y $P_{C_2[C_1,C_1]}(2)=14$ recupera los shuffles del Ejemplo 4.6 del trabajo (allí $S=L_2$ y $T$ es la garra; el conteo es simétrico).
+
+\begin{obs}[Series de shuffles]\label{obs:series}
+El caso $T$ lineal del Teorema~\ref{teo:reticulo} es exactamente el problema resuelto en \cite{ADS}: \textquestiondown{}cuántos shuffles hay entre un árbol lineal y un árbol arbitrario? Allí se codifica la respuesta en la \emph{serie de shuffles} $\mathrm{SH}(S)(x)=\sum_{n\ge0}\sh(S,L_n)\,x^n$ y se demuestra que la aplicación inducida por $(1-x)^{-2}\mapsto x(1-x)^{-2}$ es un isomorfismo de SP-álgebras entre las series de shuffles y las series de orden débil (formalismo de la referencia [2] de \cite{ADS}), de modo que, sobre conjuntos ordenados serie-paralelo, ambas series coinciden salvo un desplazamiento por $x$. Como $V(S)=\{r_S\}\oplus\big(V(S_1)\sqcup\dots\sqcup V(S_m)\big)$ es serie-paralelo, $\mathrm{SH}(S)$ se obtiene de $\mathrm{SH}(\text{punto})=(1-x)^{-2}$ mediante el producto de Hadamard (unión disjunta) y la operación $(f,g)\mapsto f\,(1-x)\,g$ (suma ordinal). En nuestros términos es la identidad $\mathrm{SH}(S)(x)=\sum_n\Omega_{V(S)}(n+1)x^n$, que resulta de la Proposición~\ref{prop:exacto} y de la simetría $\sh(S,L_n)=\sh(L_n,S)$: las aplicaciones monótonas de $V(S)$ en $\J(V(L_n))$, una cadena de $n+1$ elementos, son $\Omega_{V(S)}(n+1)$; la recursión~\eqref{0-eq:rec} con $T=L_n$ es una forma de calcularla. El guion \fichero{scripts/shuffle_series.py} implementa el cálculo de \cite{ADS} y comprueba que coincide con $\Omega_{V(S)}(n+1)$ para los $85$ árboles con a lo sumo $7$ vértices y $n\le 11$. Lo que añade el Teorema~\ref{teo:reticulo} es el caso en que \emph{ambos} árboles son arbitrarios, donde $V(S)^{\op}\times V(T)$ en general no es serie-paralelo (ya la cuadrícula $V(L_2)^{\op}\times V(L_3)\cong[2]\times[3]$ contiene como subconjunto inducido el conjunto ordenado $N$: $(2,1)<(2,2)>(1,2)<(1,3)$; es el problema que \cite{ADS} deja abierto para conjuntos ordenados como $N=\{x<y>z<w\}$), y la graduación de la Sección~\ref{II-sec:rangos}, que refina la serie de shuffles en un polinomio en $q$ para cada $n$.
+\end{obs}
+
+\begin{prop}[Árboles binarios completos]\label{prop:binarios}
+Sea $B_p$ el árbol binario completo con $p$ vértices en cada rama: $B_0=\eta$ y $B_p=C_2[B_{p-1},B_{p-1}]$ para $p\ge1$, de modo que $n_{B_p}=2^p-1$ y $w_{B_p}=2^{p-1}$. Sea $\beta(p,q)=\sh(B_p,B_q)$ (notación de la Observación 3.2 de \cite{HM}). Entonces:
+\begin{enumerate}[{\rm (i)}]
+\item $\beta(p,0)=\beta(0,q)=1$, $\beta(p,q)=\beta(q,p)$ y $\beta(p,q)=\beta(p-1,q)^2+\beta(p,q-1)^2$ para $p,q\ge1$.
+\item $4^{p-1}\le\log_2\beta(p,p)\le(2^p-1)^2$; es decir, $\log_2\sh(B_p,B_p)=\Theta(n_{B_p}^2)$, y para árboles frondosos la cota trivial $2^{n_Sn_T}$ es ajustada salvo una constante en el exponente.
+\item El límite $c=\lim_{p\to\infty}\log_2\beta(p,p)/4^p$ existe y, para todo $p\ge1$,
+$$\frac{\log_2\beta(p,p)+\frac13}{4^p}\ \le\ c\ \le\ \frac{1+\max\{\log_2\beta(i,j):i+j=2p,\ i,j\ge1\}}{4^p}.$$
+\item Con $k=\lfloor\log_2\beta(12,12)\rfloor=6\,509\,490$,
+$$0{,}387995858\ <\ \frac{k+\frac13}{4^{12}}\ \le\ c\ \le\ \frac{k+2}{4^{12}}\ <\ 0{,}387995959 .$$
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) La recursión es \eqref{0-eq:rec} con $S=C_2[B_{p-1},B_{p-1}]$ y $T=C_2[B_{q-1},B_{q-1}]$, cuyos dos productos tienen dos factores iguales; los valores en el borde son $\sh(S,\eta)=\sh(\eta,T)=1$, y la simetría es la de $\sh$.
+
+(ii) La cota inferior es \eqref{eq:lower2}: $\beta(p,p)\ge d(B_p)^{w_{B_p}}\ge 2^{w_{B_p}^2}=2^{4^{p-1}}$, pues $d(T)\ge2^{w_T}$. La superior es $\sh(S,T)\le 2^{n_Sn_T}$, porque los conjuntos admisibles del Teorema \ref{teo:reticulo} son algunos de los $2^{n_Sn_T}$ subconjuntos de $V(S)\times V(T)$.
+
+(iii) Usamos tres desigualdades, consecuencias directas de (i):
+\begin{enumerate}[(1)]
+\item $\beta(p,q)^2\le\beta(p,q+1)$ y $\beta(p,q)^2\le\beta(p+1,q)$ para $p,q\ge0$: si $p\ge1$, $\beta(p,q+1)=\beta(p-1,q+1)^2+\beta(p,q)^2$, y si $p=0$ ambos lados valen $1$; la segunda es la primera por simetría.
+\item $\beta(p+1,p+1)=\beta(p,p+1)^2+\beta(p+1,p)^2=2\beta(p,p+1)^2\ge2\beta(p,p)^4$, por la simetría y (1).
+\item $\beta(p,q)\le2\max\big(\beta(p-1,q),\beta(p,q-1)\big)^2$ para $p,q\ge1$, pues $a^2+b^2\le2\max(a,b)^2$.
+\end{enumerate}
+\emph{Sucesión creciente.} Sea $x_p=\log_2\beta(p,p)$. Por (2), $x_{p+1}\ge4x_p+1$, es decir, $x_{p+1}+\frac13\ge4\big(x_p+\frac13\big)$, y la sucesión $\ell_p=(x_p+\frac13)/4^p$ es creciente.
+
+\emph{Sucesión decreciente.} Para $n\ge2$ sea $M_n=\max\{\beta(i,j):i+j=n,\ i,j\ge1\}$ e $y_n=1+\log_2M_n$. Veamos que $2M_{n+1}\le(2M_n)^2$. Sea $i+j=n+1$ con $i,j\ge1$. Si $i,j\ge2$, por (3) $\beta(i,j)\le2\max(\beta(i-1,j),\beta(i,j-1))^2\le2M_n^2$, pues los dos argumentos están en la antidiagonal $n$ con ambos índices $\ge1$. Si $i=1$, entonces $j=n\ge2$ y $\beta(1,j)=\beta(0,j)^2+\beta(1,j-1)^2=1+\beta(1,j-1)^2\le2\beta(1,j-1)^2\le2M_n^2$; el caso $j=1$ es simétrico. Así $y_{n+1}\le2y_n$, y la sucesión $y_n/2^n$ es decreciente.
+
+\emph{Límite.} Como $\beta(p,p)\le M_{2p}$, se tiene $x_p\le y_{2p}-1$, luego
+$$\ell_p\ \le\ \frac{y_{2p}}{4^p}\ \le\ \frac{y_2}{4}=\frac12,$$
+pues $M_2=\beta(1,1)=2$. La sucesión $\ell_p$ es creciente y acotada, luego converge, y $x_p/4^p=\ell_p-\frac{1}{3\cdot4^p}$ converge al mismo límite $c$. Para cada $p$, $\ell_p\le c$ por el crecimiento de $\ell$, y $c=\lim_m x_{p+m}/4^{p+m}\le\lim_m y_{2p+2m}/4^{p+m}\le y_{2p}/4^p$ por el decrecimiento de $y_n/2^n$. Esto es (iii).
+
+(iv) Es (iii) con $p=12$, una vez comprobado que $2^k\le\beta(12,12)$ y que todas las entradas $\beta(i,j)$ de la antidiagonal $i+j=24$ ($i,j\ge1$) son $\le2^{k+1}$: entonces $\ell_{12}\ge(k+\frac13)/4^{12}$ e $y_{24}\le k+2$. Son comprobaciones con enteros exactos de unos $6{,}5$ millones de bits, que hemos hecho con Python y que el núcleo de Lean verifica (véase abajo).
+\end{proof}
+
+La demostración de (iii)--(iv) está formalizada en Lean salvo el paso al límite (Tabla~\ref{0-tab:lean}): el enunciado final es $2^{(3k+1)4^m}\le2\beta(12+m,12+m)^3$ y $2\beta(12+m,12+m)\le2^{(k+2)4^m}$ para todo $m\ge0$, y tomando $\log_2$, dividiendo por $4^{12+m}$ y haciendo $m\to\infty$ se obtiene (iv).
+
+\begin{obs}\label{obs:binarios}
+\sloppy Numéricamente, $\log_2\beta(p,p)/4^p$ vale $0{,}387995352$ para $p=10$, $0{,}387995858$ para $p=12$ y $0{,}387995892$ para $p=16$ y $p=20$ (\fichero{scripts/shuffle_families.py} calcula los valores hasta $p=12$ con enteros exactos), y en las antidiagonales pares el máximo $M_{2p}$ se alcanza en la diagonal. El intervalo de (iv) tiene anchura $\frac53\cdot4^{-12}$, y fija $c=0{,}3879959\ldots$ La desigualdad (iii) con $p$ mayor lo estrecha: evaluando la recursión en escala logarítmica, $\log_2\beta(p,q)=2m+\log_2(1+4^{-|x-y|})$ con $x=\log_2\beta(p-1,q)$, $y=\log_2\beta(p,q-1)$ y $m=\max(x,y)$, en aritmética decimal de $70$ cifras con redondeo dirigido hasta la antidiagonal $40$ (\fichero{scripts/beta_enclosure.py}; cálculo asistido por ordenador, no formalizado), se obtiene $0{,}387995892024<c<0{,}387995892026$.
+\end{obs}
+
+\section{Shuffles salvo automorfismos}\label{sec:simetria}
+
+El trabajo cuenta los shuffles como árboles cuyas aristas están etiquetadas por pares de aristas de $S$ y $T$. Dos shuffles distintos pueden ser isomorfos como árboles (los dos shuffles de $L_1$ y $L_1$ son isomorfos a $L_2$), pero no es ese el recuento que nos interesa aquí, sino el de los shuffles salvo la acción de los automorfismos de $S$ y de $T$. Un par $(\alpha,\beta)\in\Aut S\times\Aut T$ de automorfismos en $\Omega$ actúa sobre los shuffles reetiquetando las aristas, $(e,f)\mapsto(\alpha e,\beta f)$; como envía copias de $v$ y de $w$ a copias de $\alpha v$ y $\beta w$ y conserva la relación $\sqsubseteq$, se tiene $B_{(\alpha,\beta)R}=(\alpha\times\beta)(B_R)$, de modo que la acción solo depende de la acción inducida en $V(S)\times V(T)$, y las permutaciones de aristas externas actúan trivialmente. Por el Corolario 4.5 de \cite{HM} podemos sustituir $S$ y $T$ por sus reducciones; en un árbol reducido las aristas están determinadas por los vértices, y $\Aut S=\Aut V(S)$. Por ello trabajamos con el grupo
+$$G=\Aut V(S)\times\Aut V(T)=\Aut S_{\mathrm{red}}\times\Aut T_{\mathrm{red}},$$
+que actúa sobre $V(S)^{\op}\times V(T)$ por automorfismos y, a través del Teorema \ref{teo:reticulo}, sobre los shuffles. Para árboles reducidos es la acción de $\Aut S\times\Aut T$; para árboles no reducidos, $\Aut S\times\Aut T$ actúa a través de su imagen en $G$, que puede ser menor: si $S=T=C_2[C_1,C_2]$ (dos hijos de la raíz con una y dos hojas), ningún automorfismo de $S$ mueve vértices y hay $50$ órbitas, mientras que para $St_2=C_2[C_1,C_1]$, con el mismo conjunto ordenado de vértices, hay $22$. Para árboles reducidos, $G$ es todo el grupo de automorfismos del retículo salvo en el caso $S=T$ lineal con al menos dos vértices (Proposición 4.8 de \cite{HM}).
+
+\begin{prop}\label{prop:burnside}
+Sea $P=V(S)^{\op}\times V(T)$. El número de órbitas de $G=\Aut V(S)\times\Aut V(T)$ sobre los shuffles de $S$ y $T$ es
+$$\frac{1}{|G|}\sum_{\gamma\in G}\big|\J\big(P/\langle\gamma\rangle\big)\big|,$$
+donde $P/\langle\gamma\rangle$ es el conjunto de órbitas de $\langle\gamma\rangle$ en $P$, con el orden $O\le O'$ si existen $p\in O$ y $p'\in O'$ con $p\le p'$.
+\end{prop}
+\begin{proof}
+Por el Teorema \ref{teo:reticulo} basta contar las órbitas de $G$ sobre $\J(P)$, y por el lema de Burnside su número es $\frac{1}{|G|}\sum_\gamma|\mathrm{Fix}(\gamma)|$, donde $\mathrm{Fix}(\gamma)$ es el conjunto de ideales $I$ con $\gamma(I)=I$. Falta ver que la relación del enunciado es un orden y que $\mathrm{Fix}(\gamma)\cong\J(P/\langle\gamma\rangle)$.
+
+\emph{Es un orden.} Es reflexiva. Es transitiva: si $p\le p'$ con $p\in O$, $p'\in O'$, y $q'\le q''$ con $q'\in O'$, $q''\in O''$, entonces $q'=\gamma^jp'$ para algún $j$, y $\gamma^jp\le\gamma^jp'=q'\le q''$ con $\gamma^jp\in O$. Es antisimétrica: si $O\le O'$ y $O'\le O$, trasladando como antes se obtienen $p\in O$, $p'\in O'$ y un $j$ con $p\le p'\le\gamma^jp$. Si fuera $p<\gamma^jp$, aplicando $\gamma^j$ repetidamente tendríamos $p<\gamma^jp<\gamma^{2j}p<\cdots$, imposible porque $\gamma$ tiene orden finito y $\gamma^{rj}p=p$ para algún $r\ge1$. Luego $p=\gamma^jp$, $p=p'$ y $O=O'$.
+
+\emph{Ideales fijos.} Un subconjunto $I\subseteq P$ es fijo por $\gamma$ si y solo si es unión de órbitas de $\langle\gamma\rangle$. Una tal unión es un ideal de $P$ si y solo si el conjunto de órbitas que contiene es un ideal de $P/\langle\gamma\rangle$: si $I$ es un ideal, $O'\subseteq I$ y $O\le O'$, hay $p\in O$ por debajo de un elemento de $I$, luego $p\in I$ y $O\subseteq I$; recíprocamente, si el conjunto de órbitas es un ideal y $q\le p\in I$, la órbita de $q$ está por debajo de la de $p$, luego $q\in I$.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+$S\times T$ & $\sh(S,T)$ & $|G|=|\Aut V(S)|\,|\Aut V(T)|$ & órbitas\\
+\midrule
+$St_2\times St_2$ & 50 & 4 & 22\\
+$St_3\times St_2$ & 206 & 12 & 42\\
+$St_3\times St_3$ & 1458 & 36 & 108\\
+$B_2\times L_3$ & 30 & 2 & 20\\
+$B_2\times L_4$ & 55 & 2 & 35\\
+$B_3\times L_2$ & 222 & 8 & 66\\
+Anexo A del trabajo & 296 & 4 & 99\\
+\bottomrule
+\end{tabular}
+\caption{Shuffles salvo automorfismos (\texttt{scripts/shuffle\_poset.py}; Burnside y formas canónicas coinciden), con $St_m=C_m[C_1,\dots,C_1]$. En todos estos ejemplos los subárboles hermanos con el mismo conjunto ordenado de vértices son isomorfos, de modo que $G$ es también la imagen de $\Aut S\times\Aut T$.}
+\end{table}
+
+\input{biblio}
+
+\end{document}

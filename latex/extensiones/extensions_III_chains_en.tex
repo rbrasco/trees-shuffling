@@ -1,0 +1,739 @@
+% Part III: English translation of extensiones_III_cadenas.tex (Spanish master).
+% The six documents (0, I-V) are built with scripts/build_papers.sh; references between them use xr-hyper.
+% Any change to the Spanish version must be mirrored here in the same commit (see REBUILD_NOTES.md).
+\documentclass[11pt,a4paper]{article}
+\input{idioma_en}
+\input{preamble}
+\externaldocument[0-]{extensions_0_overview_en}[extensions_0_overview_en.pdf]
+\externaldocument[I-]{extensions_I_lattice_en}[extensions_I_lattice_en.pdf]
+\externaldocument[II-]{extensions_II_ranks_en}[extensions_II_ranks_en.pdf]
+\externaldocument[IV-]{extensions_IV_sperner_en}[extensions_IV_sperner_en.pdf]
+\externaldocument[V-]{extensions_V_associativity_en}[extensions_V_associativity_en.pdf]
+\prefijoparte{III}
+
+\title{The tensor product of dendroidal sets: extensions\\[4pt] \Large Part III: Maximal chains and correlation\thanks{English translation of the Spanish version (\texttt{extensiones\_III\_cadenas.tex}); both are kept in sync in the same repository commit, and the Spanish version is authoritative.}}
+\author{Roger Brascó Garcés}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Part~III of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
+
+The maximal chains of the lattice of shuffles are in bijection with the linear extensions of $V(S)^{\op}\times V(T)$ (Proposition~\ref{prop:cadenas}). This part studies their number $e(S,T)$: a path model for star against linear tree (Theorem~\ref{teo:caminos}) and the formula for $e(St_a,L_2)$ (Theorem~\ref{teo:estrellaL2}), the growth rate of $e(S,L_n)$ (Theorem~\ref{teo:gamma}), and the positive correlation of rows and columns (Theorem~\ref{teo:correlacion}), which holds for any two finite posets (Theorem~\ref{teo:correlacion2}), with its discrete version (Theorem~\ref{teo:correlacion2disc}) and the symmetric version beyond the arborescent class (Conjecture~\ref{conj:simetrica3}).
+\end{abstract}
+
+\etiquetaparte{III}{sec:cadenas}
+\tableofcontents
+
+\section{Maximal chains}
+
+
+\begin{prop}[Maximal chains]\label{prop:cadenas}
+The maximal chains $R_1\lessdot R^{(1)}\lessdot\dots\lessdot R_N$ of the shuffle lattice, that is, the sequences of $n_Sn_T$ simple exchanges leading from $R_1$ to $R_N$, are in bijection with the linear extensions of the poset $V(S)^{\op}\times V(T)$. If $S=L_a$ and $T=L_b$ are linear, their number is that of the standard Young tableaux of the $a\times b$ rectangle, given by the hook length formula
+$$e(L_a,L_b)=\frac{(ab)!}{\prod_{i=1}^{a}\prod_{j=1}^{b}(i+j-1)}.$$
+\end{prop}
+\begin{proof}
+This is the well-known general fact that the maximal chains of $\J(P)$ are the linear extensions of $P$ \cite[\S3.5]{Sta12}; we recall it. Let $M=|P|=n_Sn_T$. By Corollary \ref{I-cor:reticulo}(ii), a maximal chain is a sequence of ideals $\emptyset=B_0\subset B_1\subset\dots\subset B_{M}=P$ in which each $B_k$ adds a single element $p_k$ to $B_{k-1}$. Since $B_k$ is an ideal, $p_k$ is minimal in $P\setminus B_{k-1}$, so $p_1,\dots,p_M$ is a linear extension of $P$; conversely, the initial segments of a linear extension are ideals and form a maximal chain. For linear trees $P$ is the product of two chains $[a]\times[b]$, whose linear extensions are the standard tableaux of the rectangle, and the Frame--Robinson--Thrall hook length formula gives their number: the hook of the cell $(i,j)$ of the rectangle has length $(a-i)+(b-j)+1$, which after reindexing runs over $i+j-1$.
+\end{proof}
+
+The number $e(S,T)$ of maximal chains is computed by dynamic programming on the Hasse diagram (the number of paths from $R_1$ to each $R$ is the sum of those of the shuffles that $R$ covers): it equals $2$ for the six-shuffle example ($=e(L_2,L_2)$, with $4!/(1\cdot2\cdot2\cdot3)=2$), $16$ for Example 4.6, $1064$ for $St_2\otimes St_2$ ($50$ shuffles) and $4\,634\,056$ for the example of Appendix A. Unlike $F_{S,T}$, the $q$-recursion does not provide a direct recursion for $e(S,T)$: a maximal chain begins in the first summand of \eqref{II-eq:qrec} (white root) and ends in the second (black root), and the exchanges of the row $V(S)\times\{r_T\}$ are interleaved with those of the subtrees, so that the two alternatives in the proof do not separate the chains.
+
+In what follows we write $P_{S,T}=V(S)^{\op}\times V(T)$, so that $(v,w)\le(v',w')$ if and only if $v'\le v$ in $V(S)$ and $w\le w'$ in $V(T)$, and $[n]=V(L_n)$; $C$ is the one-vertex tree. The values in this section are reproduced with \fichero{scripts/shuffle_chains.py}.
+
+\begin{prop}[General properties]\label{prop:cadenasgen}
+For arbitrary trees $S$ and $T$:
+\begin{enumerate}[{\rm (i)}]
+\item $e(S,T)=e(T,S)$.
+\item $e(S,C)=n_S!\big/\prod_{v\in V(S)}h_v$, with $h_v=|\{v'\in V(S):v'\ge v\}|$ (Knuth's hook length formula \cite[\S5.1.4, ex.~20]{Knu73}).
+\item $e(S,T)\ge e(T,C)\,e(S,C)^{n_T}$ and $e(S,T)\ge e(S,C)\,e(T,C)^{n_S}$.
+\item $e(S,L_{m+n})\ge e(S,L_m)\,e(S,L_n)$. Consequently the limit $\gamma(S)=\lim_n e(S,L_n)^{1/n}$ exists, and $e(S,C)\le\gamma(S)\le n_S^{\,n_S}$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+(i) The map $(v,w)\mapsto(w,v)$ is an isomorphism from $P_{S,T}^{\op}=V(S)\times V(T)^{\op}$ onto $P_{T,S}$, and reversing a linear extension of $P_{S,T}$ gives one of $P_{S,T}^{\op}$. This is the numerical version of the inversion law (Corollary \ref{II-cor:inversion}).
+
+(ii) $P_{S,C}\cong V(S)^{\op}$, which has the same linear extensions, reversed, as $V(S)$. By induction: if $S=C_m[S_1,\dots,S_m]$, the root goes first, and the linear extensions of the disjoint union $V(S_1)\sqcup\dots\sqcup V(S_m)$ are the interleavings of extensions of each component, so $e(S,C)=\binom{n_S-1}{n_{S_1},\dots,n_{S_m}}\prod_i e(S_i,C)$, and the formula follows because $h_{r_S}=n_S$.
+
+(iii) Fix a linear extension $w_1,\dots,w_{n_T}$ of $V(T)$ and, for each $k$, a linear extension $\sigma_k$ of $V(S)^{\op}$. The sequence that runs through the row $V(S)\times\{w_1\}$ in the order $\sigma_1$, then the row of $w_2$ in the order $\sigma_2$, etc., is a linear extension of $P_{S,T}$: if $(v,w_i)<(v',w_j)$, then $w_i\le w_j$, so $i<j$, or else $i=j$ and $v$ precedes $v'$ in $\sigma_i$. Distinct data give distinct sequences, and there are $e(T,C)\,e(S,C)^{n_T}$ data. The second inequality is the first applied to $(T,S)$, together with (i).
+
+(iv) Concatenating a linear extension of $V(S)^{\op}\times[m]$ with one of $V(S)^{\op}\times[n]$, shifting the second coordinate of the latter by $m$, gives injectively a linear extension of $V(S)^{\op}\times[m+n]$ (no relation goes from an element with second coordinate $>m$ to one with second coordinate $\le m$). Thus $\log e(S,L_n)$ is superadditive, and Fekete's lemma gives the existence of the limit (which is the supremum of $e(S,L_n)^{1/n}$). The lower bound is (iii) with $T=L_n$, since $e(L_n,C)=1$. For the upper bound, each $\{v\}\times[n]$ is a chain, so a linear extension is determined by the word $v_1v_2\cdots v_{nn_S}$ of its first coordinates, in which each vertex appears $n$ times; there are $(nn_S)!/(n!)^{n_S}\le n_S^{\,nn_S}$ such words.
+\end{proof}
+
+\paragraph{Stars versus linear trees.} The simplest case after two linear trees is that of a star against a linear tree, which contains Example 4.6 of the thesis ($e(L_2,St_2)=16$). Let $\mathrm{Exc}_a(n)$ be the set of paths in $\mathbb N^a$ of length $(a+1)n$ that start and end at the origin, with steps in $\{e_1,\dots,e_a,-(e_1+\dots+e_a)\}$ ($e_i$ the canonical basis vectors). For $a=2$ these are, traversed backwards, the \emph{Kreweras excursions} of the quadrant (whose steps are $(-1,0)$, $(0,-1)$ and $(1,1)$); reversing the direction of traversal is a bijection between excursions.
+
+\begin{teo}[Path model]\label{teo:caminos}
+$e(St_a,L_n)=e(L_n,St_a)=|\mathrm{Exc}_a(n)|$ for all $a,n\ge1$.
+\end{teo}
+\begin{proof}
+Let $\ell_1,\dots,\ell_a$ be the maximal vertices of $St_a$ and $r$ its root, so that in $V(St_a)^{\op}$ the $\ell_i$ are minimal and lie below $r$. The elements of $P=V(St_a)^{\op}\times[n]$ are the $(\ell_i,k)$ and the $(r,k)$, $1\le k\le n$, and the cover relations are $(x,k)\lessdot(x,k+1)$ and $(\ell_i,k)\lessdot(r,k)$. As in Proposition \ref{prop:cadenasgen}(iv), a linear extension of $P$ is a word in the alphabet $\{1,\dots,a,r\}$ with $n$ occurrences of each letter, whose $k$-th occurrence of the letter $x$ is the element $(x,k)$; and such a word is a linear extension if and only if, for each $k$ and $i$, the $k$-th $r$ comes after the $k$-th $i$ (the other relations follow by transitivity), that is, if in every prefix the number of letters $r$ does not exceed the number of letters $i$, for each $i$. Associating to the letter $i$ the step $e_i$ and to the letter $r$ the step $-(e_1+\dots+e_a)$, the position after a prefix is the vector $(\#i-\#r)_i$, and the condition says that the path does not leave $\mathbb N^a$. Conversely, a path in $\mathrm{Exc}_a(n)$ ends at the origin, so it has $\#i=\#r$ for all $i$, and since it has length $(a+1)n$, each letter appears $n$ times. The first equality is Proposition \ref{prop:cadenasgen}(i).
+\end{proof}
+
+\begin{corol}\label{cor:kreweras}
+\begin{enumerate}[{\rm (i)}]
+\item $e(St_1,L_n)=\frac{1}{n+1}\binom{2n}{n}$, the Catalan number ($St_1=L_2$, and this is the $2\times n$ case of Proposition \ref{prop:cadenas}).
+\item For $n\ge1$,
+$$e(St_2,L_n)=e(L_n,St_2)=\frac{4^n\,(3n)!}{(n+1)!\,(2n+1)!}=\frac{4^n}{(n+1)(2n+1)}\binom{3n}{n},$$
+that is, $2,16,192,2816,46592,\dots$
+\item $\gamma(St_1)=4$ and $\gamma(St_2)=27$; in both cases $\gamma(S)=n_S^{\,n_S}$, the upper bound of Proposition \ref{prop:cadenasgen}(iv) (Theorem \ref{teo:gamma} proves this for every tree).
+\end{enumerate}
+\end{corol}
+\begin{proof}
+(i) By Theorem \ref{teo:caminos} these are the Dyck paths of length $2n$. (ii) By Theorem \ref{teo:caminos}, it is the number of Kreweras excursions of length $3n$, which was computed by Kreweras \cite{Kre65}; see \cite{BM05} for a more elementary proof and the generating function. The script verifies it for $n\le10$. (iii) By Stirling's formula, $\binom{2n}{n}^{1/n}\to4$ and $\binom{3n}{n}^{1/n}\to27/4$.
+\end{proof}
+
+For $a\ge3$ there does not seem to be a product formula: $e(St_3,L_3)=24\,444=2^2\cdot3^2\cdot7\cdot97$, and since $97>12=|P_{St_3,L_3}|$, $e(St_3,L_3)$ is not of the form $12!/m$ with $m$ an integer, as any hook length formula would give; the following values, $e(St_3,L_4)=2\,738\,592=2^5\cdot3^2\cdot37\cdot257$ and $e(St_3,L_5)=361\,998\,432=2^5\cdot3^2\cdot1\,256\,939$, also have prime factors larger than $|P|$. In contrast, for $n=2$ there is a closed formula for all $a$.
+
+\begin{teo}\label{teo:estrellaL2}
+$e(St_a,L_2)=e(L_2,St_a)=2^a\,(a!)^2$ for all $a\ge0$ (with $St_0=C$); that is, $e(C,L_2)=1$ and $e(St_a,L_2)=2a^2\,e(St_{a-1},L_2)$. The values are $1,2,16,288,9216,460800,\dots$; the second is $e(L_2,L_2)$ and the third is that of Example 4.6 of the thesis.
+\end{teo}
+\begin{proof}
+Let $P_a=V(St_a)^{\op}\times[2]$, with the notation of the proof of Theorem \ref{teo:caminos}: $(\ell_i,1)<(\ell_i,2)$, $(\ell_i,1)<(r,1)<(r,2)$ and $(\ell_i,2)<(r,2)$. The element $(r,2)$ is the maximum and always occupies the last place, and the minimal elements are the $(\ell_i,1)$. For $a=0$, $P_0$ is a chain and $e=1$. Let $a\ge1$ and $\lambda$ a linear extension of $P_a$; its first element is $(\ell_i,1)$ for a unique $i$. Deleting $(\ell_i,1)$ and $(\ell_i,2)$ from $\lambda$ gives a linear extension $\mu$ of $P_a\setminus\{(\ell_i,1),(\ell_i,2)\}\cong P_{a-1}$, and $\lambda$ is determined by $\mu$, by $i$ and by the position of $(\ell_i,2)$. Conversely, given a linear extension $\mu$ of $P_{a-1}$ (with indices different from $i$), an index $i$ and one of the $2a$ gaps of $\mu$ before its last element $(r,2)$ ($\mu$ has $2a$ elements), placing $(\ell_i,1)$ at the head and inserting $(\ell_i,2)$ in that gap gives a linear extension of $P_a$: $(\ell_i,1)$ is minimal and precedes everything, and $(\ell_i,2)$ only has to come after $(\ell_i,1)$ and before $(r,2)$. The two constructions are inverse to each other, so $e(St_a,L_2)=a\cdot2a\cdot e(St_{a-1},L_2)$.
+\end{proof}
+
+It can also be seen by summing: in the dual $V(St_a)\times[2]$ the minimum $(r,1)$ goes first, and only elements $(\ell_i,1)$ can go before $(r,2)$; if $k$ of them precede $(r,2)$, what follows consists of $a-k$ two-element chains and $k$ points, so
+$$e(St_a,L_2)=\sum_{k=0}^a\frac{a!}{(a-k)!}\cdot\frac{(2a-k)!}{2^{a-k}},$$
+and the equality with $2^a(a!)^2$ is the classical identity $\sum_{j=0}^a\binom{a+j}{j}2^{-j}=2^a$ (with $j=a-k$). The formalization follows a third route, which lends itself to an induction on the program that counts linear extensions element by element: identifying the number of linear extensions above each ideal.
+
+\begin{lema}\label{lema:E2E3}
+Let $E_3(u,v)$ be the number of linear extensions of the disjoint union of $u$ two-element chains and $v$ points, and $E_2(u,w)$ that of the poset obtained by adding to the disjoint union of $u$ two-element chains and $w$ points an element $\rho$ below the $u$ maxima of the chains and the $w$ points. Then:
+\begin{enumerate}[{\rm (i)}]
+\item $E_3(0,0)=1$, $E_3(u,v)=u\,E_3(u-1,v+1)+v\,E_3(u,v-1)$; $E_2(0,w)=E_3(0,w)$ and $E_2(u,w)=E_3(u,w)+u\,E_2(u-1,w+1)$ if $u\ge1$;
+\item $2^u\,E_3(u,v)=(2u+v)!$;
+\item $E_2(u+1,0)=(u+1)(2u+2)\,E_2(u,0)$ and $E_2(u+1,w+1)=(w+1)\,E_2(u+1,w)+(u+1)(2u+w+3)\,E_2(u,w+1)$;
+\item $E_2(a,0)=2^a(a!)^2=e(St_a,L_2)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) This is the recursion on the first element: in $E_3$ one starts with the minimum of a chain (whose maximum becomes a point) or with a point; in $E_2$, with $\rho$ (and the disjoint union remains) or with the minimum of a chain, whose maximum becomes a point above $\rho$. (ii) By induction with (i): $u(2u+v-1)!/2^{u-1}+v(2u+v-1)!/2^u=(2u+v)!/2^u$. (iii) This is the recursion on the last element, which is a maximal element: a point above $\rho$ ($w+1$ cases, and $E_2(u+1,w)$ remains), or the maximum of a chain ($u+1$ cases); in the second case the minimum of that chain becomes isolated and can occupy any of the $2u+w+3$ gaps of a linear extension of the remaining $2u+w+2$ elements, which form the poset of $E_2(u,w+1)$. If there are no points, the last element is the maximum of one of the $u+1$ chains, and the same argument, with $2u+2$ gaps for the remaining $2u+1$ elements, gives the first formula. (iv) By (iii), $E_2(a,0)=\prod_{u=0}^{a-1}(u+1)(2u+2)=2^a(a!)^2$. For the second equality, in $V(St_a)\times[2]$ (the dual of $P_a$, with the same number of linear extensions) the minimum $(r,1)$ goes first, and what remains is the poset of $E_2(a,0)$, with $\rho=(r,2)$ and the chains $(\ell_i,1)<(\ell_i,2)$.
+\end{proof}
+
+In the formalization (\S\ref{0-sec:verificacion}), (iii) is obtained not combinatorially but from (i) and (ii) by a purely arithmetic induction on $u$, and (i) is read off the admissible sets of $(St_a,L_2)$: the number of linear extensions above each one is a value of $E_2$ or $E_3$ determined by how many cells of each type it contains.
+
+\paragraph{Other data.} For two stars, $e(St_a,St_b)$ equals
+$$\begin{array}{c|ccccc}
+a\backslash b&1&2&3&4&5\\\hline
+1&2&16&288&9216&460800\\
+2&16&1064&243120&133119168&143422540800\\
+3&288&243120&1086019200&15749191293696&\\
+\end{array}$$
+(the row $a=1$ is Theorem \ref{teo:estrellaL2}, since $St_1=L_2$); $1064=2^3\cdot7\cdot19$ is the value for $St_2\otimes St_2$ quoted above, and $243120=2^4\cdot3\cdot5\cdot1013$ already has a prime factor larger than $|P_{St_2,St_3}|=12$. Nor does $e(S,L_2)$ admit a hook length formula in general: if $S$ is the four-vertex tree formed by the root, one child with no children and another child with one child, $e(S,L_2)=91=7\cdot13$, with $13>|P_{S,L_2}|=8$.
+
+\section{The growth rate}
+
+The upper bound $\gamma(S)\le n_S^{\,n_S}$ of Proposition \ref{prop:cadenasgen}(iv) is an equality for linear trees (by the hook length formula, $e(L_m,L_n)=(mn)!/\prod_{i,j}(i+j-1)=m^{mn+o(n)}$ for fixed $m$) and for $St_1$ and $St_2$ (Corollary \ref{cor:kreweras}). We prove that it always is (Theorem \ref{teo:gamma}), and that the lower bound of Proposition \ref{prop:cadenasgen}(iii) can be strengthened (Proposition \ref{prop:cadenasprod} and, more strongly, Corollary \ref{cor:correlacion}). For a vertex $v$ other than the root we write $p(v)$ for its parent (the vertex immediately below in $V(S)$) and $\delta(v)$ for its depth ($\delta(r_S)=0$, $\delta(v)=\delta(p(v))+1$), and $\Delta_S=\max_v\delta(v)$ (that is, $\Delta_S=h_S-1$). The values in this step are reproduced with \fichero{scripts/shuffle_growth.py}.
+
+\begin{lema}\label{lema:palabras}
+Let $S$ be a tree with $m=n_S$ vertices. We say that $x\in\mathbb N^{V(S)}$ is \emph{valid} if $x(v)\ge x(p(v))$ for all $v\ne r_S$. Then $e(S,L_n)$ is the number of words in the alphabet $V(S)$ with $n$ occurrences of each letter such that the multiplicity vector $x_u=(|u|_v)_v$ of every prefix $u$ is valid.
+\end{lema}
+\begin{proof}
+This is the argument of Proposition \ref{prop:cadenasgen}(iv) and of Theorem \ref{teo:caminos}. The cover relations of $V(S)^{\op}\times[n]$ are $(v,k)\lessdot(v,k+1)$ and $(v,k)\lessdot(p(v),k)$. Since each $\{v\}\times[n]$ is a chain, a linear extension is a word with $n$ occurrences of each letter whose $k$-th occurrence of $v$ is $(v,k)$, and the word is a linear extension if and only if, for all $v\ne r_S$ and all $k$, the $k$-th occurrence of $p(v)$ comes after the $k$-th occurrence of $v$; that is, if in every prefix there are at least as many $v$'s as $p(v)$'s.
+\end{proof}
+
+The unrestricted words with $k$ occurrences of each of $m$ letters number
+$$M_m(k)=\binom{mk}{k,\dots,k}=\frac{(mk)!}{(k!)^m}.$$
+In particular $e(S,L_n)\le M_m(n)\le m^{mn}$ (the second inequality because $M_m(n)$ is one of the summands of the multinomial expansion of $(1+\dots+1)^{mn}$), which is the upper bound of Proposition \ref{prop:cadenasgen}(iv).
+
+\begin{teo}\label{teo:gamma}
+Let $S$ be a tree with $m=n_S$ vertices and $\Delta=\Delta_S$.
+\begin{enumerate}[{\rm (i)}]
+\item For all $k\ge1$ and $N\ge0$, $e(S,L_{k(N+\Delta)})\ge M_m(k)^N$.
+\item For all $m\ge1$ and $k\ge0$, $m^{mk}\le(mk+1)^{m-1}M_m(k)$.
+\item $\gamma(S)=n_S^{\,n_S}$. Explicitly, $n_S^{\,n_S}(n_Sk+1)^{-(n_S-1)/k}\le\gamma(S)\le n_S^{\,n_S}$ for all $k\ge1$, and $e(S,L_n)=n_S^{\,n_Sn-O(\sqrt n\log n)}$, with a constant in the $O$ depending on $n_S$ and $\Delta_S$.
+\end{enumerate}
+\end{teo}
+
+The idea of (i) is that a word whose multiplicity vector stays at distance less than $k$ from the diagonal is valid if each vertex has a lead of $k\,\delta(v)$ over the root; words that advance in blocks in which each letter appears exactly $k$ times satisfy the first condition, and the lead is achieved by making each vertex start moving $\delta(v)$ blocks before the root, that is, with a staircase.
+
+\begin{proof}
+(i) Let $K=N+\Delta$ and, for $j\ge0$ and $v\in V(S)$,
+$$s_j(v)=k\cdot\min\big(K,\ \max(0,\ j+\delta(v)-\Delta)\big).$$
+Thus $s_0=0$ (since $\delta(v)\le\Delta$), $s_{K+\Delta}=(kK,\dots,kK)$, $s_j\le s_{j+1}$, and each coordinate goes from $s_j$ to $s_{j+1}$ either unchanged or increasing by exactly $k$: the vertex $v$ moves at the steps $\Delta-\delta(v)\le j<\Delta-\delta(v)+K$.
+
+\emph{Every box is valid:} if $s_j\le x\le s_{j+1}$, then $x$ is valid. Indeed, for $v\ne r_S$ we have $\delta(v)=\delta(p(v))+1$, so $j+\delta(v)-\Delta=(j+1)+\delta(p(v))-\Delta$ and
+$$x(v)\ge s_j(v)=s_{j+1}(p(v))\ge x(p(v)).$$
+
+\emph{The central boxes are full:} if $\Delta\le j<K$, every vertex moves at step $j$, because $0\le j+\delta(v)-\Delta\le j<K$; that is, $s_{j+1}-s_j=(k,\dots,k)$.
+
+Now choose, for each $j<K+\Delta$, a word $w_j$ with $s_{j+1}(v)-s_j(v)$ occurrences of each letter $v$, and let $w=w_0w_1\cdots w_{K+\Delta-1}$. It has $kK$ occurrences of each letter, and the multiplicity vector of a prefix $w_0\cdots w_{j-1}u$, with $u$ a prefix of $w_j$, lies between $s_j$ and $s_{j+1}$, hence is valid. By Lemma \ref{lema:palabras}, $w$ is a linear extension of $V(S)^{\op}\times[kK]$. The $w_j$ can be recovered from $w$ by cutting at the lengths $\sum_v s_j(v)$, so distinct choices give distinct words. For each of the $N$ central steps $\Delta\le j<K$ there are $M_m(k)$ choices of $w_j$, and for the others at least one; hence $e(S,L_{kK})\ge M_m(k)^N$.
+
+(ii) First, for $j\ge1$, $k\ge0$ and $N=(j+1)k$,
+\begin{equation}\label{eq:termmax}
+(j+1)^N\le(N+1)\binom Nk j^{jk}.
+\end{equation}
+By the binomial theorem, $(j+1)^N=\sum_{i=0}^N t_i$ with $t_i=\binom Ni j^{N-i}$. For $i<N$ we have $t_{i+1}\,j(i+1)=t_i\,(N-i)$, and $N-i-j(i+1)=(j+1)(k-i)-j$ is $\ge1$ if $i<k$ and $\le-j\le0$ if $i\ge k$. Hence $t_0\le\dots\le t_k\ge t_{k+1}\ge\dots\ge t_N$, each of the $N+1$ summands is at most $t_k=\binom Nk j^{jk}$, and \eqref{eq:termmax} follows. Now (ii) is proved by induction on $m$. For $m=1$ it is the equality $1=M_1(k)$. If it holds for $m\ge1$, since $M_{m+1}(k)=\binom{(m+1)k}{k}M_m(k)$, \eqref{eq:termmax} with $j=m$ gives
+\begin{align*}
+(m+1)^{(m+1)k}&\le\big((m+1)k+1\big)\tbinom{(m+1)k}{k}m^{mk}\\
+&\le\big((m+1)k+1\big)\tbinom{(m+1)k}{k}(mk+1)^{m-1}M_m(k)\\
+&\le\big((m+1)k+1\big)^mM_{m+1}(k).
+\end{align*}
+
+(iii) Since $\gamma(S)=\sup_ne(S,L_n)^{1/n}$, (i) gives $\gamma(S)\ge M_m(k)^{N/(k(N+\Delta))}$ for all $N$, and letting $N\to\infty$, $\gamma(S)\ge M_m(k)^{1/k}$, which by (ii) is at least $m^m(mk+1)^{-(m-1)/k}$. This bound tends to $m^m$ as $k\to\infty$, and the upper one is that of Proposition \ref{prop:cadenasgen}(iv). For the uniform estimate, given $n\ge(\Delta+1)^2$ let $k=\lceil\sqrt n\,\rceil$ and write $n=k(N+\Delta)+r$ with $0\le r<k$ and $N\ge0$. By supermultiplicativity, $e(S,L_n)\ge e(S,L_{k(N+\Delta)})\,e(S,L_r)\ge e(S,L_{k(N+\Delta)})$, and by (i) and (ii), using $n-k(\Delta+1)<kN\le n$,
+\begin{align*}
+\log e(S,L_n)&\ge N\big(mk\log m-(m-1)\log(mk+1)\big)\\
+&\ge mn\log m-mk(\Delta+1)\log m-(m-1)\tfrac nk\log(mk+1),
+\end{align*}
+which is $mn\log m-O(\sqrt n\log n)$, with a constant depending on $m$ and $\Delta$.
+\end{proof}
+
+In Lean the uniform estimate is formalized, in the word model of Lemma \ref{lema:palabras}, with a variant of this argument ($k=\lfloor\sqrt n\rfloor$, complete blocks and a remainder absorbed by supermultiplicativity, for $n\ge\max(1,\Delta)$ instead of $n\ge(\Delta+1)^2$) and an explicit error term: if $n_S\ge2$, $n_S^{\,n_Sn-E(n)}\le e(S,L_n)\le n_S^{\,n_Sn}$ with $E(n)=n_S\bigl(\lfloor\sqrt n\rfloor+2\bigr)\bigl(2\Delta_S+1+\lceil\log_{n_S}(n_Sn+1)\rceil\bigr)$, a bound that is trivial while $E(n)\ge n_Sn$ (for $St_2$, $E(100)=324\ge300$ and $E(1000)=1089<3000$) (Table~\ref{0-tab:lean}).
+
+\begin{obs}\label{obs:gammageneral}
+\begin{enumerate}[{\rm (i)}]
+\item The proof does not use that $V(S)$ is a tree: for a finite poset $Q$ with $m$ elements, the number of linear extensions of $Q\times[n]$ is $m^{mn-O(\sqrt n\log n)}$. It suffices to replace the depth $\delta$ by any function $\varphi\colon Q\to\{0,\dots,\Delta\}$ that is strictly increasing in the sense that $\varphi(a)>\varphi(b)$ whenever $a$ has to come before $b$ (for example, the length of the longest chain starting at the element); the inequality $x(a)\ge s_j(a)\ge s_{j+1}(b)\ge x(b)$ only uses $\varphi(a)\ge\varphi(b)+1$.
+\item The true correction is polynomial: for $St_1$ and $St_2$, $e(S,L_n)$ is of the order of $n_S^{\,n_Sn}n^{-3/2}$ and $n_S^{\,n_Sn}n^{-5/2}$ (Corollary \ref{cor:kreweras}), and for $L_m$, of $m^{mn}n^{-(m^2-1)/2}$ (hook length formula). In general, by Lemma \ref{lema:palabras}, $e(S,L_n)/m^{mn}$ is the probability that the random walk in $\mathbb Z^{V(S)}$ that at each step adds $1$ to a uniformly chosen coordinate stays in the cone of valid vectors and ends on the diagonal. This walk has drift $\frac1m(1,\dots,1)$, but in the coordinates $y(v)=x(v)-x(p(v))$, $v\ne r_S$ (or, equivalently, projected onto the hyperplane $\sum_vx_v=0$), it is a zero-drift walk in a convex polyhedral cone, the orthant $\{y\ge0\}$, and the final condition is to return to the origin. By the local limit theorems of Denisov and Wachtel for walks in cones \cite{DW15}, one expects an order $n^{-\alpha}$ with $\alpha$ determined by the cone and the covariance of the steps; but those theorems assume strong aperiodicity, and this walk is periodic (it only returns to the origin after a number of steps that is a multiple of $m$), so we do not apply them. The polynomial order is only proved here for $St_1$, $St_2$ and $L_m$; Theorem \ref{teo:gamma} only needs the elementary estimate (i)--(ii).
+\end{enumerate}
+\end{obs}
+
+\section{A lower bound between two trees}
+
+For a forest $F$ (disjoint union of trees $T_1,\dots,T_r$, possibly empty) we write $V(F)=V(T_1)\sqcup\dots\sqcup V(T_r)$, $n_F=\sum_in_{T_i}$, $e(F,C)$ for the number of linear extensions of $V(F)$ and $e(S,F)$ for that of $V(S)^{\op}\times V(F)$; if $F=\emptyset$ both equal $1$. The components $\eta$ contribute no vertices and change no factor, so we assume there are none. If $T=C_r[T_1,\dots,T_r]$, we write $T-r_T$ for the forest $T_1\sqcup\dots\sqcup T_r$.
+
+\begin{prop}\label{prop:cadenasprod}
+For every tree $S$ and every forest $T$,
+$$e(S,T)\ge e(S,C)^{n_T}\,e(T,C)^{n_S}.$$
+In particular the inequality holds for two trees, and strengthens Proposition \ref{prop:cadenasgen}(iii).
+\end{prop}
+
+\begin{lema}\label{lema:bosques}
+\begin{enumerate}[{\rm (i)}]
+\item If $F=T_1\sqcup\dots\sqcup T_r$, then
+$$e(S,F)=\binom{n_Sn_F}{n_Sn_{T_1},\dots,n_Sn_{T_r}}\prod_{i=1}^re(S,T_i),$$
+$$e(F,C)=\binom{n_F}{n_{T_1},\dots,n_{T_r}}\prod_{i=1}^re(T_i,C).$$
+\item For $a\ge0$ and $n=n_1+\dots+n_r$, $\binom{an}{an_1,\dots,an_r}\ge\binom{n}{n_1,\dots,n_r}^a$.
+\item If $T\ne\eta$ is a tree, $e(S,T)\ge e(S,C)\,e(S,T-r_T)$ and $e(T,C)=e(T-r_T,C)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+(i) $V(S)^{\op}\times V(F)$ is the disjoint union of the $V(S)^{\op}\times V(T_i)$, which have $n_Sn_{T_i}$ elements, and the linear extensions of a disjoint union are the interleavings of linear extensions of the components. The same holds for $V(F)$.
+
+(ii) The coefficient $\binom{n}{n_1,\dots,n_r}$ counts the words of length $n$ with $n_i$ occurrences of the letter $i$, and concatenating $a$ of them gives, injectively, a word of length $an$ with $an_i$ occurrences of each $i$.
+
+(iii) The root $r_T$ is the minimum of $V(T)$, so the row $R=V(S)^{\op}\times\{r_T\}$ is an ideal of $P_{S,T}$: if $(v',w')\le(v,r_T)$, then $w'\le r_T$, that is, $w'=r_T$. Its complement is $V(S)^{\op}\times V(T-r_T)$. A linear extension of $R\cong V(S)^{\op}$ followed by one of $V(S)^{\op}\times V(T-r_T)$ is a linear extension of $P_{S,T}$ (no element of $R$ is above one of the complement, because $R$ is an ideal), and distinct data give distinct extensions. The equality is that $r_T$ goes first in every linear extension of $V(T)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition \ref{prop:cadenasprod}]
+By induction on $n_T$. If $T=\emptyset$, both sides equal $1$. If $T$ is a tree, by Lemma \ref{lema:bosques}(iii) and the induction hypothesis applied to the forest $T-r_T$, which has $n_T-1$ vertices,
+$$e(S,T)\ge e(S,C)\,e(S,C)^{n_T-1}e(T-r_T,C)^{n_S}=e(S,C)^{n_T}e(T,C)^{n_S}.$$
+If $T=T_1\sqcup\dots\sqcup T_r$ with $r\ge2$ (each $T_i$ with fewer vertices than $T$), by Lemma \ref{lema:bosques}(i), (ii) with $a=n_S$, and the induction hypothesis,
+\begin{align*}
+e(S,T)&\ge\binom{n_T}{n_{T_1},\dots,n_{T_r}}^{n_S}\prod_ie(S,C)^{n_{T_i}}e(T_i,C)^{n_S}\\
+&=e(S,C)^{n_T}\Big(\binom{n_T}{n_{T_1},\dots,n_{T_r}}\prod_ie(T_i,C)\Big)^{n_S}=e(S,C)^{n_T}e(T,C)^{n_S}.\qedhere
+\end{align*}
+\end{proof}
+
+The proof only uses of $S$ that $V(S)$ is a finite poset; of $T$ it uses that $V(T)$ is a forest with the roots at the bottom. The script checks the three steps (the formula of (i), the inequality of (iii) and the statement) on the $368$ ordered pairs of trees with at most $6$ vertices each and $n_Sn_T\le20$. Corollary \ref{cor:correlacion} improves it by the factor $(n_Sn_T)!\big/\big((n_S!)^{n_T}(n_T!)^{n_S}\big)\ge1$ and contains it, also with $S$ replaced by an arbitrary finite poset (Remark \ref{obs:correlacion2}(iv)); we keep the Proposition because its proof is injective and elementary.
+
+\begin{obs}\label{obs:correlacion}
+Dividing by $|P_{S,T}|!=(n_Sn_T)!$ and using Proposition \ref{prop:cadenasgen}(ii), Proposition \ref{prop:cadenasprod} reads probabilistically: if the elements of $V(S)\times V(T)$ are labeled with independent uniform variables in $[0,1]$, the probability $e(S,T)/(n_Sn_T)!$ that the labeling is monotone on $P_{S,T}$ is at least $\frac{(n_S!)^{n_T}(n_T!)^{n_S}}{(n_Sn_T)!}\prod_{v,w}\frac1{h_vh_w}$. The stronger statement that the events ``each row is ordered according to $V(S)^{\op}$'' and ``each column is ordered according to $V(T)$'' are positively correlated,
+$$\frac{e(S,T)}{(n_Sn_T)!}\ge\Big(\frac{e(S,C)}{n_S!}\Big)^{n_T}\Big(\frac{e(T,C)}{n_T!}\Big)^{n_S},\quad\text{that is,}\quad e(S,T)\ge\frac{(n_Sn_T)!}{\prod_{v\in V(S)}\prod_{w\in V(T)}h_vh_w},$$
+is easy for two linear trees (by the hook length formula it reduces to $\prod_{i\le a,\,j\le b}(i+j-1)\le\prod_{i,j}ij$, and $i+j-1\le ij$), and the script checks it on the same $368$ pairs and for $T=L_n$ with $n_S\le5$ and $n_Sn\le30$; but it is not obtained by the previous induction: the forest step preserves it without loss (when dividing by $(n_Sn_T)!$ the multinomials of (i) cancel and (ii) is not needed), but step (iii) is not enough, because it would require $\binom{n_Sn_T}{n_S}\le n_T^{\,n_S}$, which is false as soon as $n_S,n_T\ge2$. We prove it below with another idea (Corollary \ref{cor:correlacion}).
+\end{obs}
+
+\section{Positive correlation of rows and columns}
+
+The proof is a change of variables in the order polytope. For a finite poset $X$ we write $e(X)$ for its number of linear extensions and, for $a\in X$, $u_a=|\{v\in X:\ v\ge a\}|$; if $X=V(S)$ with $S$ a rooted forest (roots at the bottom), $u_a=h_a$. We write $a<v$ if $a\le v$ and $a\ne v$.
+
+\begin{lema}\label{lema:volumen}
+Let $X$ be a finite poset with $N$ elements and
+$$O(X)=\{x\in(0,1)^X:\ x_p<x_{p'}\text{ whenever }p<p'\text{ in }X\}.$$
+Then $\vol O(X)=e(X)/N!$.
+\end{lema}
+\begin{proof}
+This is a known fact (Stanley \cite[Cor.~4.2]{Sta86}); we recall it. Outside the union $Z$ of the hyperplanes $x_p=x_{p'}$ ($p\ne p'$), which has measure zero, each $x\in(0,1)^X$ has distinct coordinates and determines a unique bijection $\sigma_x\colon\{1,\dots,N\}\to X$ with $x_{\sigma_x(1)}<\dots<x_{\sigma_x(N)}$. The $N!$ sets $\Delta_\sigma=\{x\notin Z:\sigma_x=\sigma\}$ are disjoint, cover $(0,1)^X\setminus Z$ and are obtained from one another by permuting coordinates, which preserves volume; hence $\vol\Delta_\sigma=1/N!$. A point $x\notin Z$ lies in $O(X)$ if and only if $\sigma_x$ is a linear extension of $X$, so $O(X)\setminus Z$ is the disjoint union of the $e(X)$ sets $\Delta_\sigma$ with $\sigma$ a linear extension.
+\end{proof}
+
+\begin{teo}\label{teo:correlacion}
+Let $X$ and $Q$ be finite posets with $N$ and $m$ elements, and $P=X^{\op}\times Q$. Then
+$$\frac{e(P)}{(Nm)!}\ \ge\ \Big(\prod_{a\in X}\frac1{u_a}\Big)^{m}\Big(\frac{e(Q)}{m!}\Big)^{N}.$$
+\end{teo}
+
+\begin{proof}
+By Lemma \ref{lema:volumen} it suffices to show that $\vol O(P)\ge\prod_au_a^{-m}\,\big(\vol O(Q)\big)^N$. Recall that $(v',q')\le(v,q)$ in $P$ if and only if $v\le v'$ in $X$ and $q'\le q$ in $Q$. Let $U=(0,1)^{X\times Q}$ and $\Phi\colon U\to U$,
+$$\Phi(y)_{v,q}=\prod_{a\le v}y_{a,q},$$
+the product over the $a\in X$ with $a\le v$, $v$ included.
+
+\emph{(a) $\Phi$ is injective and of class $C^\infty$, with Jacobian $\prod_{a,q}y_{a,q}^{u_a-1}$.} Fix a linear extension of $X$. Traversing it, $y_{v,q}=\Phi(y)_{v,q}\big/\prod_{a<v}y_{a,q}$ is recovered from $\Phi(y)$ and the $y_{a,q}$ with $a<v$, already recovered (if $X=V(S)$ with $S$ a forest, simply $y_{v,q}=\Phi(y)_{v,q}$ if $v$ is a root and $y_{v,q}=\Phi(y)_{v,q}/\Phi(y)_{p(v),q}$ otherwise, with $p(v)$ the parent of $v$); thus $y$ is recovered from $\Phi(y)$. Order the coordinates $(v,q)$ according to that linear extension of the first component. Since $\partial\Phi_{v,q}/\partial y_{a,q'}=0$ unless $q'=q$ and $a\le v$, the Jacobian matrix is triangular, with diagonal $\partial\Phi_{v,q}/\partial y_{v,q}=\prod_{a<v}y_{a,q}$. Its determinant is
+$$\prod_{(v,q)}\prod_{a<v}y_{a,q}=\prod_{(a,q)}y_{a,q}^{\,|\{v:\,a<v\}|}=\prod_{(a,q)}y_{a,q}^{\,u_a-1},$$
+which does not vanish on $U$.
+
+\emph{(b) If $G=\{y\in U:\ (y_{a,q})_{q\in Q}\in O(Q)\text{ for all }a\in X\}$, then $\Phi(G)\subseteq O(P)$.} Let $y\in G$ and $(v',q')<(v,q)$ in $P$, that is, $v\le v'$, $q'\le q$ and $(v',q')\ne(v,q)$. All factors lie in $(0,1)$ and $\{a:a\le v\}\subseteq\{a:a\le v'\}$, so
+$$\Phi(y)_{v',q'}=\Phi(y)_{v,q'}\prod_{a\le v',\,a\not\le v}y_{a,q'}\ \le\ \Phi(y)_{v,q'}=\prod_{a\le v}y_{a,q'}\ \le\ \prod_{a\le v}y_{a,q}=\Phi(y)_{v,q},$$
+where the second inequality uses $y_{a,q'}\le y_{a,q}$ (the rows of $y$ lie in $O(Q)$). If $v\ne v'$ the first is strict (the product contains the factor $y_{v',q'}<1$, since $v'\not\le v$), and if $q\ne q'$ the second is strict. Hence $\Phi(y)_{v',q'}<\Phi(y)_{v,q}$.
+
+\emph{(c) Conclusion.} $G=O(Q)^{X}$ is open. By (a), (b) and the change of variables theorem for the injective map $\Phi$, with positive Jacobian,
+$$\vol O(P)\ \ge\ \vol\Phi(G)=\int_G\prod_{(a,q)}y_{a,q}^{u_a-1}\,dy=\prod_{a\in X}\int_{O(Q)}\prod_{q\in Q}z_q^{u_a-1}\,dz.$$
+For $h\ge1$, the change $z_q=t_q^{1/h}$ is a bijection of $O(Q)$ onto itself (because $t\mapsto t^{1/h}$ is an increasing bijection of $(0,1)$) with Jacobian $\prod_q\frac1ht_q^{1/h-1}$, and $z_q^{h-1}\cdot\frac1ht_q^{1/h-1}=\frac1h$; therefore $\int_{O(Q)}\prod_qz_q^{h-1}\,dz=h^{-m}\vol O(Q)$. Substituting,
+$\vol O(P)\ge\prod_au_a^{-m}\,(\vol O(Q))^N$.
+\end{proof}
+
+\begin{corol}\label{cor:correlacion}
+For every pair of trees $S$, $T$,
+$$e(S,T)\ \ge\ \frac{(n_Sn_T)!}{\prod_{v\in V(S)}\prod_{w\in V(T)}h_vh_w},\quad\text{that is,}\quad \frac{e(S,T)}{(n_Sn_T)!}\ge\Big(\frac{e(S,C)}{n_S!}\Big)^{n_T}\Big(\frac{e(T,C)}{n_T!}\Big)^{n_S}:$$
+the events ``each row is ordered according to $V(S)^{\op}$'' and ``each column is ordered according to $V(T)$'' of Remark \ref{obs:correlacion} are positively correlated. The inequality strengthens that of Proposition \ref{prop:cadenasprod} by the factor $(n_Sn_T)!/\big((n_S!)^{n_T}(n_T!)^{n_S}\big)\ge1$, and its second form remains valid if $S$ is a rooted forest and $V(T)$ is replaced by an arbitrary finite poset $Q$, with $e(Q)$ and $|Q|$ in place of $e(T,C)$ and $n_T$ (the first form, with the hooks $h_w$, makes no sense for $Q$).
+\end{corol}
+\begin{proof}
+It is Theorem \ref{teo:correlacion} with $X=V(S)$ and $Q=V(T)$, because then $P=P_{S,T}$, $u_v=h_v$, and $\prod_{w}h_w^{-1}=e(T,C)/n_T!$ and $\prod_vh_v^{-1}=e(S,C)/n_S!$ by the hook length formula (Proposition \ref{prop:cadenasgen}(ii)). The factor is $\binom{n_Sn_T}{n_S,\dots,n_S}\big/(n_T!)^{n_S}$, which is $\ge1$ by Lemma \ref{lema:bosques}(ii) with $a=n_S$, $n=n_T$ and $n_1=\dots=n_{n_T}=1$.
+\end{proof}
+
+\begin{obs}\label{obs:correlacion2}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Probabilistic reading.} If $X=V(S)$ with $S$ a forest, $\Phi$ is a bijection from $U$ onto the set $R$ of labelings with all rows ordered according to $V(S)^{\op}$ (if $x\in R$, the quotients $x_{v,q}/x_{p(v),q}$ lie in $(0,1)$). With $m=1$, step (c) gives $\vol R=\prod_v h_v^{-1}$, which is the hook length formula for forests; in general it says that, conditioned on $R$, the uniform labeling is $\Phi(y)$ with $y_{a,q}$ independent of density $h_ay^{h_a-1}$. The event ``columns ordered'' contains the intersection of the $N$ independent events ``row $a$ of $y$ lies in $O(Q)$'', each of probability $e(Q)/m!$ because the $y_{a,q}$ of a row are independent and identically distributed.
+\item \emph{Where the forest hypothesis enters.} With $m=1$ the Theorem is the Björner--Wachs inequality $e(X)\ge N!/\prod_au_a$ \cite[Thm.~6.3]{BW89} (posed as an exercise in \cite[Ex.~3.57]{Sta12}), with equality exactly when $X$ is a forest with the roots at the bottom. With arbitrary $m$, the bound of the Theorem is therefore the row-column correlation on $X^{\op}\times Q$ exactly when $X$ is a forest; otherwise it is weaker. The row-column correlation, $e(X^{\op}\times Q)/(Nm)!\ge\big(e(X)/N!\big)^m\big(e(Q)/m!\big)^N$, nevertheless holds for any two finite posets, with another proof (Theorem \ref{teo:correlacion2} below); \fichero{scripts/shuffle_correlation.py} also checks it on $150$ random pairs with at most $16$ elements in the product.
+\item Since $Q$ is arbitrary, the Theorem also applies to $V(S)^{\op}\times V(T)^{\op}$, whose number of linear extensions is not in general $e(S,T)$: for $S$ the four-vertex tree whose root has a single child, which in turn has two, and $T=St_2$, they are $16760$ and $e(S,T)=16256$.
+\item By Proposition \ref{prop:cadenasgen}(i), the Corollary holds equally with an arbitrary finite poset in place of $V(S)$ and a forest in place of $T$: $P_{S,T}^{\op}\cong V(T)^{\op}\times V(S)$ and the Theorem applies with $X=V(T)$ and $Q=V(S)$. It therefore contains Proposition \ref{prop:cadenasprod}.
+\item Applied directly to the poset $P_{S,T}$, in which $|\{p\ge(v,w)\}|=d_vh_w$ with $d_v=|\{v'\in V(S):v'\le v\}|$, the Björner--Wachs inequality gives $e(S,T)\ge(n_Sn_T)!/\prod_{v,w}d_vh_w$, which is weaker than the Corollary because $\prod_vh_v\le\prod_vd_v$ (it is the same inequality applied to $V(S)^{\op}$: $n_S!/\prod_vh_v=e(S,C)\ge n_S!/\prod_vd_v$).
+\end{enumerate}
+\end{obs}
+
+\paragraph{A discrete version.} The same change of variables, in logarithmic coordinates, is an injection between integer-valued monotone maps; this discrete version (the injection and the coefficientwise count of the next Proposition) is formalized, and the passage to the limit is not. For a finite poset $X$ let $\mathcal A(X)$ be the set of maps $f\colon X\to\mathbb N$ with $f(p)\le f(p')$ if $p\le p'$, $|f|=\sum_pf(p)$ and $A_X(t)=\sum_{f\in\mathcal A(X)}t^{|f|}$.
+
+\begin{prop}\label{prop:qcorrelacion}
+Let $X$ and $Q$ be finite posets. Coefficientwise,
+$$A_{X\times Q}(t)\ \ge\ \prod_{a\in X}A_Q\big(t^{u_a}\big).$$
+\end{prop}
+\begin{proof}
+The coefficient of $t^k$ on the right-hand side counts the families $(g_a)_{a\in X}$ with $g_a\in\mathcal A(Q)$ and $\sum_au_a|g_a|=k$. To each one we associate $f(v,q)=\sum_{a\le v}g_a(q)$. Then: $f$ is monotone on $X\times Q$, because if $v\le v'$ the sum for $v'$ contains that for $v$, and if $q\le q'$ each summand increases; $|f|=\sum_v\sum_{a\le v}|g_a|=\sum_a|\{v:\,v\ge a\}|\,|g_a|=\sum_au_a|g_a|=k$; and $f$ determines the $g_a$, by traversing a linear extension of $X$: $g_v=f(v,\cdot)-\sum_{a<v}g_a$ (for a forest, $g_a=f(a,\cdot)$ if $a$ is a root and $g_a=f(a,\cdot)-f(p(a),\cdot)$ otherwise). It is thus an injection into the $f\in\mathcal A(X\times Q)$ with $|f|=k$.
+\end{proof}
+
+If $Q$ is a point, $A_Q(t)=1/(1-t)$ and the Proposition is Reiner's inequality $A_X(t)\ge\prod_a(1-t^{u_a})^{-1}$ \cite[Thm.~5.1]{CPP23}, \cite[Thm.~6.2]{BW89}.
+
+By the theory of $P$-partitions \cite[Thm.~3.15.7]{Sta12}, $A_X(t)\prod_{i=1}^{N}(1-t^i)$ is a polynomial that equals $e(X)$ at $t=1$ ($N=|X|$); there the $P$-partitions reverse the order, and the monotone maps of $X$ are the $P$-partitions of $X^{\op}$, which has the same linear extensions. Thus $(1-t)^NA_X(t)\to e(X)/N!$ as $t\to1^-$. Let us evaluate Proposition \ref{prop:qcorrelacion} at $t\in(0,1)$ and multiply by $(1-t)^{Nm}$, with $m=|Q|$. The left-hand side tends to $e(X\times Q)/(Nm)!$, and each factor on the right is
+$$(1-t)^mA_Q\big(t^{u_a}\big)=\Big(\frac{1-t}{1-t^{u_a}}\Big)^m\,(1-s)^mA_Q(s)\Big|_{s=t^{u_a}}\ \longrightarrow\ u_a^{-m}\,\frac{e(Q)}{m!},$$
+because $(1-t)/(1-t^{u_a})\to1/u_a$ and $s=t^{u_a}\to1^-$. One obtains $e(X\times Q)/(Nm)!\ge\prod_au_a^{-m}(e(Q)/m!)^N$, which is Theorem \ref{teo:correlacion} applied to $Q^{\op}$, because $X\times Q$ is the opposite of $X^{\op}\times Q^{\op}$ and a poset and its opposite have the same linear extensions (read backwards). The Proposition is therefore a refinement of the Theorem.
+
+\paragraph{Background.} Theorem \ref{teo:correlacion} and Proposition \ref{prop:qcorrelacion} are ``product'' extensions (with an arbitrary second factor $Q$) of the Björner--Wachs inequality and of its $q$-analogue due to Reiner, which are the cases where $Q$ has a single element, and they are proved with the same idea: the injection of the Proposition, which lifts each family through the indicators of the principal filters by a unitriangular matrix, followed by the passage to the limit $t\to1^-$, is Reiner's proof, published in \cite[Thm.~5.1]{CPP23} and presented by Chan and Pak in \cite[Thm.~6.4 and Cor.~6.5]{CP23}; the change of variables of the Theorem is its continuous version. We have not found in the literature the statement for products $X^{\op}\times Q$, nor the lower bound of Corollary \ref{cor:correlacion} for $e(S,T)$; the survey of Chan and Pak \cite{CP23} contains no lower bounds of this type for the number of linear extensions of a product. Lemma \ref{lema:volumen} is due to Stanley \cite{Sta86}.
+
+We know of no reference for Theorem \ref{teo:gamma}.
+
+\section{Correlation for any two posets}
+
+We now prove the inequality that Remark \ref{obs:correlacion2}(ii) points out as stronger than Theorem \ref{teo:correlacion}: the positive correlation of rows and columns does not require either factor to be a forest. The proof differs from that of Theorem \ref{teo:correlacion}: instead of the explicit change of variables $\Phi$, which only describes $O(X)$ when $X$ is a forest, we follow Shepp's method \cite{She80} (monotone maps with values in $[K]$ and passage to the limit $K\to\infty$) and use a monotone coupling (the sequential quantile construction of Rosenblatt) whose monotonicity comes from the Ahlswede--Daykin inequality.
+
+\emph{Notation.} In the rest of the section $X$ and $Q$ are finite posets with $n$ and $m$ elements, and $X\times Q$ carries the product order: $(x,q)\le(x',q')$ if and only if $x\le x'$ and $q\le q'$. For $K\ge1$ we write $[K]=\{1,\dots,K\}$; for a finite poset $P$, $\mathcal L_K(P)$ is the set of maps $g\colon P\to[K]$ that preserve the order in the weak sense ($p\le p'\Rightarrow g(p)\le g(p')$), so that $\Omega_P(K)=|\mathcal L_K(P)|$ is the order polynomial of the introduction. On $[K]^n$ we use the componentwise order, with which it is a distributive lattice: $a\vee b=\max(a,b)$ and $a\wedge b=\min(a,b)$ coordinatewise. A map $f\colon X\times Q\to[K]$ preserves the order if and only if it preserves the order in each variable separately, because $(x,q)\le(x',q')$ implies $f(x,q)\le f(x',q)\le f(x',q')$; the same holds for the strict order.
+
+\begin{teo}\label{teo:correlacion2}
+For every pair of finite posets $X$, $Q$ with $n$ and $m$ elements,
+$$\frac{e(X\times Q)}{(nm)!}\ \ge\ \Big(\frac{e(X)}{n!}\Big)^{m}\Big(\frac{e(Q)}{m!}\Big)^{n}.$$
+Since $e(X^{\op})=e(X)$, the same holds for $X^{\op}\times Q$; in particular, the second form of the inequality of Corollary \ref{cor:correlacion}, $e(S,T)/(n_Sn_T)!\ge\big(e(S,C)/n_S!\big)^{n_T}\big(e(T,C)/n_T!\big)^{n_S}$, holds with $V(S)$ and $V(T)$ replaced by any two finite posets (the first form, with the hooks, does not generalize in this way).
+\end{teo}
+
+\emph{Probabilistic reading.} Let $\lambda\colon X\times Q\to[nm]$ be a uniform bijection. Let $A$ be the event ``for each $q$, the row $x\mapsto\lambda(x,q)$ preserves the order of $X$'' and $B$ the event ``for each $x$, the column $q\mapsto\lambda(x,q)$ preserves the order of $Q$''. By the previous observation, $A\cap B$ is the event ``$\lambda$ is a linear extension of $X\times Q$'', of probability $e(X\times Q)/(nm)!$. The relative orders of $\lambda$ on the $m$ rows are independent uniform bijections, so $\Pr(A)=(e(X)/n!)^m$, and likewise $\Pr(B)=(e(Q)/m!)^n$. The Theorem says that $\Pr(A\cap B)\ge\Pr(A)\Pr(B)$. We deduce it, letting $K\to\infty$, from the following discrete version, which is not symmetric in $X$ and $Q$.
+
+\begin{teo}\label{teo:correlacion2disc}
+For all $K\ge1$,
+$$\Omega_{X\times Q}(K)\,(m!)^n\ \ge\ \Omega_X(K)^m\,e(Q)^n.$$
+\end{teo}
+
+We will use the Ahlswede--Daykin inequality (the ``four functions theorem'').
+
+\begin{lema}[{Ahlswede--Daykin \cite{AD78}; see also \cite[Thm.~14.1]{CP23}}]\label{lema:AD}
+Let $\mathcal D$ be a finite distributive lattice and $\alpha,\beta,\gamma,\delta\colon\mathcal D\to\mathbb R_{\ge0}$ such that $\alpha(w)\beta(w')\le\gamma(w\vee w')\,\delta(w\wedge w')$ for all $w,w'\in\mathcal D$. Then $\big(\sum_{\mathcal D}\alpha\big)\big(\sum_{\mathcal D}\beta\big)\le\big(\sum_{\mathcal D}\gamma\big)\big(\sum_{\mathcal D}\delta\big)$.
+\end{lema}
+
+(The statement of \cite{AD78,CP23} is for subsets $\mathcal X,\mathcal Y\subseteq\mathcal D$ and $\mathcal X\vee\mathcal Y$, $\mathcal X\wedge\mathcal Y$; we take $\mathcal X=\mathcal Y=\mathcal D$.)
+
+We fix a numbering $x_1,\dots,x_n$ of the elements of $X$ (any one; it need not be a linear extension) and identify $g\in\mathcal L_K(X)$ with the vector $(g(x_1),\dots,g(x_n))\in[K]^n$; thus $\mathcal L_K(X)\subseteq[K]^n$. For $0\le k\le n$ and $a\in[K]^k$ let
+$$N_k(a)=\big|\{g\in\mathcal L_K(X):\ g(x_i)=a_i\ \text{for}\ 1\le i\le k\}\big|,$$
+the number of ways of completing $a$. Thus $N_0=\Omega_X(K)$, $N_n$ is the indicator function of $\mathcal L_K(X)$ and $N_{k-1}(a)=\sum_{t\in[K]}N_k(a,t)$.
+
+\begin{lema}\label{lema:marginales}
+$\mathcal L_K(X)$ is a sublattice of $[K]^n$, and for each $k$ the function $N_k$ is log-supermodular on $[K]^k$: $N_k(a)N_k(b)\le N_k(a\vee b)\,N_k(a\wedge b)$ for all $a,b\in[K]^k$.
+\end{lema}
+
+\begin{proof}
+If $g,g'$ preserve the order and $x\le x'$, then $\max(g(x),g'(x))\le\max(g(x'),g'(x'))$ and likewise with $\min$; hence $\mathcal L_K(X)$ is closed under $\vee$ and $\wedge$ (\texttt{mono\_max}, \texttt{mono\_min}). For $k=n$ this is exactly the log-supermodularity of the indicator $N_n$. Let $k<n$, $a,b\in[K]^k$ and $\mathcal D=[K]^{n-k}$. For $w\in\mathcal D$ we write $(a,w)\in[K]^n$ and take $\alpha(w)=N_n(a,w)$, $\beta(w)=N_n(b,w)$, $\gamma(w)=N_n(a\vee b,w)$ and $\delta(w)=N_n(a\wedge b,w)$. If $\alpha(w)\beta(w')\ne0$, then $(a,w)$ and $(b,w')$ lie in $\mathcal L_K(X)$, hence so do $(a,w)\vee(b,w')=(a\vee b,w\vee w')$ and $(a,w)\wedge(b,w')=(a\wedge b,w\wedge w')$, and $\gamma(w\vee w')\delta(w\wedge w')=1$. Lemma \ref{lema:AD} gives $N_k(a)N_k(b)=\sum\alpha\sum\beta\le\sum\gamma\sum\delta=N_k(a\vee b)N_k(a\wedge b)$.
+\end{proof}
+
+For $1\le k\le n$ and $a\in[K]^{k-1}$ with $N_{k-1}(a)>0$, the ``conditional law'' of the coordinate $k$ given the prefix $a$ has distribution function
+$$F_a(s)=\frac{1}{N_{k-1}(a)}\sum_{t=1}^{s}N_k(a,t)\qquad(0\le s\le K),$$
+with $F_a(0)=0$ and $F_a(K)=1$.
+
+\begin{lema}\label{lema:dominancia}
+If $a\le b$ in $[K]^{k-1}$, $N_{k-1}(a)>0$ and $N_{k-1}(b)>0$, then $F_a(s)\ge F_b(s)$ for all $s$.
+\end{lema}
+
+\begin{proof}
+Write $A_t=N_k(a,t)$ and $B_t=N_k(b,t)$. If $t<t'$, then $(a,t')\vee(b,t)=(b,t')$ and $(a,t')\wedge(b,t)=(a,t)$, and Lemma \ref{lema:marginales} gives $A_{t'}B_t\le A_tB_{t'}$. Summing over $t\le s<t'$,
+$$\Big(\sum_{t\le s}B_t\Big)\Big(\sum_{t'>s}A_{t'}\Big)\le\Big(\sum_{t\le s}A_t\Big)\Big(\sum_{t'>s}B_{t'}\Big),$$
+and, adding $\big(\sum_{t\le s}A_t\big)\big(\sum_{t\le s}B_t\big)$ to both sides, we get $\big(\sum_{t\le s}B_t\big)N_{k-1}(a)\le\big(\sum_{t\le s}A_t\big)N_{k-1}(b)$, which is $F_b(s)\le F_a(s)$. This is \texttt{cdf\_dom}, which does the same computation by induction.
+\end{proof}
+
+\emph{The monotone coupling.} For $y\in(0,1]^n$ we define $T(y)=(T_1(y),\dots,T_n(y))$ recursively: with $a=(T_1(y),\dots,T_{k-1}(y))$,
+$$T_k(y)=\min\{t\in[K]:\ F_a(t)\ge y_k\}.$$
+This is Rosenblatt's sequential quantile construction \cite{Ros52} applied to the uniform distribution on $\mathcal L_K(X)$.
+
+\begin{lema}\label{lema:transporte}
+\begin{enumerate}[{\rm (i)}]
+\item $T$ is well defined, $N_k(T_1(y),\dots,T_k(y))>0$ for all $k$, and $T(y)\in\mathcal L_K(X)$.
+\item If the coordinates of $y$ are independent random variables uniform on $(0,1]$, then $T(y)$ is uniform on $\mathcal L_K(X)$.
+\item If $y\le y'$ coordinatewise, then $T(y)\le T(y')$ coordinatewise.
+\end{enumerate}
+\end{lema}
+
+\begin{proof}
+(i) By induction on $k$: if $N_{k-1}(a)>0$ (for $k=1$, $N_0=\Omega_X(K)\ge1$ because the constants preserve the order), $F_a$ is defined and $F_a(K)=1\ge y_k$, so the minimum exists; if $t=T_k(y)$, by minimality $F_a(t-1)<y_k\le F_a(t)$, so $N_k(a,t)=N_{k-1}(a)\big(F_a(t)-F_a(t-1)\big)>0$. For $k=n$, $N_n(T(y))>0$ says that $T(y)\in\mathcal L_K(X)$.
+
+(ii) Let $g\in\mathcal L_K(X)$ and $g_{<k}=(g(x_1),\dots,g(x_{k-1}))$. By the definition, $T(y)=g$ if and only if $F_{g_{<k}}(g(x_k)-1)<y_k\le F_{g_{<k}}(g(x_k))$ for all $k$ (by induction on $k$, since $T_i(y)=g(x_i)$ for $i<k$). These are $n$ conditions on distinct coordinates of $y$, each an interval of length $N_k(g_{\le k})/N_{k-1}(g_{<k})$; by independence,
+$$\Pr\big(T(y)=g\big)=\prod_{k=1}^n\frac{N_k(g_{\le k})}{N_{k-1}(g_{<k})}=\frac{N_n(g)}{N_0}=\frac1{\Omega_X(K)}.$$
+
+(iii) By induction on $k$: let $a=(T_i(y))_{i<k}\le b=(T_i(y'))_{i<k}$, both with $N_{k-1}>0$ by (i). By Lemma \ref{lema:dominancia}, $F_a\ge F_b$, and since $y_k\le y'_k$, every $t$ with $F_b(t)\ge y'_k$ satisfies $F_a(t)\ge y_k$; hence $T_k(y)\le T_k(y')$. (This is \texttt{seqT\_mono}, with rational levels $y_k=r_k/d$, from \texttt{quant\_mono\_level} and \texttt{quant\_mono\_dist}.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{teo:correlacion2disc}]
+We identify each $f\colon X\times Q\to[K]$ with the family of its rows $(g_q)_{q\in Q}$, $g_q=f(\cdot,q)$. By the observation at the beginning, $f\in\mathcal L_K(X\times Q)$ if and only if all rows lie in $\mathcal L_K(X)$ and all columns $q\mapsto g_q(x)$ preserve the order of $Q$. Therefore, if $(G_q)_{q\in Q}$ is uniform on $\mathcal L_K(X)^Q$,
+$$\frac{\Omega_{X\times Q}(K)}{\Omega_X(K)^m}=\Pr\big(\text{for all }x,\ q\mapsto G_q(x)\text{ preserves the order of }Q\big).$$
+Let $Y_{q,i}$ ($q\in Q$, $1\le i\le n$) be independent uniform variables on $(0,1]$, $Y_q=(Y_{q,1},\dots,Y_{q,n})$ and $G_q=T(Y_q)$. By Lemma \ref{lema:transporte}(ii) the $G_q$ are independent and uniform on $\mathcal L_K(X)$. Let $E_i$ be the event ``$q\mapsto Y_{q,i}$ is strictly increasing on $Q$''. The $Y_{q,i}$, $q\in Q$, are distinct with probability $1$ and their relative order is a uniform bijection $Q\to[m]$, which preserves the order exactly when it is a linear extension: $\Pr(E_i)=e(Q)/m!$; and the $E_i$ are independent because they depend on disjoint columns of $Y$. On $E_1\cap\dots\cap E_n$, if $q<q'$ in $Q$, then $Y_q\le Y_{q'}$ coordinatewise, so $G_q\le G_{q'}$ by Lemma \ref{lema:transporte}(iii): all columns of $(G_q)$ preserve the order (\texttt{transport\_cols}, \texttt{seqT\_cols}). Thus
+\[\frac{\Omega_{X\times Q}(K)}{\Omega_X(K)^m}\ \ge\ \Pr(E_1\cap\dots\cap E_n)=\Big(\frac{e(Q)}{m!}\Big)^n.\qedhere\]
+\end{proof}
+
+\begin{lema}\label{lema:polorden}
+For a finite poset $P$ with $p$ elements, $\Omega_P(K)=\sum_{s=1}^{p}\bar e_s(P)\binom Ks$, where $\bar e_s(P)$ is the number of surjective order-preserving maps $P\to[s]$, and $\bar e_p(P)=e(P)$. In particular $\Omega_P(K)/K^p\to e(P)/p!$ as $K\to\infty$.
+\end{lema}
+
+\begin{proof}
+Each $g\in\mathcal L_K(P)$ is written uniquely as $g=\iota\circ\bar g$, with $\iota\colon[s]\to[K]$ the increasing inclusion of the image of $g$ and $\bar g\colon P\to[s]$ surjective and order-preserving; conversely, each pair (subset of $s$ elements of $[K]$, $\bar g$) gives an element of $\mathcal L_K(P)$. A surjective map $P\to[p]$ is bijective, and a bijection that preserves the order in the weak sense preserves it in the strict sense, that is, it is a linear extension. Since $\binom Ks=K^s/s!+O(K^{s-1})$, the dominant term is $e(P)K^p/p!$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{teo:correlacion2}]
+Dividing Theorem \ref{teo:correlacion2disc} by $K^{nm}$,
+$$\frac{\Omega_{X\times Q}(K)}{K^{nm}}\ \ge\ \Big(\frac{\Omega_X(K)}{K^n}\Big)^m\Big(\frac{e(Q)}{m!}\Big)^n,$$
+and letting $K\to\infty$ with Lemma \ref{lema:polorden} (for $P=X\times Q$ and $P=X$) one obtains the statement. (Alternatively: $\Omega_P(K)/K^p$ is a Riemann sum of the volume of $O(P)$, which is $e(P)/p!$ by Lemma \ref{lema:volumen}.)
+\end{proof}
+
+\begin{obs}\label{obs:correlacion2b}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Relation to Theorem \ref{teo:correlacion}.} By the Björner--Wachs inequality \cite[Thm.~6.3]{BW89}, $e(X)/n!\ge\prod_a u_a^{-1}$, with equality exactly for forests (Remark \ref{obs:correlacion2}(ii)); therefore Theorem \ref{teo:correlacion2} implies Theorem \ref{teo:correlacion} and is strictly stronger when $X$ is not a forest with the roots at the bottom. For $m=1$ it is trivial (it is an equality), so it does not contain the Björner--Wachs inequality; nor does it imply the $q$-analogue refinement of Proposition \ref{prop:qcorrelacion}, and a $q$-version of Theorem \ref{teo:correlacion2} is only conjectural (Remark \ref{obs:q3}).
+\item \emph{Generality.} The proof only uses that the uniform measure on $\mathcal L_K(X)$ is log-supermodular on $[K]^n$. With the same proof: if $\mu$ is a probability measure on $[K]^n$ with $\mu(a)\mu(b)\le\mu(a\vee b)\mu(a\wedge b)$ and $G_q$, $q\in Q$, are independent with law $\mu$, then the probability that all the columns $q\mapsto G_q(i)$ preserve the order of $Q$ is at least $(e(Q)/m!)^n$. (In Lemma \ref{lema:marginales} one takes $\alpha(w)=\mu(a,w)$, etc.)
+\item \emph{A symmetric discrete version.} It is inequality \eqref{eq:simetrica3} (below). It is stronger than Theorem \ref{teo:correlacion2disc}, because $\Omega_Q(K)/K^m\ge e(Q)/m!$ (if $U_q$ are uniform on $(0,1]$ and $q\mapsto U_q$ is strictly increasing, $q\mapsto\lceil KU_q\rceil$ preserves the order), and has the same limit. The script checks it in the small cases indicated below; it is proved when $X$ or $Q$ is arborescent (Theorem \ref{teo:simetrica3}) and, in general, it is Conjecture \ref{conj:simetrica3}.
+\item \emph{Equality cases and slack.} If $X$ or $Q$ is an antichain there is equality, and both sides are multiplicative with respect to disjoint sums in each factor, so it suffices to consider connected $X$ and $Q$. In the $970$ ordered pairs checked by the script (all pairs of posets, up to isomorphism, with $2\le|X|,|Q|\le4$, and with $|X|=5$, $2\le|Q|\le3$), the smallest ratio greater than $1$ between the two sides is $4/3$, for $L_2\times L_2$ (the $2\times2$ grid). An independent floating-point computation, not in the repository, over the $15515$ unordered pairs of connected posets with $2\le|Q|\le5$ and $|Q|\le|X|\le6$ (one of each pair suffices, because the Theorem is symmetric), gives the same minimum. In all the connected pairs computed the inequality is strict; since both sides are multiplicative, in the computed range there is equality exactly when $X$ or $Q$ is an antichain. We do not know whether this holds in general.
+\end{enumerate}
+\end{obs}
+
+\section{The symmetric discrete version}
+
+In Remark \ref{obs:correlacion2b}(iii) we left open the symmetric discrete version of the row/column correlation,
+\begin{equation}\label{eq:simetrica3}
+\Omega_{X\times Q}(K)\,K^{nm}\ \ge\ \Omega_X(K)^m\,\Omega_Q(K)^n ,
+\end{equation}
+that is, $\Pr(A\cap B)\ge\Pr(A)\Pr(B)$ for a uniform map $f\colon X\times Q\to[K]$, where $A$ is the event ``every row $f(\cdot,q)$ is order-preserving on $X$'' and $B$ the event ``every column $f(x,\cdot)$ is order-preserving on $Q$'' (in the weak sense). We prove it when one of the two factors belongs to a class containing all forests, by an argument different from that of Theorem \ref{teo:correlacion2disc}: an induction on the other factor, Harris' inequality (which follows from Lemma \ref{lema:AD}) and an elementary inequality for discrete Riemann sums. The general case remains open (Conjecture \ref{conj:simetrica3}).
+
+\begin{defi}\label{def:arborescente3}
+Let $\mathfrak F$ be the smallest class of finite posets that contains the one-element poset and is closed under disjoint unions and under the operations $Q\mapsto Q\oplus\mathbf 1$ (adding a greatest element) and $Q\mapsto\mathbf 1\oplus Q$ (adding a least element). We call the posets in $\mathfrak F$ \emph{arborescent}.
+\end{defi}
+
+The class $\mathfrak F$ is closed under $Q\mapsto Q^{\op}$ (by induction on the construction) and contains the chains, the forests with the roots at the bottom (every element covers at most one element; in particular $V(S)$ for every tree $S$, which is $\mathbf 1\oplus$ the disjoint union of the $V$'s of the subtrees) and their opposites, and also posets which are not forests, such as the diamond $\mathbf 1\oplus(\mathbf 1\sqcup\mathbf 1)\oplus\mathbf 1$. A connected arborescent poset with more than one element has a greatest or a least element. All connected posets with at most $3$ elements are arborescent; of the $10$ connected posets with $4$ elements all are except $N$ ($a<c>b<d$) and $K_{2,2}$ (two minimal elements below two maximal ones), which are the two posets of the Lean certificates for Theorem \ref{teo:correlacion2}; of the $44$ connected posets with $5$ elements $23$ are arborescent, and of the $238$ with $6$ elements, $66$ [computed].
+
+\begin{teo}\label{teo:simetrica3}
+Let $X$ and $Q$ be finite posets with $n$ and $m$ elements, and assume that $X$ or $Q$ is arborescent. Then \eqref{eq:simetrica3} holds for every $K\ge1$.
+\end{teo}
+
+\begin{corol}\label{cor:arboles3}
+For two trees $S$ and $T$ and every $K\ge1$, $\Omega_{P_{S,T}}(K)\,K^{n_Sn_T}\ge\Omega_{V(S)}(K)^{n_T}\,\Omega_{V(T)}(K)^{n_S}$; the same holds with $V(S)$ replaced by an arbitrary finite poset. For these pairs, \eqref{eq:simetrica3} implies Theorem \ref{teo:correlacion2disc} (because $\Omega_Q(K)/K^m\ge e(Q)/m!$, Remark \ref{obs:correlacion2b}(iii)) and, dividing by $K^{2nm}$ and letting $K\to\infty$ with Lemma \ref{lema:polorden}, gives another proof of Theorem \ref{teo:correlacion2}, without Rosenblatt's coupling.
+\end{corol}
+\begin{proof}
+$P_{S,T}=V(S)^{\op}\times V(T)$, $V(T)$ is arborescent and $\Omega_{V(S)^{\op}}=\Omega_{V(S)}$ (replace $g$ by $K+1-g$).
+\end{proof}
+
+\emph{Notation.} For a finite poset $Y$ and order-preserving maps $\alpha\le\beta\colon Y\to\mathbb Z$ let
+$$\mathcal L_{\alpha,\beta}(Y)=\{g\colon Y\to\mathbb Z\ \text{order-preserving with}\ \alpha\le g\le\beta\},\qquad w(y)=\beta(y)-\alpha(y)+1\ge1 ;$$
+thus $\mathcal L_K(Y)=\mathcal L_{1,K}(Y)$. It is a sublattice of $\mathbb Z^Y$ (with coordinatewise $\max$ and $\min$) containing $\alpha$; for $g\in\mathcal L_{\alpha,\beta}(Y)$, the principal ideal $\{h\in\mathcal L_{\alpha,\beta}(Y):h\le g\}$ is $\mathcal L_{\alpha,g}(Y)$. For posets $Q$ and $L$, $\mathrm{Hom}(Q,L)$ is the set of order-preserving maps $Q\to L$, and
+$$\varpi_Q(b)=\Omega_Q(b)/b^{|Q|}\qquad(b\ge1)$$
+is the probability that a uniform map $Q\to[b]$ is order-preserving. As in the proof of Theorem \ref{teo:correlacion2disc}, $f\mapsto(f(\cdot,q))_{q\in Q}$ is a bijection from $\mathcal L_K(X\times Q)$ onto $\mathrm{Hom}(Q,\mathcal L_K(X))$, hence
+\begin{equation}\label{eq:hom3}
+|\mathrm{Hom}(Q,\mathcal L_K(X))|=\Omega_{X\times Q}(K),\qquad|\mathcal L_K(X)|=\Omega_X(K).
+\end{equation}
+
+Theorem \ref{teo:simetrica3} is the case $Y=X$, $\alpha\equiv1$, $\beta\equiv K$ of the following version ``with bounds'' (and, if $X$ is the arborescent factor, the same case with the roles of $X$ and $Q$ exchanged, since $\Omega_{X\times Q}=\Omega_{Q\times X}$): by \eqref{eq:hom3}, the statement gives $\Omega_{X\times Q}(K)\ge\varpi_Q(K)^n\Omega_X(K)^m$, which is \eqref{eq:simetrica3}.
+
+\begin{teo}\label{teo:acotada3}
+Let $Q$ be arborescent with $m$ elements. For every finite poset $Y$ and every pair $\alpha\le\beta$ of order-preserving maps $Y\to\mathbb Z$, with $L=\mathcal L_{\alpha,\beta}(Y)$,
+$$|\mathrm{Hom}(Q,L)|\ \ge\ \prod_{y\in Y}\varpi_Q\big(w(y)\big)\cdot|L|^m .$$
+\end{teo}
+
+In probabilistic terms: if $G_q$, $q\in Q$, are independent and uniform in $L$, the probability that $q\mapsto G_q$ is order-preserving is at least what it would be if each coordinate $y$ were independent and uniform in an interval of $w(y)$ integers.
+
+\begin{lema}\label{lema:harris3}
+Let $L$ be a finite distributive lattice and $A,B\subseteq L$ two order ideals (down-closed sets). Then $|A\cap B|\,|L|\ge|A|\,|B|$.
+\end{lema}
+\begin{proof}
+This is Harris' inequality (FKG) for the uniform measure; we derive it from Lemma \ref{lema:AD} with $\alpha=\mathbf 1_A$, $\beta=\mathbf 1_B$, $\gamma\equiv1$ and $\delta=\mathbf 1_{A\cap B}$: if $a\in A$ and $b\in B$, then $a\wedge b\le a$ and $a\wedge b\le b$, so $a\wedge b\in A\cap B$ and $\alpha(a)\beta(b)\le\gamma(a\vee b)\delta(a\wedge b)$.
+\end{proof}
+
+\begin{lema}\label{lema:riemann3}
+Let $r\ge0$ and $B\ge1$ be integers and $P(1),\dots,P(B)>0$ with
+\begin{equation}\label{eq:P3}
+j\,P(j+1)\ \ge\ (j+r)\,P(j)\qquad(1\le j<B),
+\end{equation}
+and let $\Pi(j)=P(j)/j^r$. For reals $0\le d_1\le d_2\le\dots\le d_B$, with $S_j=d_1+\dots+d_j$,
+$$\sum_{j=1}^B\Pi(j)\,d_j\,S_j^{\,r}\ \ge\ \Big(\frac{S_B}{B}\Big)^{r+1}\sum_{j=1}^BP(j),$$
+with equality if $d$ is constant.
+\end{lema}
+\begin{proof}
+(a) For $1\le b\le B$, $(r+1)\sum_{j<b}P(j)\le(b-1)P(b)$: for $b=1$ this is $0\le0$, and if it holds for $b<B$, then $(r+1)\sum_{j\le b}P(j)\le(b-1+r+1)P(b)=(b+r)P(b)\le bP(b+1)$ by \eqref{eq:P3}.
+
+(b) For reals $x,y\ge0$, $y^{r+1}\ge x^r\big((r+1)y-rx\big)$: for $r=0$ it is an equality, and if it holds for $r$, then $y^{r+2}\ge yx^r((r+1)y-rx)$ and $yx^r((r+1)y-rx)-x^{r+1}((r+2)y-(r+1)x)=(r+1)x^r(y-x)^2\ge0$.
+
+(c) Induction on $B$, with $c(b)=b^{-r-1}\sum_{j\le b}P(j)$. For $B=1$ both sides equal $P(1)d_1^{r+1}$. Let $B\ge2$ and write $S=S_B$, $S'=S_{B-1}$. Since $d$ is nondecreasing, $S'\le(B-1)d_{B-1}\le(B-1)d_B=(B-1)(S-S')$, that is, $S'\le x_0:=(B-1)S/B$. By the induction hypothesis and (b) with $y=S'$ and $x=x_0$ (which reads $S'^{\,r+1}\ge x_0^{r+1}+(r+1)x_0^r(S'-x_0)$),
+\begin{align*}
+\sum_{j=1}^B\Pi(j)d_jS_j^r&\ \ge\ c(B-1)S'^{\,r+1}+\Pi(B)(S-S')S^r\\
+&\ \ge\ c(B-1)x_0^{r+1}+\Pi(B)(S-x_0)S^r\\&\qquad+(S'-x_0)\big[(r+1)c(B-1)x_0^r-\Pi(B)S^r\big].
+\end{align*}
+The bracket equals $\frac{S^r}{B^r}\big[\frac{r+1}{B-1}\sum_{j<B}P(j)-P(B)\big]\le0$ by (a), and $S'-x_0\le0$, so the last term is $\ge0$; the first two add up to $S^{r+1}B^{-r-1}\big(\sum_{j<B}P(j)+P(B)\big)=c(B)S^{r+1}$. If $d_j=d$ for all $j$, then $S_j=jd$ and both sides equal $d^{r+1}\sum_jP(j)$.
+\end{proof}
+
+For $r=1$ and $P(j)=j$ the Lemma reads $\sum_jd_jS_j\ge\frac{B+1}{2B}S_B^2$, which is equivalent to $\sum_jd_j^2\ge S_B^2/B$ (Cauchy--Schwarz) and holds for every $d\ge0$. For $r\ge2$ the monotonicity of $d$ is necessary: with $r=2$, $P(j)=j^2$, $B=2$ and $d=(3,2)$, the left-hand side is $77$ and the right-hand side $625/8$ (see Remark \ref{obs:orientacion3}).
+
+\begin{lema}\label{lema:PM3}
+Let $Q$ be arborescent with $m$ elements. For every $b\ge1$:
+\begin{enumerate}
+\item[{\rm (P)}] $b\,\Omega_Q(b+1)\ge(b+m)\,\Omega_Q(b)$; equivalently, $\Omega_Q(b)/\binom{b+m-1}{m}$ is nondecreasing in $b$;
+\item[{\rm (M)}] $\varpi_Q(b+1)\le\varpi_Q(b)$.
+\end{enumerate}
+\end{lema}
+\begin{proof}
+The equivalence in (P) is $\binom{b+m}{m}\big/\binom{b+m-1}{m}=(b+m)/b$. Both properties depend only on the function $\Omega_Q$, and $\Omega_{Q^{\op}}=\Omega_Q$. Moreover, if $Q=Q'\oplus\mathbf 1$ or $Q=\mathbf 1\oplus Q'$, with $r=|Q'|=m-1$,
+\begin{equation}\label{eq:sumtop3}
+\Omega_Q(b)=\sum_{j=1}^b\Omega_{Q'}(j),
+\end{equation}
+according to the value $j$ of the greatest element (the other elements go to $[j]$), or of the least one (the others go to $\{b-j+1,\dots,b\}$). We argue by induction on the construction of $Q$.
+
+\emph{A point:} $\Omega(b)=b$, (P) is an equality and $\varpi\equiv1$.
+
+\emph{Disjoint union} $Q=Q_1\sqcup Q_2$, $m=m_1+m_2$: $\Omega_Q=\Omega_{Q_1}\Omega_{Q_2}$ and $\varpi_Q=\varpi_{Q_1}\varpi_{Q_2}$; (M) is immediate, and (P) follows from $b^2\,\Omega_Q(b+1)\ge(b+m_1)(b+m_2)\Omega_Q(b)\ge b(b+m)\Omega_Q(b)$ dividing by $b$.
+
+\emph{$Q=Q'\oplus\mathbf 1$ or $\mathbf 1\oplus Q'$.} (P): let $u(j)=\Omega_{Q'}(j)/\binom{j+r-1}{r}$, nondecreasing by (P) for $Q'$. By \eqref{eq:sumtop3} and $\sum_{j\le b}\binom{j+r-1}{r}=\binom{b+m-1}{m}$, the ratio $\Omega_Q(b)/\binom{b+m-1}{m}$ is the mean of $u(1),\dots,u(b)$ with weights $\binom{j+r-1}{r}$, and adding the term $u(b+1)\ge u(j)$ does not decrease it.
+
+(M): first for $Q'$ an antichain of $r$ elements, that is, $\Omega_Q(b)=\sum_{j\le b}j^r$. We apply Lemma \ref{lema:riemann3} with $P(j)=j^r$ (which satisfies \eqref{eq:P3}, since $(1+1/j)^r\ge1+r/j$), $B=b+1$, $d_1=0$ and $d_j=1$ for $2\le j\le b+1$: then $\Pi\equiv1$, $S_j=j-1$, and the Lemma says $\sum_{i=1}^bi^r\ge\big(\frac{b}{b+1}\big)^{m}\sum_{j=1}^{b+1}j^r$, that is,
+\begin{equation}\label{eq:Mestrella3}
+\big((b+1)^m-b^m\big)\sum_{j\le b}j^r\ \ge\ b^m(b+1)^r .
+\end{equation}
+In general, (M) for $Q$ is equivalent, by \eqref{eq:sumtop3}, to $b^m\,\Omega_{Q'}(b+1)\le\big((b+1)^m-b^m\big)\sum_{j\le b}\Omega_{Q'}(j)$. By (M) for $Q'$, $\Omega_{Q'}(j)=\varpi_{Q'}(j)j^r\ge\varpi_{Q'}(b+1)j^r$ for $j\le b+1$, and by \eqref{eq:Mestrella3} the right-hand side is at least $\varpi_{Q'}(b+1)\,b^m(b+1)^r=b^m\,\Omega_{Q'}(b+1)$.
+\end{proof}
+
+Property (P) in fact holds for every finite poset, because $\Omega_Q(b)$ is a sum of terms $\binom{b-1-d+m}{m}$ with $d\ge0$ (the number of descents of a linear extension with respect to a natural labelling; theory of $P$-partitions, \cite[\S3.15]{Sta12}) and each $\binom{b-1-d+m}{m}/\binom{b+m-1}{m}$ is nondecreasing in $b$; Proposition \ref{prop:cierreC4} uses it in this form, for every poset. We do not know whether (M) holds for every finite poset; the script checks it for the $405$ posets with at most $6$ elements ($318$ with exactly $6$) and $b\le12$ [computed], and Corollary \ref{corol:MC4} proves it for all $b$ and up to $11$ elements.
+
+\begin{lema}\label{lema:estrella3}
+Let $r\ge0$ be an integer and $P\colon\mathbb Z_{\ge1}\to(0,\infty)$ such that $jP(j+1)\ge(j+r)P(j)$ for all $j\ge1$ and $c(b)=b^{-r-1}\sum_{j\le b}P(j)$ is nonincreasing in $b$; let $\Pi(j)=P(j)/j^r$. For every finite poset $Y$ and every $\alpha\le\beta$ as above, with $L=\mathcal L_{\alpha,\beta}(Y)$ and $L_{\le g}=\{h\in L:h\le g\}$,
+$$\sum_{g\in L}\ \prod_{y\in Y}\Pi\big(g(y)-\alpha(y)+1\big)\cdot|L_{\le g}|^{\,r}\ \ge\ \prod_{y\in Y}c\big(w(y)\big)\cdot|L|^{r+1}.$$
+\end{lema}
+\begin{proof}
+Induction on $|Y|$. If $Y=\emptyset$, $L$ has one element and both sides equal $1$. Otherwise let $x$ be a maximal element of $Y$, $Y'=Y\setminus\{x\}$, $a=\alpha(x)$, $\beta(x)=a+w(x)-1$ and $\alpha'=\alpha|_{Y'}$. For $a\le t\le\beta(x)$ let $\tau_t\colon Y'\to\mathbb Z$, $\tau_t(y)=\min(\beta(y),t)$ if $y<x$ and $\tau_t(y)=\beta(y)$ otherwise; it is order-preserving (if $y<y'$ and $y'<x$, then also $y<x$) and $\alpha'\le\tau_t\le\beta|_{Y'}$, because $\alpha(y)\le\alpha(x)\le t$ for $y<x$. Let $D_t=\mathcal L_{\alpha',\tau_t}(Y')$ and $d_t=|D_t|\ge1$.
+
+\emph{Decomposition.} $g\mapsto(g|_{Y'},g(x))$ is a bijection from $L$ onto $\bigsqcup_{t=a}^{\beta(x)}D_t\times\{t\}$: the only condition linking $g(x)=t$ with $g'=g|_{Y'}$ is $g'(y)\le t$ for $y<x$, because $x$ is maximal. If $s\le t$, then $\tau_s\le\tau_t$, so $D_s\subseteq D_t$ is an order ideal of $D_t$ and $d_s\le d_t$. For $g=(g',t)$, $L_{\le g}$ corresponds to $\bigsqcup_{s=a}^{t}\{h'\in D_s:h'\le g'\}$.
+
+\emph{Harris step.} If $s\le t$ and $g'\in D_t$, Lemma \ref{lema:harris3} in the distributive lattice $D_t$ with the ideals $D_s$ and $\{h'\in D_t:h'\le g'\}$ gives $|\{h'\in D_s:h'\le g'\}|\ge\frac{d_s}{d_t}|(D_t)_{\le g'}|$. Summing over $s$, with $\Sigma_t=\sum_{s=a}^td_s$,
+$$|L_{\le g}|\ \ge\ \frac{\Sigma_t}{d_t}\,|(D_t)_{\le g'}|.$$
+
+\emph{Induction.} The weight of $g=(g',t)$ is $\Pi(t-a+1)$ times the weight of $g'$ in $Y'$. By the induction hypothesis for $D_t$ (whose widths are $\tau_t-\alpha'+1\le w|_{Y'}$) and because $c$ is nonincreasing,
+\begin{align*}
+\sum_{g\in L}(\cdots)&\ \ge\ \sum_{t=a}^{\beta(x)}\Pi(t-a+1)\Big(\frac{\Sigma_t}{d_t}\Big)^r\sum_{g'\in D_t}\prod_{y\in Y'}\Pi\big(g'(y)-\alpha(y)+1\big)\,|(D_t)_{\le g'}|^r\\
+&\ \ge\ \sum_{t}\Pi(t-a+1)\Big(\frac{\Sigma_t}{d_t}\Big)^r\prod_{y\in Y'}c\big(\tau_t(y)-\alpha(y)+1\big)\,d_t^{r+1}\\
+&\ \ge\ \prod_{y\in Y'}c\big(w(y)\big)\cdot\sum_{j=1}^{w(x)}\Pi(j)\,\tilde d_j\,\tilde S_j^{\,r},
+\end{align*}
+with $\tilde d_j=d_{a+j-1}$, nondecreasing, and $\tilde S_j=\Sigma_{a+j-1}$. By Lemma \ref{lema:riemann3}, the last sum is at least $c(w(x))\tilde S_{w(x)}^{r+1}=c(w(x))|L|^{r+1}$.
+\end{proof}
+
+\begin{lema}\label{lema:dual3}
+If Theorem \ref{teo:acotada3} holds for a poset $R$ (for all $Y$, $\alpha$, $\beta$), it also holds for $R^{\op}$.
+\end{lema}
+\begin{proof}
+Let $N\ge\max\beta$. The map $g\mapsto N+1-g$ is an order-reversing bijection from $\mathcal L_{\alpha,\beta}(Y)$ onto $\mathcal L_{N+1-\beta,\,N+1-\alpha}(Y^{\op})$ that preserves the widths. Hence $|\mathrm{Hom}(R^{\op},\mathcal L_{\alpha,\beta}(Y))|=|\mathrm{Hom}(R,\mathcal L_{\alpha,\beta}(Y)^{\op})|=|\mathrm{Hom}(R,\mathcal L_{N+1-\beta,N+1-\alpha}(Y^{\op}))|$, and $\varpi_{R^{\op}}=\varpi_R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{teo:acotada3}]
+Induction on $m=|Q|$, according to the last step of the construction of $Q$ in $\mathfrak F$. If $Q$ is a point, $|\mathrm{Hom}(Q,L)|=|L|$ and $\varpi_Q\equiv1$. If $Q=Q_1\sqcup Q_2$, then $\mathrm{Hom}(Q,L)=\mathrm{Hom}(Q_1,L)\times\mathrm{Hom}(Q_2,L)$ and $\varpi_Q=\varpi_{Q_1}\varpi_{Q_2}$.
+
+If $Q=Q'\oplus\mathbf 1$, with greatest element $\rho$ and $r=m-1$: a map in $\mathrm{Hom}(Q,L)$ is some $g\in L$ (the image of $\rho$) together with an element of $\mathrm{Hom}(Q',L_{\le g})$, and $L_{\le g}=\mathcal L_{\alpha,g}(Y)$ has widths $g-\alpha+1$. By the induction hypothesis for $Q'$,
+$$|\mathrm{Hom}(Q,L)|=\sum_{g\in L}|\mathrm{Hom}(Q',L_{\le g})|\ \ge\ \sum_{g\in L}\prod_{y\in Y}\varpi_{Q'}\big(g(y)-\alpha(y)+1\big)\,|L_{\le g}|^r .$$
+We apply Lemma \ref{lema:estrella3} with $P=\Omega_{Q'}$, so that $\Pi=\varpi_{Q'}$ and, by \eqref{eq:sumtop3}, $c(b)=b^{-m}\sum_{j\le b}\Omega_{Q'}(j)=\varpi_Q(b)$. Its hypotheses are (P) for $Q'$ and (M) for $Q$ (Lemma \ref{lema:PM3}), and its conclusion is the statement for $Q$.
+
+If $Q=\mathbf 1\oplus Q'$, then $Q^{\op}=Q'^{\op}\oplus\mathbf 1$ with $Q'^{\op}\in\mathfrak F$ and $|Q'^{\op}|<m$; the statement holds for $Q'^{\op}$ by the induction hypothesis, hence for $Q^{\op}$ by the previous case, and for $Q$ by Lemma \ref{lema:dual3}.
+\end{proof}
+
+\begin{obs}\label{obs:dosel3}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{The case $m=2$.} For $Q$ the two-element chain ($r=1$, $P(j)=j$), Theorem \ref{teo:acotada3} with $Y=X$ says that the proportion of pairs $(g,h)$ with $g\le h$ in $\mathcal L_K(X)$ is at least $\big(\frac{K+1}{2K}\big)^n$, and its proof only uses Harris' inequality and the Cauchy--Schwarz inequality. For the star $Q=\Lambda_r$ (an antichain of $r$ elements with a greatest element added) it says $\sum_{g\in\mathcal L_K(X)}|\mathcal L_K(X)_{\le g}|^r\ge\big(K^{-r-1}\sum_{j\le K}j^r\big)^n\Omega_X(K)^{r+1}$; this is what is formalised.
+\item \emph{Monotonicity in $K$.} Lemma \ref{lema:PM3}(M) says that, for arborescent $Q$, the probability $\varpi_Q(K)$ that a uniform map $Q\to[K]$ is order-preserving decreases with $K$ (to $e(Q)/m!$). It is not a special case of Theorem \ref{teo:simetrica3} (for $n=1$ the latter is a trivial equality) but a hypothesis used in its proof (Lemma \ref{lema:estrella3}); it is, rather, the one-row version of the statement ``if the uniform law of the rows on $[K]^n$ is replaced by the uniform law on the sublattice $\mathcal L_K(X)$, the probability that the rows form a $Q$-monotone family does not decrease''.
+\end{enumerate}
+\end{obs}
+
+\begin{obs}\label{obs:orientacion3}
+\emph{Why the dual and the greatest element are needed.} In the proof of Lemma \ref{lema:estrella3} a maximal element $x$ of $Y$ is removed, and the weights $d_t$ of the values $t=g(x)$ increase with $t$. This suffices when $Q$ has a greatest element (Lemma \ref{lema:riemann3}), but not when $Q$ has a least one: for $Q=V=\mathbf 1\oplus(\mathbf 1\sqcup\mathbf 1)$ and independent values in $[2]$ with the increasing law $(2/5,3/5)$, the probability that they are order-preserving on $V$ is $2/5+(3/5)^3=77/125<5/8=\varpi_V(2)$; and, symmetrically, Lemma \ref{lema:riemann3} fails for decreasing weights (the example after its proof). This is why the case $\mathbf 1\oplus Q'$ is handled by duality, and why connected posets with neither a greatest nor a least element escape the method. The same numbers show that one cannot impose the row conditions one row at a time: with $X=Q=\Lambda_2$ (two minimal elements below a greatest one) and $K=2$, conditionally on all columns being order-preserving on $Q$, the row of a minimal element of $Q$ has independent coordinates with law $(3/5,2/5)$ and is order-preserving on $X$ with probability $2/5+(3/5)^3=77/125<5/8=\varpi_X(2)$. Nor does the natural extension to arbitrary sublattices hold: if $L$ is a sublattice of a distributive lattice $D$, one can have $|\mathrm{Hom}(Q,L)|/|L|^m<|\mathrm{Hom}(Q,D)|/|D|^m$ (for $D$ the lattice of order ideals of $\Lambda_2$, $L=D$ minus its top and $Q=\Lambda_2$, $25/64<2/5$); the $\mathcal L_{\alpha,\beta}(Y)$ are sublattices of products of chains.
+\end{obs}
+
+\begin{conj}\label{conj:simetrica3}
+Inequality \eqref{eq:simetrica3} holds for every pair of finite posets $X$, $Q$ and every $K\ge1$; moreover, Theorem \ref{teo:acotada3} holds for every finite poset $Q$.
+\end{conj}
+
+\begin{obs}\label{obs:evid3}
+\emph{Evidence} [computed, exact arithmetic]. \fichero{scripts/shuffle_correlation3.py} checks \eqref{eq:simetrica3} for the $3271$ triples $(X,Q,K)$ with $X,Q$ connected, $2\le|Q|\le|X|\le4$ and $2\le K\le8$, $|X|=5$, $|Q|\le3$ and $2\le K\le6$, and $|X|=5$, $|Q|=4$ and $2\le K\le4$ (the least ratio is $32/27$, for the $2\times2$ grid and $K=2$); for the $150$ triples with no arborescent factor formed by $N\times N$, $N\times K_{2,2}$ and $K_{2,2}\times K_{2,2}$ with $2\le K\le9$ and by the $21$ connected non-arborescent posets with $5$ elements against $N$ and $K_{2,2}$ with $2\le K\le4$; and Theorem \ref{teo:acotada3} for $Q=N$ and $Q=K_{2,2}$ in $140$ random cases. An additional exact computation, not in the script (\fichero{scripts/shuffle_correlation3_big.py}), covers the $276$ unordered pairs of connected non-arborescent posets with at most $5$ elements with $2\le K\le10$, and the $172$ connected non-arborescent posets with $6$ elements against $N$ and $K_{2,2}$ with $2\le K\le6$: all inequalities are strict, with least ratio $2.914\ldots$ ($N\times N$, $K=2$). Theorem \ref{teo:pequenosC4} (below) proves \eqref{eq:simetrica3}, for all $K$, when $|X|,|Q|\le5$ and when $|X|\le6$, $|Q|\le4$, so these computations are superseded in those ranges. To extend the proof to all $Q$ it would suffice to have an induction step for connected posets with neither a greatest nor a least element, such as $N$ and $K_{2,2}$.
+\end{obs}
+
+\begin{obs}\label{obs:q3}
+\emph{A $q$-version.} Let $\gamma_P(t)=(1-t)^{|P|}A_P(t)$ ($0<t<1$), the probability that independent labels with geometric law $\Pr(G=k)=(1-t)t^k$, $k\ge0$, are order-preserving on $P$. The analogue of \eqref{eq:simetrica3},
+$$\gamma_{X\times Q}(t)\ \ge\ \gamma_X(t)^m\,\gamma_Q(t)^n\qquad(0<t<1),$$
+would be a $q$-version of Theorem \ref{teo:correlacion2} in the sense of Remark \ref{obs:correlacion2b}(i): as $t\to1^-$ it gives Theorem \ref{teo:correlacion2}, because $(1-t)^pA_P(t)\to e(P)/p!$. The script checks it, in exact arithmetic, for $t\in\{1/10,1/3,1/2,2/3,9/10\}$ and all connected pairs with $|X|,|Q|\le3$ (always strict), and a floating-point computation not in the repository, for $t\in\{0.1,0.3,0.5,0.7,0.9\}$ and all connected pairs with $2\le|Q|\le|X|\le4$, finds no exception either [computed]. It does not hold coefficientwise in the naive form $A_{X\times Q}(t)-(1-t)^{nm}A_X(t)^mA_Q(t)^n\ge0$ (for $X=\Lambda_2$ and $Q$ the three-element chain the coefficient of $t^2$ is $-8$). We do not know how to prove it; the method above would require analogues of Lemmas \ref{lema:riemann3} and \ref{lema:PM3} for truncated geometric laws.
+\end{obs}
+
+\section{Beyond the arborescent class}
+
+The following results concern Conjecture \ref{conj:simetrica3} outside $\mathfrak F$. \emph{Proved}: Lemma \ref{lema:multC4} (multiplicativity), Lemma \ref{lema:certC4}, Lemma \ref{lema:bloquesC4}, Lemma \ref{lema:harrisfC4}, Proposition \ref{prop:bipartitoC4} (conditional on $(\mathrm R_{r,k})$, which is false for $k\ge2$, so it does not settle $K_{2,2}$), Proposition \ref{prop:cierreC4} (the class of $Q$ satisfying (S) and (M) is closed under the operations of $\mathfrak F$, so only connected posets without maximum or minimum need to be treated) and Proposition \ref{prop:monotonaC4}. \emph{Computer-assisted}: Theorem \ref{teo:pequenosC4} (\eqref{eq:simetrica3} for all $K$ if $|X|,|Q|\le5$ or if $|X|\le6$ and $|Q|\le4$; in particular for $N\times N$, $N\times K_{2,2}$ and $K_{2,2}\times K_{2,2}$, the first cases outside Theorem \ref{teo:simetrica3}, which are also in Lean), Proposition \ref{prop:bloquesC4} and Corollary \ref{corol:MC4} ((M) for every poset with at most $11$ elements and every $b$). \emph{Computed}: Remarks \ref{obs:certC4}, \ref{obs:bloquesC4}(ii), \ref{obs:fallosC4}(a)--(d) and \ref{obs:monotonaC4}. \emph{Conjecture}: Conjecture \ref{conj:monotonaC4}, which implies Conjecture \ref{conj:simetrica3}. Conjecture \ref{conj:simetrica3} remains open for the connected posets without maximum or minimum ($N$, $K_{2,2}$, \dots) beyond the ranges of Theorem \ref{teo:pequenosC4}.
+
+\paragraph{Notation and reductions.}
+
+Recall: $\Omega_P(K)$ is the number of (weakly) order-preserving maps $P\to[K]$, $\varpi_P(b)=\Omega_P(b)/b^{|P|}$, $\mathcal L_{\alpha,\beta}(Y)$ and the widths $w(y)=\beta(y)-\alpha(y)+1$ are those of the notation before Theorem \ref{teo:acotada3}, $A_r$ is the $r$-element antichain, $\Lambda_r=A_r\oplus\mathbf 1$, $N$ is $a<c>b<d$ and $K_{2,2}=A_2\oplus A_2$. For finite posets $X$, $Q$ with $n$ and $m$ elements and $K\ge1$ we write
+$$F_{X,Q}(K)=\Omega_{X\times Q}(K)\,K^{nm}-\Omega_X(K)^m\,\Omega_Q(K)^n,\qquad \rho_K(X,Q)=\frac{\Omega_{X\times Q}(K)\,K^{nm}}{\Omega_X(K)^m\,\Omega_Q(K)^n},$$
+so that \eqref{eq:simetrica3} reads $F_{X,Q}(K)\ge0$, or $\rho_K(X,Q)\ge1$. By Lemma \ref{lema:polorden}, $\Omega_P$ is a polynomial of degree $|P|$; hence $F_{X,Q}$ is a polynomial in $K$ of degree at most $2nm$.
+
+We say that $Q$ \emph{satisfies} $(\mathrm S)$ if the statement of Theorem \ref{teo:acotada3} holds for $Q$, i.e.\ $|\mathrm{Hom}(Q,L)|\ge\prod_{y}\varpi_Q(w(y))\,|L|^{m}$ for every finite $Y$, every $\alpha\le\beta$ and $L=\mathcal L_{\alpha,\beta}(Y)$; and that it satisfies (M) if $\varpi_Q(b+1)\le\varpi_Q(b)$ for all $b\ge1$.
+
+\begin{lema}\label{lema:multC4}
+For every $K\ge1$: {\rm (i)} $\rho_K(X,Q)=\rho_K(Q,X)$; {\rm (ii)} $\rho_K(X_1\sqcup X_2,Q)=\rho_K(X_1,Q)\,\rho_K(X_2,Q)$; {\rm (iii)} $\rho_K(X,A_m)=1$, in particular $\rho_K(\mathbf 1,Q)=1$. Consequently, if \eqref{eq:simetrica3} holds for all pairs $(X',Q')$ of connected components of $X$ and of $Q$, it holds for $(X,Q)$.
+\end{lema}
+\begin{proof}
+(i) $X\times Q\cong Q\times X$. (ii) With $n_i=|X_i|$: $(X_1\sqcup X_2)\times Q=(X_1\times Q)\sqcup(X_2\times Q)$, and $\Omega$ of a disjoint union is the product; the numerator is $\Omega_{X_1\times Q}K^{n_1m}\cdot\Omega_{X_2\times Q}K^{n_2m}$ and the denominator $\Omega_{X_1}^m\Omega_Q^{n_1}\cdot\Omega_{X_2}^m\Omega_Q^{n_2}$. (iii) $X\times A_m$ is the disjoint union of $m$ copies of $X$, and $\Omega_{A_m}(K)=K^m$. The consequence follows from (i) and (ii) applied in each factor, since all factors are positive.
+\end{proof}
+
+By Lemma \ref{lema:multC4} and Theorem \ref{teo:simetrica3}, to prove \eqref{eq:simetrica3} for a family of pairs closed under taking components it suffices to treat pairs of connected \emph{non-arborescent} posets. With at most $4$ elements these are $N$ and $K_{2,2}$; with $5$ there are $21$ and with $6$ there are $172$ (Definition \ref{def:arborescente3} and the paragraph after it).
+
+\paragraph{Polynomial certificates.}
+
+\begin{lema}\label{lema:certC4}
+Let $p(K)$ be a real polynomial and assume that, for some integer $s\ge1$, the polynomial $z\mapsto p(s+z)$ has all its coefficients $\ge0$ and that $p(1),\dots,p(s-1)\ge0$. Then $p(K)\ge0$ for every integer $K\ge1$. If moreover the leading coefficient is positive, $p(K)>0$ for every real $K>s$.
+\end{lema}
+\begin{proof}
+For $K\ge s$, $p(K)=\sum_ic_i(K-s)^i$ with $c_i\ge0$ and $K-s\ge0$; if the leading coefficient $c_d>0$ and $K>s$, the term $c_d(K-s)^d$ is positive.
+\end{proof}
+
+\begin{teo}\label{teo:pequenosC4}
+Inequality \eqref{eq:simetrica3} holds for every $K\ge1$ if $|X|\le5$ and $|Q|\le5$, and if $|X|\le6$ and $|Q|\le4$. In particular it holds for $N\times N$, $N\times K_{2,2}$ and $K_{2,2}\times K_{2,2}$. If $X$ and $Q$ are connected, non-arborescent and in this range, the inequality is strict for $K\ge2$.
+\end{teo}
+\begin{proof}
+By Lemma \ref{lema:multC4} and Theorem \ref{teo:simetrica3} it suffices to treat the unordered pairs of connected non-arborescent posets with at most $5$ elements each ($3$ pairs with $|X|=|Q|=4$, $21\cdot2=42$ with $|X|=5$ and $|Q|=4$, and $\binom{21}2+21=231$ with $|X|=|Q|=5$) and the $172\cdot2=344$ pairs of a connected non-arborescent $6$-element poset with $N$ or $K_{2,2}$: a connected non-arborescent poset with at most $4$ elements is $N$ or $K_{2,2}$, and $\rho_K$ is symmetric. For each of these $620$ pairs, $\Omega_{X\times Q}(K)$ is computed for $K=1,\dots,nm+2$ by counting multichains of order ideals of $X\times Q$ (as in \fichero{scripts/shuffle_correlation3.py}); since $\Omega_{X\times Q}(0)=0$ (Lemma \ref{lema:polorden}), the polynomial of degree $nm$ is interpolated at $K=0,\dots,nm$ and checked at the two remaining points; from it $F_{X,Q}$ is formed and it is checked, in exact rational arithmetic, that $F_{X,Q}(1+z)$ has all coefficients $\ge0$ and positive leading coefficient [computed: \fichero{scripts/shuffle_correlation4.py}, the first $276$ pairs in the default run and the remaining $344$ with \texttt{--big}]. Lemma \ref{lema:certC4} with $s=1$ gives $F_{X,Q}(K)\ge0$ for all $K\ge1$ and $F_{X,Q}(K)>0$ for $K>1$.
+\end{proof}
+
+\begin{obs}\label{obs:certC4}
+\begin{enumerate}[{\rm (i)}]
+\item \emph{Independent checks.} The values of $\Omega_{X\times Q}(K)$ are checked, for the three $4\times4$ pairs of Remark \ref{obs:evid3} with $K=2,3$ and for three pairs with $5$ elements with $K=2$, by counting with different code the maps in $\mathrm{Hom}(Q,\mathcal L_K(X))$ (identity \eqref{eq:hom3}); and the values $F_{X,Q}(K)$, $1\le K\le5$, against a direct computation of both sides.
+\item \emph{Lean.} \fichero{lean/ShuffleCorrelation4.lean} proves Lemma \ref{lema:certC4} in general (Taylor shift on lists of integer coefficients) and uses it to check that the integer polynomials $D\cdot F_{X,Q}$ of the three $4\times4$ pairs are $\ge0$ at every $K\ge1$, and that they agree with brute-force counts for $K=1,2$. That $D\cdot F_{X,Q}$ is that polynomial for all $K$ (the interpolation) is not formalised.
+\item \emph{The shift $s=1$ does not always suffice.} Among the $759$ pairs of connected $5$-element posets with an arborescent factor (already covered by Theorem \ref{teo:simetrica3}), four need $s=2$, for instance $(\Lambda_4,K_{3,2})$ [computed, \texttt{--big}]; so ``$F_{X,Q}(1+z)$ has nonnegative coefficients'' is not a general form of the conjecture.
+\item The leading coefficient of $F_{X,Q}$ is $\frac{e(X\times Q)}{(nm)!}-\big(\frac{e(X)}{n!}\big)^m\big(\frac{e(Q)}{m!}\big)^n$, positive for all certified pairs: this is Theorem \ref{teo:correlacion2}, strict for them.
+\end{enumerate}
+\end{obs}
+
+\paragraph{Property (M) up to $11$ elements.}
+
+A \emph{composition} of $m$ is a sequence $\kappa=(k_1,\dots,k_\ell)$ of positive integers with sum $m$; its \emph{blocks} are the consecutive intervals of positions $\{k_1+\dots+k_{i-1}+1,\dots,k_1+\dots+k_i\}$ of $[m]$. For $b\ge1$ let $N_b(\kappa)$ be the number of maps $f\in[b]^m$ whose increasing rearrangement $f_{(1)}\le\dots\le f_{(m)}$ (the sorted sequence of its values) is constant on each block, and $P_b(\kappa)=N_b(\kappa)/b^m$.
+For a bijection $\sigma\colon[m]\to Q$ (``$\sigma(i)$ sits at position $i$'') we say that the gap $i\in[m-1]$ (between positions $i$ and $i+1$) is \emph{forced} if there are $q<q'$ in $Q$ with $\sigma^{-1}(q')\le i<\sigma^{-1}(q)$, and we let $R_Q(\sigma)$ be the composition whose blocks are the classes of positions joined by forced gaps.
+
+\begin{lema}\label{lema:bloquesC4}
+For every poset $Q$ with $m$ elements and every $b\ge1$,
+$$\varpi_Q(b)=\frac1{m!}\sum_{\sigma}P_b\big(R_Q(\sigma)\big),$$
+the sum over the $m!$ bijections $\sigma\colon[m]\to Q$. Moreover $N_b(\kappa)=\sum_{j=1}^{\ell}a_j(\kappa)\binom bj$, with $a_j(\kappa)=m!\sum\prod_{G}1/|G|!$, the sum over the ways of splitting the sequence of the $\ell$ blocks into $j$ nonempty consecutive groups $G$ ($|G|$ is the number of positions in the group).
+\end{lema}
+\begin{proof}
+Let $U_q$, $q\in Q$, be independent and uniform on $(0,1]$, and $f(q)=\lceil bU_q\rceil$, uniform on $[b]^Q$. Almost surely the $U_q$ are distinct; let $\sigma$ be the bijection sorting them ($U_{\sigma(1)}<\dots<U_{\sigma(m)}$), uniform and independent of the order statistics $V_i=U_{\sigma(i)}$. Since $\lceil b\,\cdot\rceil$ is nondecreasing, so is $i\mapsto\lceil bV_i\rceil$. If $q<q'$ and $\sigma^{-1}(q)<\sigma^{-1}(q')$, the condition $f(q)\le f(q')$ holds automatically; if $\sigma^{-1}(q')<\sigma^{-1}(q)$, it is equivalent to $\lceil bV_{\sigma^{-1}(q')}\rceil=\lceil bV_{\sigma^{-1}(q)}\rceil$, i.e.\ to $\lceil bV_i\rceil=\lceil bV_{i+1}\rceil$ at every gap $i$ between the two positions. Thus $f$ is order-preserving if and only if $i\mapsto\lceil bV_i\rceil$ is constant on the blocks of $R_Q(\sigma)$; given $\sigma$, this has probability $P_b(R_Q(\sigma))$, because $(\lceil bV_i\rceil)_i$ has the law of the sorted sequence of $m$ independent uniform values in $[b]$. Averaging over $\sigma$ gives the formula.
+
+For $N_b$: an $f$ whose sorted sequence is constant on the blocks determines the set of the $j$ values it takes ($\binom bj$ choices) and the splitting of the sequence of blocks into $j$ nonempty consecutive groups (the blocks taking the same value); conversely, given both, the sorted sequence $f_{(1)}\le\dots\le f_{(m)}$ is fixed, with multiplicities $|G|$, and there are $m!/\prod_G|G|!$ maps $f$ with that sorted sequence.
+\end{proof}
+
+\begin{prop}\label{prop:bloquesC4}
+For every composition $\kappa$ of $m\le11$ and every $b\ge1$, $P_{b+1}(\kappa)\le P_b(\kappa)$. [Computed, exact arithmetic.]
+\end{prop}
+\begin{proof}
+$G_\kappa(b)=N_b(\kappa)(b+1)^m-N_{b+1}(\kappa)\,b^m$ is a polynomial in $b$ (Lemma \ref{lema:bloquesC4}) and $P_b-P_{b+1}=G_\kappa(b)/(b(b+1))^m$. For each of the $2046$ compositions with $2\le m\le11$, either $G_\kappa\equiv0$ (exactly when all blocks have size $1$, and then $P_b\equiv1$), or $G_\kappa$ has positive leading coefficient and, with $s=1$ or $s=2$, $G_\kappa(s+z)$ has coefficients $\ge0$ and $G_\kappa(b)\ge0$ for $b<s$; conclude by Lemma \ref{lema:certC4}. For $m=1$ there is nothing to prove.
+\end{proof}
+
+\begin{corol}\label{corol:MC4}
+Every finite poset with at most $11$ elements satisfies {\rm (M)}: $\varpi_Q(b+1)\le\varpi_Q(b)$ for all $b\ge1$.
+\end{corol}
+\begin{proof}
+By Lemma \ref{lema:bloquesC4}, $\varpi_Q$ is an average of functions $P_b(\kappa)$, each nonincreasing in $b$ by Proposition \ref{prop:bloquesC4}.
+\end{proof}
+
+\begin{obs}\label{obs:bloquesC4}
+\begin{enumerate}[{\rm (i)}]
+\item The script checks the formula of Lemma \ref{lema:bloquesC4} for the $87$ posets with at most $5$ elements and $b\le5$, and $N_b(\kappa)$ against brute force in examples.
+\item \emph{The method stops at $m=12$.} For $\kappa=(1,1,1,1,1,2,1,1,1,1,1)$, $P_2(\kappa)=793/1024<P_3(\kappa)=138031/177147$ [computed with the formula and by brute force over $[b]^{12}$]: the sixth and seventh order statistics of $12$ points are close to $1/2$, which is exactly a bin boundary when $b=2$. This is not a counterexample to (M), which is an average over $\sigma$; but (M) for all posets needs a different argument.
+\end{enumerate}
+\end{obs}
+
+\begin{prop}\label{prop:cierreC4}
+Let $\mathcal C$ be the class of finite posets satisfying {\rm (S)} and {\rm (M)}. Then $\mathcal C$ contains the point and is closed under disjoint unions, $Q\mapsto Q\oplus\mathbf 1$, $Q\mapsto\mathbf 1\oplus Q$ and $Q\mapsto Q^{\op}$. In particular $\mathfrak F\subseteq\mathcal C$ (this is Theorem \ref{teo:acotada3}), and if a poset $Q$ with at most $11$ elements satisfies {\rm (S)}, then so do all posets obtained from $Q$ and points by these operations.
+\end{prop}
+\begin{proof}
+The point, disjoint unions and the opposite are handled as in the proofs of Theorem \ref{teo:acotada3} and Lemma \ref{lema:PM3} ($\mathrm{Hom}(Q_1\sqcup Q_2,L)=\mathrm{Hom}(Q_1,L)\times\mathrm{Hom}(Q_2,L)$, $\varpi_{Q_1\sqcup Q_2}=\varpi_{Q_1}\varpi_{Q_2}$, Lemma \ref{lema:dual3} and $\Omega_{Q^{\op}}=\Omega_Q$). Let $Q'\in\mathcal C$ have $r$ elements and $Q=Q'\oplus\mathbf 1$. The proof of the case $Q'\oplus\mathbf 1$ of Theorem \ref{teo:acotada3} only uses (S) for $Q'$ and Lemma \ref{lema:estrella3} with $P=\Omega_{Q'}$, whose hypotheses are (P) for $Q'$, $jP(j+1)\ge(j+r)P(j)$, and that $c(b)=b^{-r-1}\sum_{j\le b}\Omega_{Q'}(j)=\varpi_Q(b)$ be nonincreasing, i.e.\ (M) for $Q$. Property (P) holds for every finite poset: by the theory of $P$-partitions \cite[\S3.15]{Sta12}, $\Omega_{Q'}(b)=\sum_{\pi}\binom{b-1-\mathrm{des}(\pi)+r}{r}$, the sum over the linear extensions $\pi$ of $Q'$ (for a fixed natural labelling), and for each $d\ge0$ the quotient $\binom{b-1-d+r}{r}/\binom{b-1+r}{r}$ is $0$ if $b\le d$ and $\prod_{i=0}^{r-1}\big(1-\frac d{b+i}\big)$ if $b>d$, nondecreasing in $b$; hence $\Omega_{Q'}(b)/\binom{b+r-1}r$ is nondecreasing, which is (P) (Lemma \ref{lema:PM3}). And (M) for $Q$ follows from (M) for $Q'$ exactly as in the proof of Lemma \ref{lema:PM3}, which at that step only uses (M) for $Q'$ and \eqref{eq:Mestrella3}. Hence $Q\in\mathcal C$; and $\mathbf 1\oplus Q'=(Q'^{\op}\oplus\mathbf 1)^{\op}$. The last claim follows from Corollary \ref{corol:MC4}.
+\end{proof}
+
+Thus (S) for all posets reduces to the connected posets without maximum or minimum (the first ones are $N$ and $K_{2,2}$); and since the class $\mathcal C$ also requires (M), for those connected posets with more than $11$ elements one must prove (M) as well, which Corollary \ref{corol:MC4} does not cover.
+
+\paragraph{Why the method does not extend to ordinal sums.}
+
+The class $\mathfrak F$ is contained in the class of \emph{series-parallel} posets (generated by the point under disjoint unions and ordinal sums $P\oplus R$), since $Q\oplus\mathbf 1$ and $\mathbf 1\oplus Q$ are ordinal sums; the inclusion is strict: $K_{2,2}=A_2\oplus A_2$ is series-parallel and not arborescent (it has neither maximum nor minimum). $N$ is not series-parallel (the series-parallel posets are exactly those not containing $N$ as an induced subposet). If $R$ has a maximum, $P\oplus R=(P\oplus R')\oplus\mathbf 1$ and Proposition \ref{prop:cierreC4} applies; the new case is $R$ without maximum (and $P$ without minimum), whose model is $A_r\oplus A_k=K_{r,k}$, $k\ge2$.
+
+\begin{lema}\label{lema:harrisfC4}
+Let $M$ be a finite distributive lattice, $A\subseteq M$ an order ideal and $\varphi\colon M\to\mathbb R_{\ge0}$ nondecreasing. Then $|M|\sum_{A}\varphi\le|A|\sum_M\varphi$.
+\end{lema}
+\begin{proof}
+Lemma \ref{lema:AD} with $\alpha=\varphi\mathbf 1_A$, $\beta\equiv1$, $\gamma=\varphi$, $\delta=\mathbf 1_A$: if $w\in A$, then $w\wedge w'\in A$ and $\varphi(w)\le\varphi(w\vee w')$.
+\end{proof}
+
+\begin{prop}\label{prop:bipartitoC4}
+Let $r\ge0$, $k\ge1$ and $Q=K_{r,k}=A_r\oplus A_k$. Assume that $Q$ satisfies {\rm (M)} and that the inequality
+$$(\mathrm R_{r,k})\qquad\sum_{t\in[B]^k}\ \prod_{i=1}^kd_{t_i}\,S_{\min t}^{\,r}\ \ge\ \Big(\frac{S_B}B\Big)^{r+k}\,\Omega_{Q}(B)\qquad\Big(S_j=\sum_{i\le j}d_i\Big)$$
+holds for every $B\ge1$ and every $0<d_1\le\dots\le d_B$. Then $Q$ satisfies {\rm (S)}. For $k=1$, $(\mathrm R_{r,1})$ is Lemma \ref{lema:riemann3} with $P(j)=j^r$, and one recovers Theorem \ref{teo:acotada3} for $\Lambda_r$. For $k\ge2$ the hypothesis $(\mathrm R_{r,k})$ is false (Remark \ref{obs:fallosC4}(a)), so the Proposition does not settle $K_{2,2}$.
+\end{prop}
+\begin{proof}
+Note that $\Omega_Q(B)=\sum_{t\in[B]^k}(\min t)^r$ (the $r$ bottom elements go to $[\min t]$). For $L=\mathcal L_{\alpha,\beta}(Y)$,
+$$|\mathrm{Hom}(Q,L)|=\sum_{(h_1,\dots,h_k)\in L^k}|L_{\le h_1\wedge\dots\wedge h_k}|^{r}.$$
+Induction on $|Y|$ as in Lemma \ref{lema:estrella3}, with its notation: $x$ maximal, $a=\alpha(x)$, $D_t$, $d_t$, $\Sigma_t$ and $L\cong\bigsqcup_tD_t\times\{t\}$. Write $h_i=(h_i',t_i)$ with $h_i'\in D_{t_i}$ and $s=\min_it_i$; then $h_1\wedge\dots\wedge h_k=(g',s)$ with $g'=h_1'\wedge\dots\wedge h_k'\in D_s$ (it lies below the $h_i'$ with $t_i=s$, and $D_s$ is an ideal). The Harris step of Lemma \ref{lema:estrella3} gives $|L_{\le(g',s)}|\ge\frac{\Sigma_s}{d_s}|(D_s)_{\le g'}|$. The function $\varphi(h')=|(D_s)_{\le h_1'\wedge\dots\wedge h_k'}|^r$ is nondecreasing on the distributive lattice $\prod_iD_{t_i}$, and $D_s^k$ is an order ideal of it; by Lemma \ref{lema:harrisfC4},
+$$\sum_{h'\in\prod_iD_{t_i}}\varphi(h')\ \ge\ \frac{\prod_id_{t_i}}{d_s^k}\sum_{h'\in D_s^k}\varphi(h')=\frac{\prod_id_{t_i}}{d_s^k}\,|\mathrm{Hom}(Q,D_s)|\ \ge\ \prod_id_{t_i}\,d_s^{\,r}\prod_{y\ne x}\varpi_Q(w(y)),$$
+by the induction hypothesis for $D_s$ (widths $\le w$) and (M). Summing,
+$$|\mathrm{Hom}(Q,L)|\ \ge\ \prod_{y\ne x}\varpi_Q(w(y))\sum_{t\in[a,\beta(x)]^k}\prod_id_{t_i}\,\Sigma_{\min t}^{\,r},$$
+and $(\mathrm R_{r,k})$ with $B=w(x)$ and $\tilde d_j=d_{a+j-1}$ (nondecreasing) gives $\ge\prod_y\varpi_Q(w(y))\,|L|^{r+k}$, since $\Sigma_{\beta(x)}=|L|$.
+\end{proof}
+
+\begin{obs}\label{obs:fallosC4}
+\emph{Four natural generalisations that fail} [computed, exact arithmetic; each counterexample by two independent methods].
+\begin{enumerate}[{\rm (a)}]
+\item \emph{Inequality $(\mathrm R_{r,k})$ is false for $k\ge2$.} For $(r,k)=(2,2)$ ($Q=K_{2,2}$), $B=5$ and $d=(3,3,3,3,4)$ the ratio of the two sides is $1015375/1015808<1$; for $(3,2)$, $B=7$ and $d=(100,\dots,100,101)$ it is also $<1$; for $(1,2)$ ($Q=V$) and $d=(2,3)$ it is the example of Remark \ref{obs:orientacion3}. A random search (exact, not in the script) finds failures for $k\in\{2,3\}$ and every $1\le r\le8$. Hence Proposition \ref{prop:bipartitoC4} does not give $K_{2,2}$: a proof would have to keep track of the widths of the layers.
+\item \emph{The layer version.} Forgetting the widths, the induction step of Lemma \ref{lema:estrella3} would suggest: for every finite distributive lattice $D$ with top $\hat1$, every chain $e_1\le\dots\le e_B=\hat1$ and $L=\{(g,t)\in D\times[B]:g\le e_t\}$, $|\mathrm{Hom}(Q,L)|/|L|^m\ge\varpi_Q(B)\,|\mathrm{Hom}(Q,D)|/|D|^m$. This is false: with $Q=\Lambda_2$, $D=\J(\Lambda_2)$ (five elements, $|\mathrm{Hom}(\Lambda_2,D)|/5^3=2/5$), $e_t=\{a,b\}$ (the coatom) for $t<B$ and $e_B=\hat1$, one has $|L|=4B+1$ and $|\mathrm{Hom}(\Lambda_2,L)|=\sum_{z\in L}|L_{\le z}|^2=25\sum_{t<B}t^2+25B^2+(4B+1)^2$, and the inequality holds exactly for $B\le46$ (for $B=47$, $928721/189^3<\frac25\varpi_{\Lambda_2}(47)=304/2209$; that it fails for every $B\ge47$ follows from Lemma \ref{lema:certC4} applied to $30B^3(4B+1)^3$ times the difference, with $s=47$). The reason is that of Remark \ref{obs:orientacion3}: the principal ideal $D_{\le e}$ has smaller $\Lambda_2$-density than $D$ ($25/64<2/5$), and for large $B$ the layers dominate.
+\item \emph{Bounds depending on $q$.} The induction on $Y$ for a general $Q$ leads to counting order-preserving maps $f\colon Q\times Y\to\mathbb Z$ with bounds $A\le f\le B$ that also depend on $q$. The natural generalisation of \eqref{eq:simetrica3}, $\Pr(\text{rows}\cap\text{columns})\ge\Pr(\text{rows})\Pr(\text{columns})$ for $f$ uniform in the box $\prod[A(p),B(p)]$ with $A,B$ monotone on $Q\times Y$, is false: with $Q=L_2$, $Y=\Lambda_2$, $A=(0,1;0,1;2,2)$ and $B=(2,3;1,1;2,3)$ (pairs $(f(y,q_1),f(y,q_2))$ for each element $y$), the ratio is $39/40$.
+\item \emph{Adding a relation to $Q$.} Let $R_L(Q)=\frac{|\mathrm{Hom}(Q,L)|}{|L|^m\prod_y\varpi_Q(w(y))}$ ((S) says $R_L(Q)\ge1$). Adding a single relation to $Q$ can decrease $R_L$: with $Y=\{0<1,\,0<2\}$, $\alpha\equiv0$, $\beta=(1,3,3)$ ($|L|=25$), $R_L(K_{2,2})=5624823808/3349609375\approx1.679$ and $R_L(A_2\oplus L_2)=1208090624/732421875\approx1.649$, although $A_2\oplus L_2$ is $K_{2,2}$ plus the relation between its two maximal elements.
+\end{enumerate}
+\end{obs}
+
+\paragraph{A monotonicity conjecture.}
+
+In contrast with Remark \ref{obs:fallosC4}(d), adding to $Q$ a \emph{maximal} element (with all its relations at once) has never decreased $R_L$:
+
+\begin{conj}\label{conj:monotonaC4}
+Let $Q$ be a finite poset, $\rho\in Q$ maximal and $Q'=Q\setminus\{\rho\}$. For every $Y$, every $\alpha\le\beta$ and $L=\mathcal L_{\alpha,\beta}(Y)$, $R_L(Q)\ge R_L(Q')$, i.e.
+$$\frac{|\mathrm{Hom}(Q,L)|}{|L|\,|\mathrm{Hom}(Q',L)|}\ \ge\ \prod_{y\in Y}\frac{\varpi_Q(w(y))}{\varpi_{Q'}(w(y))}.$$
+In particular (with $Y=X$, $\alpha\equiv1$, $\beta\equiv K$), $\rho_K(X,Q)\ge\rho_K(X,Q')$.
+\end{conj}
+
+\begin{prop}\label{prop:monotonaC4}
+Conjecture \ref{conj:monotonaC4} implies {\rm (S)} for every finite poset and hence Conjecture \ref{conj:simetrica3}.
+\end{prop}
+\begin{proof}
+Let $q_1,\dots,q_m$ be a linear extension of $Q$ and $Q_i=\{q_1,\dots,q_i\}$ (induced order); $q_i$ is maximal in $Q_i$. Since $R_L(\emptyset)=1$ ($|\mathrm{Hom}(\emptyset,L)|=1$, $\varpi_\emptyset\equiv1$), the conjecture gives $R_L(Q)=R_L(Q_m)\ge\dots\ge R_L(Q_0)=1$, which is (S). Conjecture \ref{conj:simetrica3} is the case $Y=X$, $\alpha\equiv1$, $\beta\equiv K$ (by \eqref{eq:hom3}).
+\end{proof}
+
+\begin{obs}\label{obs:monotonaC4}
+\emph{Evidence} [computed, exact arithmetic]. The script checks the symmetric form $\rho_K(X,Q)\ge\rho_K(X,Q')$ in the $5800$ cases with $X$ connected with $2$ to $4$ elements, $Q$ any poset with $2$ to $5$ elements, $|X||Q|\le16$, $\rho$ maximal and $2\le K\le6$, and the bounded form in $2024$ cases $(Q,\rho,L)$ with $|Q|\le4$ and random lattices $\mathcal L_{\alpha,\beta}(Y)$ with $|Y|\le4$; wider exploratory searches (not in the script; $|Q|\le5$ and lattices with up to $120$ elements, more than $10000$ cases) find no exceptions either. If $Q'$ is an antichain, the conjecture is Theorem \ref{teo:acotada3} for $\Lambda_j\sqcup A_{r-j}$; if $\rho$ is isolated, it is an equality. By Remark \ref{obs:fallosC4}(d), the conjecture cannot be obtained by adding the relations of $\rho$ one at a time.
+\end{obs}
+
+\section{Background and formalization}
+
+\paragraph{Background to the symmetric version.} Lemmas \ref{lema:riemann3}, \ref{lema:PM3} and \ref{lema:estrella3} and Theorems \ref{teo:simetrica3} and \ref{teo:acotada3} are new as far as we know (we have not found them in \cite{CP23} nor in the other references of this section).
+
+\paragraph{Background to Theorem \ref{teo:correlacion2}.} The Ahlswede--Daykin inequality is from \cite{AD78} (in the form of Lemma \ref{lema:AD}, \cite[Thm.~14.1]{CP23}). The outline of the proof (the distributive lattice of monotone maps $P\to[K]$, a correlation inequality on it and the passage to the limit $K\to\infty$ via $\Omega_P(K)/K^p\to e(P)/p!$) is Shepp's method \cite{She80}, who thus proved the inequality conjectured by Graham, Yao and Yao, first for order polynomials; see also \cite{She82} (the XYZ inequality) and \cite[\S8.2, Thms.~8.3 and 8.5]{CP23}. That the marginals of a log-supermodular (MTP$_2$) measure are log-supermodular, which is Lemma \ref{lema:marginales}, is due to Karlin and Rinott \cite{KR80}. That its conditional laws are stochastically increasing in the prefix (Lemma \ref{lema:dominancia}) and that, consequently, Rosenblatt's sequential quantile construction \cite{Ros52} (the ``standard construction'') is monotone (Lemma \ref{lema:transporte}(iii)) are known facts from the theory of positive dependence; see Rüschendorf \cite{Rus81} and Müller and Stoyan \cite[\S3.10]{MS02}. We have included the complete proofs, which are short, so that the section is self-contained. Chan and Pak \cite[Rem.~6.3]{CP23} read the Björner--Wachs inequality as a positive correlation between the events ``$\sigma(x)\le\sigma(y)$ for all $y\ge x$''; Theorem \ref{teo:correlacion2} is a correlation of a different kind (between rows and columns of a product). Nor is it a case of universal correlation in the sense of Winkler \cite{Win83} (the one that is preserved when imposing any additional set of relations; see \cite[\S8.3]{CP23}): in $L_2\times L_2$, conditioning on the relation $(0,0)<(1,1)$, the row and column events have probability $5/12$ each and their intersection $1/6<25/144$. We have not found it in the literature, nor its discrete version (Winkler \cite{Win83} and Brightwell \cite{Bri85} characterize, according to their abstracts and, for \cite{Bri85}, the zbMATH review, the universally correlated pairs, that is, correlated for every additional order $R$, which excludes this case as we have just seen; of Fishburn's survey \cite{Fis92} we have only been able to consult the zbMATH review, Zbl 0770.06001): the survey \cite{CP23} defines the product of posets but contains no bounds of this kind for $e(X\times Q)$, and searches for lower bounds for the number of linear extensions of a product, or for the probability that independent random vectors with log-supermodular law end up ordered according to $Q$, have been unsuccessful. It is, in any case, a combination of classical tools (Shepp, Karlin--Rinott, Rosenblatt).
+
+\paragraph{Formalization and checks.} What is formalized in this section is in Table~\ref{0-tab:lean}, and the scripts that check it are in the \emph{Computation} paragraph of Section~\ref{0-sec:verificacion}; Lemma \ref{lema:AD} is formalized only for $\mathcal D=[K]^j$, the only lattice the proof uses. The formal proof of Theorem \ref{teo:correlacion2} organizes the coupling differently: instead of the continuous transport $T$ of Lemma \ref{lema:transporte}, it adds the columns one at a time and, at each step, distributes discrete levels among the quantiles of the conditional laws of the next column, which are stochastically increasing in $q$ by Lemma \ref{lema:dominancia}; it is the same Rosenblatt coupling, read by conditioning on the first columns.
+
+\input{biblio_en}
+
+\end{document}

@@ -2,7 +2,7 @@
 # k-fold shuffles as trees whose edges are k-tuples of edges
 (Lean 4 core, no Mathlib)
 
-Companion to the §`sec:verificacion` paragraph of `latex/extensiones/extensiones.tex`. It imports nothing from the project: the
+Companion to the §`sec:verificacion` paragraph of `latex/extensiones/extensiones_0_resumen.tex`. It imports nothing from the project: the
 definitions `PT`, `Sh`, `Letter`, `PT.size`, `PT.sizeL`, `tr`, `PT.kid`,
 `PT.arity`, `descend`, `Br`, `upd`, `IsSh` and their basic lemmas are local
 duplicates (namespace `TreeModel`) of those in `ShuffleKLatticeTrees.lean`.
