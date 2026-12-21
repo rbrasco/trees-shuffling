@@ -356,13 +356,19 @@ the dual of that of `S⊗T`). Consequences and checks, all in
   ((L_m, St_a) Sperner for m <= 10, small a).
   [x] Round 15 (§`sec:cubos`, `scripts/shuffle_stars3.py`, Lean
   `lean/ShuffleStars3.lean`): (L_3, St_a) Sperner for ALL a (`teo:L3todo`: cascade
-  `teo:cascada` + analytic lemma `lema:analitica`, given the cited product theorem
-  `teo:productocadenas` (Harper; Hsieh-Kleitman) and computed base cases a <= 28).
-  Open: `conj:nmp` (no longer needed); general m;
+  `teo:cascada` + analytic lemma `lema:analitica`, given only the computed
+  base cases a <= 28; the product theorem `teo:producto` (Harper; Hsieh-Kleitman) is now
+  proved in the paper and `teo:productocadenas` is its corollary).
+  [x] Round 15 star-star line (§`sec:estrellasestrellas`, `scripts/shuffle_stars4.py`,
+  Lean `lean/ShuffleStars4.lean`): (St_a, St_b) = two glued products (`lema:pegado`);
+  (St_2, St_b) Sperner for b <= 400 (`teo:reduccionSt2` two-layer reduction +
+  `corol:reduccion2` + computed top values, `teo:St2calculo`); (St_a, St_b) computed
+  b <= 60, 14, 7 for a = 2, 3, 4 (`obs:Stab`).
+  Open: `conj:nmp` (no longer needed); `conj:nmp2`, (St_2, St_b) for b > 400; general m;
   `preg:sperner2` (every S has a non-Sperner partner? a pair with
   n_S, n_T >= 3? `(St_a, L_n)` for n >= 4?), `conj:L2` (spiders, <= 2 leaves;
   infinitely many T), `conj:estrellas` for (L_m, St_a) with m >= 4, a >= 2 and
-  (St_a, St_b) with 2 <= a <= b.
+  (St_a, St_b) with 3 <= a <= b beyond the computed ranges.
 - [x] Lean: `lean/ShuffleRank.lean` proves `sum_rankPoly` (= `sh`),
   `length_rankPoly` and the reversal law `rankPoly_reverse`; the annex
   sequence is checked by `#eval`. `lean/ShuffleSemantics.lean` proves that

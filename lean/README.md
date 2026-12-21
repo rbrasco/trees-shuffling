@@ -741,3 +741,13 @@ computed base cases `a ≤ 28`, `H(a,e)` at the top values for `a ≥ 29` and th
 injections below the middle, `D(a,e)` for all `a ≥ 5` (uses `Cubos.copy_all`, `Cubos.reduction`).
 The inequality `eq:estrella` for `29 ≤ a ≤ 99` is checked by `native_decide`. Paper only:
 the cascade theorem (fractional flows), the analytic lemma, the product theorem of chains.
+
+### `ShuffleStars4.lean`
+
+Namespace `StarStar`: the reduction of the two-layer statement for `(St_2, St_b)`
+(`sec:estrellasestrellas`), for all `b` and with `p` an arbitrary function with `n ≤ p n`:
+`slicing` (`lema:cortes2`, cutting by the first coordinate), `trivial_range` (`lema:trivial2`),
+`copy_all` (`obs:copia2`(i)) and `reduction_upto` / `reduction` (`corol:reduccion2`). The
+injections below the centre of `B_{2n}` and those of `D^n` below `p_n` enter as hypotheses
+(the hypothesis `hp` is unused, harmless). Paper only: everything else (glued products,
+lower part, product theorem, `Δ(b,e)` computations in `scripts/shuffle_stars4.py`).
