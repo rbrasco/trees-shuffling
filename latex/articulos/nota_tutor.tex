@@ -42,21 +42,29 @@ transporte monótono). Está formalizado en Lean para dos conjuntos ordenados cu
 versión discreta simétrica, demostrada cuando uno de los factores es ``arborescente'' (Teorema
 \texttt{teo:simetrica3}) y conjeturada en general. Es el enunciado más limpio y de interés más amplio
 (conjuntos ordenados, probabilidad discreta), y también el que más riesgo tiene de ser conocido en parte
-(resultados tipo Shepp, Winkler, Brightwell): requiere una búsqueda bibliográfica seria.
+(resultados tipo Shepp, Winkler, Brightwell). Una búsqueda bibliográfica (22/12/2026) no ha encontrado el
+enunciado: la literatura de correlación para extensiones lineales (Graham--Yao--Yao, Shepp, Fishburn; resumen de
+Chan--Pak) trata sucesos definidos por relaciones añadidas a un solo conjunto ordenado, no filas y columnas de un
+producto; pero no se pudieron leer varios originales (Shepp, Winkler, Fishburn, Sidorenko).
 \item \textbf{Los dendrices no degenerados de $\Omega[S]\otimes\Omega[T]$} (Parte I, Teorema
 \texttt{teo:n12caras}). Descripción combinatoria explícita: corresponden a los conjuntos $A$ de pares de aristas
 sin cruces, con un mínimo que domina los pares de hojas; el tamaño es $|A|-|\max A|$; la cara no depende del
 shuffle que la contiene (vía la relación de Boardman--Vogt). De ahí una fórmula de Möbius sobre el retículo de
 shuffles, una recursión por tamaño, la característica de Euler $\ell_S\ell_T$ (producto de números de hojas)
 y formas cerradas (polinomios de Delannoy para dos árboles lineales). Es lo más cercano al TFG y lo que podría
-interesar a quien trabaja con conjuntos dendroidales; habría que comprobar que no está ya en el libro de
-Heuts--Moerdijk.
+interesar a quien trabaja con conjuntos dendroidales. La búsqueda bibliográfica muestra que una parte ya es
+conocida: que un dendrix está determinado por sus aristas es la observación de ``thinness'' de Heuts--Moerdijk
+(Prop.~4.10 del libro), y Cisinski--Moerdijk (arXiv:1403.6507, Lema~1.2) describen el caso de un árbol lineal.
+Lo nuevo sería la descripción para dos árboles cualesquiera, la dimensión y los conteos; la característica de Euler
+podría seguir de la teoría estable de Ba\v{s}i\'c--Nikolaus (no comprobado).
 \item \textbf{La propiedad de Sperner para retículos de shuffles} (Parte IV). Ejemplos no Sperner
 ($n_S+n_T=12$, con la lista completa en ese tamaño), y resultados positivos para familias: $(L_m,St_a)$
 para $m\le6$ y todo $a$, $(St_a,St_b)$ para $a\le3$ y todo $b$, $(L_2,\text{araña})$ salvo un caso de paridad.
 Además, una conjetura natural de reducción resulta falsa para $m=7,8$ (Proposición \texttt{prop:m7}).
 Podría encajar en \emph{Order} o \emph{Electronic J.\ Combin.}, pero las demostraciones son largas, caso a caso
-y en parte asistidas por ordenador (casos base calculados), y el método se agota en $m=6$.
+y en parte asistidas por ordenador (casos base calculados), y el método se agota en $m=6$. La búsqueda
+bibliográfica no encontró estudios previos de estos retículos (los resultados clásicos, de Stanley y Proctor, tratan
+$\mathcal J(P\times[m])$ para $P$ minúsculo, y una estrella no lo es).
 \end{enumerate}
 
 \paragraph{Lo más incremental.} Las series $q$ de shuffles, las leyes límite del rango, la unimodalidad eventual,
@@ -69,8 +77,16 @@ probablemente no como artículos propios.
 texto generado; un artículo debería ser de $20$--$30$ páginas y reescrito a mano. (iii) Dependencia de cálculos
 en varios teoremas de la Parte IV. (iv) Autoría y declaración del uso de IA.
 
+\paragraph{Borradores.} Para facilitar la elección hay un borrador de artículo corto, en inglés, para cada tema,
+en \texttt{latex/articulos/}: \texttt{dendrices.pdf} (16 pp.), \texttt{correlacion.pdf} (18 pp.) y
+\texttt{sperner.pdf} (unas 25 pp.; las partes largas, $m=5,6$ y $St_3$, solo esbozadas con referencia al documento
+completo). Cada uno es autocontenido, con demostraciones completas, sección de trabajo relacionado con lo encontrado
+en la búsqueda, y una declaración del uso de IA; los tres han pasado una revisión automática por otro agente de IA independiente
+(enunciados contra la fuente, demostraciones línea a línea y números recalculados con código propio), no una
+revisión humana.
+
 \paragraph{Propuesta.} Que me digas si alguno de los tres temas te parece que vale la pena, y si conoces
-literatura que lo cubra. Con eso, elegir uno y convertirlo en un artículo corto (primero en arXiv),
+literatura que lo cubra. Con eso, elegir uno, reescribir su borrador a mano y subirlo primero a arXiv,
 dejando el resto como documento de referencia.
 
 \end{document}

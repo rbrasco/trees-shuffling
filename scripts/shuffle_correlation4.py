@@ -13,8 +13,10 @@ exact (integers and Fractions).  Checked:
      connected 5-element ones: 3 + 42 + 231 = 276 unordered pairs) the polynomial
      F_{X,Q}(1+z) has nonnegative coefficients and positive leading coefficient, so
      F_{X,Q}(K) >= 0 for every real K >= 1;  with --big also the 344 pairs
-     (6-element connected outside T) x {N, K22}, and the 759 pairs of connected
-     5-element posets with a factor in T (four of them need the shift K = 2 + z);
+     (6-element connected outside T: 172 of the 238 connected ones) x {N, K22}, and the 759 pairs of connected
+     5-element posets with a factor in T (exactly four of them need the shift K = 2 + z,
+     among them (Lambda_4, K_{3,2})); for every certified pair deg F_{X,Q} = 2nm exactly,
+     i.e. teo:correlacion2 is strict for it;
   B. the order polynomials used in A, computed twice: by multichains of order ideals
      (interpolated at K = 0..nm and checked at two more points) and, for small K, by
      counting order-preserving maps Q -> L_K(X) (independent code);
@@ -154,6 +156,8 @@ def certify(X, Q, shifts=(1, 2)):
     Fp = Fpoly(X, Q)
     if not Fp:
         return 0
+    # degree exactly 2nm: the coefficient of K^{2nm} (Theorem teo:correlacion2) is nonzero
+    check(len(Fp) == 2 * len(X) * len(Q) + 1, f"deg F = 2nm for {X} x {Q}")
     if Fp[-1] <= 0:
         return None
     for k in shifts:
@@ -194,7 +198,8 @@ def part_AB(big):
         t0 = time.time()
         lev6 = posets_upto(6)
         six = [P for P in lev6[6] if connected(P) and not in_T(P)]
-        check(len(six) == 172, "172 connected 6-element posets outside T")
+        c6 = sum(1 for P in lev6[6] if connected(P))
+        check(c6 == 238 and len(six) == 172, "238 connected 6-element posets, 172 outside T")
         for X in six:
             for Q in small:
                 check(certify(X, Q, (1,)) == 1, f"certificate {X} x {Q}")
@@ -209,7 +214,10 @@ def part_AB(big):
                     check(k in (1, 2), f"certificate {c5[i]} x {c5[j]}")
                     if k in cnt:
                         cnt[k] += 1
-        check(cnt[1] + cnt[2] == 759 and cnt[2] >= 1, "759 pairs with a factor in T")
+        check(cnt[1] + cnt[2] == 759 and cnt[2] == 4, "759 pairs with a factor in T, four need shift 2")
+        LAM4, K32 = (0, 0, 0, 0, 15), (0, 0, 0, 7, 7)   # A4 + 1 and A3 + A2 (ordinal sums)
+        check(in_T(LAM4) and not in_T(K32) and certify(LAM4, K32, (1, 2)) == 2,
+              "(Lambda_4, K_{3,2}) needs shift 2")
         print(f"A(big): 759 pairs 5 x 5 with a factor in T: shift 1 for {cnt[1]}, "
               f"shift 2 for {cnt[2]} ({time.time() - t0:.1f}s)", flush=True)
 

@@ -23,8 +23,7 @@
 \begin{abstract}
 \noindent Part~IV of the extensions, a complement to the bachelor's thesis \cite{TFG}; see the overview document (\fichero{extensions_0_overview_en.pdf}), which contains the introduction and notation, the summary of the five parts, the verification (Lean and scripts) and future work. Numbers from the other parts are prefixed by their Roman numeral (0 for the overview).
 
-A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ and $(L_6,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and~\ref{teo:L6todo}; the last three given the computed cases); $(L_2,T)$ is Sperner too for every spider $T$ with at least two legs if the number of odd legs is not $1$ (Theorem~
-ef{n5:L2arana}); and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
+A graded poset is \emph{Sperner} if no antichain is larger than its largest level. This part shows that the lattice of shuffles is in general not Sperner (Theorem~\ref{teo:nosperner}) and determines the pairs with $n_S+n_T\le12$ that are not (Theorem~\ref{teo:sperner12}); on the other hand, $(L_2,St_a)$, $(L_3,St_a)$, $(L_4,St_a)$, $(L_5,St_a)$ and $(L_6,St_a)$ are Sperner for every $a$ (Theorems~\ref{teo:L2estrella}, \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and~\ref{teo:L6todo}; the last three given the computed cases); $(L_2,T)$ is Sperner too for every spider $T$ with at least two legs if the number of odd legs is not $1$ (Theorem~\ref{n5:L2arana}); and so are $(St_2,St_b)$ and $(St_3,St_b)$ for every $b$, given the computed cases (Theorems~\ref{teo:St2todo} and~\ref{teo:St3todo}).
 \end{abstract}
 
 \tableofcontents
@@ -871,7 +870,7 @@ Let $j=m-r$. \emph{Weights.} Since $\sum_{i\le m+1}i^a\ge(m+1)^{a+1}/(a+1)$, $w_
 For fixed $m$, layer $m$ is a sum of $a$ independent bounded aperiodic variables and the rest has weight $O((\frac m{m+1})^a)$, which gives the local theorem (\cite[ch.~VII]{Pet75}); at the central coefficients the rest is moreover relatively $O(\sqrt a(\frac m{m+1})^a)$, and Lemma \ref{lema:n2holgura} applies to $f=[m+1]_q$, with $\tau=\frac12$ by symmetry.
 \end{proof}
 
-\begin{lema}[Asymptotic slack; sketch; sketch]\label{lema:n2holgura}
+\begin{lema}[Asymptotic slack; sketch]\label{lema:n2holgura}
 Let $f(q)=\sum_{j=0}^df_jq^j$ with $f_j\ge0$, $Z=f(1)$, aperiodic ($|f(e^{i\theta})|<Z$ for $0<|\theta|\le\pi$). Let $Y$ have $\Prob(Y=j)=f_j/Z$, with mean $\mu$, variance $\sigma^2>0$ and third central moment $m_3$; $c_k=[q^k]f(q)^b$, $V=\sigma^2b$, $s=b\mu-k$ and $\tau=\frac12-\frac{m_3}{2\sigma^2}$. For each $K$, uniformly in the integers $k$ with $|s|\le K$,
 $$c_k=\frac{Z^b}{\sqrt{2\pi V}}\bigl(1+O(b^{-1})\bigr),\qquad V\,\frac{c_k-c_{k-1}}{c_k}=s+\tau+O(b^{-1}).$$
 \end{lema}
@@ -1069,11 +1068,15 @@ The first part contains the cases $(L_m,St_a)$ of Conjecture~\ref{conj:estrellas
 \end{enumerate}
 \end{obs}
 
-\begin{conj}\label{conj:Dm}
-For $3\le m\le6$ and $a\ge2$, $D_m(a,e)$ holds on the whole band of $m$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
-\end{conj}
+\begin{prop}[Computer-assisted]\label{conj:Dm}
+Given the computed cases, for $3\le m\le6$ and $a\ge2$, $D_m(a,e)$ holds on the whole band of $m$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
+\end{prop}
 
-For $m=3$ it is true (Theorems \ref{teo:unimodal} and \ref{teo:L3todo}). For $m=4$ it is true: for $a\ge9$ by Theorem \ref{teo:L4todo} ($N_K$ is a largest level, Remark \ref{obs:mgeneral}(ii), and $D_4$ holds on the band); for $5\le a\le8$ by Remark \ref{obs:Dmnecesario}(i) ($N_K$ is not largest and $D_4$ fails); and for $a=2,3,4$ by direct computation of the lattice, where (i) does not apply because hypothesis (a) fails (the unique largest level of $M_{3,a}$ is $N_{K-1}$) and $D_4$ fails at $(a,e)=(2,3),(3,6),(4,8)$. Remark \ref{obs:Dmnecesario}(ii) also checks it for $m=4$ in the range stated there. For $m=5,6$ it is true (Theorems \ref{teo:L5todo} and \ref{teo:L6todo}, given the computed cases); and for $m=7,8$ it is false (Proposition \ref{prop:m7}), hence the restriction to $3\le m\le6$ (Conjecture \ref{conj:Dmbis} replaces it for every $m$).
+\begin{proof}
+For $m=3$, Theorems \ref{teo:unimodal} and \ref{teo:L3todo}, given their computed cases. For $m=4$, given the computed cases: for $a\ge9$ by Theorem \ref{teo:L4todo} ($N_K$ is a largest level, Remark \ref{obs:mgeneral}(ii), and $D_4$ holds on the band, with the $212$ max-flows of Remark \ref{obs:calculos4}(ii)); for $5\le a\le8$ by Remark \ref{obs:Dmnecesario}(i) ($N_K$ is not largest and $D_4$ fails); and for $a=2,3,4$ by direct computation of the lattice, where (i) does not apply because hypothesis (a) fails (the unique largest level of $M_{3,a}$ is $N_{K-1}$) and $D_4$ fails at $(a,e)=(2,3),(3,6),(4,8)$. Remark \ref{obs:Dmnecesario}(ii) also checks it for $m=4$ in the range stated there. For $m=5,6$, Theorems \ref{teo:L5todo} and \ref{teo:L6todo}, given the computed cases.
+\end{proof}
+
+For $m=7,8$ the analogous statement is false (Proposition \ref{prop:m7}), hence the restriction to $3\le m\le6$; Conjecture \ref{conj:Dmbis} extends it to every $m$.
 
 \paragraph{Strata and displacement}\label{sec:lmdesplaz}
 
@@ -1201,7 +1204,7 @@ which holds for $a\ge411$ (the polynomial $37a^2-15214a+3145$ is positive at $41
 \begin{obs}[Computations]\label{obs:calculos4}
 \fichero{scripts/shuffle_stars6.py} (exact integer arithmetic; about a minute) checks:
 \begin{enumerate}[{\rm (i)}]
-\item the criterion of Corollary \ref{corol:criterio4} on the whole band for $81\le a\le419$; for $9\le a\le80$ it fails at exactly $212$ pairs $(a,e)$ of the band (for $34\le a\le80$, only at $e=2a$; the last failure is $(80,160)$);
+\item the criterion of Corollary \ref{corol:criterio4} on the whole band for $81\le a\le419$; for $9\le a\le80$ it fails at exactly $212$ pairs $(a,e)$ of the band (for $34\le a\le80$, only at $e=2a$; the last failure is $(80,160)$); they include the $25$ pairs of the band where the hypothesis $e\ge a+9$ of the corollary fails, from $(9,13)$ to $(17,25)$, all with $a\le17$;
 \item $D_4(a,e)$ at those $212$ pairs, by symmetrized max-flow (Corollary \ref{corol:tipos}; about $45$ seconds; with \texttt{--big}, also the whole band for $9\le a\le60$);
 \item $(L_4,St_a)$ for $1\le a\le8$: order-matchings towards the first largest level in the whole lattice (symmetrized, \fichero{scripts/shuffle_stars2.py});
 \item the rank numbers of $M_{4,a}$ for $a\le300$: unimodal, $N_K$ the only largest level for $10\le a\le300$, $|N_{21}|=|N_{22}|=188776$ for $a=9$, and the largest levels for $a\le8$ stated in the theorem.
@@ -1211,7 +1214,7 @@ which holds for $a\ge411$ (the polynomial $37a^2-15214a+3145$ is positive at $41
 \begin{proof}[Proof of Theorem \ref{teo:L4todo}]
 \emph{$a\le8$.} $a=1$ is $(L_4,L_2)$, Sperner by Proposition \ref{prop:spernerfam}(i); $2\le a\le8$ is Remark \ref{obs:calculos4}(iii) (and Remark \ref{obs:mgeneral}(i)).
 
-\emph{$a\ge9$.} We apply Theorem \ref{teo:induccion} with $m=4$. Hypothesis (a) is the proof of Theorem \ref{teo:L3todo}: for $a\ge5$, $D(a,e)$ holds for $a\le e\le\lfloor3a/2\rfloor$, and this gives injective maps along covers $N_k\to N_{k+1}$ of $M_{3,a}$ for every $k<K(3,a)$ (paragraph after Lemma \ref{lema:mitadsuperior}). Hypothesis (b), $D_4(a,e)$ for $\lfloor3a/2\rfloor\le e\le2a$: for $a\ge411$ it is Corollary \ref{corol:criterio4todo}; for $81\le a\le410$, Corollary \ref{corol:criterio4} and Remark \ref{obs:calculos4}(i); for $9\le a\le80$, Corollary \ref{corol:criterio4} outside the $212$ pairs and Remark \ref{obs:calculos4}(ii) at them. Theorem \ref{teo:induccion} gives unimodality, that $N_K$ is a largest level and the Sperner property, and duality gives $(St_a,L_4)$.
+\emph{$a\ge9$.} We apply Theorem \ref{teo:induccion} with $m=4$. Hypothesis (a) is the proof of Theorem \ref{teo:L3todo}: for $a\ge5$, $D(a,e)$ holds for $a\le e\le\lfloor3a/2\rfloor$, and this gives injective maps along covers $N_k\to N_{k+1}$ of $M_{3,a}$ for every $k<K(3,a)$ (paragraph after Lemma \ref{lema:mitadsuperior}). Hypothesis (b), $D_4(a,e)$ for $\lfloor3a/2\rfloor\le e\le2a$: for $a\ge411$ it is Corollary \ref{corol:criterio4todo}; for $81\le a\le410$, Corollary \ref{corol:criterio4} and Remark \ref{obs:calculos4}(i); for $9\le a\le80$, Corollary \ref{corol:criterio4} outside the $212$ pairs and Remark \ref{obs:calculos4}(ii) at them (those pairs include the ones where the hypothesis $e\ge a+9$ fails). Theorem \ref{teo:induccion} gives unimodality, that $N_K$ is a largest level and the Sperner property, and duality gives $(St_a,L_4)$.
 
 \emph{Width and uniqueness.} Level $K=2a+4$ meets layer $4$ in $[0,4]^a_{2a}$ and layer $3$ in $[0,3]^a_{2a+1}$; layer $2$ ends at rank $2a+2$. Likewise $N_{K-1}$ is $[0,4]^a_{2a-1}\sqcup[0,3]^a_{2a}$ and $N_{K+1}$ is $[0,4]^a_{2a+1}\sqcup[0,3]^a_{2a+2}$. With $q_d=|[0,3]^a_d|$, which decreases for $d\ge3a/2$, and the symmetry $c_{2a+1}=c_{2a-1}$:
 \begin{gather*}|N_K|-|N_{K+1}|=(c_{2a}-c_{2a-1})+(q_{2a+1}-q_{2a+2}),\\ |N_K|-|N_{K-1}|=(c_{2a}-c_{2a-1})-(q_{2a}-q_{2a+1}) .\end{gather*}
@@ -1228,7 +1231,7 @@ Since $(c_d)$ is log-concave and symmetric about $ma/2$ (Corollary \ref{corol:pr
 \begin{teo}\label{teo:L5todo}
 For every $a\ge1$ the pairs $(L_5,St_a)$ and $(St_a,L_5)$ are Sperner. For $a\ge13$ the lattice $M_{5,a}$ is rank-unimodal and $N_K$, with $K=5+\lfloor5a/2\rfloor$, is a largest level, of width
 $$|N_K|=\bigl|[0,3]^a_{\lfloor5a/2\rfloor+2}\bigr|+\bigl|[0,4]^a_{\lfloor5a/2\rfloor+1}\bigr|+\bigl|[0,5]^a_{\lfloor5a/2\rfloor}\bigr|$$
-($871178906$, $4986743411$, $28761303000$, $166209246602$ for $a=13,\dots,16$; computed: it is the unique largest level for $13\le a\le150$). Conjecture \ref{conj:Dm} holds for $m=5$.
+($871178906$, $4986743411$, $28761303000$, $166209246602$ for $a=13,\dots,16$; computed: it is the unique largest level for $13\le a\le150$). Proposition \ref{conj:Dm} holds for $m=5$.
 \end{teo}
 
 \paragraph{The long cascade}\label{sec:m5casc}
@@ -1371,7 +1374,7 @@ Let $N=\lfloor a/12\rfloor\ge17$, so $12N\le a<12(N+1)$. By log-concavity and Le
 \begin{proof}[Proof of Theorem \ref{teo:L5todo}]
 \emph{$a\le12$.} $a=1$ is $(L_5,L_2)$, Sperner by Proposition \ref{prop:spernerfam}(i); $2\le a\le12$ is Remark \ref{obs:mgeneral}(i) (symmetrized order-matchings of the whole lattice, \fichero{scripts/shuffle_stars2.py}, $m=5$, $a\le18$ by default or $a\le30$ with \texttt{--big}).
 
-\emph{$a\ge13$.} Theorem \ref{teo:induccion} with $m=5$. Hypothesis (a) is the injections along covers of $M_{4,a}$ below $K(4,a)$, given by the proof of Theorem \ref{teo:L4todo} for $a\ge9$. Hypothesis (b), $D_5(a,e)$ for $2a\le e\le\lfloor5a/2\rfloor$: for $a\ge204$, Corollary \ref{corol:criterio5todo}; for $13\le a\le210$, Theorem \ref{teo:cascadalarga} with the criterion of Remark \ref{obs:calculos5}(i) outside the $262$ pairs, and Remark \ref{obs:calculos5}(ii) at them. Theorem \ref{teo:induccion} gives rank-unimodality, that $N_K$ is a largest level, and the Sperner property; duality gives $(St_a,L_5)$. The layer $2$ ends at rank $2a+2<K$ and the layer $3$ meets $N_K$ in $[0,3]^a_{K-3}$: hence the width. Conjecture \ref{conj:Dm} for $m=5$: if $a\ge13$, both conditions hold; if $2\le a\le12$, Remark \ref{obs:calculos5}(v) (and Remark \ref{obs:Dmnecesario}(ii)).
+\emph{$a\ge13$.} Theorem \ref{teo:induccion} with $m=5$. Hypothesis (a) is the injections along covers of $M_{4,a}$ below $K(4,a)$, given by the proof of Theorem \ref{teo:L4todo} for $a\ge9$. Hypothesis (b), $D_5(a,e)$ for $2a\le e\le\lfloor5a/2\rfloor$: for $a\ge204$, Corollary \ref{corol:criterio5todo}; for $13\le a\le210$, Theorem \ref{teo:cascadalarga} with the criterion of Remark \ref{obs:calculos5}(i) outside the $262$ pairs, and Remark \ref{obs:calculos5}(ii) at them. Theorem \ref{teo:induccion} gives rank-unimodality, that $N_K$ is a largest level, and the Sperner property; duality gives $(St_a,L_5)$. The layer $2$ ends at rank $2a+2<K$ and the layer $3$ meets $N_K$ in $[0,3]^a_{K-3}$: hence the width. Proposition \ref{conj:Dm} for $m=5$: if $a\ge13$, both conditions hold; if $2\le a\le12$, Remark \ref{obs:calculos5}(v) (and Remark \ref{obs:Dmnecesario}(ii)).
 \end{proof}
 
 \paragraph{\texorpdfstring{$(L_6,St_a)$}{(L\_6,St\_a)}: slicing, refined cascade and weighted displacement}\label{sec:m6}
@@ -1381,7 +1384,7 @@ We follow \ref{sec:m5} (with $t=m-1$, $u=m-2$, $v=m-3$, $s=s(a,e)$ and $D=e-(m-3
 \begin{teo}\label{teo:L6todo}
 For every $a\ge1$ the pairs $(L_6,St_a)$ and $(St_a,L_6)$ are Sperner. For $a\ge17$ the lattice $M_{6,a}$ is rank-unimodal and $N_K$, with $K=3a+6$, is a largest level, of width
 $$|N_K|=\bigl|[0,4]^a_{3a+2}\bigr|+\bigl|[0,5]^a_{3a+1}\bigr|+\bigl|[0,6]^a_{3a}\bigr|$$
-($11542428716480$, $78083639798830$, $529581622082529$, $3599740725638331$ for $a=17,\dots,20$; computed: it is the unique largest level for $17\le a\le150$). Conjecture \ref{conj:Dm} holds for $m=6$; hence it holds in its whole range $3\le m\le6$.
+($11542428716480$, $78083639798830$, $529581622082529$, $3599740725638331$ for $a=17,\dots,20$; computed: it is the unique largest level for $17\le a\le150$). Proposition \ref{conj:Dm} holds for $m=6$; hence it holds in its whole range $3\le m\le6$.
 \end{teo}
 
 \paragraph{Slicing}
@@ -1513,7 +1516,7 @@ Let $N=\lfloor a/24\rfloor\ge19$, so that $24N\le a<24(N+1)$, and $X=N(N-3)(N-4)
 
 \emph{$a\ge17$.} Theorem \ref{teo:induccion} with $m=6$. Hypothesis (a) is the injections along covers of $M_{5,a}$ below $K(5,a)$, given by the proof of Theorem \ref{teo:L5todo} ($a\ge13$). Hypothesis (b), $D_6(a,e)$ on the band: for $a\ge456$ it is Corollary \ref{corol:criterio6todo}; for $17\le a\le455$, by induction on $a$: $a=17$ is Remark \ref{obs:calculos6}(ii), and for $a\ge18$ Corollary \ref{corol:cortes6} gives the non-superior values from $a-1$, and Remark \ref{obs:calculos6}(i) and (ii) the superior ones. Theorem \ref{teo:induccion} gives rank-unimodality, that $N_K$ is a largest level and the Sperner property; duality gives $(St_a,L_6)$. The layer $3$ ends at rank $3a+3<K$ and the layer $r\ge4$ meets $N_K$ in $[0,r]^a_{K-r}$: hence the width; uniqueness for $a\le150$ is Remark \ref{obs:calculos6}(v).
 
-\emph{Conjecture \ref{conj:Dm} for $m=6$.} If $a\ge17$ both conditions hold; if $2\le a\le16$ both fail (Remark \ref{obs:calculos6}(v)).
+\emph{Proposition \ref{conj:Dm} for $m=6$.} If $a\ge17$ both conditions hold; if $2\le a\le16$ both fail (Remark \ref{obs:calculos6}(v)).
 \end{proof}
 
 \begin{obs}\label{obs:m6com}
@@ -1531,7 +1534,7 @@ Let $m\ge4$, $a\ge1$ and $1\le e\le(m-4)a+1$. Then $D_m(a,e)$ is false. If $m\ge
 Let $y\in[0,m-4]^a$ with $|y|=e-1$. The $a+1$ sources $(m,y)$ and $(m-1,y+e_j)$, $1\le j\le a$ (with $y+e_j\in[0,m-3]^a\subseteq Q_e$), only have the $a$ neighbours $(m,y+e_j)$: the covers of $(m-1,y+e_j)$ inside the layer $m-1$ have all coordinates $\le m-2$, so they are not in $Q^+_{e+1}$, and its copy is $(m,y+e_j)$. Hall's condition fails. If $m\ge7$, $m-4\ge(m-1)/2$ (lower part of the band); if $m\ge8$, $m-4\ge m/2$, so $(m-4)a+1>\lfloor ma/2\rfloor$ (the whole band).
 \end{proof}
 
-Since $N_K$ is a largest level of $M_{7,a}$ and of $M_{8,a}$ in the ranges of Remark \ref{obs:mgeneral}(ii), \emph{Conjecture \ref{conj:Dm} is false for $m=7$ and $m=8$} (also computed: $D_7(a,3a+1)$ has deficiency exactly $1$ for $a=17,21,24$).
+Since $N_K$ is a largest level of $M_{7,a}$ and of $M_{8,a}$ in the ranges of Remark \ref{obs:mgeneral}(ii), \emph{the statement of Proposition \ref{conj:Dm} is false for $m=7$ and $m=8$} (also computed: $D_7(a,3a+1)$ has deficiency exactly $1$ for $a=17,21,24$).
 
 \begin{obs}[More layers]\label{obs:capasj}
 For $2\le j\le m$, let $D^{(j)}_m(a,k)$ be the statement: there is an injection, along covers, of the elements of rank $k$ of the layers $m-j+1,\dots,m$ into those of rank $k+1$, whose images in the layer $m-j+1$ have some coordinate $m-j+1$; so $D^{(2)}_m(a,e+m-1)=D_m(a,e)$. Lemma \ref{lema:capas} and Theorem \ref{teo:induccion} hold in the same way with $D^{(j)}_m$ (the layers $r\le m-j$ are copied; their images in the layer $m-j+1$ have no coordinate $m-j+1$), and $D^{(j)}_m$ implies $D^{(j+1)}_m$ (copying the layer $m-j$). The obstruction of Proposition \ref{prop:m7} disappears with more layers: a chain $(m,y)\to(m,y+e_i)$, $(m-1,y+e_i)\to(m-1,y+2e_i)$, \dots\ ends in the layer $b$ when the value of the coordinate $i$ reaches $b$; from a value $c$ one needs $j\ge\lceil(m-c+1)/2\rceil$ layers, and in the lower part of the band $c\ge\lceil(m-1)/2\rceil$, which suggests $j(m)=\lceil(\lfloor(m+1)/2\rfloor+1)/2\rceil$: $2$ for $m\le6$, $3$ for $7\le m\le10$. \emph{Computed} (\fichero{scripts/shuffle_stars7.py}, types): $D^{(3)}_7$ holds on the whole band for $a=17$ and $a=21$, where $N_K$ is largest (and $D_7$ fails at $e=3a,3a+1$), and fails only at the top for $a=6,10$, where $N_K$ is not largest.
@@ -1541,7 +1544,7 @@ For $2\le j\le m$, let $D^{(j)}_m(a,k)$ be the statement: there is an injection,
 Let $m\ge3$, $a\ge2$ and $j=j(m)$ as in Remark \ref{obs:capasj}. Then $D^{(j)}_m(a,k)$ holds for every $k$ with $K(m-1,a)\le k<K(m,a)$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
 \end{conj}
 
-It replaces Conjecture \ref{conj:Dm}, with which it agrees for $m\le6$. It holds for $m=3,\dots,6$, given the computed cases (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo}) and has been checked for $m=7$ in the cases of Remark \ref{obs:capasj}.
+It extends Proposition \ref{conj:Dm} to every $m$, and agrees with it for $m\le6$. It holds for $m=3,\dots,6$, given the computed cases (Theorems \ref{teo:L3todo}, \ref{teo:L4todo}, \ref{teo:L5todo} and \ref{teo:L6todo}) and has been checked for $m=7$ in the cases of Remark \ref{obs:capasj}.
 
 \begin{obs}[What is missing for $m\ge7$]\label{obs:mseis}
 $D^{(j)}_m$ with $j\ge3$ is needed (Remark \ref{obs:capasj}). The cascade lives in the layer $m$ and does not change, and Lemmas \ref{lema:analitica5} and \ref{lema:analitica6} generalize without difficulty (central slack $\approx6/(m(m+2)a)$). Missing is a displacement theorem for chains through $j$ layers (routes going down one layer and raising one coordinate at each step, with bounds analogous to \eqref{eq:D0}--\eqref{eq:D2}), and then the same scheme as for $m=6$ (Lemma \ref{lema:cortesm}): analytic for $a\ge A_m$, exact criterion and max-flow below.
@@ -1954,7 +1957,7 @@ Let $K=p+4$ in (i) and $K=p+3$ in (ii). \emph{Below}, $k\le b+1$: Lemma \ref{lem
 
 \emph{In the middle}, $b+2\le k\le K-1$: let $e=k-3\in[b-1,K-4]$. The layers $|R|=1$ do not meet $N_k$ ($|X|=k-1>b$). An $(R,X)$ with $|R|=2$ has $|X|=k-2\ge b$; if $X$ is two-letter it goes to its copy $([3],X)$, and if it is one-letter (only if $k=b+2$: $X=(\{i\},\dots,\{i\})$) it goes to $(R,X')$ with $X'_1=R$ and $X'_j=X_j$ for $j\ge2$, a cover inside its layer. The layers $[3]$ and $\top$ go by the map of $\Delta_3(b,e)$. It is injective: a two-letter $X$ determines $R=\Le(X)$; the copies are two-letter and the images of $\Delta_3$ in the layer $[3]$ are full; and the six images in the layers $|R|=2$ are distinct ($R$ and $i$ are read off $X'_1$ and $X'_2$) and nothing else reaches those layers.
 
-\emph{Above}, maps $N_{k+1}\to N_k$ for $k\ge K$: in the layers $|R|=2$, $|X|=k-1\ge p+2>b$ and we use the predecessor in symmetric chains of $B_{2b}$; if $k\ge p+4$, in the layer $[3]$ we have $|X|=k-2\ge p+2>3b/2$ (predecessor in symmetric chains of $B_{3b}$) and in the layer $\top$, $|X|=k-3\ge p+1$ and the downward map $D_{k-3}\to D_{k-4}$ of Corollary \ref{corol:Dab}(ii) (PEN and log-concavity of $D_3^{\,b}$, Lemma \ref{lema:flujonormal}); in (ii), for $k=p+3$, the layers $[3]$ and $\top$ go by $\Delta_3^\downarrow(b,p)$. The layers $|R|\le1$ do not meet $N_{k+1}$.
+\emph{Above}, maps $N_{k+1}\to N_k$ for $k\ge K$: in the layers $|R|=2$, $|X|=k-1\ge p+2>b$ and we use the predecessor in symmetric chains of $B_{2b}$; if $k\ge p+4$, in the layer $[3]$ we have $|X|=k-2\ge p+2>3b/2$ (predecessor in symmetric chains of $B_{3b}$) and in the layer $\top$, $|X|=k-3\ge p+1$ and the downward map $D_{k-3}\to D_{k-4}$ of Corollary \ref{corol:Dab}(ii) (NMP and log-concavity of $D_3^{\,b}$, Lemma \ref{lema:flujonormal}); in (ii), for $k=p+3$, the layers $[3]$ and $\top$ go by $\Delta_3^\downarrow(b,p)$. The layers $|R|\le1$ do not meet $N_{k+1}$.
 
 By the order-matching criterion (\cite[Prop.~4.4]{StaAC}, as in Section~\ref{sec:estrellas}) we get the Sperner property, unimodality and that $N_K$ is a largest level; duality gives the reversed pair. \emph{Uniqueness}: the map $N_{K-1}\to N_K$ copies all the layers $|R|=2$ of $N_{K-1}$, so it misses those of $N_K$, which are nonempty ($K-2\le p+2\le2b$); and the map $N_{K+1}\to N_K$ is not onto them, since $\binom{2b}{K-1}<\binom{2b}{K-2}$ ($K-2\ge p+1>b$). Hence $|N_{K\pm1}|<|N_K|$. The layers $|R|\le1$ do not meet $N_K$, whence the size.
 \end{proof}
@@ -2096,7 +2099,7 @@ Since $N-6\ge(7b-346)/45\ge0.13\,b$ for $b\ge301$, it suffices that $25\le0.0098
 \begin{obs}[Computations]\label{obs:st3calculos}
 \fichero{scripts/shuffle_stars9.py} (about $40$ seconds; \texttt{all star9 checks passed}; with \texttt{--big}, larger ranges, a minute and a half) checks:
 \begin{enumerate}[{\rm (i)}]
-\item the formula for $|N_k|$ against the polynomial of Lemma \ref{lema:pegado} ($b\le30$); $p_b=\lfloor(16b+2)/9\rfloor$ for $3\le b\le400$; $D_3^{\,b}$ log-concave exactly for $b\ge5$ and PEN of $D_3^{\,5},\dots,D_3^{\,9}$ (bases of Corollary \ref{corol:Dab}(ii)); for $11\le b\le400$, $\Lambda_{3,b}$ is unimodal and its unique largest level is $N_{p_b+3}$ exactly for $b\in\mathfrak E$ and $N_{p_b+4}$ otherwise;
+\item the formula for $|N_k|$ against the polynomial of Lemma \ref{lema:pegado} ($b\le30$); $p_b=\lfloor(16b+2)/9\rfloor$ for $3\le b\le400$; $D_3^{\,b}$ log-concave exactly for $b\ge5$ and NMP of $D_3^{\,5},\dots,D_3^{\,9}$ (bases of Corollary \ref{corol:Dab}(ii)); for $11\le b\le400$, $\Lambda_{3,b}$ is unimodal and its unique largest level is $N_{p_b+3}$ exactly for $b\in\mathfrak E$ and $N_{p_b+4}$ otherwise;
 \item on vectors: Lemmas \ref{lema:st3grados} and \ref{lema:st3estratos} ($b\le4$); the maps of the proof of Lemma \ref{lema:st3inferior} ($b=3,4,5$, all $k\le b+1$); the loads of Lemma \ref{lema:st3trivial} ($b=4,5,6$); $\Delta_3(5,e)$ assembled as in Lemma \ref{lema:st3cortes} from matchings of $\Delta_3(4,\cdot)$; and that the flow on the orbits of $\mathfrak S_3\wr\mathfrak S_b$ (Lemma \ref{lema:simetrizacion}; types $(n_0,\dots,n_3)$ and $(n_0,\dots,n_3,n_\top)$, with $\binom b{n_0,\dots}3^{n_1+n_2}$ elements) agrees with direct matching for $\Delta_3^+$ ($b=3,4$, all $e$);
 \item the criterion of Theorem \ref{teo:st3cascada} (Remark \ref{obs:st3umbral}; rational arithmetic with outward dyadic rounding, as in \fichero{scripts/shuffle_stars7.py}) at $p_{b-1}\le e\le p_b$ for $12\le b\le400$, and the displacement on types at four pairs;
 \item by exact max-flow on types: $\Delta_3^+(11,e)$ for $16\le e\le18$, and $\Delta_3^+(b,e)$ at the $73$ values $q_{b-1}<e\le p_b$ ($12\le b\le400$) where the criterion fails, all with $b\le82$ (the last ones, $(55,98)$, $(59,105)$, $(64,114)$, $(73,130)$, $(82,146)$): it holds at $64$ and fails exactly at the $(b,p_b)$, $b\in\mathfrak E\setminus\{11\}$ (and at $(11,19)$); these failures are only informative, since $q_b=p_b-1$; and $\Delta_3^\downarrow(b,p_b)$ for $b\in\mathfrak E$. The proof needs $3+64+10=77$ flows; the script runs $87$ (the $10$ informative failures of $\Delta_3^+$ in addition);
@@ -2119,7 +2122,7 @@ What is formalized in \fichero{lean/ShuffleStars9.lean} (no \texttt{sorry}, no n
 
 \begin{obs}[$a\ge4$]\label{obs:st3general}
 \begin{enumerate}[{\rm (i)}]
-\item For $a=4$, $\mu_4=37/17>2$: the layers $|R|\le2$ end at rank $2b+2$, below the largest level ($\approx5+37b/17$), and at the top only the layers $|R|=3$, $[4]$ and $\top$ coexist. The reduction of Definition \ref{defi:st3capas} transfers literally (copy the layers $|R|=3$, whose images above $b$ miss a letter, and $\Delta_4(b,e)$ on $B_4^{\,b}\cup D_4^{\,b}$ with the condition ``full''), as do the cuts and the cascade (in $D_4$, $\top$ covers only $[4]$, and $D_4^{\,b}$ is PEN and log-concave for $b\ge7$, Corollary \ref{corol:Dab}). Missing are the lower part, which now has to cross the layers $|R|=2$ above their centre, the corresponding trivial range, an analytic lemma for $f_4=(1+q)^4+q^5$, and the computations; we have not done this.
+\item For $a=4$, $\mu_4=37/17>2$: the layers $|R|\le2$ end at rank $2b+2$, below the largest level ($\approx5+37b/17$), and at the top only the layers $|R|=3$, $[4]$ and $\top$ coexist. The reduction of Definition \ref{defi:st3capas} transfers literally (copy the layers $|R|=3$, whose images above $b$ miss a letter, and $\Delta_4(b,e)$ on $B_4^{\,b}\cup D_4^{\,b}$ with the condition ``full''), as do the cuts and the cascade (in $D_4$, $\top$ covers only $[4]$, and $D_4^{\,b}$ has the NMP and is log-concave for $b\ge7$, Corollary \ref{corol:Dab}). Missing are the lower part, which now has to cross the layers $|R|=2$ above their centre, the corresponding trivial range, an analytic lemma for $f_4=(1+q)^4+q^5$, and the computations; we have not done this.
 \item For $a\ge5$, $\mu_a<a-2$ and the layers $|R|=a-2$ also reach the largest level: a three-layer statement would be needed (like $D^{(3)}_m$ in Remark \ref{obs:capasj}), with two nested conditions.
 \item For $a\ge4$ the cascade needs a factor $D_a^{\,b}$ with the normalized matching property and log-concave rank numbers, known only for $a\le5$, $b\ge2a-1$ (Remark \ref{obs:Stab}(iii)), and a reduction to a band of levels (Remark \ref{obs:Stab}(ii)).
 \end{enumerate}

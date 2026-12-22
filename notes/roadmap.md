@@ -1,11 +1,11 @@
 # Roadmap: extending the thesis
 
-> **Paused (2026-12-21):** new research rounds are paused at the user's request. See latex/extensiones/nota_tutor.pdf (Spanish, 2 pp.) for the three strongest candidates and their risks; next step is the tutor's feedback. Unfinished, unvalidated round-22 work (N4 self-dual, N7 k-fold Möbius) is in wip/round22/ (gitignored) and the untracked lean/ShuffleKMobius.lean, scripts/shuffle_kmobius.py.
+> **Paused (2026-12-21):** new research rounds are paused at the user's request. See latex/articulos/nota_tutor.pdf (Spanish, 2 pp.) for the three strongest candidates and their risks; next step is the tutor's feedback. Unfinished, unvalidated round-22 work (N4 self-dual, N7 k-fold Möbius) is in wip/round22/ (gitignored) and the untracked lean/ShuffleKMobius.lean, scripts/shuffle_kmobius.py.
 >
 > **Next goals (start only after the tutor's feedback; no new research rounds until then):**
-> - P1 Literature check for `III-teo:correlacion2` / `III-teo:simetrica3` (Shepp, Winkler, Brightwell, Fishburn; library access needed).
-> - P2 Check whether `I-teo:n12caras` (non-degenerate dendrices of Ω[S]⊗Ω[T]) is already in Heuts–Moerdijk's book.
-> - P3 Turn the chosen topic into a 20–30 page paper, rewritten by hand, AI use disclosed; arXiv first.
+> - P1 Literature check (first pass done 2026-12-22): nothing found for `III-teo:correlacion2` / `III-teo:simetrica3`, but Shepp, Winkler, Fishburn, Sidorenko originals unread (paywalled; library access needed).
+> - P2 Done (2026-12-22): part (i) of `I-teo:n12caras` is Heuts–Moerdijk's thinness remark (Prop. 4.10); Cisinski–Moerdijk Lemma 1.2 covers S linear; credited in Part I. Open: does the Euler characteristic follow from Bašić–Nikolaus stable equivalences?
+> - P3 Short-paper drafts for all three topics, each independently AI-reviewed: `latex/articulos/{dendrices,correlacion,sperner}.tex` (build `scripts/build_articles.sh`). Next: tutor picks one; rewrite by hand, AI use disclosed; arXiv first. Author TODO in sperner.tex: check Engel §4 for a known non-Sperner distributive lattice.
 > - P4 Shorten the extension document (target ≤ 150 pp. in total) once the paper topic is fixed.
 > - P5 Decide whether round-22 work (N7: k-fold lattices are spheres or contractible; N4: self-dual case) is worth validating.
 

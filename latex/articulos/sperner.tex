@@ -1,0 +1,1102 @@
+% Draft C (short paper): the Sperner property of shuffle lattices of trees.
+% Written from Part IV of the extensions (latex/extensiones/extensiones_IV_sperner.tex, Spanish master;
+% English twin extensions_IV_sperner_en.tex). No new mathematics: every numbered result carries a
+% comment "% source: IV-<label>" pointing to its label in Part IV.
+% Build: cd latex/articulos && tectonic -X compile sperner.tex
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\J}{\mathcal J}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\rg}{\operatorname{rk}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\Le}{\operatorname{L}}
+\newcommand{\qbin}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+\newcommand{\fileus}{\textunderscore\allowbreak}
+\newcommand{\file}[1]{{\ttfamily\let\_\fileus #1}}
+\emergencystretch=3em
+\newcommand{\ext}[1]{\cite[#1]{Ext}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=*}
+
+\title[The Sperner property of shuffle lattices]{The Sperner property of lattices of shuffles of trees}
+\author{Roger Brasc\'o Garc\'es}
+\date{Draft C, 2026}
+
+\begin{document}
+
+\begin{abstract}
+The shuffles of two trees $S$ and $T$ form a distributive lattice, isomorphic to the lattice of order ideals of $V(S)^{\op}\times V(T)$ (Hoffbeck--Moerdijk), graded by the size of the ideals. We study when this lattice is Sperner. In general it is not: besides the pair $(C,T^\ast)$, which is the first member of a family of Vince and Wang, the pair $(L_2,T_{10})$ with a ten-vertex tree $T_{10}$ has an antichain of $35$ elements and no level with more than $34$; a computer search shows that all pairs with $n_S+n_T\le11$ are Sperner and that at $n_S+n_T=12$ the only exceptions are two pairs $(L_2,T)$ and their inverses. On the positive side we prove that $(L_2,\St_a)$ is Sperner for every $a$, that $(L_2,T)$ is Sperner for every spider $T$ whose number of odd legs is not $1$, and that $(L_m,\St_a)$ with $m\le6$ and $(\St_a,\St_b)$ with $a\le3$ are Sperner for all $a$, resp.\ $b$, the last two given a finite list of computer-checked base cases. The method combines order matchings, a reduction to the two top layers of the lattice, a cascade of fractional flows built on the normalized matching property of products of chains, and explicit analytic bounds on rank numbers. We also show that the two-top-layer reduction, which suffices for $m\le6$, fails for $m=7,8$.
+\end{abstract}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+
+A finite graded poset is \emph{Sperner} if no antichain has more elements than its largest level. Products of chains are Sperner (de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk \cite{dBTK}), and so are the lattices $L(m,n)$ of Young diagrams in a rectangle (Stanley \cite{Sta80}; see also \cite{Pro82}) and the lattices associated with minuscule posets \cite{Pro84}; products of Peck posets are Peck \cite{Can80,PSS80}. For an arbitrary distributive lattice the property can fail: Jacobson, Kézdy and Seif \cite{JKS95} and Vince and Wang \cite{VW07} give trees whose poset of subtrees containing the root is not Sperner.
+
+Let $S$ and $T$ be trees in the sense of dendroidal sets, with vertex posets $V(S)$ and $V(T)$ (the root is the minimum) and $n_S=|V(S)|$, $n_T=|V(T)|$. Hoffbeck and Moerdijk \cite{HM} showed that the set $\Sh(S,T)$ of shuffles of $S$ and $T$, which governs the tensor product of dendroidal sets, is a distributive lattice; concretely \ext{Thm.~I.1.2}, it is
+\[\J(P_{S,T}),\qquad P_{S,T}=V(S)^{\op}\times V(T),\]
+the lattice of order ideals, graded by the size of the ideal. We ask when $\J(P_{S,T})$ is Sperner. Our notation for trees: $C$ is the corolla (one vertex), $L_m$ the linear tree with $m$ vertices, $\St_a$ the star (a root with $a$ maximal vertices above it, $a+1$ vertices), $C_m[T_1,\dots,T_m]$ the tree whose root has $m$ children carrying $T_1,\dots,T_m$, $C_1^m[T]$ the tree $T$ under a path of $m$ vertices, and $\Sp(\lambda)=C_a[L_{\ell_1},\dots,L_{\ell_a}]$ the \emph{spider} with legs of lengths $\ell_1,\dots,\ell_a$. Thus $L_1=C$, $\St_1=L_2$ and $\Sp(1,\dots,1)=\St_a$.
+
+\begin{mainthm}[Pairs that are not Sperner]\label{thmA}
+% source: IV-teo:nosperner, IV-prop:tallosL2, IV-teo:sperner12
+\begin{enumerate}
+\item \textup{(Vince--Wang)} The pair $(C,T^\ast)$, with $T^\ast$ the twelve-vertex tree of Figure~\ref{fig:trees}, is not Sperner.
+\item The pair $(L_2,T_{10})$, with $T_{10}$ the ten-vertex tree of Figure~\ref{fig:trees}, is not Sperner: its lattice has $369$ elements, an antichain of $35$ elements and no level with more than $34$. The same holds for $(L_2,C_1^m[T_{10}])$, $0\le m\le13$.
+\item \textup{(Computer-assisted)} All pairs with $n_S+n_T\le11$ are Sperner. With $n_S+n_T=12$ the only pairs that are not Sperner are $(L_2,T_{10})$, $(L_2,T'_{10})$ and their inverses.
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}[Linear trees against stars]\label{thmB}
+% source: IV-prop:spernerfam, IV-teo:L2estrella, IV-teo:L3todo, IV-teo:L4todo, IV-teo:L5todo, IV-teo:L6todo, IV-obs:mgeneral
+For $1\le m\le6$ and every $a\ge1$ the pairs $(L_m,\St_a)$ and $(\St_a,L_m)$ are Sperner and rank-unimodal. With $K(m,a)=m+\lfloor ma/2\rfloor$ and $a_m=2,5,9,13,17$ for $m=2,\dots,6$, the level $N_{K(m,a)}$ is a largest level when $a\ge a_m$. For $m\le2$ the proof is complete; for $3\le m\le6$ it is complete given a finite list of computer-checked base cases (Sections~\ref{sec:L3} and~\ref{sec:L4}).
+\end{mainthm}
+
+\begin{mainthm}[$L_2$ against spiders]\label{thmC}
+% source: IV-n5:L2arana, IV-n5:dospatas
+If $\Sp(\lambda)$ has at least two legs and the number of legs of odd length is not $1$, then $(L_2,\Sp(\lambda))$ and $(\Sp(\lambda),L_2)$ are Sperner, rank-unimodal, of width $[q^{|\lambda|}]\prod_j\qbin{\ell_j+2}{2}$. Moreover $(L_2,C_2[L_p,L_q])$ is Sperner for all $p,q\ge1$.
+\end{mainthm}
+
+\begin{mainthm}[Two stars]\label{thmD}
+% source: IV-teo:L2estrella, IV-teo:St2todo, IV-teo:St3todo
+For $a\le3$ and every $b\ge1$ the pairs $(\St_a,\St_b)$ and $(\St_b,\St_a)$ are Sperner and rank-unimodal. For $a=1$ this is part of Theorem~\ref{thmB}; for $a=2,3$ the proof is complete given a finite list of computer-checked base cases.
+\end{mainthm}
+
+The proofs of Theorems~\ref{thmB} and~\ref{thmD} for $m\ge3$ and $a\ge2$ go through a \emph{two-top-layer statement} $D_m(a,e)$ (Definition~\ref{def:Dm}), proved by a \emph{cascade} of fractional flows. For $3\le m\le6$, given the computed cases, $D_m$ holds on the relevant band of levels exactly when $N_{K(m,a)}$ is a largest level (Proposition~\ref{conj:Dm}). This equivalence breaks down for $m\ge7$:
+
+\begin{mainthm}\label{thmE}
+% source: IV-prop:m7 and the paragraph after it (IV-obs:mgeneral(ii))
+For $m\ge4$ and $1\le e\le(m-4)a+1$ the statement $D_m(a,e)$ is false. For $m=7,8$ this happens in the band of levels where it would be needed, while $N_{K(m,a)}$ is a largest level \textup{(}computed for $a\in\{17,19\}$ and $21\le a\le200$ if $m=7$, and for $26\le a\le200$ if $m=8$\textup{)}. Hence the two-top-layer reduction cannot extend Theorem~\ref{thmB} to $m=7,8$.
+\end{mainthm}
+
+Theorem~\ref{thmE} says nothing against the Sperner property of $(L_m,\St_a)$, which has been checked by computer in a large range for $m\ge7$ (Remark~\ref{rem:compLmSt}) and is conjectured in general (Conjecture~\ref{conj:stars}).
+
+\emph{What is proved here and what is only sketched.} This paper is extracted from a longer companion document \cite{Ext}, whose Part~IV contains all details; references of the form \ext{IV.5.23} point to it. We give complete proofs of the general tools (order matchings, symmetric chains, flows, the normalized matching property of products; Section~\ref{sec:prelim}), of Theorem~\ref{thmA}(i)--(ii), of Theorem~\ref{thmC}, of the cases $m\le4$ of Theorem~\ref{thmB} (reduction, cascade, displacement and the analytic estimates), of the long cascade and the hard-threshold families used for $m=5,6$, of Theorem~\ref{thmE}, and of $(\St_2,\St_b)$ except for one analytic lemma. For $m=5,6$ we give the statements and the structure of the argument but not the analytic lemmas for $m=5,6$ nor the refined families and weighted displacement used for $m=6$; for $(\St_3,\St_b)$ we state and sketch the reduction and give the key lemmas and the statements, and we omit the saddle-point estimates for $D_2^b$ and $D_3^b$; in each case we refer to the exact place in \cite{Ext}. The computer-checked base cases and the parts formalised in Lean are named explicitly where they are used and summarized in the final section.
+
+% ---------------------------------------------------------------------------
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The shuffle lattice}
+For finite posets $X$ and $Y$, an order ideal $I$ of $X\times Y$ is the same as an order-reversing map $y\mapsto I_y=\{x:(x,y)\in I\}$ from $Y$ to $\J(X)$, and $|I|=\sum_y|I_y|$. We write $N_k$ for the level $k$ of $\J(P_{S,T})$ (ideals of size $k$) and
+\[F_{S,T}(q)=\sum_{I\in\J(P_{S,T})}q^{|I|}.\]
+The map $I\mapsto$ (complement of $I$, with coordinates swapped) is an anti-isomorphism $\J(P_{S,T})\to\J(P_{T,S})$ sending level $k$ to level $n_Sn_T-k$ \ext{Cor.~II.1.4}; this order reversal is already pointed out in \cite[Remark~2.7]{HM}. Since duality preserves antichains and permutes levels:
+
+\begin{lemma}\label{lem:duality}
+% source: IV-sec:sperner (paragraph after obs:sperner; duality from II-cor:inversion)
+$(S,T)$ is Sperner if and only if $(T,S)$ is.
+\end{lemma}
+
+\subsection{Order matchings and symmetric chains}
+Let $P$ be graded with levels $P_0,\dots,P_n$. An \emph{order matching} $P_i\to P_{i+1}$ is an injective map $\mu$ with $x<\mu(x)$ (equivalently, $\mu(x)$ covers $x$); similarly $P_{i+1}\to P_i$. We also say \emph{injective map along covers}.
+
+\begin{proposition}[{\cite[Prop.~4.4]{StaAC}}]\label{prop:om}
+% source: IV-sec:sperner2 (order-matching criterion, citing StaAC Prop. 4.4)
+If for some $j$ there are order matchings $P_0\to P_1\to\dots\to P_j\leftarrow P_{j+1}\leftarrow\dots\leftarrow P_n$, then $P$ is rank-unimodal and Sperner, of width $|P_j|$.
+\end{proposition}
+\begin{proof}
+The orbits of the matchings are $|P_j|$ chains covering $P$, each meeting $P_j$; an antichain meets each chain at most once. The injections give $|P_0|\le\dots\le|P_j|\ge\dots\ge|P_n|$.
+\end{proof}
+
+A \emph{symmetric chain decomposition} (SCD) of a graded poset of rank $n$ is a partition into saturated chains $c_0<\dots<c_\ell$ with $\rg c_0+\rg c_\ell=n$. If $c_h$ has rank $d$ with $2d<n$, then $\rg c_\ell\ge n-d>d$, so $c_h$ has a successor: the successor map $\sigma_X$ sends $X_d$ injectively into $X_{d+1}$ for $2d<n$, and the predecessor sends $X_{d+1}$ into $X_d$ for $2d+2>n$.
+
+\begin{lemma}\label{lem:scdprod}
+% source: IV-lema:scdproducto
+If $P$ and $Q$ have SCDs $\mathcal C$ and $\mathcal D$, then $P\times Q$ has an SCD containing $\{(p,q)\}$ whenever $\{p\}\in\mathcal C$ and $\{q\}\in\mathcal D$. In particular every product of chains has an SCD \cite{dBTK}.
+\end{lemma}
+\begin{proof}
+Decompose each $C\times D$ with $C=(c_0<\dots<c_l)\in\mathcal C$, $D=(d_0<\dots<d_n)\in\mathcal D$, $l\le n$ say, into the \emph{hooks}
+\[\Gamma_t=\{(c_t,d_j):0\le j\le n-t\}\cup\{(c_i,d_{n-t}):t<i\le l\},\qquad0\le t\le l.\]
+Each $\Gamma_t$ is a saturated chain, and $(c_i,d_j)$ lies in $\Gamma_i$ if $j\le n-i$ and in $\Gamma_{n-j}$ otherwise. The minimum of $\Gamma_t$ has rank $\rg c_0+\rg d_0+t$ and its maximum $\rg c_l+\rg d_n-t$; the sum is the rank of $P\times Q$. If $l=n=0$ the only chain is $\{(c_0,d_0)\}$.
+\end{proof}
+
+\subsection{Flows and the normalized matching property}
+Let $G$ be a bipartite graph with sources $S$ and targets $T$. A \emph{flow} is a function $f\ge0$ on the edges; the \emph{output} of $s$ is $\sum_tf(s,t)$ and the \emph{load} of $t$ is $\sum_sf(s,t)$.
+
+\begin{lemma}\label{lem:flowhall}
+% source: IV-sec:cascada (paragraph "Normalized flows")
+If every source has output $1$ and every load is at most $1$, then $G$ has a matching saturating $S$.
+\end{lemma}
+\begin{proof}
+For $A\subseteq S$ with neighbourhood $N(A)$, $|A|=\sum_{s\in A}\sum_tf(s,t)\le\sum_{t\in N(A)}\sum_sf(s,t)\le|N(A)|$; apply Hall's theorem.
+\end{proof}
+
+\begin{lemma}[Symmetrization]\label{lem:sym}
+% source: IV-lema:simetrizacion
+Let $\Gamma$ be a group of automorphisms of $G$ preserving $S$ and $T$; for orbits $O\subseteq S$, $O'\subseteq T$ write $O\to O'$ if some edge joins them. Then $G$ has a matching saturating $S$ if and only if there are reals $f(O,O')\ge0$ ($O\to O'$) with $\sum_{O'}f(O,O')=|O|$ for every $O$ and $\sum_Of(O,O')\le|O'|$ for every $O'$. They may be taken integral.
+\end{lemma}
+\begin{proof}
+A matching gives $f(O,O')=|\{s\in O:\mu(s)\in O'\}|$. Conversely, if $O\to O'$, $\Gamma$ acts transitively on $O$ and on $O'$ and preserves the edge set $E(O,O')$, so each $s\in O$ has $d\ge1$ neighbours in $O'$, each $t\in O'$ has $d'$ neighbours in $O$, and $|O|d=|O'|d'$. Put $g(s,t)=f(O,O')/(|O|d)$ on $E(O,O')$. Then each source has output $1$ and each $t\in O'$ has load $\sum_O d'f(O,O')/(|O|d)=\sum_Of(O,O')/|O'|\le1$; apply Lemma~\ref{lem:flowhall}. Integrality is that of maximum flows.
+\end{proof}
+
+Lemma~\ref{lem:sym} is what makes the computations feasible: for $\J(P_{L_m,\St_a})$ the symmetric group $\mathfrak S_a$ permuting the leaves acts, the orbits are \emph{types} (numbers of coordinates with each value), and a level has polynomially many types; the maximum flows are computed exactly with integers.
+
+A graded poset has the \emph{normalized matching property} (NMP) if for any two consecutive levels $L,L'$ and every $A\subseteq L$ one has $|N(A)|/|L'|\ge|A|/|L|$, where $N(A)$ is the set of elements of $L'$ comparable with some element of $A$.
+
+\begin{lemma}\label{lem:normflow}
+% source: IV-lema:flujonormal
+Consecutive levels $L,L'$ have the NMP if and only if there is a flow $g$ on the covers between them with output $1$ at each element of $L$ and load $|L|/|L'|$ at each element of $L'$ \textup{(}a \emph{normalized flow}\textup{)}. In that case there is an injection along covers $L\to L'$ if $|L|\le|L'|$, and $L'\to L$ if $|L|\ge|L'|$.
+\end{lemma}
+\begin{proof}
+Replace each $y\in L$ by $|L'|$ copies and each $x\in L'$ by $|L|$ copies, joining all copies of $y$ and $x$ when they are comparable. For a set $A'$ of source copies with underlying set $A\subseteq L$, the NMP gives $|A'|\le|L'||A|\le|L||N(A)|=|N(A')|$; Hall gives a matching saturating the $|L||L'|$ source copies, perfect since there are as many target copies. Let $g(y,x)$ be the number of copies of $y$ matched to copies of $x$, divided by $|L'|$. Conversely, given $g$ and $A\subseteq L$, $|A|=\sum_{y\in A}\sum_xg(y,x)\le\sum_{x\in N(A)}\sum_yg(y,x)=|N(A)||L|/|L'|$. If $|L|\le|L'|$ this gives $|N(A)|\ge|A|$ and Hall applies. If $|L|\ge|L'|$ and $B\subseteq L'$, the loads of $B$ add up to $|B||L|/|L'|\ge|B|$ and come from the elements of $L$ below $B$, each of output $1$, so at least $|B|$ of them; Hall applies from $L'$.
+\end{proof}
+
+A sequence of positive numbers $(x_0,\dots,x_n)$ is \emph{log-concave} (LC) if $x_i^2\ge x_{i-1}x_{i+1}$; then $x_vx_w\ge x_{v-1}x_{w+1}$ for $v\le w$ (with $x_t=0$ outside $[0,n]$).
+
+\begin{theorem}[Harper \cite{Har74}; Hsieh--Kleitman \cite{HK73}; see {\cite[\S4.6]{Eng97}}]\label{thm:product}
+% source: IV-teo:producto
+If $P$ and $Q$ are graded posets with the NMP and log-concave Whitney numbers $(p_i)_{i=0}^n$, $(q_j)_{j=0}^m$, then $P\times Q$ has the NMP and log-concave Whitney numbers $r_k=\sum_ip_iq_{k-i}$.
+\end{theorem}
+\begin{proof}
+\emph{Log-concavity.} For a sequence $x$ let $T_x$ be the matrix $(x_{t-s})_{s,t}$. If $x$ is LC without internal zeros, every $2\times2$ minor of $T_x$ is $\ge0$: with $s<s'$, $t<t'$, $\alpha=t-s'$, $\sigma=s'-s$, $\tau=t'-t$, the minor is $x_{\alpha+\sigma}x_{\alpha+\tau}-x_{\alpha+\sigma+\tau}x_\alpha$, which is $\ge0$ by repeated use of $x_vx_w\ge x_{v-1}x_{w+1}$ (if the subtrahend is nonzero, both indices lie in the support, an interval). Since $T_r=T_pT_q$, Cauchy--Binet shows that the $2\times2$ minors of $T_r$ are $\ge0$; rows $0,1$ and columns $k,k+1$ give $r_k^2\ge r_{k-1}r_{k+1}$, and $r_k>0$ for $0\le k\le n+m$.
+
+\emph{NMP.} Level $k$ of $P\times Q$ is the union of the blocks $P_i\times Q_{k-i}$. Fix $k<n+m$, put $a_i=p_iq_{k-i}/r_k$, $b_i=p_iq_{k+1-i}/r_{k+1}$ and $A_i=\sum_{t\le i}a_t$, $B_i=\sum_{t\le i}b_t$. Since $\sum a=\sum b=1$,
+\[A_i-B_i=\sum_{t\le i<t'}(a_tb_{t'}-a_{t'}b_t),\qquad r_kr_{k+1}(a_tb_{t'}-a_{t'}b_t)=p_tp_{t'}\bigl(q_{k-t}q_{k+1-t'}-q_{k-t'}q_{k+1-t}\bigr)\ge0\]
+for $t<t'$, by log-concavity of $q$; so $B_i\le A_i$. Exchanging the roles of $P$ and $Q$ and passing to complements gives $A_{i-1}\le B_i$ (using log-concavity of $p$). Put $g_i=A_i-B_i\ge0$ and $h_i=B_i-A_{i-1}\ge0$; then $g_i+h_i=a_i$, $g_{i-1}+h_i=b_i$, $g_i>0$ implies $a_i>0$ and $i<n$, and $h_i>0$ implies $a_i,b_i>0$. Let $f^P_i$, $f^Q_j$ be normalized flows between $P_i,P_{i+1}$ and $Q_j,Q_{j+1}$ (Lemma~\ref{lem:normflow}), divided by $p_i$ and $q_j$ respectively (output $1/p_i$, load $1/p_{i+1}$, and similarly for $Q$). For $x\in P_i$, $y\in Q_{k-i}$ define
+\[F\bigl((x,y),(x',y)\bigr)=\frac{g_if^P_i(x,x')}{q_{k-i}},\qquad F\bigl((x,y),(x,y')\bigr)=\frac{h_if^Q_{k-i}(y,y')}{p_i}.\]
+The output of $(x,y)$ is $(g_i+h_i)/(p_iq_{k-i})=1/r_k$, and $(x',y')\in P_i\times Q_{k+1-i}$ receives $g_{i-1}/(p_iq_{k+1-i})+h_i/(p_iq_{k+1-i})=1/r_{k+1}$. Thus $r_kF$ is a normalized flow and Lemma~\ref{lem:normflow} applies.
+\end{proof}
+
+\begin{corollary}\label{cor:chains}
+% source: IV-corol:productocadenas
+Every product of chains has the NMP and log-concave Whitney numbers. Hence between two consecutive levels $X_{e-1},X_e$ of a product of chains there is a flow along covers with output $1$ and load $|X_{e-1}|/|X_e|$ at every element of $X_e$.
+\end{corollary}
+
+% ---------------------------------------------------------------------------
+\section{Pairs that are not Sperner}\label{sec:nonsperner}
+
+\begin{lemma}[Separation]\label{lem:sep}
+% source: IV-lema:separa, IV-lema:separaideal
+Let $P$ be a finite poset, $F(q)=\sum_{I\in\J(P)}q^{|I|}$ and $k<l$.
+\begin{enumerate}
+\item For $K\in\J(P)$, $\mathcal A_{K;k,l}=\{I:|I|=k,\ I\not\subseteq K\}\cup\{I:|I|=l,\ I\subseteq K\}$ is an antichain of $\J(P)$, of size $[q^k](F-F^K)+[q^l]F^K$, where $F^K=\sum_{I\in\J(K)}q^{|I|}$.
+\item For $z\in P$, the ideals containing $z$ correspond to the ideals of $P\setminus{\downarrow}z$ via $I\mapsto I\setminus{\downarrow}z$, which lowers the size by $|{\downarrow}z|$; the ideals not containing $z$ are those of the ideal $P\setminus{\uparrow}z$. Hence, with $X(q)=q^{|{\downarrow}z|}\sum_{I\in\J(P\setminus{\downarrow}z)}q^{|I|}$, the antichain $\mathcal A_{z;k,l}:=\mathcal A_{P\setminus{\uparrow}z;k,l}$ has $[q^k]X+[q^l](F-X)$ elements.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Elements of the same piece have equal size. If $|I|=k$, $I\not\subseteq K$, $|I'|=l$, $I'\subseteq K$, then $I\not\subseteq I'$ and $I'\not\subseteq I$ (as $|I'|>|I|$). The ideals of $P$ inside the ideal $K$ are the ideals of $K$. (ii) An ideal containing $z$ contains ${\downarrow}z$, and $I\setminus{\downarrow}z$ is an ideal of $P\setminus{\downarrow}z$; conversely ${\downarrow}z\cup I'$ is an ideal of $P$ for every ideal $I'$ of $P\setminus{\downarrow}z$ (if $x\le y\in I'$, then $x\in{\downarrow}z$ or $x\in I'$). An ideal avoids $z$ iff it avoids ${\uparrow}z$, i.e.\ iff it is contained in the ideal $P\setminus{\uparrow}z$.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.55, vert/.style={circle,fill,inner sep=1.5pt}, every path/.style={thick}]
+\begin{scope}
+\node[vert] (r) at (0,0) {};
+\node[vert] (x1) at (-1.4,1) {}; \node[vert] (x2) at (-1.4,2) {};
+\node[vert] (a1) at (-2.2,3) {}; \node[vert] (a2) at (-1.4,3) {}; \node[vert] (a3) at (-0.6,3) {};
+\node[vert] (y1) at (1.4,1) {}; \node[vert] (y2) at (1.4,2) {}; \node[vert] (y3) at (1.4,3) {};
+\node[vert] (b1) at (0.9,4) {}; \node[vert] (b2) at (1.9,4) {};
+\node[vert] (y) at (0,1) {};
+\draw (0,-0.7)--(r); \draw (r)--(x1)--(x2); \draw (x2)--(a1); \draw (x2)--(a2); \draw (x2)--(a3);
+\draw (r)--(y1)--(y2)--(y3); \draw (y3)--(b1); \draw (y3)--(b2); \draw (r)--(y);
+\node[left] at (x1) {$x_1$}; \node[right] at (y1) {$y_1$}; \node[above] at (y) {$y$};
+\node at (0,-1.4) {$T^\ast$};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (a) at (-1,1) {};
+\node[vert] (p1) at (0.6,1) {}; \node[vert] (p2) at (0.6,2) {}; \node[vert] (p3) at (0.6,3) {}; \node[vert] (p4) at (0.6,4) {};
+\node[vert] (l1) at (-0.4,5) {}; \node[vert] (l2) at (0.6,5) {}; \node[vert] (r1) at (1.6,5) {}; \node[vert] (r2) at (1.6,6) {};
+\draw (0,-0.7)--(r); \draw (r)--(a); \draw (r)--(p1)--(p2)--(p3)--(p4); \draw (p4)--(l1); \draw (p4)--(l2); \draw (p4)--(r1)--(r2);
+\node[left] at (a) {$a$}; \node[right] at (p1) {$p_1$}; \node[right] at (p4) {$p_4$}; \node[right] at (r1) {$r_1$};
+\node[left] at (r) {$\rho$};
+\node at (0,-1.4) {$T_{10}$};
+\end{scope}
+\begin{scope}[xshift=12cm]
+\node[vert] (r) at (0,0) {}; \node[vert] (a) at (-1.2,1) {}; \node[vert] (a') at (-0.4,1) {};
+\node[vert] (p1) at (0.8,1) {}; \node[vert] (p2) at (0.8,2) {}; \node[vert] (p3) at (0.8,3) {};
+\node[vert] (m) at (0.1,4) {}; \node[vert] (q) at (1.5,4) {}; \node[vert] (q1) at (1.0,5) {}; \node[vert] (q2) at (2.0,5) {};
+\draw (0,-0.7)--(r); \draw (r)--(a); \draw (r)--(a'); \draw (r)--(p1)--(p2)--(p3); \draw (p3)--(m); \draw (p3)--(q); \draw (q)--(q1); \draw (q)--(q2);
+\node[right] at (p1) {$p_1$}; \node[right] at (p3) {$p_3$};
+\node at (0,-1.4) {$T'_{10}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The trees of Theorem~\ref{thm:nonsperner} and Theorem~\ref{thm:upto12} (external edges omitted). Removing $y$ from $T^\ast$ leaves the eleven-vertex tree $J$ of Jacobson, Kézdy and Seif; $T^\ast$ is the tree $T_3$ of Vince and Wang \cite{VW07}.}\label{fig:trees}
+\end{figure}
+
+The trees are (Figure~\ref{fig:trees}): $J$, whose root has children $x_1$ and $y_1$, with $x_1$ having a single child $x_2$ that has three maximal children, and $y_1-y_2-y_3$ a path with $y_3$ having two maximal children; $T^\ast$, obtained from $J$ by adding a leaf $y$ over the root; $T_{10}$, whose root $\rho$ has a maximal child $a$ and a child $p_1$, with $p_1-p_2-p_3-p_4$ a path and $p_4$ having two maximal children and a child $r_1$ with a single child $r_2$; and $T'_{10}$, whose root has two maximal children and a child $p_1$, with $p_1-p_2-p_3$ a path and $p_3$ having a maximal child and a child with two maximal children. Let $T_1$ be the eight-vertex subtree of $T_{10}$ rooted at $p_1$.
+
+\begin{theorem}\label{thm:nonsperner}
+% source: IV-teo:nosperner
+\begin{enumerate}
+\item $F_{C,T^\ast}=1+q+3q^2+5q^3+9q^4+16q^5+21q^6+21q^7+21q^8+21q^9+15q^{10}+6q^{11}+q^{12}$, and $\J(P_{C,T^\ast})$ has an antichain of $22$ elements \textup{(}Vince and Wang \cite{VW07}\textup{)}.
+\item $F_{L_2,T_{10}}=1+q+3q^2+4q^3+6q^4+7q^5+11q^6+17q^7+24q^8+29q^9+33q^{10}+34q^{11}+34q^{12}+33q^{13}+34q^{14}+33q^{15}+29q^{16}+20q^{17}+11q^{18}+4q^{19}+q^{20}$, and $\J(P_{L_2,T_{10}})$ has an antichain of $35$ elements.
+\end{enumerate}
+Hence $(C,T^\ast)$, $(L_2,T_{10})$ and their inverses are not Sperner.
+\end{theorem}
+\begin{proof}
+(i) For $S=C$, $P_{C,T}=V(T)$, whose nonempty ideals are the subtrees containing the root. Such a subtree of $J$ is the root with an ideal of the branch of $x_1$ ($\emptyset$, $\{x_1\}$, or $\{x_1,x_2\}$ plus a subset of three leaves) and one of the branch of $y_1$; hence
+\begin{align*}F_{C,J}&=1+q\bigl(1+q+q^2(1+q)^3\bigr)\bigl(1+q+q^2+q^3(1+q)^2\bigr)\\&=1+q+2q^2+3q^3+6q^4+10q^5+11q^6+10q^7+11q^8+10q^9+5q^{10}+q^{11}.\end{align*}
+Write $F_{C,J}=\sum a_kq^k$. A rooted subtree of $T^\ast$ is one of $J$ with or without $y$, so $F_{C,T^\ast}=1+(1+q)(F_{C,J}-1)$, the stated polynomial, with maximum $21$. Take $z=y$ in Lemma~\ref{lem:sep}(ii): ${\uparrow}y=\{y\}$ and $P\setminus{\uparrow}y=V(J)$, so there are $a_8=11$ ideals of size $8$ without $y$; ${\downarrow}y=\{\rho,y\}$, and the ideals of size $7$ containing $y$ are the $\{\rho,y\}\cup I'$ with $\{\rho\}\cup I'$ a rooted subtree of $J$ of size $6$: there are $a_6=11$. So $\mathcal A_{y;7,8}$ has $22$ elements.
+
+(ii) $F_{L_2,T_{10}}$ is computed by Lemma~\ref{lem:L2}(ii) below (and checked by enumerating the $369$ ideals). Let $s$ be the root of $L_2$, the maximum of $V(L_2)^{\op}$, and $z=(s,a)$. As $a$ is maximal, ${\uparrow}z=\{z\}$; ${\downarrow}z=V(L_2)\times\{\rho,a\}$ has four elements and $P\setminus{\downarrow}z=P_{L_2,T_1}$. By Lemma~\ref{lem:sep}(ii), $X=q^4F_{L_2,T_1}$, where (again by Lemma~\ref{lem:L2})
+\begin{multline*}F_{L_2,T_1}=1+q+2q^2+2q^3+3q^4+5q^5+9q^6+11q^7+12q^8+11q^9\\+11q^{10}+11q^{11}+12q^{12}+10q^{13}+7q^{14}+3q^{15}+q^{16}.\end{multline*}
+So there are $[q^8]F_{L_2,T_1}=12$ ideals of size $12$ containing $z$ and $34-[q^{10}]F_{L_2,T_1}=23$ of size $14$ not containing it: $\mathcal A_{z;12,14}$ has $35$ elements. The inverses follow by Lemma~\ref{lem:duality}.
+\end{proof}
+
+\begin{remark}
+(i) is the case $m=3$ of the trees $T_m$ of \cite[Thm.~1]{VW07}, whose antichain is our $\mathcal A_{y;7,8}$; the value $21$ of the largest level comes from $F_{C,T^\ast}$. The mechanism: $\J(V(J))$ is not unimodal ($a_6=a_8=11>a_7=10$) but is Sperner, and the leaf $y$ turns the valley into an antichain, because the levels of $\J(V(T^\ast))$ are sums $a_k+a_{k-1}$ of consecutive levels while $\mathcal A_{y;7,8}$ joins $a_6$ and $a_8$. In (ii) the same happens one floor higher: $F_{L_2,T_1}$ has peaks $12$ at $q^8$ and $q^{12}$. Non-unimodality is neither necessary nor sufficient: $(L_2,T'_{10})$ is unimodal (maximum $79$) and not Sperner (width $80$) \ext{Rem.~IV.1.4}.
+\end{remark}
+
+We write $s$ for the root of $L_2$ and $t$ for its other vertex, so $t<s$ in $V(L_2)^{\op}$.
+
+\begin{lemma}\label{lem:L2}
+% source: IV-lema:L2
+Let $T=C_m[T_1,\dots,T_m]$ with root $\rho$ and $Q=V(T)$.
+\begin{enumerate}
+\item $I\mapsto(I_s,I_t)$ is an isomorphism of $\J(P_{L_2,T})$ onto the pairs $A\subseteq B$ of ideals of $Q$, ordered componentwise, with $|I|=|A|+|B|$.
+\item $F_{L_2,T}=F_{C,T}+q^2\prod_jF_{L_2,T_j}$ and $F_{C,T}=1+q\prod_jF_{C,T_j}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $I\subseteq\{t,s\}\times Q$ is an ideal iff both fibres are ideals and $(s,u)\in I\Rightarrow(t,u)\in I$. (ii) Pairs with $\rho\notin A$ are the $(\emptyset,B)$, giving $F_{C,T}$; if $\rho\in A$, then $A\setminus\{\rho\}\subseteq B\setminus\{\rho\}$ are ideals of the forest $T_1\sqcup\dots\sqcup T_m$, i.e.\ one pair in each $T_j$. The nonempty ideals of $Q$ contain $\rho$, whence the formula for $F_{C,T}$.
+\end{proof}
+
+\begin{proposition}[A leaf over the root]\label{prop:leaf}
+% source: IV-prop:hojaraiz
+Let $T=C_{m+1}[L_1,T_1,\dots,T_m]$, $G=\prod_jF_{L_2,T_j}=\sum G_iq^i$ and $H=F_{C,T}=\sum H_iq^i$. The levels of $\J(P_{L_2,T})$ are $c_j=H_j+G_{j-2}+G_{j-3}+G_{j-4}$, and for $k<l$ there is an antichain of $G_{k-4}+H_l+G_{l-2}+G_{l-3}$ elements. In particular $(L_2,T)$ is not Sperner if $\max_{k<l}(G_{k-4}+G_{l-2}+G_{l-3}+H_l)>\max_jc_j$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:L2}(ii), $F_{L_2,T}=H+q^2(1+q+q^2)G$. With $z=(s,a)$, $a$ the maximal child of the root, ${\uparrow}z=\{z\}$ and ${\downarrow}z=\{t,s\}\times\{\rho,a\}$, so $X=q^4G$ and $F-X=H+q^2(1+q)G$ in Lemma~\ref{lem:sep}(ii).
+\end{proof}
+
+Theorem~\ref{thm:nonsperner}(ii) is the case $m=1$, $k=12$, $l=14$: $G_8+G_{12}+G_{11}+H_{14}=12+12+11+0=35$.
+
+\begin{lemma}[Stems]\label{lem:stem}
+% source: IV-lema:tallo
+For every tree $T$ and $m\ge0$, $F_{L_2,C_1^m[T]}=q^{2m}F_{L_2,T}+q^m[m]_qF_{C,T}+R_m$ with $R_m=\sum_{0\le i\le j<m}q^{i+j}$ and $[m]_q=1+\dots+q^{m-1}$. The ideals containing $\{t,s\}\times\{c_1,\dots,c_m\}$ \textup{(}$c_1<\dots<c_m$ the added path\textup{)} form a subposet isomorphic to $\J(P_{L_2,T})$; in particular the width does not decrease.
+\end{lemma}
+\begin{proof}
+The ideals of $V(C_1^m[T])$ are the segments $\{c_1,\dots,c_i\}$, $i<m$, and the sets $\{c_1,\dots,c_m\}\cup J$ with $J\in\J(V(T))$. Count pairs $A\subseteq B$ (Lemma~\ref{lem:L2}(i)): if $B$ does not contain the path, both are segments of lengths $i\le j<m$ (this is $R_m$); if $B$ contains it and $A$ does not, $A$ is a segment of length $i<m$ and $B=\{c_1,\dots,c_m\}\cup J$ with $J\in\J(V(T))$ (this is $q^m[m]_qF_{C,T}$, as $F_{C,T}=\sum_{J\in\J(V(T))}q^{|J|}$); if both contain it, $(J',J)$ is a pair for $T$ (this is $q^{2m}F_{L_2,T}$), and $(J',J)\mapsto(\{c_i\}\cup J',\{c_i\}\cup J)$ is an order isomorphism onto those pairs, which preserves antichains.
+\end{proof}
+
+\begin{proposition}\label{prop:stem}
+% source: IV-prop:tallosL2
+For $0\le m\le13$ the pair $(L_2,C_1^m[T_{10}])$ is not Sperner: it has an antichain of $35$ elements and every level has at most $34$. For $m\ge14$ the largest level is at least $35$.
+\end{proposition}
+\begin{proof}
+The width is $\ge35$ by Theorem~\ref{thm:nonsperner}(ii) and Lemma~\ref{lem:stem}. Let (coefficients from $q^0$)
+\begin{align*}c=F_{L_2,T_{10}}&=(1,1,3,4,6,7,11,17,24,29,33,34,34,33,34,33,29,20,11,4,1),\\ H=F_{C,T_{10}}&=(1,1,2,2,2,2,4,7,7,4,1),\end{align*} $S(x)=\sum_{e\le x}H_e$ ($0$ for $x<0$; partial sums $1,2,4,6,8,10,14,21,28,32,33$) and $\tau(x)=33-S(x)$. By Lemma~\ref{lem:stem},
+\[c^{(m)}_d=c_{d-2m}+\sum_{i=0}^{m-1}H_{d-m-i}+[q^d]R_m.\]
+If $d\ge2m$, put $x=d-2m$: $R_m$ does not contribute (degree $2m-2$), the middle sum is $\le\tau(x)$, and $c_x+\tau(x)$ for $x=0,\dots,20$ equals
+\[33,32,32,31,31,30,30,29,29,30,33,34,34,33,34,33,29,20,11,4,1;\] so $c^{(m)}_d\le34$. If $d=2m-1$, $c^{(m)}_d=S(m-1)\le33$. If $d\le2m-2$, put $y=2m-2-d$: the first term vanishes, the middle sum is $\le S(d-m)=S(m-2-y)$, and $[q^d]R_m$ counts the $i$ with $\max(0,d-m+1)\le i\le d/2$, at most $\lfloor y/2\rfloor+1$. If $m\le13$, $c^{(m)}_d\le\lfloor y/2\rfloor+1+S(11-y)$, which is $34,34,34,30,24,17,14,12,11,9,8,7$ for $y=0,\dots,11$ and $\le13$ for $12\le y\le24$. For $m\ge14$ and $d=2m-4$, $[q^d]R_m=2$ and the middle sum is $S(m-4)\ge S(10)=33$.
+\end{proof}
+
+\begin{theorem}[Up to $n_S+n_T=12$; computer-assisted]\label{thm:upto12}
+% source: IV-teo:sperner12
+All pairs with $n_S+n_T\le11$ are Sperner. With $n_S+n_T=12$ the only pairs that are not Sperner are $(L_2,T_{10})$, $(L_2,T'_{10})$ and their inverses. Hence $12$ is the least value of $n_S+n_T$ with a non-Sperner pair.
+\end{theorem}
+\begin{proof}[Proof \textup{(}computation, not formalised\textup{)}]
+By Lemma~\ref{lem:duality} unordered pairs suffice. For each pair the ideals of $P_{S,T}$ are enumerated level by level, order matchings towards the first largest level are sought by Hopcroft--Karp (Proposition~\ref{prop:om}), and if one fails the exact width is computed by Dilworth's theorem as a minimum flow on the Hasse diagram. (i) Of the $2628$ unordered pairs with $n_S+n_T\le11$, $2602$ have order matchings and the other $26$ have exact width equal to the largest level. (ii) With $n_S+n_T=12$ there are $4235$ unordered pairs. Of the $4216$ with at most $3\cdot10^6$ ideals, $4170$ have order matchings; in the remaining $46$ the width equals the largest level except for $(L_2,T_{10})$ ($35$ vs.\ $34$) and $(L_2,T'_{10})$ ($80$ vs.\ $79$). The other $19$ pairs (between $3\cdot10^6$ and $7.8\cdot10^7$ ideals, the largest being $(\St_5,\St_5)$) are unimodal with order matchings towards the largest level. The computation is \file{scripts/shuffle\_sperner2.py} (options \texttt{--sweep12} and \texttt{--big12}); an independent implementation, \file{scripts/shuffle\_sperner.py}, repeats the range $n_S+n_T\le11$ \ext{Rem.~IV.1.5, Thm.~IV.2.2}. The $19$ large pairs are listed in Table~\ref{tab:big12}.
+\end{proof}
+
+\begin{table}[htb]
+\centering\small
+\begin{tabular}{lrrr}
+pair & ideals & largest level & rank \\\hline
+$(\St_3,C_6[L_1,L_1,L_1,L_1,L_1,L_2])$ & $3038437$ & $366275$ & $15$ \\
+$(C_2[L_1,\St_2],\St_6)$ & $3061811$ & $324962$ & $16$ \\
+$(C_3[L_1,L_1,L_2],C_5[L_1,L_1,L_1,L_1,L_2])$ & $3198122$ & $360479$ & $17$ \\
+$(\St_4,C_1[\St_5])$ & $3942114$ & $537476$ & $19$ \\
+$(\St_4,C_2[L_1,\St_4])$ & $4340339$ & $563066$ & $19$ \\
+$(\St_5,C_1[\St_4])$ & $4495346$ & $556246$ & $21$ \\
+$(\St_4,C_4[L_1,L_1,L_2,L_2])$ & $4649717$ & $544390$ & $17$ \\
+$(\St_5,C_3[L_1,L_2,L_2])$ & $4989907$ & $569085$ & $18$ \\
+$(\St_4,C_3[L_1,L_1,\St_3])$ & $5190147$ & $629848$ & $18$ \\
+$(\St_5,C_2[L_1,\St_3])$ & $5610637$ & $656096$ & $20$ \\
+$(C_4[L_1,L_1,L_1,L_2],C_4[L_1,L_1,L_1,L_2])$ & $5843750$ & $670530$ & $18$ \\
+$(\St_3,\St_7)$ & $6929658$ & $879011$ & $15$ \\
+$(\St_4,C_4[L_1,L_1,L_1,\St_2])$ & $7316243$ & $871101$ & $18$ \\
+$(C_3[L_1,L_1,L_2],\St_6)$ & $8181459$ & $981108$ & $17$ \\
+$(\St_5,C_3[L_1,L_1,\St_2])$ & $8673147$ & $997640$ & $19$ \\
+$(\St_4,C_5[L_1,L_1,L_1,L_1,L_2])$ & $13949859$ & $1750938$ & $17$ \\
+$(\St_5,C_4[L_1,L_1,L_1,L_2])$ & $19684237$ & $2458077$ & $18$ \\
+$(\St_4,\St_6)$ & $41988194$ & $5679460$ & $17$ \\
+$(\St_5,\St_5)$ & $78270786$ & $10788220$ & $18$
+\end{tabular}
+\caption{The $19$ pairs with $n_S+n_T=12$ and more than $3\cdot10^6$ ideals \ext{Table~IV.1}. All are unimodal and have order matchings towards the largest level, which lies in the indicated rank; by Proposition~\ref{prop:om} they are Sperner.}\label{tab:big12}
+\end{table}
+
+\begin{remark}\label{rem:13}
+The certificates for Theorem~\ref{thm:nonsperner} and for $(L_2,T'_{10})$ are formalised in Lean (\file{lean/ShuffleSperner.lean}: \file{not\_sperner\_C\_Tstar}, \file{not\_sperner\_L2\_T10}, \file{not\_sperner\_L2\_T10b}; an explicit antichain and a bound on all levels, checked by kernel \texttt{decide}); \file{lean/ShuffleSperner2.lean} certifies the case $m=1$ of Proposition~\ref{prop:stem} and one more pair with $n_S+n_T=13$. With $n_S+n_T=13$, of the $11185$ unordered pairs the $11181$ with at most $3\cdot10^8$ ideals have been checked; the only non-Sperner ones are $(C,T^\ast)$ and $15$ pairs $(L_2,T)$, and four very large pairs remain unchecked \ext{Rem.~IV.2.3}. With $S=L_2$, there are no non-Sperner trees $T$ with $n_T\le9$, and $2,15,54,158$ with $n_T=10,11,12,13$; none is a spider or has at most two maximal vertices \ext{Rem.~IV.2.9}.
+\end{remark}
+
+\begin{proposition}[Sperner families]\label{prop:families}
+% source: IV-prop:spernerfam
+\begin{enumerate}
+\item If $S$ and $T$ are linear, $(S,T)$ is Sperner.
+\item If $T$ is a spider \textup{(}e.g.\ linear or a star\textup{)}, $(C,T)$ and $(T,C)$ are Sperner.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) $P_{L_a,L_b}\cong[a]\times[b]$, so $\J(P_{L_a,L_b})\cong L(a,b)$, which is Sperner by Stanley's theorem \cite{Sta80} (see \cite[Cor.~6.10]{StaAC}, and \cite{Pro82}). (ii) A nonempty ideal of $V(T)$ contains the root and is determined by the numbers $h_i\in[0,\ell_i]$ of vertices taken on each leg; so $\J(V(T))$ is $\prod_i[0,\ell_i]$ with a minimum added. An antichain with two or more elements avoids the minimum, and products of chains are Sperner \cite{dBTK}. $(T,C)$ is dual.
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{Coordinates for stars and spiders}\label{sec:coords}
+
+$\J(V(L_m)^{\op})$ is the chain $\{0,1,\dots,m\}$, and $\J(V(\St_a)^{\op})$ is $D_a=B_a\oplus\hat1$: the Boolean lattice of subsets of $[a]$ with a top $\top$ of rank $a+1$ added. Writing ideals as order-reversing maps on $V(T)$ (Section~\ref{sec:prelim}) gives:
+
+\begin{lemma}[Coordinates]\label{lem:coords}
+% source: IV-lema:coordestrellas, IV-n5:coord
+\begin{enumerate}
+\item $\J(P_{L_m,\St_a})\cong M_{m,a}=\{(r,x)\in\mathbb N\times\mathbb N^a:x_1,\dots,x_a\le r\le m\}$, ordered componentwise, with rank $r+|x|$, $|x|=\sum x_j$. It is the union of the \emph{layers} $\{r\}\times[0,r]^a$; its covers are $(r,x)\lessdot(r,x+e_j)$ and the \emph{copy} $(r,x)\lessdot(r+1,x)$; and $F_{L_m,\St_a}=\sum_{r=0}^mq^r(1+q+\dots+q^r)^a$.
+\item $\J(P_{\St_a,\St_b})\cong\{(R,X_1,\dots,X_b)\in D_a^{1+b}:X_j\le R\}$, componentwise, with rank $|R|+\sum_j|X_j|$ \textup{(}$|\top|=a+1$\textup{)}.
+\item For $\Lambda(\ell,r)=\{y\in\mathbb N^\ell:r\ge y_1\ge\dots\ge y_\ell\ge0\}\cong L(\ell,r)$, $\J(P_{L_m,\Sp(\lambda)})\cong M^\lambda_m=\{(r,y^1,\dots,y^a):0\le r\le m,\ y^j\in\Lambda(\ell_j,r)\}$, componentwise, with rank $r+\sum_j|y^j|$; its covers raise one entry by $1$ or are copies $(r,y)\lessdot(r+1,y)$, and $F_{L_m,\Sp(\lambda)}=\sum_{r=0}^mq^r\prod_j\qbin{\ell_j+r}{r}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+An ideal of $V(S)^{\op}\times V(T)$ is an order-reversing map $V(T)\to\J(V(S)^{\op})$: a value at the root of $T$ and, above it, smaller or equal values; inclusion is the componentwise order and a cover raises one value by one step. For $T=\St_a$ the leaves carry values below the root value; for $T=\Sp(\lambda)$ each leg carries a weakly decreasing sequence below the root value.
+\end{proof}
+
+We write $N_k$ for level $k$ and $X_d$ for level $d$ of a product of chains $X$; $[0,r]^a_d$ is the set of vectors of $[0,r]^a$ with sum $d$.
+
+\begin{lemma}[Upper half]\label{lem:upper}
+% source: IV-lema:mitadsuperior
+Let $K=K(m,a)=\lceil(m(a+2)-1)/2\rceil=m+\lfloor ma/2\rfloor$. For every $k\ge K$ there is an order matching $N_{k+1}\to N_k$ in $M_{m,a}$ inside the layers. Hence if there are order matchings $N_k\to N_{k+1}$ for all $k<K$, $(L_m,\St_a)$ is Sperner and $N_K$ is a largest level.
+\end{lemma}
+\begin{proof}
+If $(r,x)\in N_{k+1}$ and $d=k+1-r$, then $2d\ge m(a+2)+1-2r\ge r(a+2)+1-2r=ra+1$, so $d$ lies above the middle of $[0,r]^a$ and the predecessor in an SCD of $[0,r]^a$ (Lemma~\ref{lem:scdprod}) works. Conclude by Proposition~\ref{prop:om}.
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{\texorpdfstring{$L_2$}{L2} against stars and spiders}\label{sec:L2}
+
+\subsection{Stars}
+Let $T_a=[q^a](1+q+q^2)^a=\sum_j\binom a{2j}\binom{2j}j$ be the central trinomial coefficient.
+
+\begin{lemma}\label{lem:scdsing}
+% source: IV-lema:scdsingular
+For $a\ge2$, $[0,2]^a$ has an SCD in which $\{(1,\dots,1)\}$ is a chain.
+\end{lemma}
+\begin{proof}
+For $a=2$: $00<10<20<21<22$, $01<02<12$, $\{11\}$. For $a=3$: $000<100<200<210<220<221<222$, $001<101<201<211<212$, $010<110<120<121<122$, $002<102<202$, $011<012<112$, $020<021<022$, $\{111\}$. Every $a\ge2$ is a sum of $2$s and $3$s, and Lemma~\ref{lem:scdprod} keeps the singleton $\{(1,\dots,1)\}$.
+\end{proof}
+
+\begin{lemma}[Trinomial lemma]\label{lem:trinomial}
+% source: IV-lema:trinomial
+Let $a\ge2$, $Q=[0,2]^a$ and $2\le i\le a$. There is an injective map $\varphi:Q_{i-1}\to Q_i$ with $\varphi(y)$ covering $y$ and having some coordinate $2$.
+\end{lemma}
+\begin{proof}
+Induction on $a$. If $i=2$, $\varphi(e_j)=2e_j$. If $i=a$, let $\varphi(y)$ be the successor of $y$ in the SCD of Lemma~\ref{lem:scdsing}: it exists since $a-1<a$ is below the middle, it is injective, and it is never $(1,\dots,1)$ (a singleton chain), the only vector of $Q_a$ without a $2$. This settles $a\le3$. For $a\ge4$ and $3\le i\le a-1$ write $y=(z,c)$ with $c$ the last coordinate and put $\varphi(z,0)=(\varphi'(z),0)$, $\varphi(z,1)=(\varphi''(z),1)$, $\varphi(z,2)=(\psi(z),2)$, with $\varphi',\varphi''$ the maps for $a-1$ and $i$, resp.\ $i-1$ (induction, as $2\le i-1<i\le a-1$), and $\psi$ the successor in an SCD of $[0,2]^{a-1}$ on level $i-3$ ($2(i-3)<2(a-1)$). The three maps are injective, preserve the last coordinate, raise by a cover, and their images have a $2$.
+\end{proof}
+
+\begin{theorem}\label{thm:L2St}
+% source: IV-teo:L2estrella
+For every $a\ge1$, $(L_2,\St_a)$ and $(\St_a,L_2)$ are Sperner. For $a\ge2$ the lattice is rank-unimodal, $N_{a+2}$ is a largest level and the width is $T_a$ $(3,7,19,51,141,\dots)$; for $a=1$ it is $L(2,2)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:duality} and $\St_1=L_2$ we may take $(L_2,\St_a)$, $a\ge2$. By Lemma~\ref{lem:coords}, the lattice consists of $\hat0$, the $(1,x)$ with $x\in B=\{0,1\}^a$ and the $(2,y)$ with $y\in Q=[0,2]^a$, and $N_k=\{1\}\times B_{k-1}\cup\{2\}\times Q_{k-2}$ for $k\ge1$; so $N_k=\{2\}\times Q_{k-2}$ for $k\ge a+2$ and $|N_{a+2}|=|Q_a|=T_a$. \emph{Above $a+2$}: predecessors in an SCD of $Q$. \emph{Below}: $\hat0\mapsto(1,0)$; for $1\le k\le a+1$ let $i=k-1$, so $N_k=\{1\}\times B_i\cup\{2\}\times Q_{i-1}$.
+If $2i<a$, use successors in SCDs of $B$ and of $Q$ ($i-1<a$) inside each layer.
+If $2i\ge a$ and $i\ge2$, put $(1,x)\mapsto(2,x)$ (the copy, whose image has no $2$) and $(2,y)\mapsto(2,\varphi(y))$ with $\varphi$ from Lemma~\ref{lem:trinomial} (image with a $2$): injective.
+The remaining case is $a=2$, $i=1$: $(1,10)\mapsto(1,11)$, $(1,01)\mapsto(2,01)$, $(2,00)\mapsto(2,10)$.
+Proposition~\ref{prop:om} concludes. $T_a$ counts the vectors of $Q_a$ with $2j$ coordinates different from $1$, half of them $2$.
+\end{proof}
+
+Theorem~\ref{thm:L2St} is formalised for every $a$ in \file{lean/ShuffleStarsGeneral.lean} (\file{sperner\_L2\_St}, with Lemmas~\ref{lem:scdprod}, \ref{lem:scdsing} and~\ref{lem:trinomial}); the maps are also built and checked for $a\le8$ in \file{scripts/shuffle\_stars.py}.
+
+\subsection{Spiders}
+For $m=2$ we use conjugate coordinates: $y\in\Lambda(\ell,1)$ is encoded by $h\in[0,\ell]$ and $y\in\Lambda(\ell,2)$ by $(u,v)$, $u=|\{i:y_i\ge1\}|$, $v=|\{i:y_i=2\}|$, running over $P_\ell=\{(u,v):\ell\ge u\ge v\ge0\}\cong L(2,\ell)$ with rank $u+v$. Thus the lattice of $(L_2,\Sp(\lambda))$ is
+\[M=\{\hat0\}\cup(\{1\}\times B)\cup(\{2\}\times Q),\qquad B=\textstyle\prod_j[0,\ell_j],\quad Q=\prod_jP_{\ell_j},\]
+with ranks $0$, $1+|h|$, $2+\sum_j(u_j+v_j)$, the covers inside $B$ and $Q$, $\hat0\lessdot(1,0)$ and the copies $(1,h)\lessdot(2,c(h))$, $c(h)_j=(h_j,0)$. Let $K=|\lambda|+2$, the centre of the layer $\{2\}\times Q$; layer $1$ ends at rank $K-1$.
+
+\begin{lemma}[Diagonal chains]\label{lem:diag}
+% source: IV-n5:diag
+For $\ell\ge1$ and $0\le t\le\lfloor\ell/2\rfloor$ let $\Delta_t=\{(u,v)\in P_\ell:u-v\in\{2t,2t+1\}\}$ and $n_t=2\ell-4t$. Then $\Delta_t$ is the saturated chain $(2t,0)\lessdot(2t+1,0)\lessdot(2t+1,1)\lessdot(2t+2,1)\lessdot\dots\lessdot(\ell,\ell-2t)$, with ranks $2t,\dots,2\ell-2t$; the $\Delta_t$ partition $P_\ell$; if $n_t\ge2$ the elements with $v=0$ of $\Delta_t$ are those at positions $0,1$; and the copy sends $h$ to position $h-2\lfloor h/2\rfloor$ of $\Delta_{\lfloor h/2\rfloor}$.
+\end{lemma}
+\begin{proof}
+$\Delta_t$ consists of the $(2t+s,s)$ (position $2s$) and the $(2t+1+s,s)$ (position $2s+1$), each covering the previous; $(u,v)$ lies in $\Delta_{\lfloor(u-v)/2\rfloor}$; $v=0$ means $s=0$.
+\end{proof}
+
+\emph{Boxes.} For $t\in\mathcal T=\prod_j[0,\lfloor\ell_j/2\rfloor]$ let $J(t)=\{j:2t_j<\ell_j\}$ (\emph{active} legs), $s(t)=|J(t)|$, $n_j=2\ell_j-4t_j$, and
+\[E_t=\{(1,h):\lfloor h_j/2\rfloor=t_j\ \forall j\}\cup\{(2,x):x_j\in\Delta^{(\ell_j)}_{t_j}\ \forall j\}.\]
+
+\begin{lemma}\label{lem:boxes}
+% source: IV-n5:cajas
+$M\setminus\{\hat0\}$ is the disjoint union of the $E_t$. Through positions, $E_t\cong E(n)=(\{1\}\times\{0,1\}^{J})\cup(\{2\}\times\prod_{j\in J}[0,n_j])$, $J=J(t)$, with ranks $o_t+1+|p|$ and $o_t+2+|p|$, $o_t=\sum_j2t_j$, and the covers $(1,p)\lessdot(1,p+e_j)$, $(2,p)\lessdot(2,p+e_j)$, $(1,p)\lessdot(2,p)$ are covers of $M$. The layer $2$ of every box is symmetric about $K$, and its layer $1$ ends at rank $\le K-1$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:diag} coordinatewise (inactive legs have $h_j=\ell_j$ and $x_j=(\ell_j,0)$). The centre of layer $2$ is $o_t+2+\sum_{j\in J}n_j/2=2+\sum_j2t_j+\sum_{j\in J}(\ell_j-2t_j)=K$, and $o_t+1+s(t)\le1+|\lambda|$ because $2t_j+1\le\ell_j$ for $j\in J$.
+\end{proof}
+
+\begin{lemma}\label{lem:trinomial2}
+% source: IV-n5:trinomial
+Let $s\ge2$, $n_1,\dots,n_s\ge2$, $X=\prod_j[0,n_j]$ and $2\le i\le s$. There is an injective $\varphi:X_{i-1}\to X_i$ with $\varphi(x)$ covering $x$ and $\varphi(x)\notin\{0,1\}^s$.
+\end{lemma}
+\begin{proof}
+Induction on $s$. For $i=2$, $\varphi(e_j)=2e_j$; if $i=s$ and all $n_j=2$, Lemma~\ref{lem:trinomial}. Otherwise $3\le i\le s$; cut along a coordinate (the last, say; if $i=s$ choose it so that some other $n_j\ge3$). Write $x=(z,c)$, $X'=\prod_{j<s}[0,n_j]$ (rank $\ge2(s-1)$) and $\varphi(z,c)=(\varphi_c(z),c)$: for $c=0$, the map of the statement for $X'$ and $i$ if $i<s$, and $\sigma_{X'}$ on $X'_{s-1}$ if $i=s$ (defined as $2(s-1)<\rg X'$; images of sum $s$ are not in $\{0,1\}^{s-1}$); for $c=1$ the map for $X'$ and $i-1$; for $c\ge2$, $\sigma_{X'}$ on $X'_{i-1-c}$ ($2(i-1-c)<\rg X'$). These preserve $c$, raise by a cover and have a coordinate $\ge2$.
+\end{proof}
+
+\begin{lemma}[Boxes]\label{lem:box}
+% source: IV-n5:caja
+If $s=|J|\ne1$, the box $E(n)$, with local rank $1+|p|$, $2+|p|$ and $c=2+\sum_jn_j/2$, has injective maps along covers $E_k\to E_{k+1}$ for $k<c$ and $E_{k+1}\to E_k$ for $k\ge c$.
+\end{lemma}
+\begin{proof}
+Layer $1$ ends at $1+s\le c-1$. For $k\ge c$ use predecessors in an SCD of $X=\prod[0,n_j]$. For $k<c$ let $i=k-1$, so $E_k=\{1\}\times\{0,1\}^s_i\cup\{2\}\times X_{i-1}$. If $2i<s$ or $i>s$: successors in SCDs of $\{0,1\}^s$ (if $2i<s$) and of $X$ ($i-1<\sum n_j/2$). If $s/2\le i\le s$ and $i\ge2$: the copy on layer $1$ (images in $\{0,1\}^s$) and $\varphi$ of Lemma~\ref{lem:trinomial2} on layer $2$. If $s/2\le i\le1$: either $s=i=0$ ($(1,\emptyset)\mapsto(2,\emptyset)$) or $s=2$, $i=1$ (as in Theorem~\ref{thm:L2St}).
+\end{proof}
+
+For $s=1$ the box has levels $1,2,1,\dots,1$ and Lemma~\ref{lem:box} fails. Boxes with $s(t)\le1$ occur only when all legs but at most one are even. When all legs are even they are handled by a corner lemma:
+
+\begin{lemma}[Corner]\label{lem:corner}
+% source: IV-n5:esquina
+Assume $a\ge2$ and all $\ell_j$ even. Let $Z$ be the union of the boxes with $s(t)\le1$ and $F_j$ $(2\le j\le a)$ the box with $t_1=\ell_1/2-1$, $t_j=\ell_j/2-1$ and $t_i=\ell_i/2$ otherwise. Then $W=Z\cup F_2\cup\dots\cup F_a$ has injective maps along covers $W_k\to W_{k+1}$ for $k<K$ and $W_{k+1}\to W_k$ for $k\ge K$.
+\end{lemma}
+\begin{proof}
+$Z$ consists of the $(1,h)$ with $h_i=\ell_i$ for all $i$ but at most one, and the $(2,x)$ with $x_i=(\ell_i,0)$ for all $i$ but at most one. Let $\omega_1=(1,(\ell_i)_i)$ and $\omega_2=(2,((\ell_i,0))_i)$, of ranks $K-1$ and $K$, and let $U_j\subseteq Z$ be the set of elements whose coordinates $i\ne j$ take those values; $Z=\bigcup_jU_j$ and $U_j\cap U_{j'}=\{\omega_1,\omega_2\}$ for $j\ne j'$. The map $(1,h)\mapsto(h_j+1,0)$, $(2,x)\mapsto(u_j+1,v_j+1)$ is an isomorphism of $U_j$ onto $P_{\ell_j+1}\setminus\{(0,0)\}$ lowering ranks by $|\lambda|-\ell_j$; levels $K-1$, $K$ go to ranks $\ell_j+1$, $\ell_j+2$. On the boxes $F_j$ we use Lemma~\ref{lem:box}, except at level $K-2$. On $Z$, and on $F_j$ at level $K-2$:
+\begin{itemize}
+\item $k\le K-3$: the $(U_j)_k$ are disjoint; in $U_j$ take the successor along the diagonal chain of $P_{\ell_j+1}$ (Lemma~\ref{lem:diag}), defined below rank $\ell_j+1$, with image in $U_j\setminus\{\omega_1,\omega_2\}$.
+\item $k=K-2$: $Z_{K-2}$ consists of the $(1,h)$ with $h=(\ell_i)_i-e_j$ and the $(2,x)$ with $x_j=(\ell_j-2-v,v)$, $0\le v\le\ell_j/2-1$, other coordinates as in $\omega_2$. Put $(1,(\ell_i)_i-e_1)\mapsto\omega_1$; $(1,(\ell_i)_i-e_j)\mapsto$ its copy (with $x_j=(\ell_j-1,0)$) if $j\ge2$; $x\mapsto x$ with $x_j$ replaced by $(\ell_j-1-v,v)$ if $v\ge1$ or $j=1$; and, if $j\ge2$ and $v=0$, $x\mapsto x$ with $x_1$ replaced by $(\ell_1,1)$. This last image lies in $F_j$: $(\ell_1,1)$ is position $3$ of $\Delta^{(\ell_1)}_{\ell_1/2-1}$ and $(\ell_j-2,0)$ position $0$ of $\Delta^{(\ell_j)}_{\ell_j/2-1}$, so it is the element $(2,(3,0))$ of $F_j\cong E(4,4)$, of rank $|\lambda|-4+5=K-1$. In $F_j$, $W_{K-2}\cap F_j=\{(2,(2,0)),(2,(1,1)),(2,(0,2))\}$ (layer $1$ of $F_j$ ends at rank $K-3$), sent to $(2,(2,1)),(2,(1,2)),(2,(0,3))$, avoiding $(2,(3,0))$.
+\item $k=K-1$: $Z_{K-1}=\{\omega_1\}\cup\{x:x_j=(\ell_j-1-v,v),\ 0\le v\le\ell_j/2-1\}$; $\omega_1\mapsto\omega_2$ (the copy) and $x_j\mapsto(\ell_j-1-v,v+1)$, valid as $2v\le\ell_j-2$.
+\item $k=K$: $Z_{K+1}=\{x:u_j+v_j=\ell_j+1\}$, and $x_j=(u,v)\mapsto(u-1,v)$, valid because $v\ge1$ (as $u\le\ell_j$) and $v\le\ell_j/2$ (as $u\ge v$, $\ell_j$ even), so $u-1\ge v$.
+\item $k>K$: the predecessor along the diagonal chain of $P_{\ell_j}$ containing $x_j$, whose rank is $\ge\ell_j+2$; the image has rank $\ge\ell_j+1$ and is not $(\ell_j,0)$.
+\end{itemize}
+All are covers. For $k\ne K-2$ each $U_j\setminus\{\omega_1,\omega_2\}$ goes injectively to itself and $\omega_1\mapsto\omega_2$ is the only image in $\{\omega_1,\omega_2\}$. For $k=K-2$ the images in $Z$ are $\omega_1$ (once), the $x$ with $x_j=(\ell_j-1,0)$ (from $(1,(\ell_i)_i-e_j)$ if $j\ge2$, from $x_1=(\ell_1-2,0)$ if $j=1$) and the $x$ with $x_j=(\ell_j-1-v,v)$, $v\ge1$, all distinct; the images in $F_j$ are distinct; and the maps of Lemma~\ref{lem:box} on $F_j$ stay in $F_j$.
+\end{proof}
+
+\begin{theorem}\label{thm:spider}
+% source: IV-n5:L2arana
+If $\Sp(\lambda)$ has $a\ge2$ legs and the number of odd legs is not $1$, then $\J(P_{L_2,\Sp(\lambda)})$ has order matchings towards $N_K$, $K=|\lambda|+2$; it is rank-unimodal and Sperner of width $|N_K|=[q^{|\lambda|}]\prod_j\qbin{\ell_j+2}{2}$. The same holds for $(\Sp(\lambda),L_2)$.
+\end{theorem}
+\begin{proof}
+Put $\hat0\mapsto(1,0)$. If at least two legs are odd, every box has $s(t)\ge2$ (odd legs are always active), and Lemma~\ref{lem:box} applies in each box, centred at $K$ by Lemma~\ref{lem:boxes}. If all legs are even, apply Lemma~\ref{lem:corner} to $W$ and Lemma~\ref{lem:box} to the remaining boxes, which have $s(t)\ge2$. The pieces are disjoint and each map stays in its piece, so the union is injective; Proposition~\ref{prop:om} gives the claim. Layer $1$ ends below $K$, so $N_K=\{2\}\times Q_{|\lambda|}$, whose size is the coefficient stated (Lemma~\ref{lem:coords}(iii) with $r=2$). Duality gives the inverse pair.
+\end{proof}
+
+\begin{proposition}[One odd leg]\label{prop:oneodd}
+% source: IV-n5:imparuno, IV-n5:dospatas
+Let $\Sp(\lambda)$ have $a\ge2$ legs, exactly one of them odd.
+\begin{enumerate}
+\item $\J(P_{L_2,\Sp(\lambda)})$ is partitioned into $|N_K|+1$ chains, so its width is $|N_K|$ or $|N_K|+1$.
+\item $|N_{K-1}|-|N_K|=1-(|Q_{|\lambda|}|-|Q_{|\lambda|-1}|)$; if $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$ the pair is Sperner of width $|N_{K-1}|$.
+\item If $a=2$, $|Q_{|\lambda|}|=|Q_{|\lambda|-1}|$. Hence $(L_2,C_2[L_p,L_q])$ is Sperner for all $p,q\ge1$.
+\item \textup{(Computed, \file{scripts/shuffle\_spiders.py})} If $a\ge3$ and $|\lambda|\le24$, always $|Q_{|\lambda|}|>|Q_{|\lambda|-1}|$, so \textup{(ii)} does not apply; all such pairs with $n_T\le14$ are Sperner.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Let $j^\ast$ be the odd leg. The boxes with $s(t)=1$ form $U_{j^\ast}\cong P_{\ell_{j^\ast}+1}\setminus\{(0,0)\}$, centred at $K-1$; its diagonal chains give $|(U_{j^\ast})_{K-1}|=|(U_{j^\ast})_K|+1$ chains through level $K-1$. The other boxes ($s(t)\ge2$) are partitioned by the orbits of Lemma~\ref{lem:box} into chains through level $K$; add $\hat0$ to the chain of $(1,0)$. (ii) $N_k=\{1\}\times B_{k-1}\cup\{2\}\times Q_{k-2}$ and $B$ has a single element at its top rank $|\lambda|=K-2$; then use (i). (iii) The product of the diagonal decompositions of $P_p$ and $P_q$ is an SCD of $Q$ (Lemma~\ref{lem:scdprod}) whose hooks in $\Delta^{(p)}_s\times\Delta^{(q)}_{s'}$ have length $\ge|n_s-n'_{s'}|=|2(p-q)-4(s-s')|\ge2$ because $p-q$ is odd; so no chain is a singleton at the centre $p+q$, and the chains through levels $p+q$ and $p+q-1$ coincide. With Theorem~\ref{thm:spider} for $p\equiv q$, this gives the last claim.
+\end{proof}
+
+\file{lean/ShuffleSpiders.lean} formalises Lemma~\ref{lem:diag} and the centre computation of Lemma~\ref{lem:boxes}; the remaining lemmas are on paper and checked by \file{scripts/shuffle\_spiders.py}. The case of spiders with $a\ge3$ legs and exactly one odd leg is open (Conjecture~\ref{conj:L2}).
+
+% ---------------------------------------------------------------------------
+\section{\texorpdfstring{$(L_m,\St_a)$}{(Lm,Sta)}: reduction to two layers and the case \texorpdfstring{$m=3$}{m=3}}\label{sec:L3}
+
+\subsection{The two-top-layer statement}
+In $M_{m,a}$ (Lemma~\ref{lem:coords}) fix $m$ and write $R=[0,m]^a$, $Q=[0,m-1]^a\subset R$, $Q^+=\{x\in Q:x_j=m-1\text{ for some }j\}$, $n_i(x)=|\{j:x_j=i\}|$, $c_d=|R_d|$. The \emph{band} of $m$ is the set of $e$ with $\lfloor(m-1)a/2\rfloor\le e\le\lfloor ma/2\rfloor$, i.e.\ $K(m-1,a)\le e+m-1<K(m,a)$.
+
+\begin{definition}\label{def:Dm}
+% source: IV-defi:Dm
+$D_m(a,e)$ is the statement: the bipartite graph with sources $\{m-1\}\times Q_e\sqcup\{m\}\times R_{e-1}$, targets $\{m-1\}\times Q^+_{e+1}\sqcup\{m\}\times R_e$ and edges the covers of $M_{m,a}$ has a matching saturating the sources.
+\end{definition}
+
+\begin{lemma}[Copy the lower layers]\label{lem:copy}
+% source: IV-lema:capas
+If $D_m(a,e)$ holds, there is an injective map along covers $N_k\to N_{k+1}$ in $M_{m,a}$ for $k=e+m-1$.
+\end{lemma}
+\begin{proof}
+Map $(r,x)\mapsto(r+1,x)$ for $r\le m-2$ (a copy; $x\in[0,r]^a\subseteq[0,r+1]^a$) and use the matching of $D_m(a,e)$ on layers $m-1,m$. Images of copies landing in layer $m-1$ lie in $[0,m-2]^a$, those of $D_m$ in layer $m-1$ have a coordinate $m-1$; everything else lies in different layers.
+\end{proof}
+
+\begin{theorem}[Induction on $m$]\label{thm:induction}
+% source: IV-teo:induccion
+Let $m\ge3$, $a\ge1$. If \textup{(a)} $M_{m-1,a}$ has injective maps along covers $N_k\to N_{k+1}$ for all $k<K(m-1,a)$ and \textup{(b)} $D_m(a,e)$ holds for every $e$ in the band of $m$, then $M_{m,a}$ has order matchings towards $N_{K(m,a)}$: it is rank-unimodal, $N_{K(m,a)}$ is a largest level, and $(L_m,\St_a)$, $(\St_a,L_m)$ are Sperner of width $|N_{K(m,a)}|$.
+\end{theorem}
+\begin{proof}
+Layers $0,\dots,m-1$ form $M_{m-1,a}$. For $k<K(m-1,a)$ use (a) there and, on layer $m$, the successor in an SCD of $[0,m]^a$ on level $d=k-m\le\lfloor(m-1)a/2\rfloor-2$, so $2d<ma$. For $K(m-1,a)\le k<K(m,a)$, $e=k-m+1$ is in the band; use Lemma~\ref{lem:copy}. For $k\ge K(m,a)$ use Lemma~\ref{lem:upper}; then Proposition~\ref{prop:om} and Lemma~\ref{lem:duality}.
+\end{proof}
+
+For $m=3$, hypothesis (a) is given by the proof of Theorem~\ref{thm:L2St} for $a\ge2$ ($K(2,a)=a+2$), and since every vector of $[0,2]^a_{e+1}$ has a $2$ when $e\ge a$, $D_3(a,e)$ is the \emph{two-cube statement} $D(a,e)$: an injection along covers from level $e$ to level $e+1$ of $P_a=([0,2]^a\times\{0\})\cup([0,3]^a\times\{1\})$, with rank $|x|+t$, covers inside each cube and copies $(x,0)\lessdot(x,1)$. The band is $a\le e\le\lfloor3a/2\rfloor$.
+
+\subsection{Slicing and copying for \texorpdfstring{$m=3$}{m=3}}
+Here $Q=[0,2]^a$ and $R=[0,3]^a$. Let $H(a,e)$ be the statement: there is an injection $R_{e-1}\to R_e$ along covers all of whose images have a coordinate $3$. The \emph{top values} of $a$ are the $e$ with $\lfloor3(a-1)/2\rfloor<e\le\lfloor3a/2\rfloor$ ($e\in\{3s-1,3s\}$ if $a=2s$, $e=3s+1$ if $a=2s+1$).
+
+\begin{lemma}\label{lem:slice3}
+% source: IV-lema:trivial, IV-lema:cortes, IV-lema:copia
+\begin{enumerate}
+\item \textup{(Trivial range)} If $1\le e<a$, $D(a,e)$ holds.
+\item \textup{(Slicing)} If $a,e\ge2$, $2(e-4)<3(a-1)$ and $D(a-1,e-c)$ holds for $c=0,1,2$, then $D(a,e)$ holds.
+\item \textup{(Copy everything)} $H(a,e)$ implies $D(a,e)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Successors in SCDs of $Q$ ($2e<2a$) and of $R$ ($2(e-1)<3a$). (ii) Write $(x,t)=(x',c,t)$ with $c$ the last coordinate. For $c\le2$, $(x',t)\mapsto(x',c,t)$ identifies $P_{a-1}$ with the slice $c$, adding $c$ to the rank; the slice $c=3$ is $[0,3]^{a-1}\times\{3\}\times\{1\}$, with rank $|x'|+4$. On slice $c\le2$ use the map of $D(a-1,e-c)$ with $c$ appended (covers and copies are preserved); on slice $3$ use the successor in an SCD of $[0,3]^{a-1}$ on level $e-4$. The map preserves $c$, hence is injective. (iii) $(x,0)\mapsto(x,1)$ and $(y,1)\mapsto(\psi(y),1)$, with $\psi$ from $H(a,e)$; images of the first kind have no $3$.
+\end{proof}
+
+\begin{corollary}[Reduction]\label{cor:red3}
+% source: IV-corol:reduccion
+If $D(5,e)$ holds for $5\le e\le7$ and, for each $6\le a\le A$ \textup{(}$A\le\infty$\textup{)}, $D(a,e)$ holds at the top values of $a$, then $D(a,e)$ holds for all $5\le a\le A$ and $a\le e\le\lfloor3a/2\rfloor$.
+\end{corollary}
+\begin{proof}
+Induction on $a$. Let $a\ge6$ and $a\le e\le\lfloor3(a-1)/2\rfloor$ (not a top value). For $c\in\{0,1,2\}$, $e-c\le\lfloor3(a-1)/2\rfloor$ and either $e-c\ge a-1$ (induction) or $1\le a-2\le e-c<a-1$ (Lemma~\ref{lem:slice3}(i)); also $2(e-4)\le3(a-1)-8$. Apply Lemma~\ref{lem:slice3}(ii).
+\end{proof}
+
+Slicing and copying are formalised in \file{lean/ShuffleStars2.lean} (\texttt{slicing}, \file{trivial\_range}, \file{copy\_all}, \texttt{reduction}), with the classical SCD injections as hypotheses.
+
+\subsection{The cascade}
+Call \emph{stratum} $k$ the set $R^{(k)}=\{x\in R:n_3(x)=k\}$, so $R^{(0)}=Q$. For fixed $e$ put $\mu_0=e-1-a$ and $\mu_1=e-a-3$.
+
+\begin{lemma}[Strata]\label{lem:strata}
+% source: IV-lema:estratos
+Let $x\in R_d$ and $k=n_3(x)$.
+\begin{enumerate}
+\item $n_2(x)\ge d-a-2k$.
+\item Exactly $k$ of the vectors covered by $x$ have $k-1$ threes; the others have $k$. If $k=1$, $x$ covers a unique vector of $Q$, its \emph{owner} $o(x)$; if $k=2$, $x$ covers exactly two vectors of $R^{(1)}$.
+\item If $k\ge1$, every vector covering $x$ has a $3$.
+\item For $y\in Q_{d-1}$ the \emph{star} $\St(y)=\{y+e_j:y_j=2\}\subseteq R^{(1)}_d$ has $n_2(y)$ elements, and stars of distinct vectors are disjoint.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $d=n_1+2n_2+3n_3\le a+n_2+2k$. (ii) Lowering a $3$ removes a three; lowering a $1$ or $2$ does not. (iii) Raising a coordinate $<3$ keeps the threes. (iv) $y+e_j$ has one $3$, and by (ii) its only covered vector without threes is $y$.
+\end{proof}
+
+By (i), at level $e-1$ every $y\in Q_{e-1}$ has $n_2(y)\ge\mu_0$ and every $y\in R^{(1)}_{e-1}$ has $n_2(y)\ge\mu_1$.
+
+\begin{theorem}[Cascade]\label{thm:cascade}
+% source: IV-teo:cascada
+If $e\ge a+4$ and
+\begin{equation}\label{eq:star}
+(c_e-c_{e-1})\,\mu_0\,\mu_1\ \ge\ 2\,c_e,
+\end{equation}
+then $H(a,e)$ holds.
+\end{theorem}
+\begin{proof}
+Let $r=c_{e-1}/c_e$, so $1-r\ge2/(\mu_0\mu_1)>0$. Let $G$ have sources $R_{e-1}$, targets $R^+_e=R_e\setminus Q_e$ and the covers as edges; by Lemma~\ref{lem:flowhall} it suffices to find a flow $f$ with outputs $1$ and loads $\le1$. By Corollary~\ref{cor:chains} there is a normalized flow $g$ from $R_{e-1}$ to $R_e$ (outputs $1$, loads $r$). For $x\in R^{(1)}_e$ let $J(x)=\sum_{y\in R^{(1)}_{e-1}}g(y,x)$, $m(x)=n_2(o(x))$ and $\lambda(x)=\max(0,1-(1-1/m(x))/J(x))$ ($0$ if $J(x)=0$). As $J(x)\le r\le1$, $0\le\lambda(x)\le1/m(x)\le1/\mu_0$. For $y\in R^{(1)}_{e-1}$ let $\rho(y)=\sum_{x\in R^{(1)}_e}\lambda(x)g(y,x)\le1/\mu_0$. Define:
+\begin{enumerate}[label=(\alph*)]
+\item $y\in Q_{e-1}$: $f(y,x)=1/n_2(y)$ for $x\in\St(y)$, and $0$ otherwise;
+\item $y\in R^{(1)}_{e-1}$: $f(y,x)=(1-\lambda(x))g(y,x)$ for $x\in R^{(1)}_e$, and $f(y,y+e_j)=g(y,y+e_j)+\rho(y)/n_2(y)$ for $y_j=2$ (then $y+e_j\in R^{(2)}_e$);
+\item $y\in R^{(k)}_{e-1}$, $k\ge2$: $f(y,\cdot)=g(y,\cdot)$.
+\end{enumerate}
+All edges go to $R^+_e$ (Lemma~\ref{lem:strata}(iii),(iv)), and $n_2(y)\ge\mu_0\ge1$ in (a), $n_2(y)\ge\mu_1\ge1$ in (b). \emph{Outputs}: $1$ in (a) and (c); in (b) exactly $\rho(y)$ is moved from stratum $1$ to the $n_2(y)$ edges into stratum $2$, so the output stays $1$. \emph{Loads}: let $x\in R^+_e$, $k=n_3(x)\ge1$; its covered vectors lie in strata $k$, $k-1$. If $k=1$, $x$ receives $1/m(x)$ from its owner and $(1-\lambda(x))J(x)$ from stratum $1$: if $J+1/m\le1$ then $\lambda=0$ and the load is $\le1$; otherwise $\lambda J=J+1/m-1$ and the load is $1$. If $k=2$, $x$ receives what it got in $g$ plus at most $\rho(y)/n_2(y)\le1/(\mu_0\mu_1)$ from each of its two covered vectors in stratum $1$: load $\le r+2/(\mu_0\mu_1)\le1$ by \eqref{eq:star}. If $k\ge3$, the load is $r$.
+\end{proof}
+
+The unit of each vector without threes falls to its star in stratum $1$; what overflows there (at most $1/\mu_0$ per source) falls, spread over at least $\mu_1$ edges, to stratum $2$, where the slack $1-r$ of the normalized flow absorbs it.
+
+\subsection{The slack}
+\begin{lemma}\label{lem:an3}
+% source: IV-lema:analitica
+Let $a\ge100$ and $e$ a top value of $a$. Then $(c_e-c_{e-1})/c_e\ge0.33/a$, and \eqref{eq:star} holds.
+\end{lemma}
+\begin{proof}
+Since $(1+e^{i\theta})(1+e^{2i\theta})=4\cos\frac\theta2\cos\theta\,e^{3i\theta/2}$, we have $\sum_kc_ke^{ik\theta}=4^a\varphi(\theta)^ae^{3ia\theta/2}$ with $\varphi(\theta)=\cos\theta\cos\frac\theta2$ even, and $c_k=\frac{4^a}{2\pi}\int_{-\pi}^{\pi}\varphi^a\cos\frac{(3a-2k)\theta}2\,d\theta$. With $\eta=3a-2e\in\{0,1,2\}$,
+\[\frac{2\pi c_e}{4^a}=J_0:=\int_{-\pi}^{\pi}\varphi^a\cos\tfrac{\eta\theta}2,\qquad\frac{2\pi(c_e-c_{e-1})}{4^a}=J_1:=\int_{-\pi}^{\pi}\varphi^a\cdot2\sin\tfrac{(\eta+1)\theta}2\sin\tfrac\theta2 .\]
+\emph{Bounds.} (1) For $|\theta|\le\pi/2$, $0\le\varphi\le e^{-5\theta^2/8}$, since $\log\cos x=-\int_0^x\tan t\,dt\le-x^2/2$. (2) For $|\theta|\le\frac12$, $\varphi\ge e^{-0.652\theta^2}$: $t+0.4t^3-\tan t$ vanishes at $0$ and has derivative $1.2t^2-\tan^2t\ge0$ on $[0,\frac12]$ (as $\tan t/t$ increases and $\tan(\frac12)/\frac12=1.0926\ldots<\sqrt{1.2}$), so $-\log\cos x\le x^2/2+0.1x^4$ and $-\log\varphi\le\frac58\theta^2+0.10625\theta^4\le0.652\theta^2$. (3) For $|\theta|\le\frac12$, $2\sin\frac{(\eta+1)\theta}2\sin\frac\theta2\ge0.448\theta^2$, by $\sin u\ge u(1-u^2/6)$ and $\frac{\eta+1}2(1-\frac9{96})(1-\frac1{96})\ge0.4484$. (4) For $\frac12\le|\theta|\le\pi$, $|\varphi|\le M:=\cos\frac12\cos\frac14=0.85030\ldots$ ($\varphi$ is a product of positive decreasing functions on $[\frac12,\frac\pi2]$, and $|\varphi|\le\cos\frac\pi4$ on $[\frac\pi2,\pi]$). (5) $\int_{\mathbb R}\theta^2e^{-b\theta^2}=\sqrt\pi/(2b^{3/2})$ and $\int_{1/2}^\infty\theta^2e^{-b\theta^2}\le e^{-b/4}(\frac1{4b}+\frac1{2b^2})$.
+
+\emph{Estimate.} Split at $|\theta|=\frac12$ (the complement has length $2\pi-1$). With $b=0.652a$,
+\[J_1\ge0.448\Bigl(\frac{\sqrt\pi}{2b^{3/2}}-2e^{-b/4}\Bigl(\frac1{4b}+\frac1{2b^2}\Bigr)\Bigr)-2(2\pi-1)M^a,\qquad J_0\le\sqrt{\frac{8\pi}{5a}}+(2\pi-1)M^a.\]
+So $a^{3/2}J_1\ge A_1-\varepsilon_1$ and $a^{1/2}J_0\le A_0+\varepsilon_0$ with $A_1=0.448\sqrt\pi/(2\cdot0.652^{3/2})=0.75413\ldots$, $A_0=\sqrt{8\pi/5}=2.24199\ldots$. The functions $a^{3/2}M^a$ and $a^{1/2}e^{-0.163a}$ decrease for $a\ge100$ and are $<9.1\cdot10^{-5}$ and $<10^{-6}$ at $a=100$; hence $\varepsilon_1\le10^{-3}$, $\varepsilon_0\le10^{-5}$ and $a(c_e-c_{e-1})/c_e=aJ_1/J_0\ge0.7531/2.2421>0.33$.
+
+\emph{\eqref{eq:star}.} At the top values $\mu_0\mu_1$ is $(s-1)(s-3)$ or $(s-2)(s-4)$ ($a=2s$) or $(s-1)(s-3)$ ($a=2s+1$), so $\mu_0\mu_1\ge(a-4)(a-8)/4$; and $0.33(a-4)(a-8)\ge8a$ for $a\ge36$.
+\end{proof}
+
+\begin{corollary}\label{cor:top3}
+% source: IV-corol:superiores
+$H(a,e)$ holds at all top values of $a$ for $a\ge29$ and for $a\in\{21,23,25,27\}$.
+\end{corollary}
+\begin{proof}
+For $a\ge100$ by Lemma~\ref{lem:an3} and Theorem~\ref{thm:cascade} (top values satisfy $e\ge a+4$ for $a\ge9$). For $a\le99$, \eqref{eq:star} is checked in exact integer arithmetic (\file{scripts/shuffle\_stars3.py}; also by \file{native\_decide} in \file{lean/ShuffleStars3.lean} for $29\le a\le99$), and Theorem~\ref{thm:cascade} applies.
+\end{proof}
+
+\begin{theorem}\label{thm:L3}
+% source: IV-teo:L3todo
+For every $a\ge1$, $(L_3,\St_a)$ and $(\St_a,L_3)$ are Sperner. For $a\ge5$ \textup{(}and $a=1,2$\textup{)} the width is $|N_K|=|[0,2]^a_{\lfloor3a/2\rfloor+1}|+|[0,3]^a_{\lfloor3a/2\rfloor}|$.
+\end{theorem}
+\begin{proof}
+\emph{Computed base cases} (exact symmetrized max-flows, Lemma~\ref{lem:sym}, in \file{scripts/shuffle\_stars2.py}): $D(5,e)$ for $5\le e\le7$ and $D(a,e)$ at the top values for $6\le a\le28$. For $a\ge29$, $D(a,e)$ at the top values follows from Corollary~\ref{cor:top3} and Lemma~\ref{lem:slice3}(iii). By Corollary~\ref{cor:red3} with $A=\infty$, $D(a,e)$ holds on the band for all $a\ge5$, and Theorem~\ref{thm:induction} with $m=3$ concludes. For $a\le4$: $a=1$ is Proposition~\ref{prop:families}(i), $a=2$ is a direct computation, and $a=3,4$ are certified in \file{lean/ShuffleStars.lean} (\file{sperner\_L3\_St3}, \file{sperner\_L3\_St4}). The assembly from the base cases is formalised in \file{lean/ShuffleStars3.lean} (\texttt{assembly}), with the cascade, the analytic lemma and Theorem~\ref{thm:product} on paper.
+\end{proof}
+
+\begin{remark}
+The cascade threshold $a\ge29$ is an artefact of the method: $D(a,e)$ is computed to hold on the whole band for $5\le a\le400$ \ext{Thm.~IV.4.12}, and $H(a,e)$ exactly for $a+2\le e\le\lfloor3a/2\rfloor$ when $7\le a\le100$.
+\end{remark}
+
+\subsection{The counting inequality and unimodality}
+Theorem~\ref{thm:L3} already shows that $N_K$ is a largest level for $a\ge5$; the following counting argument gives this independently of the cascade, and shows where it fails for $a=3,4$.
+
+\begin{proposition}[Counting inequality]\label{prop:count}
+% source: IV-prop:conteo
+For $a\ge5$ and $a\le e\le\lfloor3a/2\rfloor$, $|Q_e|-|Q_{e+1}|\le|R_e|-|R_{e-1}|$. For $a=3,4$ it fails at $e=\lfloor3a/2\rfloor$.
+\end{proposition}
+
+For $x\in R=[0,3]^a$ let $S_i(x)=\sum_{j\le i}(3-2x_j)$ ($S_0=0$) and $W_e=\{x\in R_e:S_{i-1}(x)\ge x_i\text{ for }i=1,\dots,a\}$.
+
+\begin{lemma}[Brackets]\label{lem:brackets}
+% source: IV-lema:parentesis
+If $2e\le3a$, then $|W_e|\le|R_e|-|R_{e-1}|$.
+\end{lemma}
+\begin{proof}
+To $x$ associate the word $w(x)={)}^{x_1}{(}^{3-x_1}\cdots{)}^{x_a}{(}^{3-x_a}$ (one block per coordinate) and match brackets as usual: each ``$)$'' with the nearest unmatched ``$($'' to its left. $w(x)$ has no unmatched ``$)$'' iff every prefix has at least as many ``$($'' as ``$)$''; it suffices to look at prefixes ending at the last ``$)$'' of a block, where the difference is $S_{i-1}(x)-x_i$. So $W_e$ is the set of $x\in R_e$ without unmatched ``$)$''. Let $y\in R_{e-1}$; $w(y)$ has $3a-2(e-1)\ge2$ more ``$($'' than ``$)$'', so it has an unmatched ``$($''; let $p$ be the leftmost, in block $i$. It is the first ``$($'' of its block (if a ``$($'' of a block is unmatched, so are the earlier ones of the block), so $y_i<3$ and $w(\psi(y))$, $\psi(y)=y+e_i$, is $w(y)$ with $p$ turned into ``$)$''. In $w(\psi(y))$, $p$ is unmatched (no free ``$($'' to its left), and the matching to its right is unchanged (the ``$)$'' to the right of $p$ were matched to ``$($'' right of $p$, since $p$ was free). So the unmatched ``$)$'' of $w(\psi(y))$ are those of $w(y)$, all left of $p$, and $p$ itself: $\psi(y)\notin W_e$, and $p$ is its rightmost unmatched ``$)$'', so $\psi$ is injective. Thus $|R_{e-1}|\le|R_e\setminus W_e|$.
+\end{proof}
+
+For $h\equiv a\pmod2$, $0\le h\le a$, let $\beta(a,h)$ be the number of $\alpha\in\{1,-1\}^a$ with nonnegative partial sums and total $h$; by the reflection principle $\beta(a,h)=\binom a{(a-h)/2}-\binom a{(a-h)/2-1}=\binom a{(a+h)/2}\frac{h+1}{(a+h)/2+1}$.
+
+\begin{lemma}[Pairs of walks]\label{lem:walks}
+% source: IV-lema:caminos
+If $\alpha,\beta\in\{1,-1\}^a$ have nonnegative partial sums $A_i$, $B_i$, then $x_i=(1-\alpha_i)+(1-\beta_i)/2$ defines an element of $W_e$ with $3a-2e=2A_a+B_a$, injectively. Hence if $n=3a-2e$ and $h_A,h_B\ge0$, $h_A\equiv h_B\equiv a\pmod2$, $2h_A+h_B=n$, then $|W_e|\ge\beta(a,h_A)\beta(a,h_B)$; and if $n=1$, $|W_e|\ge\beta(a-1,0)\beta(a-1,2)$.
+\end{lemma}
+\begin{proof}
+$3-2x_i=2\alpha_i+\beta_i$, so $S_i(x)=2A_i+B_i$. If $\alpha_i=-1$ then $A_{i-1}\ge1$, and if $\beta_i=-1$ then $B_{i-1}\ge1$; so $S_{i-1}(x)\ge2[\alpha_i=-1]+[\beta_i=-1]=x_i$. Also $|x|=(3a-S_a(x))/2$, and $x$ determines $(\alpha,\beta)$. For $n=1$ take $x=(x',2)$ with $x'$ built from walks of length $a-1$ with $A_{a-1}=0$, $B_{a-1}=2$: then $S_{a-1}(x')=2\ge x_a$ and $|x|=(3a-1)/2=e$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:count}]
+For $5\le a\le139$ it is an exact computation (\file{scripts/shuffle\_stars2.py} checks $5\le a\le600$, and the failure for $a=3,4$). Let $a\ge140$. Since $|Q_e|-|Q_{e+1}|<3^a$, by Lemmas~\ref{lem:brackets} and~\ref{lem:walks} it suffices to find admissible $h_A,h_B$ with $\beta(a,h_A)\beta(a,h_B)\ge3^a$ (or $\beta(a-1,0)\beta(a-1,2)\ge3^a$ if $n=1$); here $0\le n\le a$ and $n\equiv a\pmod2$.
+
+\emph{Case $n\ne1$.} Take $h_B\equiv n-2a\pmod4$ with $|h_B-n/3|\le2$ if $n\ge6$, and any $0\le h_B\le n$ in that class if $n\le5$ (for $n=0$, $h_B=0$; for $2\le n\le5$ the integers of $[0,n]$ with the parity of $n$ meet both classes mod $4$), and $h_A=(n-h_B)/2$. Then $h_A,h_B\ge0$, $h_B\equiv a$, $h_A\equiv a\pmod2$ (as $n-h_B\equiv2a\pmod4$), and $h_A,h_B\le\max(5,n/3+2)\le(a+6)/3$. For such $h$, $(a+h)/2$ is an integer in $[a/2,2a/3+1]$, hence $\le k:=\lfloor2a/3\rfloor+1$, and
+\[\beta(a,h)\ge\binom a{(a+h)/2}\frac1{a+1}\ge\binom ak\frac1{a+1}\ge\frac{2^{aH(k/a)}}{(a+1)^2},\]
+with $H(p)=-p\log_2p-(1-p)\log_2(1-p)$ (the term $i=k$ is the largest of the $a+1$ terms of $\sum_i\binom aip^i(1-p)^{a-i}=1$ with $p=k/a$). As $H$ is concave and decreasing on $[\frac12,1]$ and $\frac23<k/a\le q:=\frac23+\frac1a$, $H(k/a)\ge H(\frac23)-\frac1a\log_2\frac q{1-q}\ge\log_23-\frac23-\frac{1.05}a$ (since $\log_2\frac{2/3+1/140}{1/3-1/140}<1.05$). Hence
+\[\frac{\beta(a,h_A)\beta(a,h_B)}{3^a}\ge2^{\,a(\log_23-4/3)-2.1-4\log_2(a+1)},\]
+whose exponent is $4.57\ldots$ at $a=140$ and increasing for $a\ge23$ (as $\log_23-\frac43=0.2516\ldots>4/((a+1)\ln2)$).
+
+\emph{Case $n=1$} ($a\ge141$ odd, $L=a-1$). $\beta(L,0)=\binom L{L/2}/(L/2+1)\ge2^L/(L+1)^2$ and $\beta(L,2)=3\binom L{L/2+1}/(L/2+2)\ge\frac3{L+4}\binom L{L/2}\ge2^L/(L+1)^2$, so the product is $\ge4^{a-1}/a^4\ge3^a$, since $a\log_2\frac43-2-4\log_2a>0$ for $a\ge141$.
+\end{proof}
+
+\begin{theorem}\label{thm:unimodal3}
+% source: IV-teo:unimodal
+For every $a\ge5$, $M_{3,a}$ is rank-unimodal and $N_K$ is a largest level. For $a=1,2$, $N_K$ is also a largest level \textup{(}tied\textup{)}; for $a=3,4$ the only largest level is $N_{K-1}$.
+\end{theorem}
+\begin{proof}
+For $k<a+2$, the matchings of Theorem~\ref{thm:L2St} on layers $0,1,2$ and successors in an SCD of layer $3$ ($k-3<3a/2$) give injections $N_k\to N_{k+1}$. For $a+2\le k<K$, with $e=k-2$ in the band, $|N_{k+1}|-|N_k|=(|R_e|-|R_{e-1}|)-(|Q_e|-|Q_{e+1}|)\ge0$ by Proposition~\ref{prop:count}. For $k\ge K$, Lemma~\ref{lem:upper}. The cases $a\le4$ are a computation.
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{\texorpdfstring{$(L_m,\St_a)$}{(Lm,Sta)} for \texorpdfstring{$m=4,5,6$}{m=4,5,6} and the limits of the reduction}\label{sec:L4}
+
+We keep the notation of Section~\ref{sec:L3} for general $m$: $R=[0,m]^a$, $Q=[0,m-1]^a$, $R^{(k)}=\{x:n_m(x)=k\}$, and we write $t=m-1$, $u=m-2$, $v=m-3$ for coordinate values.
+
+\begin{lemma}[Strata for general $m$]\label{lem:stratam}
+% source: IV-lema:estratosm
+Let $x\in R$ and $k=n_m(x)$.
+\begin{enumerate}
+\item Exactly $k$ vectors covered by $x$ have $k-1$ coordinates $m$; the others have $k$. If $k=1$, $x$ covers a unique vector of $Q$, its owner $o(x)$, and $n_t(o(x))=n_t(x)+1$; if $k=2$, $x$ covers exactly two vectors of $R^{(1)}$, each with $n_t=n_t(x)+1$.
+\item If $k\ge1$, every vector covering $x$ has a coordinate $m$.
+\item For $y\in Q$: $|y|\le(m-3)a+n_u(y)+2n_t(y)$ \textup{(}$m\ge3$\textup{)} and $|y|\le(m-4)a+n_v(y)+2n_u(y)+3n_t(y)$ \textup{(}$m\ge4$\textup{)}.
+\item For $w<m$, a vector $y$ has exactly $n_w(y)$ covers raising a coordinate $w$, and a vector $z$ arises in this way from exactly $n_{w+1}(z)$ vectors. The stars $\St(y)=\{y+e_j:y_j=t\}\subseteq R^{(1)}$, $y\in Q$, are pairwise disjoint.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+As Lemma~\ref{lem:strata}; (iii) bounds the coordinates outside $\{u,t\}$ (resp.\ $\{v,u,t\}$) by $m-3$ (resp.\ $m-4$).
+\end{proof}
+
+\subsection{The case \texorpdfstring{$m=4$}{m=4}: displacement}
+On the band of $m\ge4$ some $y\in Q_{e-1}$ have few coordinates $t$ and cannot use their star; they are \emph{displaced} into $Q_e$, and the copy of layer $m-1$ thus occupied moves inside its layer.
+
+\begin{theorem}[Displacement]\label{thm:displacement}
+% source: IV-teo:desplazamiento
+Let $m\ge4$, $a,e\ge1$, and integers $N\ge3$, $\nu\ge2$. Put $\nu'=e-(m-4)a-2\nu-3N+4$, and $\vartheta=0$ if $e\ge(m-3)a+2N+\nu-1$, $\vartheta=1$ otherwise. If
+\begin{gather}
+(c_e-c_{e-1})N(N-2)\ge2c_e,\label{eq:critA}\\
+\frac N\nu+\vartheta\frac\nu{\nu'}\le1\quad\text{and}\quad(N+1)\Bigl(\frac N{\nu(\nu-1)}+\frac\vartheta{\nu'}\Bigr)\le1\quad(\text{with }\nu'\ge1\text{ if }\vartheta=1),\label{eq:critB}
+\end{gather}
+then $D_m(a,e)$ holds.
+\end{theorem}
+\begin{proof}
+Let $r=c_{e-1}/c_e\le1-2/(N(N-2))$ and $g$ a normalized flow $R_{e-1}\to R_e$ (Corollary~\ref{cor:chains}). Call $y\in Q$ \emph{high} if $n_t(y)\ge N$, \emph{low} otherwise; a low $y$ is of type R2 if $n_u(y)\ge\nu$ and of type R3 otherwise. \emph{Low vectors.} Let $y\in Q_{e-1}$ be low. If $\vartheta=0$, $y$ is of type R2, since otherwise Lemma~\ref{lem:stratam}(iii) gives $e-1\le(m-3)a+(\nu-1)+2(N-1)$. If $y$ is of type R3, the second bound of (iii) gives $n_v(y)\ge\nu'$, and then $\vartheta=1$, $\nu'\ge1$.
+
+\emph{Stratum $1$.} For $x\in R^{(1)}_e$ let $J(x)=\sum_{y\in R^{(1)}_{e-1}}g(y,x)\le r$, $\sigma(x)=1/n_t(o(x))$ if $o(x)$ is high and $0$ otherwise, and $\lambda(x)=\max(0,1-(1-\sigma(x))/J(x))$. Then $0\le\lambda\le\sigma\le1/N$, and $\lambda(x)>0$ forces $o(x)$ high, so $n_t(x)\ge N-1$. For $y\in R^{(1)}_{e-1}$ let $\rho(y)=\sum_x\lambda(x)g(y,x)\le1/N$; if $\rho(y)>0$, some $x=y+e_i$ with $\lambda(x)>0$ covers $y$ ($y_i\le u$), so $n_t(y)\ge n_t(x)-1\ge N-2\ge1$.
+
+\emph{The flow.} (a) $(m,y)$, $y\in Q_{e-1}$ high: $1/n_t(y)$ to each element of its star. (b) $y$ of type R2: $1/n_u(y)$ to each $(m,y+e_j)$ with $y_j=u$ (in $Q_e$). (c) $y$ of type R3: $1/n_v(y)$ to each $(m,y+e_j)$ with $y_j=v$. (d) $(m,y)$, $y\in R^{(1)}_{e-1}$: $(1-\lambda(x))g(y,x)$ to each $(m,x)$, $x\in R^{(1)}_e$, and $g(y,y+e_j)+\rho(y)/n_t(y)$ to each $(m,y+e_j)$ with $y_j=t$ (in $R^{(2)}_e$). (e) Strata $k\ge2$: $g$. (f) $(m-1,x)$, $x\in Q_e$: let $w(x)$ be what $(m,x)$ receives through (b), (c); send $1-w(x)$ to the copy $(m,x)$ and $w(x)/n_u(x)$ to each $(m-1,x+e_l)$ with $x_l=u$ (these lie in $Q^+_{e+1}$). All are edges of the graph of $D_m(a,e)$.
+
+\emph{What $(m,x)$, $x\in Q_e$, receives from low vectors.} R2 senders are $x-e_j$ with $x_j=t$: at most $n_t(x)=n_t(y)+1\le N$, each sending $\le1/\nu$, and if one exists $n_u(x)=n_u(y)-1\ge\nu-1$. R3 senders are $x-e_j$ with $x_j=u$: at most $n_u(x)=n_u(y)+1\le\nu$, each sending $\le1/\nu'$. Hence $w(x)\le N/\nu+\vartheta\nu/\nu'\le1$ by \eqref{eq:critB}, and if $w(x)>0$ then $n_u(x)\ge1$, $n_t(x)\le N$ and $w(x)/n_u(x)\le N/(\nu(\nu-1))+\vartheta/\nu'$.
+
+\emph{Outputs} are $1$ in all cases (in (d), $\rho(y)$ is moved from stratum $1$ to stratum $2$). \emph{Loads.} $(m-1,x')$, $x'\in Q^+_{e+1}$: only the $x=x'-e_l$ with $x'_l=t$ and $w(x)>0$ send to it, at most $n_t(x)+1\le N+1$ of them; load $\le1$ by \eqref{eq:critB}. $(m,x)$, $x\in Q_e$: covered by its copy and by low sources; load $w+1-w=1$. $(m,x)$, $x\in R^{(1)}_e$: $\sigma(x)$ from its owner and $(1-\lambda)J$ from stratum $1$; load $\le1$ as in Theorem~\ref{thm:cascade}. $(m,x)$, $x\in R^{(2)}_e$: at most $r+2/(N(N-2))\le1$ by \eqref{eq:critA}. Strata $\ge3$: $r$. Conclude by Lemma~\ref{lem:flowhall}.
+\end{proof}
+
+\begin{corollary}\label{cor:crit4}
+% source: IV-corol:criterio4
+Let $e\ge a+9$, $N=\lfloor(e-a)/3\rfloor$ and $c_d=|[0,4]^a_d|$. If $(c_e-c_{e-1})N(N-2)\ge2c_e$, then $D_4(a,e)$ holds.
+\end{corollary}
+\begin{proof}
+$N\ge3$. Take $\nu=e-a-2N+1\ge N+1\ge4$. For $m=4$, $(m-3)a+2N+\nu-1=e$, so $\vartheta=0$ and \eqref{eq:critB} reduces to $N\le\nu$ and $N(N+1)\le\nu(\nu-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:an4}
+% source: IV-lema:analitica4
+For $a\ge100$, $s_a=(c_{2a}-c_{2a-1})/c_{2a}\ge0.187/a$, where $c_d=|[0,4]^a_d|$.
+\end{lemma}
+\begin{proof}
+Since $\sum_{j=0}^4e^{ij\theta}=e^{2i\theta}(1+2\cos\theta+2\cos2\theta)$, $\sum_kc_ke^{ik\theta}=5^ae^{2ia\theta}\varphi(\theta)^a$ with $\varphi=(1+2\cos\theta+2\cos2\theta)/5$, real and even, and $c_k=\frac{5^a}{2\pi}\int_{-\pi}^\pi\varphi^a\cos((2a-k)\theta)\,d\theta$. So $s_a=J_1/J_0$ with $J_0=\int_{-\pi}^\pi\varphi^a$, $J_1=\int_{-\pi}^\pi\varphi^a(1-\cos\theta)$. Write $u=1-\cos\theta$, so $\varphi=1-2u+\frac45u^2$.
+(1) For $|\theta|\le\frac12$, $0<\varphi\le e^{-\beta\theta^2}$, $\beta=\frac{223}{240}$: $\varphi\le e^{h(u)}$ with $h(u)=-2u+\frac45u^2$ decreasing on $[0,\frac54]$, and $u\ge\frac{\theta^2}2-\frac{\theta^4}{24}$, so $h(u)\le-\theta^2+\frac{17}{60}\theta^4\le-(1-\frac{17}{240})\theta^2$.
+(2) For $|\theta|\le\frac12$, $\varphi\ge e^{-b\theta^2}$, $b=\frac76$: $\varphi=1-v$ with $0\le v=2u-\frac45u^2\le\theta^2\le\frac14$, and $-\log(1-v)\le v+\frac{v^2}{2(1-v)}\le v+\frac23v^2\le\frac76\theta^2$.
+(3) For $|\theta|\le\frac12$, $1-\cos\theta\ge\frac{\theta^2}2-\frac{\theta^4}{24}\ge\frac{47}{96}\theta^2$.
+(4) For $\frac12\le|\theta|\le\pi$, $|\varphi|\le M:=\varphi(\frac12)\le0.7678$: $\varphi'=-\frac25\sin\theta(1+4\cos\theta)$, so $\varphi$ decreases on $[0,\theta_1]$ ($\cos\theta_1=-\frac14$) to $-\frac14$ and then increases to $\varphi(\pi)=\frac15$, while $\frac34\le\varphi(\frac12)\le0.7678$.
+(5) $\int_{1/2}^\infty\theta^2e^{-B\theta^2}\le U(B):=e^{-B/4}(\frac1{4B}+\frac1{2B^2})$.
+Hence $J_1\ge\frac{47}{96}\bigl(\frac{\sqrt\pi}{2(ba)^{3/2}}-2U(ba)\bigr)-2(2\pi-1)M^a$ and $J_0\le\sqrt{\pi/(\beta a)}+(2\pi-1)M^a$, i.e.\ $a^{3/2}J_1\ge A_1-\varepsilon_1(a)$, $a^{1/2}J_0\le A_0+\varepsilon_0(a)$ with $A_1=\frac{47}{96}\frac{\sqrt\pi}{2b^{3/2}}\ge0.3443$, $A_0=\sqrt{\pi/\beta}\le1.8388$, and errors $\le10^{-6}$ for $a\ge100$ (they decrease in $a$). So $as_a\ge(0.3443-10^{-6})/(1.8388+10^{-6})\ge0.187$. The constants are verified in exact rational arithmetic in \file{scripts/shuffle\_stars6.py}.
+\end{proof}
+
+\begin{theorem}\label{thm:L4}
+% source: IV-teo:L4todo
+For every $a\ge1$, $(L_4,\St_a)$ and $(\St_a,L_4)$ are Sperner and rank-unimodal. For $a\ge9$, $N_{2a+4}$ is a largest level, of size $|[0,3]^a_{2a+1}|+|[0,4]^a_{2a}|$.
+\end{theorem}
+\begin{proof}
+$a=1$ is Proposition~\ref{prop:families}(i); $2\le a\le8$ are direct computations (order matchings in the whole lattice, symmetrized, \file{scripts/shuffle\_stars2.py}). For $a\ge9$ apply Theorem~\ref{thm:induction} with $m=4$: (a) is the proof of Theorem~\ref{thm:L3}. For (b), on the band $\lfloor3a/2\rfloor\le e\le2a$, log-concavity and symmetry of $(c_d)$ give $(c_e-c_{e-1})/c_e\ge s_a$; for $a\ge411$, $N\ge(a-5)/6$, $N-2\ge(a-17)/6$ and $0.185(a-5)(a-17)/(36a)\ge2$, so Corollary~\ref{cor:crit4} and Lemma~\ref{lem:an4} apply \ext{Cor.~IV.5.19}. For $9\le a\le410$ the criterion of Corollary~\ref{cor:crit4} is checked exactly (\file{scripts/shuffle\_stars6.py}; for $81\le a\le419$ also by \file{native\_decide} in \file{lean/ShuffleStars6.lean}); it fails at exactly $212$ pairs $(a,e)$, all with $a\le80$, where $D_4(a,e)$ is verified by symmetrized max-flow. These include the $25$ pairs of the band where the hypothesis $e\ge a+9$ of Corollary~\ref{cor:crit4} fails, from $(9,13)$ to $(17,25)$, all with $a\le17$. The size of $N_K$: $N_{2a+4}$ meets layer $4$ in $[0,4]^a_{2a}$ and layer $3$ in $[0,3]^a_{2a+1}$, and no lower layer, since layer $2$ ends at rank $2a+2$. The uniqueness of the largest level for $a\ge10$ is in \ext{Thm.~IV.5.2}.
+\end{proof}
+
+\subsection{The cases \texorpdfstring{$m=5,6$}{m=5,6}: statements and strategy}
+For $m=5,6$ the single-threshold displacement of Theorem~\ref{thm:displacement} is too crude near the top of the band. Two refinements are used.
+
+\emph{The long cascade.} The overflow is pushed through several strata. A \emph{profile} is $\varphi:\mathbb Z_{\ge0}\to[0,1]$ with $\varphi(0)=\varphi(1)=\varphi(2)=0$ (a source $y\in Q_{e-1}$ with $n_t(y)=n$ sends $\varphi(n)$ to its star and displaces $1-\varphi(n)$), and an \emph{admissible family} for $(\varphi,s)$ consists of functions $L_k:\mathbb Z_{\ge0}\to[0,1)$, $P_k:\mathbb Z_{\ge0}\to[0,\infty)$ ($k\ge1$) with
+\begin{gather}
+L_1(n)\ge\frac{\varphi(n+1)}{n+1},\qquad L_k(0)=L_k(1)=0,\label{eq:F1}\\
+P_k(n)\bigl(1-L_{k+1}(n-1)\bigr)\ge\max\{L_k(n),L_k(n+1),L_{k+1}(n-1)\}\quad(n\ge1),\label{eq:F3}\\
+L_{k+1}(n)\ge\frac{(k+1)P_k(n+1)}{n+1}-s.\label{eq:F4}
+\end{gather}
+$L_k(n)$ bounds the correction at targets of stratum $k$ with $n_t=n$, and $P_k(n)$ what a source of stratum $k$ pushes into stratum $k+1$.
+
+Let $\bar\varphi=1-\varphi$ and $\hat e=e-(m-3)a$.
+
+\begin{theorem}[Long cascade]\label{thm:longcascade}
+% source: IV-teo:cascadalarga
+Let $m\ge4$, $1\le e\le\lfloor ma/2\rfloor$, $s=(c_e-c_{e-1})/c_e$, $\varphi$ a profile with an admissible family for $(\varphi,s)$, and $\nu\ge0$ an integer. Put $\ell_2(n)=\max(\nu,\hat e-1-2n)$, $\rho_3(n)=[\nu\ge \hat e-2n]$, $\ell_3(n)=e+1-(m-4)a-2\nu-3n$, $\omega(0)=\rho_3(0)\nu\bar\varphi(0)/\ell_3(0)$, $\omega_*=\rho_3(0)\bar\varphi(0)/\ell_3(0)$ and, for $q\ge1$, $\omega(q)=q\bar\varphi(q-1)/\ell_2(q-1)+\rho_3(q)\nu\bar\varphi(q)/\ell_3(q)$ (a summand with $\bar\varphi=0$ is $0$). If
+\begin{gather*}
+\text{(D0)}\quad\ell_2(n)\ge1,\text{ and }\ell_3(n)\ge1\text{ if }\rho_3(n)=1,\text{ for every $n$ with }\bar\varphi(n)>0;\\
+\text{(D1)}\quad\omega(0)\le1,\qquad\omega_*+\omega(1)\le1;\qquad
+\text{(D2)}\quad\frac{q\,\omega(q-1)}{a-q+1}+\omega(q)\le1\quad(2\le q\le a),
+\end{gather*}
+then $D_m(a,e)$ holds.
+\end{theorem}
+\begin{proof}
+Let $r=1-s$, $g$ a normalized flow from $R_{e-1}$ to $R_e$ (Corollary~\ref{cor:chains}), and $G$ the graph of $D_m(a,e)$. We build a flow with outputs $1$ and loads $\le1$ (Lemma~\ref{lem:flowhall}).
+
+\emph{1. Stratum $0$.} Let $y\in Q_{e-1}$, $n=n_t(y)$. By Lemma~\ref{lem:stratam}(iii), $n_u(y)\ge \hat e-1-2n$ and $n_v(y)\ge e-1-(m-4)a-2n_u(y)-3n$. The source $(m,y)$ sends $\varphi(n)/n$ to each element of its star, and distributes $\bar\varphi(n)$: if $n_u(y)\ge\nu$ (route R2), $\bar\varphi(n)/n_u(y)$ to each $(m,y+e_j)$ with $y_j=u$; otherwise (route R3), $\bar\varphi(n)/n_v(y)$ to each $(m,y+e_j)$ with $y_j=v$. If $\bar\varphi(n)>0$ this makes sense: in R2, $n_u(y)\ge\ell_2(n)\ge1$; in R3, $\nu-1\ge n_u(y)\ge \hat e-1-2n$ gives $\rho_3(n)=1$ and $n_v(y)\ge\ell_3(n)\ge1$, by (D0). Let $w(x)$ be what $(m,x)$, $x\in Q_e$, receives by R2 and R3, and $q=n_t(x)$. The R2 senders are $x-e_j$ with $x_j=t$: at most $q$, each with $n_t=q-1$, contributing $\le\bar\varphi(q-1)/\ell_2(q-1)$. The R3 senders are $x-e_j$ with $x_j=u$ and $n_u(x)\le\nu$: at most $\nu$, with $n_t=q$, contributing $\le\bar\varphi(q)/\ell_3(q)$, and only if $\rho_3(q)=1$. So $w(x)\le\omega(q)$; if $q=0$ there are no R2 senders and at most $n_u(x)$ R3 senders, so $w(x)/n_u(x)\le\omega_*$. By (D1), (D2), $w\le1$.
+
+\emph{2. Layer $m-1$.} $(m-1,x)$, $x\in Q_e$, sends $1-w(x)$ to its copy and $w(x)$ inside its layer: if $q=n_t(x)\ge1$, $w(x)/(a-q)$ to each $(m-1,x+e_l)$ with $x_l\le u$ (in $Q^+_{e+1}$; $a-q\ge1$ because $e\le ma/2<(m-1)a$); if $q=0$ and $w(x)>0$, $w(x)/n_u(x)$ to each $(m-1,x+e_l)$ with $x_l=u$.
+
+\emph{3. Strata $k\ge1$.} For $x\in R^{(1)}_e$ with $n_t(x)=n$, the owner has $n_t=n+1$ and sends $\sigma(x)=\varphi(n+1)/(n+1)\le L_1(n)$. Let $J(x)=\sum_{y\in R^{(1)}_{e-1}}g(y,x)\le r$ and $\lambda(x)=\max(0,1-(1-\sigma(x))/J(x))\in[0,\sigma(x)]$. Let $\Pi$ be the set of $\pi:R_{e-1}\setminus Q\to[0,\infty)$ with $\pi(y)\le P_k(n_t(y))$ for $y\in R^{(k)}$ and $\pi(y)=0$ if $n_t(y)=0$. For $\pi\in\Pi$ and $z\in R^{(k+1)}_e$, $k\ge1$, let $E^\pi(z)=\sum\pi(y)/n_t(y)$ over the $y\in R^{(k)}_{e-1}$ with $z=y+e_j$, $y_j=t$, and $\lambda^\pi(z)=\max(0,1-1/(r+E^\pi(z)))$; $\lambda^\pi=\lambda$ on $R^{(1)}_e$. A source $y\in R^{(k)}_{e-1}$, $n=n_t(y)$, has \emph{flat} covers $x=y+e_i$, $y_i\le u$ (in $R^{(k)}_e$, $n_t(x)\in\{n,n+1\}$) and \emph{upward} covers $z=y+e_j$, $y_j=t$ (in $R^{(k+1)}_e$, $n_t(z)=n-1$). Let $\ell^\pi(y)=\sum_x\lambda^\pi(x)g(y,x)$ over all covers and, if $n\ge1$, $\mu^\pi(y)=\frac1n\sum_{y_j=t}(1-\lambda^\pi(y+e_j))$ and $\Phi(\pi)(y)=\ell^\pi(y)/\mu^\pi(y)$; $\Phi(\pi)(y)=0$ if $n=0$.
+
+\emph{$\Phi(\Pi)\subseteq\Pi$.} For $z\in R^{(k+1)}_e$ with $n_t(z)=n$, its $k+1$ covered vectors in $R^{(k)}$ have $n_t=n+1$, so $E^\pi(z)\le(k+1)P_k(n+1)/(n+1)$; as $1-1/T\le T-1$, $\lambda^\pi(z)\le\max(0,E^\pi(z)-s)\le L_{k+1}(n)$ by \eqref{eq:F4}. For $y\in R^{(k)}_{e-1}$ with $n=n_t(y)$, since $\sum_xg(y,x)=1$: if $n=0$, $\ell^\pi(y)\le\max(L_k(0),L_k(1))=0$; if $n\ge1$, $\ell^\pi(y)\le\max\{L_k(n),L_k(n+1),L_{k+1}(n-1)\}$ and $\mu^\pi(y)\ge1-L_{k+1}(n-1)>0$, so $\Phi(\pi)(y)\le P_k(n)$ by \eqref{eq:F3}.
+
+\emph{Fixed point.} $\Phi$ is monotone ($\pi\le\pi'$ increases $E,\lambda,\ell$ and decreases $\mu$) and continuous on the compact box $\Pi$; the sequence $\pi_0=0$, $\pi_{i+1}=\Phi(\pi_i)$ increases and converges to some $\pi\in\Pi$ with $\Phi(\pi)=\pi$. Fix it. The source $(m,y)$, $y\in R^{(k)}_{e-1}$, sends $(1-\lambda(x))g(y,x)$ to each flat $(m,x)$ and $(1-\lambda(z))(g(y,z)+\pi(y)/n_t(y))$ to each upward $(m,z)$; its output is $1-\ell(y)+\pi(y)\mu(y)=1$.
+
+\emph{4. Loads.} $(m,x)$, $x\in Q_e$: covered by $(m-1,x)$ and by stratum-$0$ sources; load $w(x)+1-w(x)=1$. $(m,x)$, $x\in R^{(1)}_e$: $\sigma(x)$ from the owner and $(1-\lambda(x))J(x)$ from stratum $1$; load $\le1$ as in Theorem~\ref{thm:cascade}. $(m,z)$, $z\in R^{(k+1)}_e$, $k\ge1$: load $(1-\lambda(z))(r+E(z))$, which is $\le1$ if $r+E(z)\le1$ and $=1$ otherwise. $(m-1,x')$, $x'\in Q^+_{e+1}$, $q=n_t(x')\ge1$: covered only by $(m-1,x'-e_l)$. If $x'_l=t$, then $x=x'-e_l$ has $n_t(x)=q-1$: for $q\ge2$ there are $q$ such $l$, each contributing $\le\omega(q-1)/(a-q+1)$, and for $q=1$ there is one, contributing $\le\omega_*$. If $1\le x'_l\le u$, $n_t(x)=q$, and the at most $a-q$ such $l$ contribute $\le\omega(q)/(a-q)$ each. The load is $\le1$ by (D1), (D2).
+\end{proof}
+
+With a single step ($\kappa=2$ in Lemma~\ref{lem:hard} below) one recovers essentially Theorem~\ref{thm:displacement}; with $\kappa$ steps the condition is roughly $\kappa!/(N(N-2)\cdots(N-2\kappa+2))\lesssim s$.
+
+\begin{lemma}[Hard threshold]\label{lem:hard}
+% source: IV-lema:familias
+Let $N\ge3$, $\varphi(n)=[n\ge N]$, $\beta_1=1/N$ and $\beta_{k+1}=(k+1)\beta_k/((1-\beta_k)(N-2k))$. If for some $\kappa\ge2$, $N\ge2\kappa-1$, $\beta_1\ge\dots\ge\beta_{\kappa-1}$ and $\kappa\beta_{\kappa-1}\le s(N-2\kappa+2)$, there is an admissible family for $(\varphi,s)$.
+\end{lemma}
+\begin{proof}
+Put $L_k(n)=\beta_k$ for $k\le \kappa-1$, $n\ge N-2k+1$; $P_k(n)=\beta_k/(1-\beta_k)$ for $k\le \kappa-2$, $n\ge N-2k$; $P_{\kappa-1}(n)=\beta_{\kappa-1}$ for $n\ge N-2\kappa+2$; and $0$ otherwise. The first condition holds since $\varphi(n+1)/(n+1)=1/(n+1)\le1/N$ for $n\ge N-1$, and $L_k(0)=L_k(1)=0$ as $N-2\kappa+3\ge2$. For $k\le \kappa-2$ the maximum in the second condition vanishes unless $n\ge N-2k$, and then it is $\le\beta_k\le\frac{\beta_k}{1-\beta_k}(1-\beta_{k+1})$; for $k=\kappa-1$, $L_\kappa=0$ and the maximum is $\le\beta_{\kappa-1}=P_{\kappa-1}(n)$. For the third with $k\le \kappa-2$: if $n+1\ge N-2k$, $(k+1)P_k(n+1)/(n+1)\le\beta_{k+1}=L_{k+1}(n)$, otherwise the right side is $\le0$; for $k=\kappa-1$, $KP_{\kappa-1}(n+1)/(n+1)\le \kappa\beta_{\kappa-1}/(N-2\kappa+2)\le s$.
+\end{proof}
+
+For $m=5$ the band is $2a\le e\le\lfloor5a/2\rfloor$ and $\hat e=e-2a\ge0$.
+
+\begin{corollary}\label{cor:desplaz5}
+% source: IV-corol:desplaz5
+Let $m=5$, $N\ge10$, $a\ge12N$, $2a\le e\le\lfloor5a/2\rfloor$, $\varphi(n)=[n\ge N]$ and $\nu=2N$. Then \textup{(D0)--(D2)} hold.
+\end{corollary}
+\begin{proof}
+$\bar\varphi(n)=[n<N]$; $\ell_2(n)\ge2N$; and for $n\le N-1$, $\ell_3(n)=e+1-a-4N-3n\ge a-7N+4\ge5N+4$, so (D0) holds. Thus $\omega(0)\le2N/(8N+1)<1$, $\omega_*\le1/(8N+1)$, $\omega(q)\le\frac q{2N}+\frac{2N}{5N+4}<\frac9{10}$ for $1\le q\le N-1$, $\omega(N)\le\frac12$ and $\omega(q)=0$ for $q>N$. Hence $\omega_*+\omega(1)<1$ and, for $2\le q\le N+1$, $\frac{q\omega(q-1)}{a-q+1}+\omega(q)\le\frac{(N+1)\cdot9/10}{11N}+\frac9{10}<1$; for $q\ge N+2$ the left side is $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:an5}
+% source: IV-lema:analitica5
+For $a\ge200$ and $e=\lfloor5a/2\rfloor$, $(c_e-c_{e-1})/c_e\ge0.155/a$, where $c_d=|[0,5]^a_d|$.
+\end{lemma}
+
+The proof is that of Lemma~\ref{lem:an4} with $\varphi(\theta)=\frac13(\cos\frac\theta2+\cos\frac{3\theta}2+\cos\frac{5\theta}2)$ and the cut at $|\theta|=\frac14$ \ext{Lemma~IV.5.27}; the exact value of $a(c_e-c_{e-1})/c_e$ tends to $6/35$ for even $a$.
+
+\begin{corollary}\label{cor:crit5}
+% source: IV-corol:criterio5todo
+For $a\ge204$ and $2a\le e\le\lfloor5a/2\rfloor$, $D_5(a,e)$ holds.
+\end{corollary}
+\begin{proof}
+Let $N=\lfloor a/12\rfloor\ge17$. By log-concavity and Lemma~\ref{lem:an5}, $s\ge0.155/a$. In Lemma~\ref{lem:hard} with $\kappa=4$: $\beta_2=\frac2{(N-1)(N-2)}\le\beta_1$, $\beta_3=\frac6{N(N-3)(N-4)}\le\beta_2$, $N\ge7$, and $4\beta_3\le s(N-6)$ follows from $4800a\le31N(N-3)(N-4)(N-6)$, true as $a<12(N+1)$ and $31N(N-3)(N-4)(N-6)\ge31\cdot2002N\ge57600(N+1)$ for $N\ge17$. Corollary~\ref{cor:desplaz5} and Theorem~\ref{thm:longcascade} conclude.
+\end{proof}
+
+\begin{theorem}\label{thm:L5L6}
+% source: IV-teo:L5todo, IV-teo:L6todo
+For every $a\ge1$, $(L_5,\St_a)$ and $(L_6,\St_a)$ and their inverses are Sperner. For $a\ge13$ \textup{(}resp.\ $a\ge17$\textup{)}, $N_{K(5,a)}$ \textup{(}resp.\ $N_{K(6,a)}$\textup{)} is a largest level.
+\end{theorem}
+\begin{proof}[Structure of the proof]
+Both use Theorem~\ref{thm:induction}, with (a) supplied by the proof for $m-1$.
+
+$m=5$ \ext{\S IV.5, paragraphs on $(L_5,\St_a)$}: for $a\ge204$, (b) is Corollary~\ref{cor:crit5}. For $13\le a\le210$ the criterion is checked in exact arithmetic (hard threshold or greedy profile) and fails at exactly $262$ pairs, all with $a\le52$, where $D_5(a,e)$ is verified by symmetrized max-flow; $a\le12$ are direct computations (\file{scripts/shuffle\_stars7.py}, \file{scripts/shuffle\_stars2.py}).
+
+$m=6$ \ext{\S IV.5, paragraphs on $(L_6,\St_a)$}: a slicing lemma for $D_m$ (Lemma~\ref{lem:slicem}) reduces the band of $a$ to at most five \emph{superior} values given $D_6$ on the band of $a-1$. For $a\ge456$ the argument of $m=5$ works with $N=\lfloor a/24\rfloor$, $\kappa=5$ and the slack bound $0.115/a$ at $e=3a$ \ext{Lemma~IV.5.39, Cor.~IV.5.40}. For $18\le a\le455$ the superior values are checked in exact arithmetic, using for $a\le96$ a refined admissible family and a weighted displacement \ext{Thm.~IV.5.36, Lemma~IV.5.37}; $98$ pairs (all $a\le52$) and the whole band for $a=17$ are verified by symmetrized max-flow (\file{scripts/shuffle\_stars8.py}; $67$ of these flows only in its \texttt{--big} run). $a\le16$ are direct computations.
+\end{proof}
+
+\begin{lemma}[Slicing for $D_m$]\label{lem:slicem}
+% source: IV-lema:cortesm
+Let $D^\natural_m(a,e)$ be $D_m(a,e)$ without the condition on layer $m-1$ (targets $\{m-1\}\times Q_{e+1}\sqcup\{m\}\times R_e$). Let $m\ge3$, $a\ge2$, $e\ge1$. If $D_m(a-1,e-c)$ holds for $0\le c\le m-2$, $c\le e$, $D^\natural_m(a-1,e-m+1)$ holds and $2(e-m-1)<m(a-1)$, then $D_m(a,e)$ holds.
+\end{lemma}
+\begin{proof}
+Cut by the last coordinate $c$. For $c\le m-2$, $(r,x')\mapsto(r,(x',c))$ identifies the graph of $D_m(a-1,e-c)$ with slice $c$ of that of $D_m(a,e)$, and a target $(m-1,(x'',c))$ has a coordinate $m-1$ iff $x''$ does. For $c=m-1$ the same holds with $D^\natural_m(a-1,e-m+1)$, since every $(m-1,(x'',m-1))$ has a coordinate $m-1$. Slice $c=m$ lies in layer $m$; its sources $(m,(y',m))$ with $|y'|=e-1-m$ go to $(m,(\sigma(y'),m))$, $\sigma$ the successor in an SCD of $[0,m]^{a-1}$, defined because $2(e-1-m)<m(a-1)$. The union preserves $c$, hence is injective.
+\end{proof}
+
+Formal counterparts: \file{lean/ShuffleStars6.lean} (\file{copy\_low}, \texttt{assembly}: Lemma~\ref{lem:copy} and Theorem~\ref{thm:induction}), \file{lean/ShuffleStars7.lean} (\file{ordmatch\_L5} and the arithmetic of the $m=5$ covering), \file{lean/ShuffleStars8.lean} (\file{DT\_cut}, i.e.\ Lemma~\ref{lem:slicem} for every $m$, and the assembly for $m=6$). The cascades, the analytic lemmas and the max-flows are on paper or in the scripts.
+
+\subsection{The reduction statement and its failure for \texorpdfstring{$m=7,8$}{m=7,8}}
+
+\begin{proposition}[Reduction statement; computer-assisted]\label{conj:Dm}
+% source: IV-conj:Dm
+Given the computed cases, for $3\le m\le6$ and $a\ge2$, $D_m(a,e)$ holds on the whole band of $m$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
+\end{proposition}
+\begin{proof}
+$m=3$: Theorems~\ref{thm:unimodal3} and~\ref{thm:L3}, the latter with its computed base cases. $m=4$: for $a\ge9$, $N_K$ is a largest level and $D_4$ holds on the band by Theorem~\ref{thm:L4}, whose proof uses $212$ symmetrized max-flows; for $5\le a\le8$, $N_K$ is not a largest level (computed rank numbers), so $D_4$ fails somewhere on the band, since otherwise Theorem~\ref{thm:induction} (with (a) from the proof of Theorem~\ref{thm:L3}) would make $N_K$ a largest level; for $a=2,3,4$, where (a) fails, a direct computation of the lattice shows that $N_K$ is not a largest level and that $D_4$ fails at $(a,e)=(2,3),(3,6),(4,8)$. $m=5,6$: Theorem~\ref{thm:L5L6} and the computations for small $a$ \ext{Rem.~IV.5.12}.
+\end{proof}
+
+The restriction to $m\le6$ is necessary: the analogous statement for $m=7,8$ is false.
+
+\begin{proposition}\label{prop:m7}
+% source: IV-prop:m7
+Let $m\ge4$, $a\ge1$ and $1\le e\le(m-4)a+1$. Then $D_m(a,e)$ is false. If $m\ge7$ this happens in the lower part of the band, $\lfloor(m-1)a/2\rfloor\le e\le(m-4)a+1$: for $m=7$ at $e=3a$ and, if $a\ge2$, at $e=3a+1$; for $m\ge8$, $(m-4)a+1>\lfloor ma/2\rfloor$ and $D_m$ fails on the whole band.
+\end{proposition}
+\begin{proof}
+Let $y\in[0,m-4]^a$ with $|y|=e-1$. The $a+1$ sources $(m,y)$ and $(m-1,y+e_j)$, $1\le j\le a$ (note $y+e_j\in[0,m-3]^a\subseteq Q_e$), have only the $a$ neighbours $(m,y+e_j)$: the covers of $(m-1,y+e_j)$ inside layer $m-1$ have all coordinates $\le m-2$, so they are not in $Q^+_{e+1}$, its only other cover is the copy $(m,y+e_j)$, and $(m,y)$ is covered only by the $(m,y+e_j)$. Hall's condition fails. If $m\ge7$, $m-4\ge(m-1)/2$; if $m\ge8$, $m-4\ge m/2$.
+\end{proof}
+
+Since $N_{K(m,a)}$ is a largest level of $M_{7,a}$ for $a\in\{17,19\}$ and $21\le a\le200$, and of $M_{8,a}$ for $26\le a\le200$ (computed from the rank numbers, \ext{Rem.~IV.4.27(ii)}), the equivalence of Proposition~\ref{conj:Dm} is false for $m=7,8$. This is the content of Theorem~\ref{thmE}: it refutes the sufficiency of the \emph{two-top-layer reduction}, not the Sperner property, which for $(L_7,\St_a)$ is computed for $a\le16$ (Remark~\ref{rem:compLmSt}). The obstruction disappears if more layers are used: let $D^{(j)}_m$ be the analogous statement on the top $j$ layers with images in layer $m-j+1$ required to have a coordinate $m-j+1$, so that $D^{(2)}_m=D_m$.
+
+\begin{conjecture}\label{conj:Dmbis}
+% source: IV-conj:Dmbis
+Let $m\ge3$, $a\ge2$ and $j(m)=\lceil(\lfloor(m+1)/2\rfloor+1)/2\rceil$. Then $D^{(j(m))}_m(a,k)$ holds for every $k$ with $K(m-1,a)\le k<K(m,a)$ if and only if $N_{K(m,a)}$ is a largest level of $M_{m,a}$.
+\end{conjecture}
+
+$j(m)=2$ for $m\le6$ and $3$ for $7\le m\le10$; $D^{(3)}_7$ has been computed on the whole band for $a=17,21$ \ext{Rem.~IV.5.44}.
+
+\begin{remark}\label{rem:compLmSt}
+\file{scripts/shuffle\_stars.py} and \file{scripts/shuffle\_stars2.py} check that $(L_m,\St_a)$ is rank-unimodal with order matchings towards the first largest level for, among others, $m=3,\dots,10$ and $a\le100,50,30,20,16,13,11,10$ respectively, and for all lattices with at most $3\cdot10^7$ elements \ext{Rem.~IV.3.19, IV.4.27}.
+\end{remark}
+
+% ---------------------------------------------------------------------------
+\section{Two stars}\label{sec:stars}
+
+By Lemma~\ref{lem:coords}(ii), $\Lambda_{a,b}:=\J(P_{\St_a,\St_b})\cong\{(R,X)\in D_a\times D_a^b:X_j\le R\}$, of total rank $(a+1)(b+1)$; by duality we may assume $a\le b$. The \emph{layers} are given by $R$; the covers are those inside a layer and the copies $(R,X)\lessdot(R',X)$ with $R\lessdot R'$. Its levels $N_1$ and $N_{n-1}$ have $a$ and $b$ elements, so $\Lambda_{a,b}$ is rank-symmetric only if $a=b$ \ext{Cor.~IV.6.2}.
+
+\subsection{\texorpdfstring{$(\St_2,\St_b)$}{(St2,Stb)}}
+Write $D=D_2=\{\emptyset,1,2,12,\top\}$ (ranks $0,1,1,2,3$), $\delta_i=|D^b_i|=[q^i](1+2q+q^2+q^3)^b$ and $\beta_i=\binom{2b}i$. The layers of $\Lambda_{2,b}$ are: $\hat0$; the two \emph{simple} layers $R=1,2$ ($X\in\{\emptyset,R\}^b\cong B_b$, rank $1+|X|$); $R=12$ ($X\in B_2^b\cong B_{2b}$, rank $2+|X|$); $R=\top$ ($X\in D^b$, rank $3+|X|$). So $|N_k|=[k=0]+2\binom b{k-1}+\beta_{k-2}+\delta_{k-3}$. Let $p_b$ be the first largest level of $D^b$.
+
+\begin{lemma}\label{lem:Dchains}
+% source: IV-lema:cadenasD
+$D^b$ has a partition into saturated chains $c_0<\dots<c_\ell$ with $\rg c_0+\rg c_\ell\ge2b$. Hence for $i<b$ there is an injection $D^b_i\to D^b_{i+1}$ along covers, $\delta_i<\delta_{i+1}$, and $p_b\ge b$.
+\end{lemma}
+\begin{proof}
+Partition $D$ into $\emptyset<1<12<\top$ (rank sum $3$) and $\{2\}$ (rank sum $2$), and take products of chains by the hooks of Lemma~\ref{lem:scdprod} (whose proof does not use that ranks start at $0$); the rank sum of each product chain is $3(b-s)+2s\ge2b$, with $s$ the number of coordinates in $\{2\}$. If $c_h$ has rank $i<b$, $\rg c_\ell\ge2b-i>i$, so the successor exists. It is not onto $D^b_{i+1}$ when $i+1\le b$: the vector with $2$ in $i+1$ coordinates and $\emptyset$ elsewhere is the minimum of its chain.
+\end{proof}
+
+\begin{lemma}[Two arms]\label{lem:twoarms}
+% source: IV-lema:dosbrazos
+Let $b\ge2$, $2\le d\le b$. Call $X\in B_2^b$ \emph{two-armed} if some coordinate contains $1$ and some coordinate contains $2$. There is an injection $\psi:(B_2^b)_{d-1}\to(B_2^b)_d$ along covers with two-armed images.
+\end{lemma}
+\begin{proof}
+View $X$ as a subset of $[b]\times\{1,2\}$. In the graph of covers from $(B_2^b)_{d-1}$ to the two-armed elements of $(B_2^b)_d$, a target has degree $d$; a two-armed source has $2b-d+1\ge d$ two-armed covers; a one-armed source $\emptyset\ne X\subseteq[b]\times\{1\}$ has the $b\ge d$ two-armed covers $X\cup\{(j,2)\}$. Hence $d|A|\le d|N(A)|$ for every set of sources $A$, and Hall applies.
+\end{proof}
+
+\begin{proposition}[Lower part]\label{prop:lower2}
+% source: IV-prop:parteinferior
+For $b\ge1$ and $0\le k\le b+1$ there is an injection $\mu_k:N_k\to N_{k+1}$ along covers in $\Lambda_{2,b}$.
+\end{proposition}
+\begin{proof}
+$\mu_0(\hat0)=(1,\emptyset^b)$. For $1\le k\le b+1$ let $i=k-1$; $N_k$ has the $(R,X)$ with $R\in\{1,2\}$, $|X|=i$, the $(12,X)$ with $|X|=i-1$ and the $(\top,X)$ with $|X|=i-2<b$, which go by Lemma~\ref{lem:Dchains}. If $2i<b$, use successors in SCDs of $B_b$ and $B_{2b}$. If $2i\ge b$ and $i\ge2$, put $(1,X)\mapsto(12,X)$, $(2,X)\mapsto(12,X)$ (one-armed images, distinct as $X\ne\emptyset$) and $(12,X)\mapsto(12,\psi(X))$ with $\psi$ of Lemma~\ref{lem:twoarms} for $d=i$ (two-armed images). If $2i\ge b$ and $i\le1$, then $b\le2$, $i=1$: for $b=1$, $(1,1)\mapsto(12,1)$, $(2,2)\mapsto(12,2)$, $(12,\emptyset)\mapsto(\top,\emptyset)$; for $b=2$, $(1;1,\emptyset)\mapsto(1;1,1)$, $(2;2,\emptyset)\mapsto(2;2,2)$, $(1;\emptyset,1)\mapsto(12;\emptyset,1)$, $(2;\emptyset,2)\mapsto(12;\emptyset,2)$, $(12;\emptyset,\emptyset)\mapsto(\top;\emptyset,\emptyset)$.
+\end{proof}
+
+The top layer is a product. Since $(1,2,1,1)$ is not log-concave, Theorem~\ref{thm:product} is applied to products of copies of $D^3,D^4,D^5$:
+
+\begin{proposition}[Computed base]\label{prop:Db}
+% source: IV-corol:Dab
+$D^b$ has the NMP for every $b\ge1$ and log-concave rank numbers for $b\ge3$. Hence it has order matchings towards $p_b$.
+\end{proposition}
+\begin{proof}
+$D^3,D^4,D^5$ have the NMP and log-concave numbers (exact flow computation, \file{scripts/shuffle\_stars5.py}); every $b\ge3$ is a sum of $3$s, $4$s and $5$s, and Theorem~\ref{thm:product} applies; $b=1,2$ are computed. Lemma~\ref{lem:normflow} gives the matchings.
+\end{proof}
+
+\begin{definition}\label{def:Pb}
+% source: IV-defi:doscapas
+$\mathcal P_b=(B_2^b\times\{0\})\cup(D^b\times\{1\})$ with rank $|X|+t$, covers in each layer and copies $(X,0)\lessdot(X,1)$. $\Delta(b,e)$: there is an injection along covers from level $e$ of $\mathcal P_b$ to level $e+1$. $H_2(b,e)$: there is an injection $D^b_{e-1}\to D^b_e$ along covers whose images have some coordinate $\top$.
+\end{definition}
+
+\begin{theorem}\label{thm:red2}
+% source: IV-teo:reduccionSt2
+$\Lambda_{2,b}$ has order matchings towards $N_{p_b+3}$ if and only if $\Delta(b,e)$ holds for $b\le e\le p_b$. Then $(\St_2,\St_b)$ is Sperner, rank-unimodal, of width $\delta_{p_b}+\binom{2b}{p_b+1}$.
+\end{theorem}
+\begin{proof}
+Below, Proposition~\ref{prop:lower2} for $k\le b+1$. For $b+2\le k\le p_b+2$, $(12,X)\mapsto(X,0)$, $(\top,X)\mapsto(X,1)$ identifies $N_k,N_{k+1}$ with levels $k-2,k-1$ of $\mathcal P_b$ with the same covers (the simple layers end at rank $b+1$, so they do not meet these levels), so an injection $N_k\to N_{k+1}$ along covers is the same as $\Delta(b,k-2)$, $b\le k-2\le p_b$; this gives the ``only if''. Above, for $k\ge p_b+3$, an element of $N_{k+1}$ is $(12,X)$ with $|X|=k-1>b$ (predecessor in an SCD of $B_{2b}$) or $(\top,X)$ with $|X|=k-2\ge p_b+1$ (Proposition~\ref{prop:Db}). Proposition~\ref{prop:om} concludes.
+\end{proof}
+
+\begin{lemma}\label{lem:slice2}
+% source: IV-lema:cortes2, IV-lema:trivial2, IV-obs:copia2
+\begin{enumerate}
+\item If $1\le e<b$, $\Delta(b,e)$ holds.
+\item If $b\ge2$, $e\ge4$, $\Delta(b-1,e-c)$ holds for $c=0,1,2$ and there is an injection $D^{b-1}_{e-4}\to D^{b-1}_{e-3}$ along covers, then $\Delta(b,e)$ holds.
+\item $H_2(b,e)$ implies $\Delta(b,e)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Successors in an SCD of $B_{2b}$ ($e<b$) and Lemma~\ref{lem:Dchains} ($e-1<b$). (ii) Cut by the last coordinate $c\in D$: for $c\in B_2$ the slice $c$ is $\mathcal P_{b-1}$ shifted by $|c|$; use the maps of $\Delta(b-1,e-|c|)$ with $c$ appended (slices $1$ and $2$ both use $\Delta(b-1,e-1)$ but differ in $c$); on the slice $\top$ (rank $|X'|+4$) use the given injection. (iii) $(X,0)\mapsto(X,1)$ and $(Y,1)\mapsto(\psi(Y),1)$.
+\end{proof}
+
+\begin{corollary}\label{cor:red2}
+% source: IV-corol:reduccion2
+If $\Delta(8,e)$ holds for $8\le e\le p_8$ and, for each $b>8$, $\Delta(b,e)$ holds at the top values $p_{b-1}<e\le p_b$, then $\Delta(b,e)$ holds for all $b\ge8$ and $b\le e\le p_b$.
+\end{corollary}
+\begin{proof}
+Induction on $b$; for $b\le e\le p_{b-1}$ and $c\le2$, either $e-c\ge b-1$ (induction) or $1\le b-2\le e-c<b-1$ (Lemma~\ref{lem:slice2}(i)); $e-4<p_{b-1}$ gives the injection in $D^{b-1}$ (Proposition~\ref{prop:Db}); apply Lemma~\ref{lem:slice2}(ii).
+\end{proof}
+
+\begin{theorem}[Cascade for $D^b$]\label{thm:cascadeD}
+% source: IV-teo:cascadaD
+Put $\mu_0=e-1-b$, $\mu_1=e-b-3$. If $e\ge b+4$ and $(\delta_e-\delta_{e-1})\mu_0\mu_1\ge2\delta_e$, then $H_2(b,e)$ holds.
+\end{theorem}
+\begin{proof}
+The proof of Theorem~\ref{thm:cascade} applies verbatim with the dictionary $[0,2]\subset[0,3]\ \leadsto\ B_2\subset D$, $Q\leadsto B_2^b$, $R\leadsto D^b$, $3\leadsto\top$, $n_2\leadsto n_{12}$, $c\leadsto\delta$, and the normalized flow of $D^b$ from Proposition~\ref{prop:Db}. It only uses the analogue of Lemma~\ref{lem:strata}, which holds because in $D$ the element $\top$ covers only $12$ and is covered by nothing: (i) $n_{12}(x)\ge d-b-2n_\top(x)$ since $d=n_1+n_2+2n_{12}+3n_\top\le b+n_{12}+2n_\top$; (ii)--(iii) lowering a $\top$ removes one $\top$, other moves keep them; (iv) the covers of $y\in B_2^b$ having a $\top$ are the $n_{12}(y)$ vectors raising a $12$ to $\top$.
+\end{proof}
+
+\begin{lemma}[Slack and mode of $D^b$; statement]\label{lem:anD}
+% source: IV-lema:analiticaD, IV-corol:modaD
+For $b\ge1000$ and $n=\lfloor(7b+1)/5\rfloor$: $\delta_{n-1}<\delta_n>\delta_{n+1}$, $p_b=n$ is the unique largest level of $D^b$, and $(\delta_e-\delta_{e-1})/\delta_e\ge0.117/b$ for every $e\le n$.
+\end{lemma}
+
+This is proved by a saddle-point estimate with explicit constants \ext{Lemma~IV.6.18, Cor.~IV.6.19}: with $Y$ the centred rank of a uniform element of $D$ ($\sigma^2=\frac{26}{25}$, $m_3=\frac{36}{125}$), $s=7b/5-e$ and $V=\sigma^2b$, the relative slack is $(s+\tau)/V$ up to an error, where $\tau=\frac12-\frac{m_3}{2\sigma^2}=\frac{47}{130}$; the skewness correction decides the near tie at $b\equiv4\pmod5$ and gives $p_b=\lfloor(7b+1)/5\rfloor$.
+
+\begin{corollary}\label{cor:topD}
+% source: IV-corol:superioresD
+For every $b\ge88$, $p_b=\lfloor(7b+1)/5\rfloor$, and $H_2(b,e)$ holds at all top values $p_{b-1}<e\le p_b$.
+\end{corollary}
+\begin{proof}
+For $88\le b\le1000$ the hypotheses of Theorem~\ref{thm:cascadeD} and the value of $p_b$ are checked with exact integers (\file{scripts/shuffle\_stars5.py}, and by \file{native\_decide} in \file{lean/ShuffleStars5.lean}). For $b\ge1001$, Lemma~\ref{lem:anD} for $b$ and $b-1$ gives $p_{b-1}\ge(7b-10)/5$, so every top value has $e\ge(7b-5)/5\ge b+4$, $\mu_1\ge(2b-20)/5$, $\mu_0\ge(2b-10)/5$, and $\frac{\delta_e-\delta_{e-1}}{\delta_e}\mu_0\mu_1\ge\frac{0.117(2b-10)(2b-20)}{25b}\ge18>2$.
+\end{proof}
+
+\begin{theorem}\label{thm:St2}
+% source: IV-teo:St2todo
+For every $b\ge1$, $(\St_2,\St_b)$ and $(\St_b,\St_2)$ are Sperner and $\Lambda_{2,b}$ is rank-unimodal. For $b\ge8$ the unique largest level is $N_{p_b+3}$, of size $\delta_{p_b}+\binom{2b}{p_b+1}$, and $p_b=\lfloor(7b+1)/5\rfloor$ for $b\ge3$.
+\end{theorem}
+\begin{proof}
+Computed base cases (hyperoctahedral symmetrized max-flows, \file{scripts/shuffle\_stars4.py}): $\Delta(8,e)$ for $8\le e\le11=p_8$, $\Delta(b,e)$ at the top values for $9\le b\le87$, and the whole lattice for $b\le7$. For $b\ge88$, Corollary~\ref{cor:topD} and Lemma~\ref{lem:slice2}(iii). Corollary~\ref{cor:red2} and Theorem~\ref{thm:red2} conclude. The formula for $p_b$ is computed for $3\le b\le1000$ and given by Lemma~\ref{lem:anD} beyond; the uniqueness of the largest level of $\Lambda_{2,b}$ is computed for $8\le b\le400$ and proved for $b\ge88$ from the strict inequalities $\delta_{p_b}>\delta_{p_b+1}$, $\binom{2b}{p_b+1}>\binom{2b}{p_b+2}$ and the non-surjectivity of the map of $\Delta(b,p_b)$ \ext{Thm.~IV.6.15}.
+\end{proof}
+
+The reduction (Lemma~\ref{lem:slice2}, Corollary~\ref{cor:red2}) is formalised in \file{lean/ShuffleStars4.lean}, and the strata lemma and the assembly in \file{lean/ShuffleStars5.lean}.
+
+\subsection{\texorpdfstring{$(\St_3,\St_b)$}{(St3,Stb)}: statement and strategy}
+
+\begin{theorem}\label{thm:St3}
+% source: IV-teo:St3todo
+For every $b\ge1$, $(\St_3,\St_b)$ and $(\St_b,\St_3)$ are Sperner and $\Lambda_{3,b}$ is rank-unimodal. For $b\ge3$ the first largest level of $D_3^b$ is $p_b=\lfloor(16b+2)/9\rfloor$; for $b\ge11$ the unique largest level of $\Lambda_{3,b}$ is $N_{p_b+4}$, except for $b\in\{11,12,13,14,17,18,19,23,28,37\}$, where it is $N_{p_b+3}$.
+\end{theorem}
+
+Here $D_3=B_3\oplus\hat1$ (ranks $0,1,1,1,2,2,2,3,4$), $\delta_i=|(D_3^b)_i|=[q^i](1+3q+3q^2+q^3+q^4)^b$ and $p_b$ is the first largest level of $D_3^b$. The layers of $\Lambda_{3,b}$ are $\hat0$, three layers $|R|=1$ ($\cong B_b$, rank $1+|X|$), three layers $|R|=2$ ($\cong B_{2b}$, rank $2+|X|$), the layer $[3]$ ($B_3^b$, rank $3+|X|$) and the layer $\top$ ($D_3^b$, rank $4+|X|$). For $a=2$ the simple layers end below the largest level; for $a=3$ the layers $|R|=2$ end at rank $2b+2$ and reach it, so they must be copied into the layer $[3]$. For $x\in D_3^b$ its \emph{letters} are $\Le(x)=\bigcup_{x_j\ne\top}x_j$; $x$ is \emph{full} if $\Le(x)=[3]$, and one- or two-letter if $|\Le(x)|=1,2$.
+
+\begin{definition}\label{def:Qb}
+% source: IV-defi:st3capas
+$\mathcal Q_b=(B_3^b\times\{0\})\cup(D_3^b\times\{1\})$, with rank $|X|+t$, the covers of each layer and the copies $(X,0)\lessdot(X,1)$. $\Delta_3(b,e)$: there is an injection along covers from level $e$ of $\mathcal Q_b$ to level $e+1$ whose images in layer $0$ are full. $\Delta_3^+(b,e)$: the same with images in layer $0$ having a coordinate $[3]$ (so $\Delta_3^+\Rightarrow\Delta_3$). $\Delta_3^\downarrow(b,e)$: an injection along covers from level $e+1$ to level $e$. $\bar e(b)=\lfloor(3b^2-7b)/(2b-3)\rfloor$.
+\end{definition}
+
+The layers $[3]$ and $\top$ of $\Lambda_{3,b}$ are $\mathcal Q_b$ shifted by $3$; the condition ``full'' leaves room for the copies of the layers $|R|=2$, whose two-letter elements are not full.
+
+\begin{lemma}\label{lem:st3deg}
+% source: IV-lema:st3grados
+Let $b\ge1$ and $1\le e\le(3b+1)/2$. There is an injection $(D_3^b)_{e-1}\to(D_3^b)_e$ along covers; if $2\le e\le b$ it can be chosen with no one-letter images.
+\end{lemma}
+\begin{proof}
+In $D_3$ an element $c$ covers at most $\rg c$ elements and is covered by at least $3-\rg c$ (for $c\ne\top$). So $y\in(D_3^b)_e$ covers at most $e$ vectors and $x\in(D_3^b)_{e-1}$ is covered by at least $3b-(e-1)\ge e$. For the second claim, the one-letter vectors and $0$ form an ideal; a non-one-letter $x\ne0$ has no one-letter covers, and a one-letter $x$ with letter $i$ has the $2b\ge e$ two-letter covers obtained by adding a letter $j\ne i$ to a coordinate. In both cases sources have degree $\ge e$ and targets degree $\le e$; Hall applies.
+\end{proof}
+
+\begin{lemma}[Trivial range]\label{lem:st3triv}
+% source: IV-lema:st3trivial
+If $b\ge4$ and $b-1\le e\le \bar e(b)$, then $\Delta_3(b,e)$ holds.
+\end{lemma}
+\begin{proof}
+In layer $1$ use Lemma~\ref{lem:st3deg}, without one-letter images if $e\le b$ (note $e\le \bar e(b)\le(3b-1)/2$). In layer $0$, a one-letter $X$ (only if $e\le b$) goes to its copy $(X,1)$, which is not an image from layer $1$. For the others, define a flow into the full $Y\in(B_3^b)_{e+1}$: a full $X$ sends $1/(3b-e)$ to each of its $3b-e$ covers (all full); a two-letter $X$ missing the letter $l$ sends $1/b$ to each of the $b$ vectors obtained by adding $l$ to a coordinate. Let $Y$ be full and $u\le3$ the number of letters occurring in a single coordinate of $Y$. Of the vectors covered by $Y$, $u$ are two-letter and $e+1-u$ are full, so the load of $Y$ is at most $u/b+(e+1-u)/(3b-e)$, linear in $u$: for $u=0$ it is $\le1$ if $2e+1\le3b$, and for $u=3$ iff $e(2b-3)\le3b^2-7b$, i.e.\ $e\le \bar e(b)$. Lemma~\ref{lem:flowhall} gives the matching.
+\end{proof}
+
+\begin{theorem}[Reduction for $a=3$; statement]\label{thm:st3red}
+% source: IV-teo:st3reduccion
+Let $b\ge10$ and $p=p_b$ \textup{(}so $3b/2-2<p\le2b-2$\textup{)}. If $\Delta_3(b,e)$ holds for $b-1\le e\le p$, then $\Lambda_{3,b}$ has order matchings towards $N_{p+4}$. If $\Delta_3(b,e)$ holds for $b-1\le e\le p-1$ and $\Delta_3^\downarrow(b,p)$ holds, it has them towards $N_{p+3}$. In both cases $(\St_3,\St_b)$ is Sperner and the target level is the unique largest level.
+\end{theorem}
+
+Its proof \ext{Thm.~IV.6.27} copies the layers $|R|=2$ into $[3]$ in the middle range (two-letter $X$ go to their copy, one-letter ones move inside their layer), with a lower part built from Lemmas~\ref{lem:twoarms} and~\ref{lem:st3deg} and an upper part from SCDs and Proposition~\ref{prop:Db}-type matchings of $D_3^b$ (NMP and log-concavity of $D_3^5,\dots,D_3^9$ are computed). A slicing lemma for $\Delta_3$ (fullness is inherited by slices) reduces everything to the top values \ext{Lemma~IV.6.29, Cor.~IV.6.30}.
+
+\begin{theorem}[Cascade for $a=3$; statement]\label{thm:st3casc}
+% source: IV-teo:st3cascada
+Let $b\ge5$, $b+1\le e\le p_b$, $s=(\delta_e-\delta_{e-1})/\delta_e$, $\ell(n)=e-1-b-2n$, $\varphi$ a profile, $\bar\varphi=1-\varphi$, $\omega(q)=3q\,\bar\varphi(q-1)/\ell(q-1)$ for $q\ge1$ and $\omega(0)=0$. If $\ell(n)\ge1$ whenever $\bar\varphi(n)>0$, $\omega(q)\le1$ and $3(q+1)\omega(q)\le\ell(q)+1$ whenever $\omega(q)>0$, and there is an admissible family for $(\varphi,s)$, then $\Delta_3^+(b,e)$ holds.
+\end{theorem}
+
+Its proof \ext{Thm.~IV.6.32} is step 3 of the proof of Theorem~\ref{thm:longcascade} on the strata $k\ge1$ of $D_3^b$ (with $[3]$ and $\top$ in the roles of $t$ and $m$), and a new displacement in stratum $0$: a vector of $B_3^b$ with few coordinates $[3]$ raises a two-element coordinate to $[3]$, and the copy so occupied raises a pair to $[3]$ inside layer $0$, where the target is full. The slack bound $(\delta_e-\delta_{e-1})/\delta_e\ge0.0098/b$ for $b\ge400$ and $e\le p_b$ \ext{Lemma~IV.6.34, Cor.~IV.6.35}, with the hard threshold $N=\lfloor(e-b-3)/5\rfloor$ and $\kappa=4$ in Lemma~\ref{lem:hard}, gives $\Delta_3^+$ at all top values for $b\ge401$ \ext{Cor.~IV.6.36}.
+
+\emph{Base cases} (\file{scripts/shuffle\_stars9.py}, \file{scripts/shuffle\_stars4.py}): $(\St_3,\St_b)$ directly for $b\le10$; the criterion of Theorem~\ref{thm:st3casc} at the top values for $12\le b\le400$; and $77$ exact max-flows on the orbits of $\mathfrak S_3\wr\mathfrak S_b$, all with $b\le82$ ($\Delta_3^+(11,e)$ for $16\le e\le18$, $\Delta_3^+$ at $64$ top values where the criterion fails, and $\Delta_3^\downarrow(b,p_b)$ for the ten exceptional $b$). \file{lean/ShuffleStars9.lean} formalises the degree bounds of Lemma~\ref{lem:st3deg}, the abstract reduction, and the values of $p_b$ and of the peak for $b\le300$.
+
+% ---------------------------------------------------------------------------
+\section{Open problems}\label{sec:open}
+
+\begin{conjecture}\label{conj:L2}
+% source: IV-conj:L2, IV-n5:conj
+If $T$ is a spider or has at most two maximal vertices, $(L_2,T)$ is Sperner. There are infinitely many trees $T$ such that $(L_2,T)$ is not Sperner.
+\end{conjecture}
+
+The spider part is proved except for spiders with at least three legs exactly one of which is odd (Theorem~\ref{thm:spider}, Proposition~\ref{prop:oneodd}; computed for $n_T\le14$); the two-maximal-vertex part only for $C_2[L_p,L_q]$. For the second part, Proposition~\ref{prop:leaf} reduces the question to finding families with $F_{L_2,T_1}$ bimodal with two peaks at distance at least three; lengthening the stem of $T_{10}$ works only finitely many times (Proposition~\ref{prop:stem}; $(L_2,C_1^m[T_{10}])$ is computed to be Sperner for $14\le m\le22$).
+
+\begin{conjecture}\label{conj:stars}
+% source: IV-conj:estrellas
+If each of $S$ and $T$ is linear or a star, $(S,T)$ is Sperner.
+\end{conjecture}
+
+Open cases: $(L_m,\St_a)$ for $m\ge7$ (Conjecture~\ref{conj:Dmbis} would suffice), and $(\St_a,\St_b)$ for $4\le a\le b$ (computed for $a=4$, $b\le7$). These lattices are not rank-symmetric in general and do not have the NMP (already $(L_3,\St_2)$ fails it), so product theorems \cite{Can80,PSS80} do not apply.
+
+\begin{conjecture}\label{conj:nmp}
+% source: IV-conj:nmp, IV-conj:nmp2
+The two-layer posets $P_a$ \textup{(}$[0,2]^a\subset[0,3]^a$, Section~\ref{sec:L3}\textup{)} and $\mathcal P_b$ \textup{(}$b\ge3$, Definition~\ref{def:Pb}\textup{)} have the normalized matching property.
+\end{conjecture}
+
+Checked for $a\le40$ and $3\le b\le30$; no longer needed for the theorems above.
+
+\begin{question}
+% source: IV-preg:sperner2
+\begin{enumerate}
+\item Is there, for every tree $S$, a tree $T$ with $(S,T)$ not Sperner? Yes for $S=C$ (infinitely many) and $S=L_2$.
+\item Is there a non-Sperner pair with $n_S,n_T\ge3$? There is none with $n_S+n_T\le13$ (up to four unchecked pairs), nor with $S\in\{L_3,\St_2\}$ and $n_T\le12$.
+\end{enumerate}
+\end{question}
+
+% ---------------------------------------------------------------------------
+\section{Related work}\label{sec:related}
+% Literature check 2026-12-22: VW07 read in full; Dhand, Bro19 and others by abstract only; Stanley 1980 (scan) and Engel's book not consulted.
+% TODO(author): Engel \S4 reportedly contains a rank-symmetric, rank-unimodal non-Sperner distributive lattice (unverified search snippet); check a legitimate copy and compare with Theorem thm:upto12.
+
+The lattice structure of $\Sh(S,T)$ is due to Hoffbeck and Moerdijk \cite{HM}, whose Proposition~4.1 and Corollary~4.4 describe it as a distributive lattice and whose Remark~2.7 notes the order reversal under $S\leftrightarrow T$; the counting of shuffles by generating series is treated in \cite{ADS}. We do not know of previous work on the Sperner property of shuffle lattices. The example $(C,T^\ast)$ is the case $m=3$ of the trees of Vince and Wang \cite{VW07}, inspired by Jacobson, Kézdy and Seif \cite{JKS95}; the poset of subtrees containing the root is also studied by Brown \cite{Bro19}, and Smith and Tomon \cite{ST} prove a Sperner theorem for connected graphs. The classical tools are the theorem of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk \cite{dBTK}, Stanley's results on $L(m,n)$ and order matchings \cite{Sta80,StaAC}, Proctor's work \cite{Pro82,Pro84}, the product theorems for Peck posets \cite{Can80,PSS80}, and the normalized matching property of products \cite{Har74,HK73}; see Engel's monograph \cite{Eng97}. The bachelor's thesis \cite{TFG} contains the background on dendroidal sets.
+
+The lattices $L(m,n)=\J([m]\times[n])$ are rank-symmetric, rank-unimodal and strongly Sperner \cite{Sta80}; symmetric chain decompositions of them are known only for small $\min(m,n)$ (as of 2011; see \cite{Dha}). These results concern $\J(P\times[m])$ for special posets $P$ (chains, and Proctor's minuscule posets \cite{Pro84}). The lattice of $(L_m,\St_a)$ is $\J([m]\times P)$ with $P=V(\St_a)$, and a star $\St_a$ with $a\ge2$ is not of this kind; moreover, for connected $P$ the lattice $\J([m]\times P)$ is not a product of smaller posets (its poset of join-irreducibles $[m]\times P$ is connected), so the product theorems \cite{Can80,PSS80,Har74,HK73} do not apply directly to the families of Sections~\ref{sec:L3}--\ref{sec:stars}. A search of the literature we could access (articles and abstracts on arXiv and publishers' pages; not all of the primary sources) found no previous treatment of the Sperner property of $\J(V(S)^{\op}\times V(T))$ for a star or spider factor, nor of the minimal non-Sperner pairs with $n_S+n_T=12$; the novelty of these results is therefore not certified.
+
+% ---------------------------------------------------------------------------
+\section*{Use of AI tools and verification}
+
+This work was developed with the help of an AI assistant (Claude), under a protocol in which every result was checked by an independent AI validation pass before being accepted. The computer-assisted parts are: the exhaustive searches behind Theorem~\ref{thm:upto12} and Remark~\ref{rem:13} (\file{scripts/shuffle\_sperner.py}, \file{scripts/shuffle\_sperner2.py}); the checks for stars and spiders (\file{scripts/shuffle\_stars.py}, \file{scripts/shuffle\_spiders.py}); and the base cases of Theorems~\ref{thm:L3}, \ref{thm:L4}, \ref{thm:L5L6}, \ref{thm:St2} and~\ref{thm:St3} (\file{scripts/shuffle\_stars2.py} to \file{scripts/shuffle\_stars9.py}), all with exact integer or rational arithmetic in the decisive steps. Formalised in Lean~4 are: the non-Sperner certificates (\file{lean/ShuffleSperner.lean}, \file{lean/ShuffleSperner2.lean}); Theorem~\ref{thm:L2St} for every $a$ (\file{lean/ShuffleStarsGeneral.lean}); small Sperner certificates (\file{lean/ShuffleStars.lean}); the diagonal chains for spiders (\file{lean/ShuffleSpiders.lean}); and the combinatorial reductions, strata lemmas and assemblies of Sections~\ref{sec:L3}--\ref{sec:stars} (\file{lean/ShuffleStars2.lean} to \file{lean/ShuffleStars9.lean}), with some finite checks by \file{native\_decide}. The flow constructions, the analytic lemmas and Theorem~\ref{thm:product} are proved on paper only. The author has checked and takes responsibility for every proof.
+
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\bibitem{ADS} K. Ahmad, E. R. Dolores-Cuenca, K. Shabbir, \emph{Shuffle series}, J. Algebraic Combin. 61 (2025), Art. 19, \href{https://doi.org/10.1007/s10801-025-01386-7}{doi:10.1007/s10801-025-01386-7}. \href{https://arxiv.org/abs/2311.08717}{arXiv:2311.08717}.
+\bibitem{Ext} R. Brascó Garcés, \emph{The tensor product of dendroidal sets: extensions, Parts 0--V}, manuscript, 2026.
+\bibitem{TFG} R. Brascó Garcés, \emph{El producto tensorial de conjuntos dendroidales}, Bachelor's thesis, Universitat de Barcelona, 2022.
+\bibitem{Bro19} T. M. Brown, \emph{On the unimodality of convolutions of sequences of binomial coefficients}, J. Integer Seq. 22 (2019), Art. 19.2.8. \href{https://arxiv.org/abs/1810.08235}{arXiv:1810.08235}.
+\bibitem{Can80} E. R. Canfield, \emph{A Sperner property preserved by product}, Linear and Multilinear Algebra 9 (1980), 151--157.
+\bibitem{dBTK} N. G. de Bruijn, C. van Ebbenhorst Tengbergen, D. Kruyswijk, \emph{On the set of divisors of a number}, Nieuw Arch. Wiskunde (2) 23 (1951), 191--193.
+\bibitem{Dha} V. Dhand, \emph{Tropical decomposition of Young's partition lattice}, preprint, \href{https://arxiv.org/abs/1111.2064}{arXiv:1111.2064}.
+\bibitem{Eng97} K. Engel, \emph{Sperner Theory}, Encyclopedia of Mathematics and its Applications 65, Cambridge University Press, 1997. \href{https://doi.org/10.1017/CBO9780511574719}{doi:10.1017/CBO9780511574719}.
+\bibitem{Har74} L. H. Harper, \emph{The morphology of partially ordered sets}, J. Combin. Theory Ser. A 17 (1974), no. 1, 44--58. \href{https://doi.org/10.1016/0097-3165(74)90027-2}{doi:10.1016/0097-3165(74)90027-2}.
+\bibitem{HM} E. Hoffbeck, I. Moerdijk, \emph{Shuffles of trees}, European J. Combin. 71 (2018), 55--72. \href{https://arxiv.org/abs/1705.03638}{arXiv:1705.03638}.
+\bibitem{HK73} W. N. Hsieh, D. J. Kleitman, \emph{Normalized matching in direct products of partial orders}, Stud. Appl. Math. 52 (1973), no. 3, 285--289. \href{https://doi.org/10.1002/sapm1973523285}{doi:10.1002/sapm1973523285}.
+\bibitem{JKS95} M. S. Jacobson, A. E. Kézdy, S. Seif, \emph{The poset on connected induced subgraphs of a graph need not be Sperner}, Order 12 (1995), 315--318.
+\bibitem{Pro82} R. A. Proctor, \emph{A solution of two difficult combinatorial problems with linear algebra}, Amer. Math. Monthly 89 (1982), 721--734.
+\bibitem{Pro84} R. A. Proctor, \emph{Bruhat lattices, plane partition generating functions, and minuscule representations}, European J. Combin. 5 (1984), 331--350.
+\bibitem{PSS80} R. A. Proctor, M. E. Saks, D. G. Sturtevant, \emph{Product partial orders with the Sperner property}, Discrete Math. 30 (1980), 173--180.
+\bibitem{ST} S. G. Z. Smith, I. Tomon, \emph{The poset on connected graphs is Sperner}, J. Combin. Theory Ser. A 150 (2017), 162--181. \href{https://doi.org/10.1016/j.jcta.2017.03.003}{doi:10.1016/j.jcta.2017.03.003}. \href{https://arxiv.org/abs/1511.08246}{arXiv:1511.08246}.
+\bibitem{Sta80} R. P. Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J. Algebraic Discrete Methods 1 (1980), 168--184.
+\bibitem{StaAC} R. P. Stanley, \emph{Algebraic Combinatorics: Walks, Trees, Tableaux, and More}, Springer, 2013; cited from the online version \emph{Topics in Algebraic Combinatorics} (February 1, 2013), \url{https://math.mit.edu/~rstan/algcomb/algcomb.pdf}.
+\bibitem{VW07} A. Vince, H. Wang, \emph{Infinitely many trees have non-Sperner subtree poset}, Order 24 (2007), 133--138. \href{https://doi.org/10.1007/s11083-007-9064-2}{doi:10.1007/s11083-007-9064-2}.
+\end{thebibliography}
+
+\end{document}
